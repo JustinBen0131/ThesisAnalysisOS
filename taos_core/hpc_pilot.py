@@ -483,23 +483,31 @@ def read(case, pilot_id, observations, sealed=None):
         state, hypothesis = "decided", left[0]
         reason = "Every observation fits “" + labels[hypothesis] + "” and no other listed explanation."
         step = index["hypotheses"][hypothesis]["action"]
+        # What would have reversed it: for each other explanation, every observation whose returned value that
+        # explanation does not predict. All of them have to change, and nothing else does: this test separates the
+        # other explanation from each remaining one on some observation, whatever value it takes there. Comparing
+        # the two predictions alone is not enough. "The earlier value" and "more than zero" can both be met, so an
+        # observation that returned some other positive number would be left out.
         for name in pilot["probes"]:
-            if observation_limit(case, index["probes"][name]):
+            probe = index["probes"][name]
+            if observation_limit(case, probe):
                 continue
-            predict, reference = index["probes"][name]["predict"], index["probes"][name].get("reference")
             for other in live:
-                if other != hypothesis and exclusive(predict[other], predict[hypothesis], reference):
-                    reversal.append({"probe": name, "outcome": predict[other], "hypothesis": other})
+                if other != hypothesis and not fits(probe["predict"][other], observations[name], probe.get("reference")):
+                    reversal.append({"probe": name, "outcome": probe["predict"][other], "hypothesis": other})
     # An earlier result is judged over every explanation still standing. A test narrows that set only when it
     # is valid and has fully returned: admissible, a witness in every changed region, nothing missing. Any other
     # test adds nothing and takes nothing away, so the set is the one the plan stood on. Returns that no listed
     # explanation fits withdraw every word: the list itself is in doubt.
     trusted = left if row["admissible"] and not row["uncovered"] and not missing else live
-    reuse = ledger(case, [] if state == "no_call" else trusted)
+    # The receipt names the explanations its earlier results were judged over. "standing" is what fits the returns
+    # so far; the two differ exactly when the test may not narrow anything yet.
+    judged = [] if state == "no_call" else trusted
+    reuse = ledger(case, judged)
     body = {"format": RECEIPT, "engine": ENGINE, "case": identity(case), "pilot": pilot_id, "seal": fingerprint,
             "known": dict(known), "observations": dict(observations), "state": state, "hypothesis": hypothesis,
             "standing": left, "missing": missing, "uncovered": row["uncovered"], "admissible": row["admissible"],
-            "reason": reason, "next": step, "reuse": reuse, "reversal": reversal}
+            "reason": reason, "next": step, "reuse": reuse, "judged_over": judged, "reversal": reversal}
     limits = excluded_evidence(case, index, {**known, **observations})
     if limits:
         body["unused_evidence"] = limits
@@ -592,6 +600,9 @@ def _said(probe, prediction):
     return WORDS[prediction]
 
 
+SETTLED = "No earlier result depends on which of these is true. A test would decide the next step only."
+
+
 def plan_text(case, report):
     index = check_case(case)
     labels = {name: row["label"] for name, row in index["hypotheses"].items()}
@@ -607,6 +618,8 @@ def plan_text(case, report):
         lines += ["", "Whichever of these is true"]
         lines += [f"  {REUSE[row['action']][0]:<9}{results[row['id']]}"
                   + (": they disagree about it" if row["action"] == "check" else "") for row in report["ledger"]]
+        if all(row["action"] != "check" for row in report["ledger"]):
+            lines.append("  " + SETTLED)
     if report["pilots"]:
         lines += ["", f"Pilots on offer (budget {case['budget']} {case['units']})"]
     for row in report["pilots"]:
@@ -632,6 +645,19 @@ def plan_text(case, report):
     return "\n".join(lines)
 
 
+HELD = "A test changes an earlier result only when it is admissible, covers every changed region and has fully returned."
+
+
+def judged_text(receipt, labels):
+    """Why the earlier results read as they do when the test could not narrow them. Nothing for a test that could."""
+    if receipt["state"] == "no_call":
+        return ["Nothing is said about them. No listed explanation fits, so the list itself is in doubt."]
+    if receipt["admissible"] and not receipt["uncovered"] and not receipt["missing"]:
+        return []
+    over = [f"“{labels[name]}”" for name in receipt.get("judged_over") or []]
+    return ["Judged as before this test" + (", over " + _listed(over) if over else "") + ".", HELD]
+
+
 def receipt_text(case, receipt):
     index = check_case(case)
     labels = {name: row["label"] for name, row in index["hypotheses"].items()}
@@ -650,6 +676,7 @@ def receipt_text(case, receipt):
         for row in receipt["reuse"]:
             word, action = REUSE[row["action"]]
             lines.append(f"  {word:<9}{results[row['id']]}" + (f" · {action}" if action else ""))
+        lines += ["  " + line for line in judged_text(receipt, labels)]
     if receipt["reversal"]:
         # A reversal is the whole return another explanation predicts. One changed observation alone is a mixed
         # return, which is read on its own and may fit nothing listed.

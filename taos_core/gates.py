@@ -91,12 +91,38 @@ def _isolation(gate: Dict[str, Any]) -> Any:
     return value if value is True or value == "strict" else None
 
 
-def _definition(gate: Dict[str, Any], settings: Dict[str, Any]) -> str:
-    said: Dict[str, Any] = {"command": str(gate["command"]), "depends_on": _depends(gate), "basis": settings}
+def _definition(gate: Dict[str, Any], settings: Optional[Dict[str, Any]] = None, legacy: bool = False) -> str:
+    """What makes two checks the same check: what they run and what they say they read.
+
+    The bytes a result stood on are kept with the result, one digest per domain. So how the domains are drawn is
+    not part of the check: redrawing a domain the check does not name changes no digest it was filed under, and
+    redrawing one it names changes that digest. `legacy` is the definition written before this was understood,
+    which also hashed every basis setting; results recorded under it are still read."""
+    said: Dict[str, Any] = {"command": str(gate["command"]), "depends_on": _depends(gate)}
+    if legacy:
+        said["basis"] = settings if isinstance(settings, dict) else {}
     if _isolation(gate):
         said["isolated"] = _isolation(gate)
         said["input_copy"] = "verified"  # Older runs shared storage with the project files.
     return sha256_text(canonical_json(said))
+
+
+def definitions(gate: Dict[str, Any], settings: Dict[str, Any]) -> Tuple[str, str]:
+    """Every definition a recorded result of this check may carry: today's, and the one older records were given."""
+    return _definition(gate), _definition(gate, settings, legacy=True)
+
+
+def filing(depends: Optional[List[str]], snap: Dict[str, Any]) -> Dict[str, str]:
+    """The bytes a result is filed under, where tasks share results and where a closure keeps its checks.
+
+    A check that names its domains is filed under those domains and the files no domain claims. A check that
+    names none reads the whole workspace, so it is filed under the files themselves: the same files are the same
+    question however they are grouped."""
+    if depends is None:
+        every = basis.whole(snap)
+        if every is not None:
+            return {basis.WORKSPACE: every}
+    return basis.digests(snap, depends)
 
 
 def _execute(command: str, cwd: Path, timeout: int, env: Optional[Dict[str, str]] = None,
@@ -323,10 +349,12 @@ def standing(paths: Paths, task_id: str, snap: Optional[Dict[str, Any]] = None) 
     known = _known(paths) if snap.get("complete") else {}
     out = []
     for gate in gates:
-        shared = known.get(_key(_definition(gate, settings), basis.digests(snap, _depends(gate)))) if known else None
+        mine = definitions(gate, settings)
+        places = [filing(_depends(gate), snap), basis.digests(snap, _depends(gate))] if known else []   # today's, then the older filing
+        shared = next((known[key] for key in (_key(one, place) for place in places for one in mine) if key in known), None)
         # Two checks may share one command. A result answers for every check with that exact definition, under its
         # own name, so a run recorded under the other name is still this check's run.
-        result = shared or results.get(_name(gate)) or same.get(_definition(gate, settings))
+        result = shared or results.get(_name(gate)) or same.get(mine[0]) or same.get(mine[1])
         undeclared = sorted(set(_depends(gate) or []) - set(settings.get("domains") or {}))
         if undeclared:
             verdict = basis.verdict(basis.UNKNOWN, "it depends on {0}, which basis.domains in the config does not declare".format(
@@ -341,7 +369,7 @@ def standing(paths: Paths, task_id: str, snap: Optional[Dict[str, Any]] = None) 
             verdict = basis.verdict(basis.UNKNOWN, "recorded before results were bound to what they tested; run it again")
         elif not kept.get("complete", True):
             verdict = basis.verdict(basis.UNKNOWN, kept.get("reason") or "the workspace could not be read when it ran")
-        elif result.get("definition") != _definition(gate, settings):
+        elif result.get("definition") not in mine:
             verdict = basis.verdict(basis.STALE, "the check itself changed since it ran")
         elif result.get("changed_during_run"):
             verdict = basis.verdict(basis.UNKNOWN, "files it depends on changed while it ran: {0}".format(
@@ -355,6 +383,25 @@ def standing(paths: Paths, task_id: str, snap: Optional[Dict[str, Any]] = None) 
         verdict["result"] = result if verdict["state"] == basis.HOLDS else None
         out.append(verdict)
     return out
+
+
+def closing(paths: Paths, task_id: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """What a task is closed under: a verdict for each check asked today, and the record a closure keeps of each.
+
+    The record names a check by what it runs and what it says it reads, with the bytes it is filed under at this
+    moment. A check that holds has passed on exactly those bytes. So the closure can be asked later whether they
+    are still the same, after the check itself has been removed from the configuration or changed."""
+    gates = config_mod.gates(paths)
+    if not gates:
+        return [], []
+    task = tasks_mod.TaskStore(paths).get(task_id)
+    snap = basis.snapshot(_where(paths, task, latest(paths, task["id"])), _settings(paths))
+    verdicts = standing(paths, task["id"], snap)
+    kept = [{"gate": _name(gate), "command": str(gate["command"]), "depends_on": _depends(gate),
+             "definition": _definition(gate), "held": verdict["state"] == basis.HOLDS,
+             "filed": filing(_depends(gate), snap) if snap.get("complete") else None}
+            for gate, verdict in zip(gates, verdicts)]
+    return verdicts, kept
 
 
 def fresh_pass(paths: Paths, task_id: str, hours: Optional[float] = None) -> Optional[Dict[str, Any]]:
@@ -447,7 +494,7 @@ def run(paths: Paths, *, task_id: str, agent: str, workspace: Optional[str] = No
                 if not result.get("changed_during_run"):
                     entry = {key: value for key, value in result.items() if key != "tail"}
                     entry.update(task=task["id"], receipt=paths.relative(path))
-                    known[_key(result["definition"], result["basis"])] = entry
+                    known[_key(result["definition"], filing(result.get("depends_on"), before))] = entry
             newest = sorted(known, key=lambda key: str(known[key].get("ran_at")))[-KEEP_KNOWN:]
             atomic_write_json(paths.state / KNOWN, {key: known[key] for key in newest})
     note = "gates {0}".format("passed" if ok else "FAILED: " + ", ".join(r["name"] for r in results if r["exit"] != 0))

@@ -25,9 +25,13 @@ class Campaign:
         self.packet = hpc.read_packet(self.root / "campaign.json")
         self.file = self.root / self.packet["accounting"]["file"]
         self.attempts = json.loads(self.file.read_text())["attempts"]
+        self.stated = None
 
     def report(self):
-        self.file.write_text(json.dumps({"format": "taos.hpc.accounting.v1", "attempts": self.attempts}))
+        record = {"format": "taos.hpc.accounting.v1", "attempts": self.attempts}
+        if self.stated is not None:
+            record["resource_time"] = self.stated
+        self.file.write_text(json.dumps(record))
         self.packet["accounting"]["sha256"] = hashlib.sha256(self.file.read_bytes()).hexdigest()
         return hpc.review(self.packet, self.root)
 
@@ -131,6 +135,28 @@ class RecordTests(unittest.TestCase):
                 self.assertIn("Cannot use the accounting record.", measured["reason"])
                 self.assertNotIn("4101", measured["reason"])
                 self.assertEqual(hpc.time_lines({"accounting": measured}), [])
+
+    def test_the_report_repeats_where_the_record_says_its_time_comes_from(self):
+        scope = "Core and GPU seconds are resource time: what was held for an attempt, not how much of it was used."
+        campaign = self.gpu()
+        plain = campaign.report()
+        self.assertIsNone(plain["accounting"]["resource_time"])
+        self.assertIn(scope, plain["record"])
+        self.assertFalse(any("states where they come from" in line for line in plain["record"]))
+        campaign.stated = "Core and GPU seconds are cores and GPUs requested by the pod, times elapsed seconds."
+        told = campaign.report()
+        self.assertEqual(told["accounting"]["resource_time"], campaign.stated)
+        self.assertIn(scope, told["record"])                      # the tool's own scope is said either way
+        self.assertIn("The time record states where they come from: “" + campaign.stated + "”", told["record"])
+        shipped = hpc.review(hpc.read_packet(EXAMPLES / "gpu" / "campaign.json"), EXAMPLES / "gpu")
+        self.assertTrue(any("allocated by the scheduler" in line for line in shipped["record"]))
+        for bad in (7, "", "two\nlines", "x" * 401):
+            with self.subTest(bad=bad):
+                campaign = self.gpu()
+                campaign.stated = bad
+                measured = campaign.report()["accounting"]
+                self.assertIsNone(measured["worker_seconds"])
+                self.assertIn("resource_time is one line of text", measured["reason"])
 
     def test_time_of_a_kind_recorded_on_some_attempts_says_how_many(self):
         campaign = self.sensor()
@@ -247,9 +273,11 @@ class RecordTests(unittest.TestCase):
         report = json.loads(out.getvalue())
         self.assertEqual(report["target"]["holds"], 2)
         self.assertEqual(report["record"], hpc.time_lines(report) + hpc.target_lines(report))
-        self.assertEqual(len(report["record"]), 9)
+        self.assertEqual(len(report["record"]), 10)
         self.assertIn("Core and GPU seconds are resource time: what was held for an attempt, not how much of it was used.",
                       report["record"])
+        self.assertIn("The time record states where they come from: “Core and GPU seconds are cores and GPUs allocated "
+                      "by the scheduler, times elapsed seconds. They are not a measure of use.”", report["record"])
         self.assertEqual(report["accounting"]["bought"][0]["gpu_seconds"], 1300)
 
     def test_the_fictional_receipts_say_what_the_packet_says(self):

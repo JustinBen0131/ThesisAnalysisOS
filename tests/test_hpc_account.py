@@ -80,14 +80,14 @@ class AccountTests(unittest.TestCase):
         with self.assertRaisesRegex(TaosError, "list of jobs"):
             hpc_account.convert("aws", "{}")
 
-    def test_a_names_file_maps_job_ids_or_names_to_outputs_and_a_repeat_id_is_left_out(self):
+    def test_a_names_file_maps_job_ids_or_names_to_outputs_and_rows_that_disagree_are_left_out(self):
         text = HEAD + "7|run-a|COMPLETED|5|5|cpu=1\n8|run-b|FAILED|6|6|cpu=1\n8|run-b|COMPLETED|6|6|cpu=1\n9||COMPLETED|6|6|cpu=1\n"
         result = hpc_account.convert("slurm", text, {"A", "B"}, {"7": "A", "run-b": "B"})
         self.assertEqual([(row["id"], row["output"], row["state"]) for row in result["record"]["attempts"]],
                          [("7", "A", "finished")])
-        self.assertEqual(result["left_out"], {"job id repeated in the export": 2, "not an output in the packet": 1})
-        self.assertEqual(hpc_account.convert("slurm", text)["left_out"],
-                         {"job id repeated in the export": 2, "no job name to match an output": 1})
+        conflict = "job id repeated with a different final state"
+        self.assertEqual(result["left_out"], {conflict: 2, "not an output in the packet": 1})
+        self.assertEqual(hpc_account.convert("slurm", text)["left_out"], {conflict: 2, "no job name to match an output": 1})
         lines = text.splitlines()
         turned = "\n".join([lines[0], lines[1], lines[3], lines[2], lines[4]]) + "\n"
         self.assertEqual(hpc_account.convert("slurm", turned)["record"]["attempts"],
@@ -111,6 +111,32 @@ class AccountTests(unittest.TestCase):
         self.assertEqual([(row.get("state"), row["reported"], row["worker_seconds"])
                           for row in hpc_account.convert("aws", json.dumps(jobs))["record"]["attempts"]],
                          [(None, "no exit code", 10)])
+
+    def test_the_same_row_saved_twice_is_one_attempt_and_a_conflict_names_what_differs(self):
+        row = "8|run-b|COMPLETED|6|24|cpu=4,gres/gpu=1\n"
+        twice = hpc_account.convert("slurm", HEAD + "7|run-a|COMPLETED|5|5|cpu=1\n" + row + row + row)
+        self.assertEqual([(item["id"], item["worker_seconds"], item["core_seconds"], item["gpu_seconds"])
+                          for item in twice["record"]["attempts"]], [("7", 5, 5, 0), ("8", 6, 24, 6)])
+        self.assertEqual(twice["left_out"], {"identical repeat of a row already read": 2})
+        self.assertEqual(twice["read"], 4)
+        for other, words in (("8|run-b|COMPLETED|9|36|cpu=4,gres/gpu=1\n", "elapsed time, core time and GPU time"),
+                             ("8|run-c|COMPLETED|6|24|cpu=4,gres/gpu=1\n", "job name"),
+                             ("8|run-b|COMPLETED|6|24|cpu=4\n", "GPU time"),
+                             ("8|run-b|TIMEOUT|6|24|cpu=4,gres/gpu=1\n", "final state")):
+            with self.subTest(words=words):
+                for text in (HEAD + row + other, HEAD + other + row):     # the order saved must not matter
+                    result = hpc_account.convert("slurm", text)
+                    self.assertEqual(result["record"]["attempts"], [])
+                    self.assertEqual(result["left_out"], {"job id repeated with a different " + words: 2})
+
+    def test_each_record_says_where_its_core_and_gpu_time_come_from(self):
+        said = {source: read(source, name)["record"]["resource_time"] for source, name in (
+            ("slurm", "sacct.txt"), ("htcondor", "condor-history.json"), ("kubernetes", "pods.json"), ("aws", "batch-jobs.json"))}
+        self.assertIn("allocated by the scheduler", said["slurm"])
+        self.assertIn("requested by the pod", said["kubernetes"])
+        self.assertIn("A limit without a request is not counted.", said["kubernetes"])
+        self.assertNotIn("limit", said["slurm"])
+        self.assertTrue(all("not a measure of use" in text for text in said.values()))
 
     def test_kubernetes_core_time_is_what_the_pod_requested_and_a_limit_is_never_counted_as_held(self):
         def pod(name, resources):

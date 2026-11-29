@@ -77,11 +77,20 @@ priced observations by checking every combination. The plan prints the requireme
 lower bound a person can check by hand. When the bound equals the cost, nothing cheaper settles. A plan that
 adapts after each return can cost less on some paths, and the project does not claim the minimum over those.
 
+The test is chosen to tell the explanations apart. It is not chosen by whether an earlier result depends on the
+answer. When every earlier result reads the same under each explanation still standing, the plan says so, and a
+test then decides the next step only. A control and a witness belong to every test, even when the case already
+holds a reading of them, because they guard the run they are part of.
+
 **C6. What a reading may change.** There are three cases.
 
-- A reading that every explanation still standing could have produced, from a test that is inadmissible, leaves a
-  changed region uncovered or has not fully returned, changes no earlier result. The ledger from before the test
-  stands. `test_a_test_that_cannot_settle_adds_nothing_and_takes_nothing_away`
+- A test that is inadmissible, leaves a changed region uncovered or has not fully returned changes no earlier
+  result, whatever has come back so far. The ledger from before the test stands, and the receipt names the
+  explanations it was judged over. The control and the witness that make a return trustworthy are part of the same
+  test, so a test speaks once, when it is whole. A reading listed in the case is different. It is part of the
+  case, and the plan is made after it. `test_a_test_that_cannot_settle_adds_nothing_and_takes_nothing_away`,
+  `test_a_receipt_names_the_explanations_its_earlier_results_were_judged_over`,
+  `test_the_same_number_counts_as_an_earlier_reading_and_not_as_half_a_test`
 - A valid, complete test that leaves more than one explanation still rules out the ones it contradicts. An earlier
   result moves only as far as every explanation left agrees about it.
   `test_a_result_no_standing_explanation_keeps_is_stale_while_the_question_is_open`
@@ -89,11 +98,19 @@ adapts after each return can cost less on some paths, and the project does not c
   Results that held read unknown until the list of explanations is repaired.
   `test_a_moved_control_or_a_partial_effect_is_a_no_call`, `test_when_nothing_fits_nothing_is_said`
 
-All four are in `tests/test_hpc_pilot.py`. `tests/test_hpc_pilot_browser.py` requires the page and the command to
-write the same receipt bytes.
+In all three cases, two readings of one observation both count. An explanation must fit both the earlier reading
+and the new return. If none fits, the receipt reports `no call`. `test_two_readings_of_one_observation_both_count`
 
-**C7. A reversal is joint.** A finding names the complete return another explanation predicts. One changed
-observation alone is a mixed return and is read on its own.
+These tests are in `tests/test_hpc_pilot.py`. `tests/test_hpc_pilot_browser.py` requires the page and the command
+to write the same receipt bytes.
+
+**C7. A reversal is joint and complete.** For each other explanation, a finding lists every observation whose
+returned value that explanation does not predict. All of them have to change, and nothing else does: a test that
+settles separates that explanation from every remaining one on some observation, whatever value it takes there.
+Comparing the predictions alone is not enough. The earlier value and more than zero can both be met, so an
+observation that returned some other positive number would be left out. One changed observation alone is a mixed
+return and is read on its own. Checked on a reduced case and on seeded cases by `WhatWouldReverseIt` in
+`tests/test_hpc_pilot.py`.
 
 **C8. Acceptance binds what it rested on.** A person's acceptance of a task records each finding the task used.
 It reads stale when a case or receipt changes, when a use is cited later, or when a use is no longer cited.

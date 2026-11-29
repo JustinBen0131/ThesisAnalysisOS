@@ -243,6 +243,22 @@ class BrowserAndCommandLineAgree(unittest.TestCase):
         self.assertGreater(sum(1 for row in plans if row.get("design") and not row["design"]["tight"]
                                and row["design"]["probes"]), 0)
 
+    def test_reversal_rows_and_an_unfinished_test_read_the_same_in_both(self):
+        """Predictions one value can meet, a decided return, the return that reverses it, and half a return."""
+        from test_hpc_pilot import overlapping
+        case = overlapping()
+        jobs = [{"op": "read", "case": case, "pilot": "designed", "observations": returned}
+                for returned in ({"control": 3, "w": 1, "o": 0}, {"control": 3, "w": 37, "o": 5}, {"control": 3, "w": 37},
+                                 {"control": 4, "w": 1, "o": 0}, {"control": 3, "w": 1, "o": 5})]
+        compared = self.run_both(jobs)
+        for job, mine, theirs in compared:
+            self.assertNotIn("error", mine)
+            self.assertEqual(mine, theirs, job["observations"])
+        states = [mine["state"] for _, mine, _ in compared]
+        self.assertEqual(states, ["decided", "decided", "open", "no_call", "no_call"])
+        self.assertEqual(len(compared[0][1]["reversal"]), 2)
+        self.assertEqual(compared[2][1]["judged_over"], ["h0", "h1"])
+
     def test_text_outside_ascii_hashes_identically(self):
         value = {"é": "0–60 °C “quoted” \\ / \t tab", "a": [1, 0, 9007199254740991, True, None], "ß": {"z": "\u0001"}}
         done = subprocess.run(["node", "-e", "const e=require(process.argv[1]);"

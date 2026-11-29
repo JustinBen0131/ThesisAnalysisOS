@@ -15,21 +15,25 @@ It only reads. Nothing here changes a task, runs a check or logs a lesson.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
+import os
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from . import basis, page, plain
 from . import claims as claims_mod
+from . import config as config_mod
 from . import gates as gates_mod
 from . import hpc_pilot as pilot_mod
 from . import kernels as kernels_mod
 from . import rules as rules_mod
 from . import tasks as tasks_mod
 from .paths import Paths
-from .store import age_hours, read_json
+from .store import age_hours, parse_ts, read_json
 from .util import TaosError
 
 CLOSED = ("review", "done")
@@ -40,8 +44,9 @@ def _part(kind: str, name: Any, state: str, reason: str) -> Dict[str, Any]:
     return {"kind": kind, "name": str(name), "state": state, "reason": reason}
 
 
-def _closure(paths: Paths, task: Dict[str, Any], checks: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """The statement "this is finished": who made it, and whether the instructions it was made under still govern."""
+def _closure(paths: Paths, task: Dict[str, Any], checks: List[Dict[str, Any]], snap: Dict[str, Any]) -> Dict[str, Any]:
+    """The statement "this is finished": who made it, whether the instructions it was made under still govern,
+    and whether the checks it was made under still cover it."""
     closure = (task.get("closures") or [None])[-1]
     if closure is None:
         return _part("closure", task["status"], basis.UNKNOWN,
@@ -51,12 +56,55 @@ def _closure(paths: Paths, task: Dict[str, Any], checks: List[Dict[str, Any]]) -
     if waived and any(check["state"] != basis.HOLDS for check in checks):
         return _part("closure", closure.get("to"), basis.UNKNOWN,
                      "{0} without a holding check ({1})".format(who, waived.get("reason")))
+    dropped = _dropped(paths, closure, snap)
     changed = rules_mod.changes_since(paths, task, closure.get("rules") or {})
+    stale = [why for state, why in dropped if state == basis.STALE]
     if changed:
-        return _part("closure", closure.get("to"), basis.STALE,
-                     "{0}; the instructions have changed since: {1}".format(who, "; ".join(changed)))
+        stale.append("the instructions have changed since: {0}".format("; ".join(changed)))
+    if stale:
+        return _part("closure", closure.get("to"), basis.STALE, "{0}; {1}".format(who, "; ".join(stale)))
+    unknown = [why for state, why in dropped if state == basis.UNKNOWN]
+    if unknown:
+        return _part("closure", closure.get("to"), basis.UNKNOWN, "{0}; {1}".format(who, "; ".join(unknown)))
     later = "; it was closed without a check, and the checks have passed since" if waived else ""
+    covered = [why for state, why in dropped if state == basis.HOLDS]
+    if covered:
+        later += "; {0}".format("; ".join(covered))
     return _part("closure", closure.get("to"), basis.HOLDS, "{0}; the same instructions govern{1}".format(who, later))
+
+
+def _dropped(paths: Paths, closure: Dict[str, Any], snap: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """The checks a task was closed under that are no longer asked, each against the bytes it passed on.
+
+    A check still asked today answers for itself on its own line. One that was removed or changed since cannot
+    be run again, so the only thing left to say is whether the files it passed on are still the same files. While
+    they are, it still covers the closure. Once they are not, nothing shows the closure would be earned today."""
+    kept = closure.get("criteria")
+    if not isinstance(kept, list):
+        return []                       # closed before closures kept their checks: read as it always was
+    settings = gates_mod._settings(paths)
+    asked = {one for gate in config_mod.gates(paths) for one in gates_mod.definitions(gate, settings)}
+    out: List[Tuple[str, str]] = []
+    for was in kept:
+        if not isinstance(was, dict) or was.get("definition") in asked:
+            continue
+        name, depends = "{0}, a check it was closed under, is no longer asked".format(was.get("gate")), was.get("depends_on")
+        now = gates_mod.filing(depends, snap) if snap.get("complete") else None
+        if not was.get("held"):
+            out.append((basis.UNKNOWN, "{0}, and it had not passed when the task was closed".format(name)))
+        elif not isinstance(was.get("filed"), dict) or now is None:
+            out.append((basis.UNKNOWN, "{0}, and the files it passed on cannot be compared with these".format(name)))
+        elif now == was["filed"]:
+            out.append((basis.HOLDS, "{0}, and the files it passed on are the same".format(name)))
+        elif depends is None:
+            state = basis.STALE if set(now) == set(was["filed"]) else basis.UNKNOWN
+            out.append((state, "{0}, and the files it passed on {1}".format(
+                name, "have changed" if state == basis.STALE else "cannot be compared with these")))
+        else:
+            verdict = basis.compare(was["filed"], snap, declared=True)
+            out.append((basis.UNKNOWN if verdict["state"] == basis.HOLDS else verdict["state"],
+                        "{0}, and since it passed {1}".format(name, verdict["reason"])))
+    return out
 
 
 def _acceptance(paths: Paths, task: Dict[str, Any], snap: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -80,35 +128,148 @@ def _acceptance(paths: Paths, task: Dict[str, Any], snap: Dict[str, Any]) -> Opt
     return _part("acceptance", given.get("by"), basis.HOLDS, "{0}; nothing has changed since".format(who))
 
 
-def _artifacts(task: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """A work product is current while the inputs it was built from are the same bytes."""
-    out = []
-    for row in task.get("evidence", []):
-        contract = row.get("artifact")
-        if not isinstance(contract, dict):
-            continue
-        name, gone, recorded = row.get("ref"), contract.get("invalidated"), contract.get("basis")
+def _file(root: Any, name: Any) -> str:
+    """One file, named the same way whichever record names it."""
+    path = Path(str(name)).expanduser()
+    return os.path.normpath(str(path if path.is_absolute() else Path(str(root or ".")) / path))
+
+
+def _when(stamp: Any) -> Optional[datetime]:
+    try:
+        return parse_ts(str(stamp))
+    except TaosError:
+        return None
+
+
+def _after(row: Dict[str, Any], doubts: List[Optional[datetime]]) -> bool:
+    """Was this record made after every doubt raised about the same bytes? A time that cannot be read is not later."""
+    if not doubts:
+        return True
+    made = _when(row.get("ts"))
+    return made is not None and all(doubt is not None and made > doubt for doubt in doubts)
+
+
+class Products:
+    """Every record of a work product in the home, by the file it is a record of.
+
+    A work product is built from inputs, and an input may itself be a work product that some task recorded. So
+    whether one record stands depends on records other tasks made. This reads them all once and follows each
+    input down: to a file nobody built, or to a record of the very bytes that were used. Any standing record of
+    those bytes vouches for them, whichever task made it, so an input changed and changed back needs no rebuild.
+
+    Support has to end somewhere. Two records that only vouch for each other have nothing under them, so a
+    record met again while it is still being judged vouches for nothing on that path; another record of the same
+    bytes that does reach the sources still can. What holds is exactly what has a finite derivation.
+
+    A record made before records kept the product's own bytes cannot be matched to a file, so it is judged as it
+    always was, by its declared inputs alone, and it vouches for nothing."""
+
+    def __init__(self, paths: Paths, tasks: Dict[str, Any]) -> None:
+        declared = gates_mod._settings(paths).get("sources")
+        self.sources = [str(item) for item in declared] if isinstance(declared, list) else None
+        self.tasks = tasks
+        self.records: Dict[str, List[Dict[str, Any]]] = {}
+        self.hashes: Dict[str, Optional[str]] = {}
+        self.known: Dict[int, Tuple[str, str]] = {}
+        self.loops = 0
+        for owner in tasks.values():
+            for row in owner.get("evidence", []):
+                contract = row.get("artifact")
+                if isinstance(contract, dict) and contract.get("product"):
+                    self.records.setdefault(_file(contract.get("root"), row.get("ref")), []).append(row)
+
+    def fingerprint(self, root: Any, name: Any) -> Optional[str]:
+        key = _file(root, name)
+        if key not in self.hashes:
+            self.hashes[key] = basis.fingerprint(Path(str(root or ".")), str(name))
+        return self.hashes[key]
+
+    def standing(self, row: Dict[str, Any], above: Tuple[int, ...] = ()) -> Tuple[str, str]:
+        """One record against the present: the product's own bytes, each input it named, and what stands behind each."""
+        if id(row) in self.known:
+            return self.known[id(row)]
+        loops = self.loops
+        found = self._standing(row, above)
+        if self.loops == loops:             # an answer that leaned on a record still being judged is not kept
+            self.known[id(row)] = found
+        return found
+
+    def _standing(self, row: Dict[str, Any], above: Tuple[int, ...]) -> Tuple[str, str]:
+        contract = row["artifact"]
+        gone, recorded, root = contract.get("invalidated"), contract.get("basis"), contract.get("root") or "."
         if gone:
-            out.append(_part("artifact", name, basis.STALE, "{0} invalidated it: {1}".format(gone.get("agent"), gone.get("reason"))))
-        elif not contract.get("dependencies_known"):
-            out.append(_part("artifact", name, basis.UNKNOWN, "its inputs were never declared, so nothing can say whether it is current"))
-        elif not isinstance(recorded, dict):
-            out.append(_part("artifact", name, basis.UNKNOWN, "its inputs were named but not fingerprinted; record it again"))
-        else:
-            root = Path(contract.get("root") or ".")
-            moved = []
-            for item in sorted(recorded):
-                now = basis.fingerprint(root, item)
-                if recorded[item] is not None and now != recorded[item]:
-                    moved.append("{0} {1}".format(item, "is gone" if now is None else "changed"))
-            absent = sorted(item for item in recorded if recorded[item] is None)
-            if moved:
-                out.append(_part("artifact", name, basis.STALE, "; ".join(moved)))
-            elif absent:
-                out.append(_part("artifact", name, basis.UNKNOWN, "{0} could not be read when it was recorded".format(", ".join(absent))))
+            return basis.STALE, "{0} invalidated it: {1}".format(gone.get("agent"), gone.get("reason"))
+        if not contract.get("dependencies_known"):
+            return basis.UNKNOWN, "its inputs were never declared, so nothing can say whether it is current"
+        if not isinstance(recorded, dict):
+            return basis.UNKNOWN, "its inputs were named but not fingerprinted; record it again"
+        if contract.get("product"):
+            now = self.fingerprint(root, row.get("ref"))
+            if now != contract["product"]:
+                return basis.STALE, "it is gone" if now is None else "it has changed since it was recorded, so it is no longer what was built"
+        moved, absent, behind = [], [], []
+        for item in sorted(recorded):
+            now = self.fingerprint(root, item)
+            if recorded[item] is None:
+                absent.append(item)
+            elif now != recorded[item]:
+                moved.append("{0} {1}".format(item, "is gone" if now is None else "changed"))
             else:
-                out.append(_part("artifact", name, basis.HOLDS, "its {0} declared input(s) are unchanged".format(len(recorded))))
-    return out
+                behind.append(self.behind(root, item, now, above + (id(row),)))
+        stale = moved + [why for state, why in behind if state == basis.STALE]
+        if stale:
+            return basis.STALE, "; ".join(stale)
+        unknown = (["{0} could not be read when it was recorded".format(", ".join(absent))] if absent else []) + \
+            [why for state, why in behind if state == basis.UNKNOWN]
+        if unknown:
+            return basis.UNKNOWN, "; ".join(unknown)
+        built = sum(1 for _, why in behind if why)
+        return basis.HOLDS, "its {0} declared input(s) are unchanged{1}".format(
+            len(recorded), ", and the {0} that were themselves built still stand".format(built) if built else "")
+
+    def behind(self, root: Any, item: str, text: str, above: Tuple[int, ...]) -> Tuple[str, str]:
+        """What stands behind one unchanged input. Nothing has to, if nobody built it. If it is itself a recorded
+        work product, a record of these very bytes has to stand, whichever task made it."""
+        where = _file(root, item)
+        known = self.records.get(where)
+        if not known:
+            relative = os.path.relpath(where, _file(root, ".")).replace(os.sep, "/")
+            if self.sources is None or any(fnmatch.fnmatchcase(relative, pattern) for pattern in self.sources):
+                return basis.HOLDS, ""
+            return basis.UNKNOWN, "{0} is not one of the declared sources, and no record says what it was built from".format(item)
+        same = [row for row in known if row["artifact"].get("product") == text]
+        if not same:
+            return basis.UNKNOWN, "{0} is a work product, and the version this was built from was never recorded".format(item)
+        doubts = [_when(row["artifact"]["invalidated"].get("ts")) for row in same if row["artifact"].get("invalidated")]
+        live = [row for row in same if not row["artifact"].get("invalidated") and _after(row, doubts)]
+        if not live:
+            return basis.STALE, "{0}: this version of it was invalidated, and nobody has recorded it again since".format(item)
+        speaks: Dict[Any, Dict[str, Any]] = {}
+        for row in live:                    # a task that records the same bytes again corrects its earlier record
+            speaks[row["artifact"].get("producer")] = row
+        found = []
+        for row in speaks.values():
+            if id(row) in above:            # this record is being judged above, so it rests on itself here
+                self.loops += 1
+                found.append((basis.UNKNOWN, "a record of it rests on this one, so nothing under the two reaches a file nobody built"))
+            else:
+                found.append(self.standing(row, above))
+        state = min((one for one, _ in found), key=basis.STATES.index)
+        if state == basis.HOLDS:
+            return state, "built"
+        whys = [why for index, (_, why) in enumerate(found) if why not in [other for _, other in found[:index]]]
+        return state, "{0}, which it was built from, does not stand ({1})".format(item, "; ".join(whys))
+
+
+def _artifacts(task: Dict[str, Any], products: Products) -> List[Dict[str, Any]]:
+    """A work product is current while it is the file that was recorded, the inputs it was built from are the
+    same bytes, and every input that is itself a recorded work product still stands. Only a task's latest record
+    of a file speaks for the task: recording a rebuilt file retires the record before it."""
+    latest: Dict[str, Dict[str, Any]] = {}
+    for row in products.tasks.get(task.get("id"), task).get("evidence", []):   # the same rows the records were read from
+        if isinstance(row.get("artifact"), dict):
+            latest[str(row.get("ref"))] = row
+    return [_part("artifact", name, *products.standing(row)) for name, row in latest.items()]
 
 
 FINDING_WORDS = {"reuse": basis.HOLDS, "rerun": basis.STALE, "check": basis.UNKNOWN}
@@ -229,7 +390,10 @@ def _next(task_id: str, parts: List[Dict[str, Any]]) -> List[str]:
         out += ["read the test again on the case as it is now: taos hpc pilot plan {0}, then pilot read".format(case)
                 for case in cases]
     if "closure" in short and "check" not in short:
-        out.append("read the changed instructions and decide whether the work still satisfies them")
+        if any(part["kind"] == "closure" and "no longer asked" in part["reason"] for part in parts):
+            out.append("ask that check again, or reopen the task and close it under the checks asked today")
+        else:
+            out.append("read the changed instructions and decide whether the work still satisfies them")
     if "acceptance" in short:
         out.append("ask the person to look at this version: taos task accept {0}".format(task_id))
     if "lease" in short:
@@ -237,9 +401,14 @@ def _next(task_id: str, parts: List[Dict[str, Any]]) -> List[str]:
     return out
 
 
-def of_task(paths: Paths, task_id: str, snaps: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
-    """Every record this task's status rests on, each judged against the present, and the worst of them."""
+def of_task(paths: Paths, task_id: str, snaps: Optional[Dict[str, Dict[str, Any]]] = None,
+            products: Optional[Products] = None) -> Dict[str, Any]:
+    """Every record this task's status rests on, each judged against the present, and the worst of them.
+
+    `snaps` and `products` let a caller that reads many tasks at once hash each file and read each record once."""
     task = tasks_mod.TaskStore(paths).get(task_id)
+    if products is None:
+        products = Products(paths, tasks_mod.TaskStore(paths).load()["tasks"])
     root = str(gates_mod._where(paths, task, gates_mod.latest(paths, task["id"])))
     snaps = snaps if snaps is not None else {}
     if root not in snaps:
@@ -247,7 +416,8 @@ def of_task(paths: Paths, task_id: str, snaps: Optional[Dict[str, Dict[str, Any]
     closed = task.get("status") in CLOSED
     checks = [_part("check", verdict["gate"], verdict["state"], verdict["reason"])
               for verdict in gates_mod.standing(paths, task["id"], snaps[root])]
-    parts = ([_closure(paths, task, checks)] if closed else []) + checks + _artifacts(task) + _findings(task)
+    parts = (([_closure(paths, task, checks, snaps[root])] if closed else []) + checks
+             + _artifacts(task, products) + _findings(task))
     accepted = _acceptance(paths, task, snaps[root]) if closed else None
     if accepted:
         parts.append(accepted)
@@ -265,7 +435,8 @@ def everything(paths: Paths) -> Dict[str, Any]:
     """Across the whole home: which closed work, leases and distilled summaries no longer hold."""
     tasks = tasks_mod.TaskStore(paths).load()["tasks"]
     snaps: Dict[str, Dict[str, Any]] = {}
-    views = [of_task(paths, task_id, snaps) for task_id in sorted(tasks) if tasks[task_id].get("status") in CLOSED]
+    products = Products(paths, tasks)
+    views = [of_task(paths, task_id, snaps, products) for task_id in sorted(tasks) if tasks[task_id].get("status") in CLOSED]
     rows = [dict(part, task=view["task"]) for view in views for part in view["parts"] if part["state"] != basis.HOLDS]
     store = claims_mod.ClaimStore(paths)
     for claim in store.stale():

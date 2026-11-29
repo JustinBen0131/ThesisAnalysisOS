@@ -202,6 +202,31 @@ def _pilot(record):
     return finding, rows
 
 
+def _histories(record):
+    rows = []
+    counts = {}
+    for key, label in (("careful", "All inputs declared"), ("loose", "Incomplete inputs and build records")):
+        group = record["regimes"][key]
+        counts[key] = sum(row["task_steps"] for row in group["readings"].values())
+        prefix = "/regimes/" + key
+        rows.append(_observation(label,
+            f"{group['histories']} histories, {group['steps']:,} operations, {counts[key]:,} disagreements in task readings.",
+            prefix + "/histories", prefix + "/steps", prefix + "/readings"))
+    case_key = "loose:false_holds/declaration/artifact"
+    if case_key in record["shortest_histories"]:
+        case = record["shortest_histories"][case_key]
+        seen = case["sighting"]
+        product = seen["part"].split(":", 1)[1]
+        path = "/shortest_histories/" + case_key.replace("/", "~1")
+        rows.append(_observation("An output still marked current",
+            f"After {case['steps']} operations, TAOS and the reference both read {seen['tool']} for {product}. "
+            "Rebuilding from the current sources gave a different output.",
+            path + "/steps", path + "/history", path + "/sighting"))
+    finding = (f"The histories with declared inputs produced {counts['careful']:,} disagreements. "
+               f"The histories with incomplete declarations and less reliable build records produced {counts['loose']:,}.")
+    return finding, rows
+
+
 def study_briefs(records_dir: Path, dataset_by_stem: dict) -> dict:
     """All paths are site-root relative; each observation's pointers resolve within its raw JSON file."""
     specs = {
@@ -213,6 +238,7 @@ def study_briefs(records_dir: Path, dataset_by_stem: dict) -> dict:
         "session_footprint": (_session, "source/raw/evals/session_footprint.py", "evidence/#session-reading"),
         "handoff_audit": (_handoff, "records/handoff-method.md", "evidence/#handoff-audit"),
         "hpc_pilot_simulation": (_pilot, "source/raw/evals/hpc_pilot_simulation.py", "hpc/#hpc-case"),
+        "standing_futures": (_histories, "source/raw/docs/STANDING_FUTURES.md", "evidence/#standing-histories"),
     }
     briefs = {}
     for stem, (read, method_path, detail_path) in specs.items():
@@ -229,7 +255,7 @@ def study_briefs(records_dir: Path, dataset_by_stem: dict) -> dict:
         if stem == "mutations":
             scope += " The runner requires the unmodified test modules to pass first. One seeded fault tests macOS isolation."
         command = f"python3 evals/{stem}.py"
-        if stem in {"measurement_audit", "model_evaluation", "handoff_audit", "session_footprint", "hpc_pilot_simulation"}:
+        if stem in {"measurement_audit", "model_evaluation", "handoff_audit", "session_footprint", "hpc_pilot_simulation", "standing_futures"}:
             command += " --verify"
         briefs[stem] = dict(question=dataset["name"], finding=finding, method=dataset["measurementTechnique"], scope=scope,
                             observations=observations, test_command=command, method_path=method_path, detail_path=detail_path)

@@ -10,6 +10,7 @@ from urllib.parse import quote, urlsplit
 
 STUDIES = (
     ("hpc_pilot_simulation", "Which cluster tests settle the question within budget?"),
+    ("standing_futures", "Which results survive many edits, rebuilds and changes of check?"),
     ("model_evaluation", "Can an overall score hide a problem in one group?"),
     ("measurement_audit", "What happens to a published number after one reading changes?"),
     ("handoff_audit", "Can another task recover the exact check behind a result?"),
@@ -41,6 +42,7 @@ def write_json(path, value):
 
 
 GUIDE_SOURCES = ("README.md", "BOOTSTRAP.md", "MANUAL.md", "SECURITY.md", "docs/ARCHITECTURE.md", "docs/CLAIMS.md",
+                 "docs/FOUNDATION.md", "docs/STANDING_FUTURES.md", "evals/standing_reference.py", "evals/standing_futures.py",
                  "docs/METHOD.md", "docs/MCP.md", "docs/AGENT_INTERFACES.md", "docs/TRANSIT_WORKFLOW.md", "docs/AGENT_ROLES.md", "evals/review_transfer.py", "evals/results/followups/review-transfer.json", "CITATION.cff")
 
 
@@ -98,7 +100,8 @@ def guide(ctx, base, exchange, question, source_files):
         "Start with the question closest to yours. Each short study gives the observed answer, its limits, "
         "the exact fields in the raw record and a way to repeat the check. The instrument and pendulum examples use teaching data.", "",
         file("Decide what to run after six jobs finish", "hpc/index.md", "Try the same case as the browser with `./taos demo method`. Follow the finding through a simulated review, then change an assumption and see which approval needs revisiting."), "",
-        file("Inspect a completed campaign", "source/raw/examples/hpc/campaign.json", "Run `./taos usage progress --packet examples/hpc/campaign.json` in the downloaded checkout. It reads retained worker time and the checks for each output."), "",
+        file("Review the six-stack GPU campaign", "hpc/gpu-review.json", "Inspect the checked outputs and the GPU time recorded for successful, failed and unresolved work. Reproduce it with `./taos hpc review examples/hpc/gpu/campaign.json --json`."),
+        file("Inspect the saved Slurm export", "source/raw/examples/hpc/gpu/exports/sacct.txt", "The example accounts for allocated GPU-seconds. A scheduler record and a check of the scientific output answer different questions."), "",
         file("Pick up an unfinished service report", "workflows/transit/index.md", "A fictional transit project shows the actual rule, task brief and review a second agent can recover from the shared record."), "",
         file("Review a real research decision", "decision/index.md", "A correction made a simulation look more accurate. Read what the earlier measurement established, then compare the historical choice with a replay."), "",
         file("Inspect a teaching review", "workflows/review/index.md", "A pendulum study, a reusable transfer prompt and the source rows for an instrument comparison."), "",

@@ -26,6 +26,7 @@ implementation exists, use it to reconstruct the result. [Claim register](CLAIMS
 | Can the next task reuse a pass from the wrong copy of the data? | [Handoff audit and wrong-citation control](HANDOFF_AUDIT.md#was-the-cited-run-the-right-one) |
 | Can an unchanged pooled score conceal a failure in one instrument? | [Scores, predictions and independent count](MODEL_EVALUATION.md#how-to-check-the-conclusion) |
 | Which compute pilot can distinguish competing explanations? | [Compare four rules on the same simulated batches](https://whatstillholds.com/studies/hpc-pilot-simulation/) · [Decision rules and replay command](../policies/HPC.md#check-the-decision-rules) |
+| Which results survive many edits, rebuilds and changes of check? | [Read the simulated histories and their limits](https://whatstillholds.com/studies/standing-futures/) · [Replay the changes locally](STANDING_FUTURES.md) |
 | When does checking a handoff save work? | [Exchange simulation, costs and assumptions](EXCHANGE_SIMULATION.md) |
 | Can I check the history I reviewed before a handoff? | [Verify earlier journal entries and read later appends](../evals/JOURNAL_HISTORY.md#verify-a-journal-after-a-handoff) · [Interruption and scoring experiments](../evals/JOURNAL_HISTORY.md) |
 | What survives a change of shift? | [Two-session transit workflow and executable record](TRANSIT_WORKFLOW.md) |

@@ -18,6 +18,7 @@ To inspect an experiment, open its protocol and saved observations.
 | Which fit can a second task reuse? | [Three-task handoff](HANDOFF_AUDIT.md) | [Requests, executions and prior receipts](../evals/results/handoff_audit.json) |
 | Can a pooled score conceal a failing instrument? | [Instrument evaluation](MODEL_EVALUATION.md) | [Predictions and confusion counts](../evals/results/model_evaluation.json) |
 | How often did a simulated pilot settle the question? | [Pilot study design](../evals/hpc_pilot_simulation.py) | [Hidden outcomes and denominators](../evals/results/hpc_pilot_simulation.json) |
+| Can a project still justify an earlier result after many changes? | [History design, earlier findings and limits](STANDING_FUTURES.md) | [Earlier kernel](../evals/results/standing_futures_ac336d4.json) · [Current kernel](../evals/results/standing_futures.json) |
 
 (Leases on work are also called claims here. Those are in
 `policies/CLAIMS.md`.)
@@ -96,7 +97,9 @@ To inspect an experiment, open its protocol and saved observations.
 | Checks requested after the four instrument edits | 4 cases, 12 result requests, 8 recorded executions, 4 reuses, 6 failed check results | `python3 evals/model_evaluation.py --verify` | measured, fictional instrument data |
 | Wrong definite calls in the seeded pilot simulation | 0 wrong in 3,162 definite calls across 3,000 accepted cases, seed 20261129 | `python3 evals/hpc_pilot_simulation.py --verify` | measured, seeded simulation |
 | One planning decision per simulated case | 1,410 correct, 0 wrong and 1,590 unresolved in 3,000 cases | `python3 evals/hpc_pilot_simulation.py --verify` | measured, seeded simulation |
-| Cases collected by the self-test suite | 434 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
+| Disagreements with all inputs declared | 0 task readings across 5,044 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
+| Disagreements with incomplete inputs and build records | 853 task readings across 5,011 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
+| Cases collected by the self-test suite | 504 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
 
 ## Reported, not reproducible here
 

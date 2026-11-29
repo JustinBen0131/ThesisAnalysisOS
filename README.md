@@ -77,7 +77,7 @@ What would have reversed this
     Witness: range 70–80, reference file returning 41, as before
   One of them alone would not. A mixed return is read on its own.
 
-Receipt SHA-256: 1fc1f36f35f8607a6ccc78f30efe89e47d1c336b2720aab79a3a887598999743
+Receipt SHA-256: 4c412016e34aeb4f0161d3b3377ba97704df2ffcc0953c7db58157968cdd2c81
 ```
 
 To share a finding, save
@@ -278,7 +278,7 @@ and independent count are linked from the study. [Instrument comparison](docs/MO
 | Remove 20 protections individually | 20 of 20 removals are caught by the tests | `python3 evals/mutations.py` |
 | Request six results after each of 60 edits | With all inputs declared, 60 executions and 0 wrong reuses. Rerunning every check took 360 executions. | `python3 evals/reuse_frontier.py` |
 | Omit one input from each check | 150 wrong reuses in 360 requests in the open run. With inputs isolated, 0 of 366 runs passed, including the six initial runs. | Same reuse experiment |
-| Cases in the self-test suite | 434 tests. CI exercises Python 3.9 and 3.12 on Linux and macOS. | `./taos selftest` |
+| Cases in the self-test suite | 504 tests. CI exercises Python 3.9 and 3.12 on Linux and macOS. | `./taos selftest` |
 
 Age limits on the same workload used 48–180 executions and relied on stale
 results 30–161 times. These counts describe the constructed workload. Timing
@@ -325,14 +325,18 @@ task. [Definition and limits of standing](docs/FOUNDATION.md) · [Trace one resu
 
 ## Use TAOS on your project
 
-From your TAOS copy, supply a folder and a check you already trust. It runs
-the check and records the files used by its input declaration.
+From your TAOS copy, name your work folder, a check you trust, and the files it reads.
+In this example the check reads the code under `analysis/` and the measurements under
+`data/`. Include both, even when the data is ignored by Git.
 
 ```sh
-./taos use ~/my-analysis --check "python3 analysis/check.py"
+./taos use ~/my-analysis --check "python3 analysis/check.py" --reads analysis --reads data
 ./taos why
 ./taos status
 ```
+
+Change a measurement and run `./taos why` again. The earlier pass names the changed file.
+Use the gate command printed at setup to check the new result.
 
 TAOS keeps the task record in this copy’s Git-ignored `.taos/` directory.
 In the work folder it adds marked instructions to `AGENTS.md` and `CLAUDE.md`

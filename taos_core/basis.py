@@ -218,6 +218,37 @@ def differences(before: Optional[Dict[str, Any]], after: Optional[Dict[str, Any]
     return [("+" if name not in old else "-" if name not in new else "") + name for name in names]
 
 
+def files(snap: Optional[Dict[str, Any]]) -> Optional[Dict[str, str]]:
+    """Every file in a snapshot with its digest, whichever domains claim it. None when a listing was too long to keep."""
+    if not isinstance(snap, dict) or not snap.get("complete"):
+        return None
+    out: Dict[str, str] = {}
+    for entry in (snap.get("domains") or {}).values():
+        if not isinstance(entry, dict) or entry.get("files") is None:
+            return None
+        out.update(entry["files"])
+    return out
+
+
+def whole(snap: Optional[Dict[str, Any]]) -> Optional[str]:
+    """One digest of every file in a snapshot, the same however the files are grouped into domains.
+
+    With no domains declared it is the digest of the one domain there is, so nothing filed before changes its name."""
+    listed = files(snap)
+    if listed is None:
+        return None
+    return sha256_text("\n".join("{0}\0{1}".format(name, listed[name]) for name in sorted(listed)))
+
+
+def same_files(then: Optional[Dict[str, Any]], now: Optional[Dict[str, Any]]) -> bool:
+    """Do two snapshots hold the same files with the same bytes, however the files are grouped into domains?
+
+    A version is a set of files. Redrawing the domains changes the digests kept per domain and changes no byte,
+    so it is not a change to anything a result stood on. False when either listing was too long to keep."""
+    before = files(then)
+    return before is not None and before == files(now)
+
+
 def _named(names: List[str]) -> str:
     if not names:
         return ""
@@ -237,6 +268,8 @@ def compare(recorded: Dict[str, str], current: Dict[str, Any], *, listed: Option
         return verdict(UNKNOWN, current.get("reason") or "the workspace could not be read")
     if not recorded and not declared:
         return verdict(UNKNOWN, "the earlier result recorded no workspace inputs; check again with named inputs")
+    if not declared and same_files(listed, current):
+        return verdict(HOLDS, "nothing it stood on has changed")   # it stood on every file, and they are the same files
     now = digests(current, [name for name in recorded if name != UNDECLARED] if declared else None)
     kept = (listed or {}).get("domains") or {}
     stale, unknown = [], []

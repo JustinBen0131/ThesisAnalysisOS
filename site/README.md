@@ -34,6 +34,11 @@ shows correct calls, wrong calls, open questions and spend for each rule. Each
 number links to the field that supplies it. Use
 `python3 evals/hpc_pilot_simulation.py --verify` to replay the saved cases.
 
+The [project history study](https://whatstillholds.com/studies/standing-futures/) asks whether a result still
+stands after repeated edits, rebuilds and changes of check. Its comparison model and a rebuild from
+current sources can give different answers when both records omit an input. Follow the short example
+to the recorded steps, or run `python3 evals/standing_futures.py --verify` to reproduce the study.
+
 The evidence page also links to `records/pendulum-boundaries.json`.
 This check exercises the example's actual acceptance rule at its cutoffs.
 Reproduce it with `python3 evals/check_measurement_boundaries.py --json`.

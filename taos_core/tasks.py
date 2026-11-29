@@ -298,7 +298,8 @@ class TaskStore(object):
                 from . import gates as gates_mod
                 from . import rules as rules_mod
 
-                short = [v for v in gates_mod.standing(self.paths, task["id"]) if v["state"] != "holds"]
+                verdicts, criteria = gates_mod.closing(self.paths, task["id"])
+                short = [v for v in verdicts if v["state"] != "holds"]
                 if short and not str(waive or "").strip():
                     raise TaosError(
                         "{0} cannot move to {1}: {2}. Run `taos gate run --task {0}` first, or waive the check with a "
@@ -313,7 +314,10 @@ class TaskStore(object):
                         {"ts": now, "agent": actor, "ref": "gates skipped", "note": waived["reason"]}
                     )
                 task.setdefault("closures", []).append(
-                    {"ts": now, "by": actor, "to": to, "waived": waived, "rules": rules_mod.binding(self.paths, task)}
+                    {"ts": now, "by": actor, "to": to, "waived": waived, "rules": rules_mod.binding(self.paths, task),
+                     # The checks it was closed under, each with the bytes it passed on. A check later removed
+                     # or weakened cannot then drop out of what this closure rests on without being seen.
+                     "criteria": criteria}
                 )
             task["status"] = to
             task["updated_at"] = now
@@ -457,6 +461,9 @@ class TaskStore(object):
                     "producer": task["id"],
                     "root": str(root),
                     "basis": {name: basis_mod.fingerprint(root, name) for name in names},
+                    # The product's own bytes, when the reference is a file: without them nothing can say that
+                    # the file read later is the file that was recorded, or which record a later product was built on.
+                    "product": basis_mod.fingerprint(root, str(ref)),
                 }
             if finding_case:
                 # A finding from a test: the reference is its receipt. Nothing is copied or judged here;

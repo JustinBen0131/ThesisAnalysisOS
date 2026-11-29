@@ -19,6 +19,7 @@ from zipfile import BadZipFile, ZipFile
 STUDIES = {
     "at_revision", "mutations", "reuse_frontier", "measurement_audit",
     "model_evaluation", "handoff_audit", "session_footprint", "hpc_pilot_simulation",
+    "standing_futures",
 }
 DECISION_FIXTURES = {
     "approval": ("taos_core/tasks.py", ("TaskStore.accept",),
@@ -38,6 +39,7 @@ DETAIL_ROUTES = {
     "measurement_audit": "evidence/pendulum/",
     "model_evaluation": "evidence/model-evaluation/",
     "hpc_pilot_simulation": "hpc/#hpc-case",
+    "standing_futures": "evidence/#standing-histories",
 }
 RAW_TEXT = {".md", ".markdown", ".py", ".txt", ".json", ".csv", ".tsv", ".yml", ".yaml", ".toml"}
 DIGEST = re.compile(r"[a-f0-9]{64}")
@@ -316,6 +318,27 @@ def expected_observations(stem, raw):
             expect(fields(address, "policy", *keys) + ["/units"],
                    f"{right:,} correct, {wrong:,} incorrect, {unresolved:,} unresolved. "
                    f"{spent:,} worker-minutes, {over:,} cases over budget.")
+    elif stem == "standing_futures":
+        require(set(raw["regimes"]) == {"careful", "loose"}, "Missing comparison of input declarations")
+        for name, group in raw["regimes"].items():
+            trials, steps = group["histories"], group["steps"]
+            require(type(trials) is int and trials == raw["parameters"]["histories"] and trials > 0
+                    and type(steps) is int and steps >= trials, "Invalid history counts")
+            counts = [row["task_steps"] for row in group["readings"].values()]
+            require(all(type(n) is int and n >= 0 for n in counts), "Invalid task-reading disagreement count")
+            expect(fields("/regimes/" + name, "histories", "steps", "readings"),
+                   f"{trials} histories, {steps:,} operations, {sum(counts):,} disagreements in task readings.")
+        example_key = "loose:false_holds/declaration/artifact"
+        if example_key in raw["shortest_histories"]:
+            example = raw["shortest_histories"][example_key]
+            event = example["sighting"]
+            require(example["steps"] == len(example["history"]) and event["kind"] == "false_holds"
+                    and event["cause"] == "declaration" and event["reference"] == event["tool"] == "holds"
+                    and event["part"].startswith("artifact:"), "Invalid omitted-input example")
+            product = event["part"][len("artifact:"):]
+            expect(fields("/shortest_histories/loose:false_holds~1declaration~1artifact", "steps", "history", "sighting"),
+                   f"After {len(example['history'])} operations, TAOS and the reference both read holds for {product}. "
+                   "Rebuilding from the current sources gave a different output.")
     elif stem == "session_footprint":
         require(raw["schema"] == "taos-session-footprint-v1", "Unknown session reading record")
         require(set(raw["surfaces"]) == {"compact_status", "task_capsule", "agents_md"}, "Unexpected session reading surfaces")

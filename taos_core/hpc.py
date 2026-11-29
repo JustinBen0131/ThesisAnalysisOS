@@ -368,7 +368,7 @@ def _accounting(reference, files, plan, rows, returns):
     """Sum time from distinct attempts in the hash-checked record, and place it by the standing of what it was for."""
     result = {"worker_seconds": None, "attempts": None, "outputs": None, "sha256": None, "core_seconds": None,
               "gpu_seconds": None, "recorded": None, "states": None, "bought": None, "unplaced": None,
-              "reason": "This packet has no retained worker accounting."}
+              "resource_time": None, "reason": "This packet has no retained worker accounting."}
     if reference is None:
         return result
     if not isinstance(reference, dict):
@@ -384,6 +384,9 @@ def _accounting(reference, files, plan, rows, returns):
         attempts = _index(record.get("attempts"), "accounting attempts", private_ids=True)
         if not attempts:
             raise TaosError("The accounting file has no observed attempts.")
+        stated = record.get("resource_time")
+        if stated is not None and (not _text(stated) or len(stated) > 400 or "\n" in stated):
+            raise TaosError("resource_time is one line of text saying where core and GPU time come from.")
         groups = {}
         recorded = dict.fromkeys(("state", "core_seconds", "gpu_seconds"), 0)
         states = {}
@@ -440,7 +443,7 @@ def _accounting(reference, files, plan, rows, returns):
             "core_seconds": totals["core_seconds"] if recorded["core_seconds"] else None,
             "gpu_seconds": totals["gpu_seconds"] if recorded["gpu_seconds"] else None,
             "recorded": recorded, "states": states, "bought": [bought[word] for word in WORDS],
-            "unplaced": sorted(unplaced), "reason": ""}
+            "unplaced": sorted(unplaced), "resource_time": stated, "reason": ""}
 
 
 def _and(parts):
@@ -508,6 +511,8 @@ def time_lines(report):
             lines.append(f'{label} time was recorded for {measured["recorded"][kind]:,} of {count:,} attempts.')
     if measured["recorded"]["core_seconds"] or measured["recorded"]["gpu_seconds"]:
         lines.append("Core and GPU seconds are resource time: what was held for an attempt, not how much of it was used.")
+        if measured.get("resource_time"):   # the record's own words, so a reader can tell a request from an allocation
+            lines.append(f'The time record states where they come from: “{measured["resource_time"]}”')
     if measured["unplaced"]:
         lines.append(f'More than one attempt could stand behind {_named(measured["unplaced"])}. '
                      "Name the attempt in each return to place their time.")

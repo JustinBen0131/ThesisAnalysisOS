@@ -26,6 +26,8 @@ MODEL = RESULTS / "model_evaluation.json"
 REUSE = RESULTS / "reuse_frontier.json"
 MUTATIONS = RESULTS / "mutations.json"
 SESSION = RESULTS / "session_footprint.json"
+PILOT = RESULTS / "hpc_pilot_simulation.json"
+HISTORIES = RESULTS / "standing_futures.json"
 
 
 @dataclass
@@ -58,6 +60,20 @@ def measured_reason(path, study, verify=None):
         return verdict["reason"]
     if verify:
         verify(data)
+    return None
+
+
+def history_record_reason(data):
+    import standing_futures as lab
+    if data["schema"] != lab.SCHEMA or data["parameters"] != lab.PARAMETERS or data["regimes_tested"] != lab.REGIMES:
+        return "the recorded histories differ from the study design"
+    saved = data.get("revision")
+    if not isinstance(saved, dict):
+        return "missing history study source fingerprints"
+    current = lab.revision()
+    for key in ("taos_core_sha256", "lab_sha256"):
+        if saved.get(key) != current[key]:
+            return "the history study's recorded source changed: " + key
     return None
 
 
@@ -190,9 +206,13 @@ def mutation_row(text, *, readme):
 
 
 def measurement_rows():
+    from claims import audit_quotes
     from session_footprint import LABEL, quote
-    timed = replace_rows(timing_text(), {LABEL: quote(record(SESSION))}, {})
-    return mutation_row(suite_count_row(timed, "Cases collected by the self-test suite"), readme=False)
+    quotes = {LABEL: quote(record(SESSION))}
+    for path in (PILOT, HISTORIES):
+        quotes.update(audit_quotes(path.stem, record(path)))
+    text = replace_rows(timing_text(), quotes, {})
+    return mutation_row(suite_count_row(text, "Cases collected by the self-test suite"), readme=False)
 
 
 def different_text(path, text, why):
@@ -248,7 +268,9 @@ def items():
         return check
 
     return [
-        Item(RESULTS / "hpc_pilot_simulation.json",
+        Item(HISTORIES, lambda p: history_record_reason(record(p)),
+             writer("evals/standing_futures.py", "--write", output_attribute="RESULT")),
+        Item(PILOT,
              lambda p: measured_reason(p, hpc_pilot_simulation, hpc_pilot_simulation.verify_record),
              writer("evals/hpc_pilot_simulation.py", "--write", output_attribute="RESULT")),
         Item(RESULTS / "at_revision.json", lambda p: measured_reason(p, at_revision),
@@ -281,7 +303,7 @@ def items():
         Item(OPENER, lambda p: different_text(p, picture, "saved picture differs from the CLI opener"),
              lambda p: p.write_text(picture(), encoding="utf-8")),
         Item(CLAIMS, lambda p: different_text(p, measurement_rows, "quoted measurements differ from the saved records"),
-             lambda p: p.write_text(measurement_rows(), encoding="utf-8"), (REUSE, SESSION, MUTATIONS)),
+             lambda p: p.write_text(measurement_rows(), encoding="utf-8"), (REUSE, SESSION, MUTATIONS, PILOT, HISTORIES)),
         Item(README, lambda p: different_text(p, readme_rows, "quoted test or mutation counts differ"),
              lambda p: p.write_text(readme_rows(), encoding="utf-8"), (MUTATIONS,)),
     ]

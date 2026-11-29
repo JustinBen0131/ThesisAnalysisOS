@@ -221,6 +221,20 @@ def _measured(src):
         f"{definite['count']:,} calls named the wrong hidden explanation.",
         field_link(pilot_path, "id", "a", "See the definite-call count and denominator"),
         src.link("evals/hpc_pilot_simulation.py", 'if receipts[chosen]["state"] == "decided":', "See which calls enter the count"))
+    histories_path, history = record("standing_futures")
+    history_counts = register.audit_quotes("standing_futures", history)
+    first = src.link(histories_path, '"regimes": {', "Read the observed histories")
+    last = src.link(histories_path, '"regimes_tested": {', "Inspect the conditions tested")
+    groups = (first["line"], last["line"] - 1)
+    histories = {}
+    for group, label, condition in (
+        ("careful", register.HISTORY_LABEL, "With the reads and sources declared"),
+        ("loose", register.OMITTED_HISTORY_LABEL, "With missing inputs and less reliable build records"),
+    ):
+        histories[label] = _example("measured",
+            f"{condition}, disagreements accounted for {history_counts[label]}. One disagreement can recur over several operations.",
+            src.link(histories_path, f'"{group}": {{', "Read the operations and task readings", groups),
+            last)
     fp, followup = record("followups/instrument-imbalance")
     both = case(followup, "cases", "id", "both")
     pool = both["groups"]["pooled"]
@@ -232,12 +246,13 @@ def _measured(src):
                         "Run again on the new setting, the check passed.",
                         cp, '"id": "after"', "Read what the record answered")
     studies = {rev_path: revision, mutation_path: mutations, rp: proper, model_path: threshold_test,
-               mp: pendulum, hp: hand, fp: imbalance, cp: switched, sp: reading, pilot_path: designed}
+               mp: pendulum, hp: hand, fp: imbalance, cp: switched, sp: reading, pilot_path: designed,
+               histories_path: histories[register.OMITTED_HISTORY_LABEL]}
     claims = {"Reading one demo session": reading, "Earlier releases had": revision, "The tests notice": mutations, "Reuse by basis": proper,
               "Age limits trade": age, "In the open": missing, "Isolated, a check": isolated}
     claims.update({register.FIT_LABEL: pendulum, register.CONTROL_LABEL: controls, register.HANDOFF_LABEL: hand_counts,
                    register.MODEL_LABEL: pooled, register.MODEL_CHECKS_LABEL: instrument_checks,
-                   register.PILOT_LABEL: calls, register.PILOT_CASES_LABEL: designed})
+                   register.PILOT_LABEL: calls, register.PILOT_CASES_LABEL: designed, **histories})
     if any(line.startswith("| Cost of consulting") for line in src.lines("docs/CLAIMS.md")):
         claims.update({"Cost of consulting": upkeep, "Added cost of isolating": paired})
     else:

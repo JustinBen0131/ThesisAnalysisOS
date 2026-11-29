@@ -23,9 +23,14 @@ SOURCES = {
     "slurm": ("Slurm", "sacct -X --parsable2 --format=JobID,JobName,State,ElapsedRaw,CPUTimeRAW,AllocTRES",
               "allocated by the scheduler"),
     "htcondor": ("HTCondor", "condor_history -json", "provisioned where the job record says so, otherwise requested"),
-    "kubernetes": ("Kubernetes", "kubectl get pods -o json", "requested by the pod"),
+    "kubernetes": ("Kubernetes", "kubectl get pods -o json", "requested by the pod"),   # never a limit alone
     "aws": ("AWS Batch", "aws batch describe-jobs --jobs ID ...", "required by the job"),
 }
+
+
+# What two rows for one job id can disagree about, in the words a reader is told.
+FIELDS = (("name", "job name"), ("state", "final state"), ("reported", "reported state"),
+          ("worker_seconds", "elapsed time"), ("core_seconds", "core time"), ("gpu_seconds", "GPU time"))
 
 
 def _whole(value):
@@ -200,9 +205,9 @@ def convert(source, text, listed=None, names=None):
         raise TaosError("Choose one of " + ", ".join(READERS) + ".")
     rows, left = READERS[source](text)
     names = names or {}
-    attempts, times = [], {}
+    attempts, groups = [], {}
     for row in rows:
-        times[row["id"]] = times.get(row["id"], 0) + 1
+        groups.setdefault(row["id"] if isinstance(row["id"], str) else None, []).append(row)
 
     def leave(reason):
         left[reason] = left.get(reason, 0) + 1
@@ -212,8 +217,16 @@ def convert(source, text, listed=None, names=None):
         output = names.get(ident, names.get(name, name))
         if not hpc._text(ident) or ident != ident.strip():
             leave("no job id")
-        elif times[ident] > 1:
-            leave("job id repeated in the export")
+            continue
+        # The same row saved twice is one attempt. Rows that disagree are all left out, because nothing in the
+        # export says which is right, and the order they were saved in must not decide a final state.
+        differ = [label for key, label in FIELDS if any(other.get(key) != row.get(key) for other in groups[ident])]
+        if "final state" in differ and "reported state" in differ:
+            differ.remove("reported state")
+        if differ:
+            leave("job id repeated with a different " + hpc._and(differ))
+        elif groups[ident][0] is not row:
+            leave("identical repeat of a row already read")
         elif row["worker_seconds"] is None:
             leave("no elapsed time in the export")
         elif not hpc._text(output) or (listed is not None and output not in listed):
@@ -231,7 +244,8 @@ def convert(source, text, listed=None, names=None):
     record = {"format": FORMAT, "source": f"{SOURCES[source][0]} export read by taos hpc account",
               "export_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
               "resource_time": "Core and GPU seconds are cores and GPUs " + SOURCES[source][2]
-                               + ", times elapsed seconds. They are not a measure of use.",
+                               + ", times elapsed seconds. They are not a measure of use."
+                               + (" A limit without a request is not counted." if source == "kubernetes" else ""),
               "attempts": attempts}
     return {"record": record, "read": len(rows) + sum(count for reason, count in left.items() if reason == "job steps"),
             "left_out": left}

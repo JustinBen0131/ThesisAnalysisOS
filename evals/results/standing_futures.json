@@ -1,0 +1,240 @@
+{
+ "note": "A model, not a measurement: seeded synthetic histories against the real tool.",
+ "parameters": {
+  "histories": 24,
+  "seed": 20261129,
+  "shrink_plays": 160,
+  "steps": 160
+ },
+ "regimes": {
+  "careful": {
+   "histories": 24,
+   "readings": {},
+   "steps": 5044
+  },
+  "loose": {
+   "histories": 24,
+   "readings": {
+    "false_holds/declaration/artifact": {
+     "histories": 22,
+     "task_steps": 836,
+     "times_it_began": 87
+    },
+    "false_stands/declaration/task": {
+     "histories": 5,
+     "task_steps": 17,
+     "times_it_began": 9
+    }
+   },
+   "steps": 5011
+  }
+ },
+ "regimes_tested": {
+  "careful": {
+   "claims": false,
+   "record_after_build": 0.8,
+   "sources": true,
+   "undeclared_domain": 0.0,
+   "undeclared_read": 0.0
+  },
+  "loose": {
+   "claims": true,
+   "record_after_build": 0.7,
+   "sources": false,
+   "undeclared_domain": 0.35,
+   "undeclared_read": 0.35
+  }
+ },
+ "revision": {
+  "commit": "db4e8058796908afe968fedeca6aa4dc33dddf2b",
+  "lab_sha256": "4d7eca5166b691c6811bff0809f2f20e1c7d0b2ffb20352112992cc71a6aa29a",
+  "taos_core_sha256": "ef00ae798d4763396ff22a92331e68ca96e9f2dbcf0abc13a207e687960f508f",
+  "uncommitted_taos_core": true
+ },
+ "schema": "taos.lab.standing_futures.v1",
+ "seconds": 324.2,
+ "shortest_histories": {
+  "loose:false_holds/declaration/artifact": {
+   "history": [
+    {
+     "op": "write",
+     "path": "data/r0.txt",
+     "text": "data/r0.txt v0#c0"
+    },
+    {
+     "op": "write",
+     "path": "data/r1.txt",
+     "text": "data/r1.txt v0#c0"
+    },
+    {
+     "op": "write",
+     "path": "src/s0.txt",
+     "text": "src/s0.txt v0#c0"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "name": "T2",
+     "op": "task"
+    },
+    {
+     "op": "write",
+     "path": "data/r0.txt",
+     "text": "data/r0.txt v20#c20"
+    },
+    {
+     "op": "build",
+     "product": "out/p3.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p3.txt",
+     "task": "T2"
+    }
+   ],
+   "minimal": true,
+   "plays": 49,
+   "recipes": {
+    "out/p0.txt": {
+     "declared": [
+      "src/s0.txt",
+      "data/r1.txt"
+     ],
+     "parts": [
+      "all",
+      "all",
+      "body"
+     ],
+     "reads": [
+      "data/r0.txt",
+      "src/s0.txt",
+      "data/r1.txt"
+     ]
+    },
+    "out/p3.txt": {
+     "declared": [
+      "out/p0.txt",
+      "data/r0.txt"
+     ],
+     "parts": [
+      "body",
+      "body"
+     ],
+     "reads": [
+      "out/p0.txt",
+      "data/r0.txt"
+     ]
+    }
+   },
+   "regime": "loose",
+   "seed": 20261129,
+   "sighting": {
+    "cause": "declaration",
+    "kind": "false_holds",
+    "new": true,
+    "part": "artifact:out/p3.txt",
+    "reason": "its 2 declared input(s) are unchanged",
+    "reference": "holds",
+    "step": 7,
+    "task": "T2",
+    "tool": "holds"
+   },
+   "steps": 8
+  },
+  "loose:false_stands/declaration/task": {
+   "history": [
+    {
+     "op": "write",
+     "path": "data/r1.txt",
+     "text": "data/r1.txt v0#c0"
+    },
+    {
+     "op": "write",
+     "path": "src/s0.txt",
+     "text": "src/s0.txt v0#c0"
+    },
+    {
+     "name": "T3",
+     "op": "task"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "op": "write",
+     "path": "src/s0.txt",
+     "text": "src/s0.txt v24#c31"
+    },
+    {
+     "op": "build",
+     "product": "out/p1.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p1.txt",
+     "task": "T3"
+    },
+    {
+     "op": "close",
+     "task": "T3"
+    }
+   ],
+   "minimal": true,
+   "plays": 62,
+   "recipes": {
+    "out/p0.txt": {
+     "declared": [
+      "src/s0.txt"
+     ],
+     "parts": [
+      "body",
+      "all"
+     ],
+     "reads": [
+      "src/s0.txt",
+      "data/r1.txt"
+     ]
+    },
+    "out/p1.txt": {
+     "declared": [
+      "data/r1.txt",
+      "out/p0.txt"
+     ],
+     "parts": [
+      "body",
+      "body"
+     ],
+     "reads": [
+      "data/r1.txt",
+      "out/p0.txt"
+     ]
+    }
+   },
+   "regime": "loose",
+   "seed": 20261139,
+   "sighting": {
+    "cause": "declaration",
+    "kind": "false_stands",
+    "new": true,
+    "part": "task",
+    "reason": "",
+    "reference": "holds",
+    "step": 7,
+    "task": "T3",
+    "tool": "holds"
+   },
+   "steps": 8
+  }
+ },
+ "violations": {
+  "L1 reproducible: a derived file that reads holds is current (careful regime)": 0,
+  "L2 criteria-bound: a closed task that reads holds truly stands (careful regime)": 0,
+  "L3 stable: nothing reads worse than the reference while the truth holds, or moves on a regrouping (careful regime)": 0,
+  "no crash, no missing part, no false failure (both regimes)": 0
+ }
+}

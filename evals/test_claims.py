@@ -148,6 +148,19 @@ class NamedEvidence(unittest.TestCase):
             with self.subTest(study=study), self.assertRaises(ValueError):
                 claims.audit_quotes(study, record)
 
+    def test_history_readings_distinguish_repeat_observations_from_operations_and_histories(self):
+        recurring = {"histories": 1, "times_it_began": 2, "task_steps": 7}
+        record = {"parameters": {"histories": 2}, "regimes": {
+            "careful": {"histories": 2, "steps": 12, "readings": {}},
+            "loose": {"histories": 2, "steps": 10, "readings": {"false_holds/declaration/artifact": recurring}}}}
+        self.assertEqual(claims.audit_quotes("standing_futures", record), {
+            claims.HISTORY_LABEL: "0 task readings across 12 operations in 2 simulated histories",
+            claims.OMITTED_HISTORY_LABEL: "7 task readings across 10 operations in 2 simulated histories"})
+        self.assertEqual(claims.run_standing("standing_futures", record)["state"], "unknown")
+        recurring["times_it_began"] = 8
+        with self.assertRaisesRegex(ValueError, "repeated disagreements"):
+            claims.audit_quotes("standing_futures", record)
+
     def test_native_source_manifests_keep_missing_changed_and_current_evidence_distinct(self):
         import measurement_audit
         with mock.patch.object(measurement_audit, "sources", return_value={"data.csv": "new bytes"}):

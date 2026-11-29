@@ -104,7 +104,7 @@ DESCRIPTION = ("A research operating system for people working with multiple AI 
 RUN_NAMES = {"at_revision": "known failures", "mutations": "seeded faults", "reuse_frontier": "reuse experiment",
              "session_footprint": "session reading", "measurement_audit": "pendulum measurements",
              "handoff_audit": "handoff checks", "model_evaluation": "instrument scores",
-             "hpc_pilot_simulation": "cluster pilot simulation"}
+             "hpc_pilot_simulation": "cluster pilot simulation", "standing_futures": "standing across project changes"}
 
 
 USES = [
@@ -373,7 +373,11 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
     handoff = ctx["handoff"]["counts"]
     pilot = ctx["runs"]["hpc_pilot_simulation"]
     chosen = next(row for row in pilot["policies"] if row["policy"] == "taos")
+    full_history = ctx["runs"]["standing_futures"]["regimes"]["careful"]
+    disagreements = sum(row["task_steps"] for row in full_history["readings"].values())
     findings = {
+        "standing_futures": f'{disagreements:,} disagreements in task readings across {full_history["steps"]:,} '
+                            f'simulated operations with all inputs declared.',
         "hpc_pilot_simulation": f'The planner reached the correct explanation in {chosen["right_conclusions"]:,} of '
                                 f'{pilot["cases"]["accepted"]:,} simulated cases and left {chosen["no_conclusion"]:,} unresolved.',
         "model_evaluation": f'Instrument A caught {group["tp"]} of {group["tp"] + group["fn"]} faults, down from {original_hits}. '
@@ -908,6 +912,8 @@ def evidence(ctx: Dict[str, Any]) -> str:
                 state = chip(found["state"]) if found else '<span class="chip reported"><i aria-hidden="true"></i>{0}</span>'.format(esc(status))
                 anchor = {"`python3 evals/at_revision.py`": "revision-comparison",
                           "`python3 evals/mutations.py`": "seeded-faults"}.get(how)
+                if claim == read_back.HISTORY_LABEL:
+                    anchor = "standing-histories"
                 row_id = f' id="{anchor}"' if anchor else ""
                 body.append(('<tr{0}><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}'
                              '<span class="kind">{5}</span></td></tr>').format(

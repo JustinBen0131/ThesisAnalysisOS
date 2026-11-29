@@ -320,6 +320,21 @@ class RefreshTest(unittest.TestCase):
         self.source.write_text("changed")
         self.assertEqual(item.check(self.result), "source changed: source.txt")
 
+    def test_history_record_checks_the_project_rules_and_both_source_fingerprints(self):
+        from types import SimpleNamespace
+        seals = {"taos_core_sha256": "a" * 64, "lab_sha256": "b" * 64}
+        lab = SimpleNamespace(SCHEMA="study", PARAMETERS={"seed": 7}, REGIMES={"all": {}, "some": {}},
+                              revision=lambda: dict(seals))
+        saved = {"schema": lab.SCHEMA, "parameters": lab.PARAMETERS, "regimes_tested": lab.REGIMES,
+                 "revision": dict(seals, commit="previous checkout of the same sources")}
+        with mock.patch.dict(sys.modules, standing_futures=lab):
+            self.assertIsNone(refresh.history_record_reason(saved))
+            for key in seals:
+                changed = dict(saved, revision=dict(seals, **{key: "c" * 64}))
+                self.assertIn(key, refresh.history_record_reason(changed))
+            self.assertIn("design", refresh.history_record_reason(dict(saved, regimes_tested={"all": {}})))
+            self.assertIn("missing", refresh.history_record_reason(dict(saved, revision=None)))
+
     def test_cli_requires_one_explicit_mode(self):
         for args in ([], ["--check", "--write"], ["--w"]):
             run = subprocess.run([sys.executable, "-B", str(refresh.ROOT / "evals/refresh_results.py"), *args],

@@ -45,7 +45,7 @@ CLAIMS = REPO / "docs" / "CLAIMS.md"
 README = REPO / "README.md"
 RESULTS = REPO / "evals" / "results"
 SOURCE_MAP_STUDIES = ("measurement_audit", "handoff_audit", "model_evaluation")
-AUDITS = SOURCE_MAP_STUDIES + ("hpc_pilot_simulation",)
+AUDITS = SOURCE_MAP_STUDIES + ("hpc_pilot_simulation", "standing_futures")
 RUNS = ("at_revision", "mutations", "reuse_frontier", "session_footprint") + AUDITS
 TICKED = re.compile(r"`([^`]+)`")
 TEST_METHOD = re.compile(r"(tests|evals)/(test_[\w]+)\.py::([A-Za-z_]\w*)::(test_\w+)", re.ASCII)
@@ -202,6 +202,8 @@ MODEL_LABEL = "Faults detected before and after two offsetting score corrections
 MODEL_CHECKS_LABEL = "Checks requested after the four instrument edits"
 PILOT_LABEL = "Wrong definite calls in the seeded pilot simulation"
 PILOT_CASES_LABEL = "One planning decision per simulated case"
+HISTORY_LABEL = "Disagreements with all inputs declared"
+OMITTED_HISTORY_LABEL = "Disagreements with incomplete inputs and build records"
 
 
 def audit_quotes(name, run):
@@ -246,6 +248,26 @@ def audit_quotes(name, run):
             before = dict(zip(run["cell_order"], run["baseline_counts"][group]))
             parts.append(f"{group} {detected(before)} to {detected(case['counts'][group])} ({case['result_after_consultation'][group]})")
         return {MODEL_LABEL: ", ".join(parts), MODEL_CHECKS_LABEL: summary}
+    if name == "standing_futures":
+        readings = {}
+        if set(run["regimes"]) != {"careful", "loose"}:
+            raise ValueError("the history study needs both sets of projects")
+        for key, label in (("careful", HISTORY_LABEL), ("loose", OMITTED_HISTORY_LABEL)):
+            group = run["regimes"][key]
+            histories, steps = group["histories"], group["steps"]
+            if (type(histories) is not int or histories != run["parameters"]["histories"]
+                    or type(steps) is not int or not 0 < histories <= steps):
+                raise ValueError("the history counts differ from the study design")
+            count = 0
+            for row in group["readings"].values():
+                starts, affected, observations = row["times_it_began"], row["histories"], row["task_steps"]
+                if (any(type(n) is not int for n in (starts, affected, observations))
+                        or not 0 < affected <= histories or not affected <= starts <= observations):
+                    raise ValueError("inconsistent counts of repeated disagreements")
+                count += observations
+            readings[label] = (f"{count:,} task readings across {group['steps']:,} operations "
+                               f"in {group['histories']} simulated histories")
+        return readings
     import hpc_pilot_simulation as simulation
     simulation.verify_record(run)
     expected_ids = [key for key, _ in simulation.INVARIANTS]
@@ -267,6 +289,9 @@ def audit_quotes(name, run):
 
 def source_files(name, run):
     """Sorted repository paths in the experiment's own saved source manifest."""
+    if name == "standing_futures":
+        core = [path.relative_to(REPO).as_posix() for path in (REPO / "taos_core").glob("*.py")]
+        return sorted([*core, "evals/standing_futures.py", "evals/standing_reference.py"])
     files = run["sources"] if name in SOURCE_MAP_STUDIES else run["measured_on"]["files"]["files"]
     return sorted(files)
 
@@ -276,6 +301,13 @@ def run_standing(name, run):
     if run is None:
         return basis.verdict(basis.UNKNOWN, f"no compatible evals/results/{name}.json")
     try:
+        if name == "standing_futures":
+            from refresh_results import history_record_reason
+            revision = run.get("revision")
+            if not isinstance(revision, dict) or not all(revision.get(key) for key in ("taos_core_sha256", "lab_sha256")):
+                return basis.verdict(basis.UNKNOWN, "missing history study source fingerprints")
+            issue = history_record_reason(run)
+            return basis.verdict(basis.STALE, issue) if issue else basis.verdict(basis.HOLDS, "recorded study sources match")
         if name == "hpc_pilot_simulation":
             import hpc_pilot_simulation as simulation
             if run["measured_on"]["patterns"] != sorted(simulation.STANDS_ON):

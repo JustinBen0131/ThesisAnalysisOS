@@ -102,6 +102,9 @@ jobs:
       - name: Replay the seeded scientific pilot study
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: python3 evals/hpc_pilot_simulation.py --verify
+      - name: Replay project changes against the recorded history study
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python3 evals/standing_futures.py --verify --quiet
       - name: Build and verify the website before merge
         if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |

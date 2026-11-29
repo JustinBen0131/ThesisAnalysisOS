@@ -11,7 +11,7 @@
 .compute-rows p {margin:.25rem 0;}
 .compute-rows small {color:var(--soft);}
 .compute-example {margin-top:.8rem;}
-.compute-example summary {cursor:pointer;color:var(--link);}
+.compute-example summary,.compute-transcript summary {cursor:pointer;color:var(--link);min-block-size:44px;align-content:center;}
 .compute-read input[type=file] {height:auto;padding:.45rem;}
 .compute-read .pilot-facts div {align-items:baseline;}
 .hpc-planner .compute-manual {margin-top:1.5rem;}
@@ -29,5 +29,8 @@
 .compute-time thead {color:var(--soft);font-size:.9em;}
 .compute-time th:last-child,.compute-time td {text-align:end;padding-inline-start:.75rem;}
 #campaign-review {scroll-margin-block-start:5rem;}
-#gpu-campaign {scroll-margin-block-start:8.5rem;}
+#gpu-campaign {scroll-margin-block-start:6.8rem;}
+@media (max-width:22rem) {
+  #gpu-campaign {scroll-margin-block-start:8.5rem;}
+}
 .compute-record .compute-bought {padding-inline-start:1rem;}

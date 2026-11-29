@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+from pathlib import Path
+import tempfile
 import unittest
 
 from helpers import REPO
@@ -33,6 +35,28 @@ class TestEvals(unittest.TestCase):
             self.assertEqual((REPO / relative).read_text(encoding="utf-8").count(protection), 1, name)
             self.assertTrue((REPO / "tests" / (module + ".py")).is_file(), name)
         self.assertTrue(mutations.caught(mutations.FAULTS[0]))
+
+    def test_a_missing_or_unimportable_suite_cannot_detect_a_fault(self) -> None:
+        mutations = load("mutations")
+        with tempfile.TemporaryDirectory() as directory:
+            tree = Path(directory)
+            tests = tree / "tests"
+            tests.mkdir()
+            module = "test_probe"
+            with self.assertRaisesRegex(ValueError, "Could not run"):
+                mutations.passes(tree, module)
+            (tests / (module + ".py")).write_text(
+                "from unavailable_test_dependency import probe\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Failed to import test module"):
+                mutations.passes(tree, module)
+            (tree / "project_probe.py").write_text("value = 7\n", encoding="utf-8")
+            (tests / (module + ".py")).write_text(
+                "import unittest\nfrom project_probe import value\n"
+                "class Reading(unittest.TestCase):\n    def test_value(self):\n        self.assertEqual(value, 7)\n",
+                encoding="utf-8")
+            self.assertTrue(mutations.passes(tree, module))
+            (tree / "project_probe.py").write_text("value = 8\n", encoding="utf-8")
+            self.assertFalse(mutations.passes(tree, module))
 
     def test_no_claim_names_something_that_is_not_there_or_misquotes_a_recorded_run(self) -> None:
         claims = load("claims")

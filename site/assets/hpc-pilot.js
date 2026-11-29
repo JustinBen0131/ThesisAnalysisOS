@@ -372,6 +372,16 @@
   }
 
   const listed = names => names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+  const HELD = "A test changes an earlier result only when it is admissible, covers every changed region and has fully returned.";
+  const SETTLED = "No earlier result depends on which of these is true. A test would decide the next step only.";
+
+  /* Why the earlier results read as they do when the test could not narrow them. Nothing for a test that could. */
+  function judgedText(receipt, label) {
+    if (receipt.state === "no_call") return ["Nothing is said about them. No listed explanation fits, so the list itself is in doubt."];
+    if (receipt.admissible && !receipt.uncovered.length && !receipt.missing.length) return [];
+    const over = (receipt.judged_over || []).map(name => `“${label(name)}”`);
+    return ["Judged as before this test" + (over.length ? ", over " + listed(over) : "") + ".", HELD];
+  }
   const composedLabel = (index, members) => "A test composed from " + listed(members.map(key => index.probes[key].label));
 
   /* The designed test in the shape of an offered pilot, or null when none can be composed. */
@@ -501,12 +511,17 @@
       hypothesis = left[0];
       reason = "Every observation fits “" + label(hypothesis) + "” and no other listed explanation.";
       step = index.hypotheses[hypothesis].action;
+      /* What would have reversed it: for each other explanation, every observation whose returned value that
+         explanation does not predict. All of them have to change, and nothing else does: this test separates the other
+         explanation from each remaining one on some observation, whatever value it takes there. Comparing the two
+         predictions alone is not enough. "The earlier value" and "more than zero" can both be met, so an observation
+         that returned some other positive number would be left out. */
       for (const key of pilot.probes) {
-        if (observationLimit(item, index.probes[key])) continue;
-        const predict = index.probes[key].predict, reference = index.probes[key].reference;
+        const probe = index.probes[key];
+        if (observationLimit(item, probe)) continue;
         for (const other of live)
-          if (other !== hypothesis && exclusive(predict[other], predict[hypothesis], reference))
-            reversal.push({probe: key, outcome: predict[other], hypothesis: other});
+          if (other !== hypothesis && !fits(probe.predict[other], observations[key], probe.reference))
+            reversal.push({probe: key, outcome: probe.predict[other], hypothesis: other});
       }
     }
     /* An earlier result is judged over every explanation still standing. A test narrows that set only when it is valid
@@ -514,10 +529,14 @@
        and takes nothing away, so the set is the one the plan stood on. Returns that no listed explanation fits withdraw
        every word: the list itself is in doubt. */
     const trusted = row.admissible && !row.uncovered.length && !missing.length ? left : live;
-    const reuse = ledger(item, state === "no_call" ? [] : trusted);
+    /* The receipt names the explanations its earlier results were judged over. "standing" is what fits the returns so
+       far; the two differ exactly when the test may not narrow anything yet. */
+    const judged = state === "no_call" ? [] : trusted;
+    const reuse = ledger(item, judged);
     const body = {format: RECEIPT, engine: ENGINE, case: identity(item), pilot: pilotId, seal: fingerprint,
                   known: Object.assign({}, known), observations: Object.assign({}, observations), state, hypothesis,
-                  standing: left, missing, uncovered: row.uncovered, admissible: row.admissible, reason, next: step, reuse, reversal};
+                  standing: left, missing, uncovered: row.uncovered, admissible: row.admissible, reason, next: step, reuse,
+                  judged_over: judged, reversal};
     const limits = excludedEvidence(item, index, {...known, ...observations});
     if (Object.keys(limits).length) {
       body.unused_evidence = limits;
@@ -700,6 +719,8 @@
              el("ul", {class: "pilot-reuse pilot-known"}, report.ledger.map(row =>
                el("li", {"data-reuse": row.action}, el("strong", {text: REUSE[row.action][0]}),
                  el("span", {text: results[row.id] + (row.action === "check" ? ": they disagree about it" : "")}))))]
+            .concat(report.ledger.every(row => row.action !== "check")
+              ? [el("p", {class: "pilot-note", "data-settled": true, text: SETTLED})] : [])
           : [];
         block.append(el("div", {class: "pilot-feedback", role: "status"},
           el("p", {class: "pilot-kicker", text: report.live.length + " explanations still fit what came back"}), standingList, el("p", {text: words}),
@@ -812,6 +833,9 @@
         el("li", {"data-reuse": row.action}, el("strong", {text: REUSE[row.action][0]}),
           el("span", {text: item.prior_results.find(entry => entry.id === row.id).label}),
           REUSE[row.action][1] ? el("small", {text: REUSE[row.action][1]}) : null))));
+      const judged = judgedText(receipt, label);
+      if (receipt.reuse.length && judged.length)
+        block.append(el("p", {class: "pilot-note", "data-judged": true, text: judged.join(" ")}));
       /* A reversal is the whole return another explanation predicts. One changed observation alone is a mixed return. */
       if (receipt.reversal.length) block.append(el("h4", {text: "What would have reversed this"}), el("ul", {class: "pilot-reversal"},
         Array.from(new Set(receipt.reversal.map(row => row.hypothesis))).map(name => {
