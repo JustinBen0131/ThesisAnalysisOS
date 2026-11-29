@@ -42,6 +42,23 @@ class TestStandingBoundaries(unittest.TestCase):
                 result, = gates.standing(self.paths, "CMP-1")
                 self.assertEqual(result["state"], expected)
 
+    def test_first_unclassified_file_is_named_in_both_directions_only_when_the_records_allow_it(self):
+        workspace = self.tmp / "fieldwork"
+        workspace.mkdir()
+        (workspace / "data.csv").write_text("7\n", encoding="utf-8")
+        groups = {"domains": {"data": ["data.csv"]}}
+        empty = basis.snapshot(workspace, groups)
+        (workspace / "field notes.md").write_text("First visit.\n", encoding="utf-8")
+        one = basis.snapshot(workspace, groups)
+        for before, after, change in ((empty, one, "+"), (one, empty, "-")):
+            result = basis.compare(basis.digests(before, ["data"]), after, listed=before, declared=True)
+            self.assertEqual(result["state"], basis.UNKNOWN)
+            self.assertIn(change + "field notes.md", result["reason"])
+        # A real older nonempty bucket can have only a digest. It cannot identify a removed file.
+        one["domains"][basis.UNDECLARED]["files"] = None
+        partial = basis.compare(basis.digests(one, ["data"]), empty, listed=one, declared=True)
+        self.assertEqual(partial, basis.verdict(basis.UNKNOWN, "a file outside every declared domain changed"))
+
     def test_part_priority_is_independent_of_iteration_order(self):
         order = (basis.HOLDS, basis.UNKNOWN, basis.STALE, basis.FAILS)
         for size in range(1, len(order) + 1):

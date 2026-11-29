@@ -36,7 +36,10 @@ the inputs explicitly. Here the check reads `analysis/` and `data/`.
 Edit one of the declared inputs and run `./taos why` again. It identifies
 what changed. To obtain a fresh verdict, run the `taos gate run` command printed by
 `./taos use`, including your new task ID. A plot or
-note can change independently when it falls outside the check’s input list.
+note in a folder already excluded at setup can change independently. If you add a new
+file outside every declared group, the result reads `unknown`. For a small project the
+reason names the new file. If the check reads it, add it to the inputs. Run the printed
+gate command to check the project as it now stands.
 
 Your TAOS copy keeps the record in its Git-ignored `.taos/` directory. The work
 folder receives a marked block in `AGENTS.md` and `CLAUDE.md` and a

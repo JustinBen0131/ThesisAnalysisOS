@@ -33,6 +33,7 @@ HOLDS, FAILS, STALE, UNKNOWN = "holds", "fails", "stale", "unknown"
 STATES = (HOLDS, UNKNOWN, STALE, FAILS)   # mildest first
 WORKSPACE = "workspace"                   # the only domain when none are declared
 UNDECLARED = "(undeclared)"               # files no declared domain claims
+EMPTY_DOMAIN_SHA256 = sha256_text("")
 TRANSIENT = (".git", ".taos", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".DS_Store")
 MAX_FILES = 20000
 MAX_BYTES = 512 * 1024 * 1024
@@ -204,8 +205,7 @@ def digests(snap: Dict[str, Any], domains: Optional[List[str]] = None) -> Dict[s
     if domains is None:
         return {name: entry["sha256"] for name, entry in have.items()}
     wanted = list(domains) + [UNDECLARED]
-    empty = sha256_text("")
-    return {name: (have[name]["sha256"] if name in have else empty) for name in wanted}
+    return {name: (have[name]["sha256"] if name in have else EMPTY_DOMAIN_SHA256) for name in wanted}
 
 
 def differences(before: Optional[Dict[str, Any]], after: Optional[Dict[str, Any]]) -> List[str]:
@@ -276,7 +276,11 @@ def compare(recorded: Dict[str, str], current: Dict[str, Any], *, listed: Option
     for name in sorted(set(recorded) | (set(now) if not declared else set())):
         if recorded.get(name) == now.get(name):
             continue
-        named = _named(differences(kept.get(name), (current.get("domains") or {}).get(name)))
+        # An empty domain has a known listing even when the snapshot omitted its empty bucket.
+        # A nonempty digest without a retained listing cannot tell us which file changed.
+        before = {"files": {}} if recorded.get(name) == EMPTY_DOMAIN_SHA256 else kept.get(name)
+        after = {"files": {}} if now.get(name) == EMPTY_DOMAIN_SHA256 else current["domains"].get(name)
+        named = _named(differences(before, after))
         if name == UNDECLARED:
             unknown.append("a file outside every declared domain changed{0}".format(named))
         elif name not in recorded:
