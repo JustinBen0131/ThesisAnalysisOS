@@ -47,6 +47,15 @@ class BrowserAndCommandLineAgree(unittest.TestCase):
         for path in CASES:
             case = pilot.read_json(path, "case")
             jobs.append({"op": "plan", "case": case})
+            if case["id"] == "range-change":
+                other_build = copy.deepcopy(case)
+                other_build["observed"]["witness-other-build"] = 37
+                jobs.append({"op": "plan", "case": other_build})
+                chosen = "both-witnesses"
+                members = pilot.check_case(other_build)["pilots"][chosen]["probes"]
+                observed = {key: value for key, value in other_build["worlds"]["stale"]["observations"].items()
+                            if key in members}
+                jobs.append({"op": "read", "case": other_build, "pilot": chosen, "observations": observed})
             tight = dict(copy.deepcopy(case), budget=1)
             jobs.append({"op": "plan", "case": tight})
             for chosen in case["pilots"]:

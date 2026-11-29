@@ -35,6 +35,16 @@ class FirstReaderOffline(unittest.TestCase):
         self.assertEqual(self.plan["live"], ["stale", "null"])
         self.assertEqual(self.plan["ruled_out"], ["effect"])
 
+    def test_a_reference_from_a_different_build_cannot_decide_the_production_result(self):
+        self.case["observed"]["witness-other-build"] = 37
+        report = pilot.plan(self.case)
+        self.assertEqual((report["live"], report["choice"]), (["stale", "null"], "both-witnesses"))
+        self.assertEqual(report["unused_evidence"], {"witness-other-build": "Different recipe from the batch."})
+        receipt = pilot.read(self.case, report["choice"], world(self.case, "stale", report["choice"]))
+        self.assertEqual((receipt["state"], receipt["hypothesis"]), ("decided", "stale"))
+        self.assertEqual(receipt["unused_evidence"], report["unused_evidence"])
+        self.assertEqual(pilot.verify(receipt, self.case)["status"], "reproduced")
+
     def test_the_plan_keeps_the_control_and_takes_a_witness_from_the_changed_range(self):
         chosen = pilot.check_case(self.case)["pilots"][self.plan["choice"]]
         kinds = [pilot.check_case(self.case)["probes"][name]["kind"] for name in chosen["probes"]]

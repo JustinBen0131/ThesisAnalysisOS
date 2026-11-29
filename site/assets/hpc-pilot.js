@@ -216,9 +216,26 @@
     return pair === "same+zero" ? reference !== 0 : reference === 0;
   }
 
+  function observationLimit(item, probe) {
+    for (const key of Object.keys(probe.basis || {}).sort(byCodePoint))
+      if (probe.basis[key] !== item.change.basis[key]) return "Different " + key + " from the batch.";
+    if (probe.kind === "witness" && !text(probe.source)) return "The witness has no independent source.";
+    return null;
+  }
+
+  function excludedEvidence(item, index, values) {
+    const limits = {};
+    for (const name of Object.keys(values)) {
+      const reason = observationLimit(item, index.probes[name]);
+      if (reason) limits[name] = reason;
+    }
+    return limits;
+  }
+
   function standing(item, index, values, among) {
     const names = among === undefined ? index.names : among;
-    return names.filter(key => Object.entries(values).every(([probe, value]) =>
+    const usable = Object.entries(values).filter(([key]) => !observationLimit(item, index.probes[key]));
+    return names.filter(key => usable.every(([probe, value]) =>
       fits(index.probes[probe].predict[key], value, index.probes[probe].reference)));
   }
 
@@ -236,8 +253,9 @@
       if (live.some(key => probe.predict[key] === "any")) issues.push(`${probe.label} states no prediction for an explanation still standing.`);
     }
     const openPairs = [];
+    const usable = probes.filter(probe => !observationLimit(item, probe));
     live.forEach((a, i) => live.slice(i + 1).forEach(b => {
-      if (!probes.some(probe => exclusive(probe.predict[a], probe.predict[b], probe.reference))) openPairs.push([a, b]);
+      if (!usable.some(probe => exclusive(probe.predict[a], probe.predict[b], probe.reference))) openPairs.push([a, b]);
     }));
     const covered = new Set(witnesses.map(probe => probe.region));
     const uncovered = index.regions.filter(region => !covered.has(region.id)).map(region => region.id);
@@ -269,6 +287,8 @@
       || index.pilots[a.id].probes.length - index.pilots[b.id].probes.length || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const result = {format: PLAN, engine: ENGINE, case: identity(item), live,
                     ruled_out: index.names.filter(key => !live.includes(key)), pilots: table, choice: null, seal: null};
+    const limits = excludedEvidence(item, index, item.observed || {});
+    if (Object.keys(limits).length) result.unused_evidence = limits;
     if (!live.length) {
       result.state = "no_call";
       result.reason = "No listed explanation fits what was already observed. Something outside the stated change differs.";
@@ -330,13 +350,14 @@
       reason = left.length > 1
         ? "These observations fit more than one explanation: " + left.map(key => `“${label(key)}”`).join(", ") + "."
         : "These observations fit “" + label(left[0]) + "”. " + gap(item, index, row);
-      step = nextPilot(item, index, left, pilot);
+      step = nextPilot(item, index, live, pilot);
     } else {
       state = "decided";
       hypothesis = left[0];
       reason = "Every observation fits “" + label(hypothesis) + "” and no other listed explanation.";
       step = index.hypotheses[hypothesis].action;
       for (const key of pilot.probes) {
+        if (observationLimit(item, index.probes[key])) continue;
         const predict = index.probes[key].predict, reference = index.probes[key].reference;
         for (const other of live)
           if (other !== hypothesis && exclusive(predict[other], predict[hypothesis], reference))
@@ -348,6 +369,11 @@
     const body = {format: RECEIPT, engine: ENGINE, case: identity(item), pilot: pilotId, seal: fingerprint,
                   known: Object.assign({}, known), observations: Object.assign({}, observations), state, hypothesis,
                   standing: left, missing, uncovered: row.uncovered, admissible: row.admissible, reason, next: step, reuse, reversal};
+    const limits = excludedEvidence(item, index, {...known, ...observations});
+    if (Object.keys(limits).length) {
+      body.unused_evidence = limits;
+      if (hypothesis !== null) body.reason = "The eligible observations fit “" + label(hypothesis) + "” and no other listed explanation.";
+    }
     return Object.assign({}, body, {receipt_sha256: digest(body)});
   }
 
@@ -470,8 +496,10 @@
     function header(item) {
       const facts = el("dl", {class: "pilot-seen"}, Object.entries(item.observed || {}).map(([key, value]) => {
         const probe = item.probes.find(entry => entry.id === key);
+        const limit = observationLimit(item, probe);
         return el("div", {}, el("dt", {text: probe.label}), el("dd", {},
-          el("strong", {text: value.toLocaleString("en-US")}), probe.reference === value ? " as before" : ""));
+          el("strong", {text: value.toLocaleString("en-US")}), limit
+            ? " · " + limit : (probe.reference === value ? " as before" : "")));
       }));
       return [item.domain ? el("p", {class: "pilot-kicker pilot-domain", text: item.domain}) : null,
               el("h2", {id: "pilot-title", tabindex: "-1", text: item.title}), facts];

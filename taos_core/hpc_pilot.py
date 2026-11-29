@@ -196,12 +196,27 @@ def exclusive(first, second, reference):
     return (reference != 0) if pair == {"same", "zero"} else (reference == 0)
 
 
+def observation_limit(case, probe):
+    for key in sorted(probe.get("basis") or {}):
+        if probe["basis"][key] != case["change"]["basis"][key]:
+            return f"Different {key} from the batch."
+    if probe["kind"] == "witness" and not _text(probe.get("source")):
+        return "The witness has no independent source."
+    return None
+
+
+def excluded_evidence(case, index, readings):
+    return {name: reason for name in readings
+            if (reason := observation_limit(case, index["probes"][name]))}
+
+
 def standing(case, index, readings, among=None):
-    """The explanations every reading allows."""
+    """The explanations allowed by observations that apply to this batch."""
     names = list(index["hypotheses"]) if among is None else among
+    usable = [(index["probes"][name], value) for name, value in readings.items()
+              if not observation_limit(case, index["probes"][name])]
     return [name for name in names if all(
-        fits(index["probes"][probe]["predict"][name], value, index["probes"][probe].get("reference"))
-        for probe, value in readings.items())]
+        fits(probe["predict"][name], value, probe.get("reference")) for probe, value in usable)]
 
 
 def assess(case, index, pilot, live):
@@ -221,8 +236,9 @@ def assess(case, index, pilot, live):
                 issues.append(f"{probe['label']} runs a different {key}. It would test something other than the batch.")
         if any(probe["predict"][name] == "any" for name in live):
             issues.append(f"{probe['label']} states no prediction for an explanation still standing.")
+    usable = [probe for probe in probes if not observation_limit(case, probe)]
     open_pairs = [[a, b] for i, a in enumerate(live) for b in live[i + 1:] if not any(
-        exclusive(probe["predict"][a], probe["predict"][b], probe.get("reference")) for probe in probes)]
+        exclusive(probe["predict"][a], probe["predict"][b], probe.get("reference")) for probe in usable)]
     covered = {probe.get("region") for probe in witnesses}
     uncovered = [region["id"] for region in index["regions"] if region["id"] not in covered]
     return {"id": pilot["id"], "cost": pilot["cost"], "admissible": not issues, "issues": issues,
@@ -257,6 +273,9 @@ def plan(case):
     result = {"format": PLAN, "engine": ENGINE, "case": identity(case), "live": live,
               "ruled_out": [name for name in index["hypotheses"] if name not in live],
               "pilots": rows, "choice": None, "seal": None}
+    limits = excluded_evidence(case, index, case.get("observed", {}))
+    if limits:
+        result["unused_evidence"] = limits
     if not live:
         result.update(state="no_call", reason="No listed explanation fits what was already observed. "
                                               "Something outside the stated change differs.")
@@ -309,12 +328,15 @@ def read(case, pilot_id, observations, sealed=None):
         state = "open"
         reason = ("These observations fit more than one explanation: " + ", ".join(f"“{labels[n]}”" for n in left) + "."
                   if len(left) > 1 else "These observations fit “" + labels[left[0]] + "”. " + _gap(case, index, row))
-        step = _next_pilot(case, index, left, pilot)
+        # The next command reads the same case. Recommend a test that can settle it with that evidence.
+        step = _next_pilot(case, index, live, pilot)
     else:
         state, hypothesis = "decided", left[0]
         reason = "Every observation fits “" + labels[hypothesis] + "” and no other listed explanation."
         step = index["hypotheses"][hypothesis]["action"]
         for name in pilot["probes"]:
+            if observation_limit(case, index["probes"][name]):
+                continue
             predict, reference = index["probes"][name]["predict"], index["probes"][name].get("reference")
             for other in live:
                 if other != hypothesis and exclusive(predict[other], predict[hypothesis], reference):
@@ -325,6 +347,11 @@ def read(case, pilot_id, observations, sealed=None):
             "known": dict(known), "observations": dict(observations), "state": state, "hypothesis": hypothesis,
             "standing": left, "missing": missing, "uncovered": row["uncovered"], "admissible": row["admissible"],
             "reason": reason, "next": step, "reuse": reuse, "reversal": reversal}
+    limits = excluded_evidence(case, index, {**known, **observations})
+    if limits:
+        body["unused_evidence"] = limits
+        if hypothesis is not None:
+            body["reason"] = f"The eligible observations fit “{labels[hypothesis]}” and no other listed explanation."
     return dict(body, receipt_sha256=digest(body))
 
 
@@ -414,6 +441,8 @@ def plan_text(case, report):
     labels = {name: row["label"] for name, row in index["hypotheses"].items()}
     lines = [case["title"], case["question"], "", "Already observed"]
     lines += [f"  {index['probes'][name]['label']}: {value}" for name, value in case.get("observed", {}).items()]
+    for name, reason in report.get("unused_evidence", {}).items():
+        lines.append(f"  Set aside {index['probes'][name]['label']}: {reason}")
     lines += ["", "Explanations still standing"] + [f"  {labels[name]}" for name in report["live"]]
     if report["ruled_out"]:
         lines += ["Ruled out by what was observed"] + [f"  {labels[name]}" for name in report["ruled_out"]]
@@ -440,6 +469,8 @@ def receipt_text(case, receipt):
     heading = {"decided": "Decided", "open": "Still open", "no_call": "No call"}[receipt["state"]]
     lines = [f"{heading} · {index['pilots'][receipt['pilot']]['label']}", ""]
     lines += [f"  {index['probes'][name]['label']}: {value}" for name, value in receipt["observations"].items()]
+    for name, reason in receipt.get("unused_evidence", {}).items():
+        lines.append(f"  Set aside {index['probes'][name]['label']}: {reason}")
     lines += ["", receipt["reason"], "Next: " + receipt["next"]]
     if receipt["reuse"]:
         results = {row["id"]: row["label"] for row in case["prior_results"]}
