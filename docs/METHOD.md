@@ -1,6 +1,6 @@
 # The method: running agents the way you run an experiment
 
-<sub><b>Understand or change the system · 2 of 4</b> &nbsp;·&nbsp; [← Architecture](ARCHITECTURE.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Build specification →](SPEC.md)</sub>
+[Documentation](README.md#understand-or-change-the-system) · [Checked claims](CLAIMS.md) · [Trace the implementation](ARCHITECTURE.md#find-the-implementation)
 
 The first version of this system answered one question: how do two coding
 agents share one body of work without colliding or losing it? Tasks, claims,
@@ -16,6 +16,8 @@ It came from one research program: a physics measurement run day to day by
 AI agents under one researcher's direction, on shared computing, with deadlines
 and outside review. Every mechanism here exists because something failed
 there first.
+
+To see the method in one sitting, run `./taos demo method` from a checkout. A researcher keeps a result after a cluster run, a colleague supplies a competing explanation, and the next agent designs a test that could settle the new question. The command shows the saved evidence at each step. [Six-job example](../README.md#check-a-compute-campaign) · [Design a test for your own batch](../policies/HPC.md#decide-before-a-rerun)
 
 ## What was measured
 
@@ -101,20 +103,19 @@ case a record was true under conditions, and was later read without them.
 | A confirmed prediction | a measured number | a number with no source | a score needs receipts or a named measurement |
 | A prediction | being made before the result | rewritten afterwards | written once |
 
-So the system has one primitive instead of nine repairs. A statement is
-stored with who made it and what it stood on. Asked later, it answers
-`holds`, `fails`, `stale` or `unknown`, with the reason
-(`taos_core/basis.py`). `taos why <task>` reads back every record a task
-rests on: its checks, the instructions it was closed under, its work products
-and their inputs, a person's acceptance, the lease on it.
+Each row preserves the conditions under which a statement was made. The
+software checks file fingerprints, instruction scope and lease time with
+different procedures. Run `taos why <task>` to see the recorded checks,
+closure, work products, acceptance and lease. Each part carries a reason.
+The reminder, credit and prediction rows have their own recorded outcomes.
 
 Four checks stand behind this, each one command:
 
 - **The cases.** The [recorded revision comparison](../evals/results/at_revision.json)
   ran the same 22 cases at three revisions. All 22 failed or raised an error at
   `071a348`. Five still failed at `89f36ce`. All 22 passed on the reference
-  checkout. The first 17 cases came from three outside reviews. Two later
-  cases came from a fourth review and this document's table of limits.
+  checkout. The linked record names the individual cases and the revisions
+  on which they were run.
   Reproduce the comparison with `python3 evals/at_revision.py`.
 - **The tests themselves.** The [recorded fault-injection experiment](../evals/results/mutations.json)
   introduced 20 specified faults in separate copies of the code. The tests
@@ -123,12 +124,11 @@ Four checks stand behind this, each one command:
   the work. A test for that case was added. Reproduce the experiment with
   `python3 evals/mutations.py`.
 - **The mechanism under load.** The reuse experiment, below.
-- **This document.** The numbers quoted here and in `README.md` are records
-  with a basis like any other. Each run is stored in `evals/results/` with a
-  fingerprint of the code it measured, and `python3 evals/claims.py` answers,
-  for every row of `docs/CLAIMS.md`, whether it holds, is stale, fails or is
-  unknown. A number measured on code that has since changed is reported
-  stale, and CI fails until it is measured again.
+- **Check a public claim.** Start with [the claims register](CLAIMS.md).
+  `python3 evals/claims.py --strict` checks its tested and measured rows
+  and selected statements in the README. Recorded experiments name their
+  source inputs. Change one of those inputs and the existing measurement
+  needs review or reproduction. Reported observations have a separate status.
 
 ## Where the idea comes from
 

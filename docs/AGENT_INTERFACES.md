@@ -1,6 +1,6 @@
 # Bring another assistant into a research task
 
-<sub><b>Work with AI agents · 2 of 4</b> &nbsp;·&nbsp; [← Agent roles](AGENT_ROLES.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [MCP client →](MCP.md)</sub>
+[Documentation](README.md#work-with-ai-agents) · [Roles and attribution](AGENT_ROLES.md) · [Connect an MCP client](MCP.md)
 
 Start with one task ID, one question and the evidence the reviewer needs.
 Use the terminal for local inspection, opt into MCP for a client's read-only

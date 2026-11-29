@@ -459,8 +459,8 @@ def edits(case: dict, receipt: dict, hidden: dict, rng: SplitMix64) -> list:
     on_case("budget or unit", "pilots[].cost", lambda c: c["pilots"][q].update(cost=c["pilots"][q]["cost"] + 1))
     on_case("budget or unit", "units", lambda c: c.update(units="node-hours"))
     on_case("version", "format", lambda c: c.update(format="taos.hpc.pilot.v2"))
-    on_receipt("version", "receipt engine", lambda r: r.update(engine="taos.hpc.pilot.engine.v2"))
-    on_receipt("version", "receipt engine, resealed", lambda r: r.update(engine="taos.hpc.pilot.engine.v2"), True)
+    on_receipt("version", "receipt engine", lambda r: r.update(engine=pilot.ENGINE + ".next"))
+    on_receipt("version", "receipt engine, resealed", lambda r: r.update(engine=pilot.ENGINE + ".next"), True)
     seen = sorted(receipt["observations"])
     if seen:
         v = choose(rng, seen)

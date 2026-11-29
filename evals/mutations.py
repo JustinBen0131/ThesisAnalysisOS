@@ -35,6 +35,14 @@ STANDS_ON = ["taos_core/*.py", "tests/*.py", "evals/mutations.py"]
 
 # (name, file, the protection, what replaces it, the test module that must fail)
 FAULTS: List[Tuple[str, str, str, str, str]] = [
+    ("measurement: recovery appends the same audit event twice", "taos_core/changes.py",
+     'recorded = recovering and any(', 'recorded = False and any(', "test_journal_history"),
+    ("journal: an acknowledged append fuses with an unterminated object", "taos_core/store.py",
+     r'encoded = b"\n" + encoded', 'pass', "test_journal_history"),
+    ("measurement: an unrelated receipt substantiates a supplied number", "taos_core/changes.py",
+     'counted != 1 or value != observed', 'counted != 1', "test_journal_history"),
+    ("measurement: a late identical receipt still counts as the original sample", "taos_core/changes.py",
+     '"holds" if counts[key] == 1 and digest ==', '"holds" if digest ==', "test_journal_history"),
     ("dates: an instruction governs on every day", "taos_core/rules.py",
      '    return basis.within(rule["said_on"], rule.get("expires"), on)', "    return True", "test_counterexamples"),
     ("scope: a replacement applies outside its own scope", "taos_core/rules.py",

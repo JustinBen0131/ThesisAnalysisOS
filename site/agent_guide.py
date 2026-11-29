@@ -9,6 +9,7 @@ from urllib.parse import quote, urlsplit
 
 
 STUDIES = (
+    ("hpc_pilot_simulation", "Which cluster tests settle the question within budget?"),
     ("model_evaluation", "Can an overall score hide a problem in one group?"),
     ("measurement_audit", "What happens to a published number after one reading changes?"),
     ("handoff_audit", "Can another task recover the exact check behind a result?"),
@@ -96,6 +97,8 @@ def guide(ctx, base, exchange, question, source_files):
 
         "Start with the question closest to yours. Each short study gives the observed answer, its limits, "
         "the exact fields in the raw record and a way to repeat the check. The instrument and pendulum examples use teaching data.", "",
+        file("Decide what to run after six jobs finish", "hpc/index.md", "Try the same case as the browser with `./taos demo method`. Follow the finding through a simulated review, then change an assumption and see which approval needs revisiting."), "",
+        file("Inspect a completed campaign", "source/raw/examples/hpc/campaign.json", "Run `./taos usage progress --packet examples/hpc/campaign.json` in the downloaded checkout. It reads retained worker time and the checks for each output."), "",
         file("Pick up an unfinished service report", "workflows/transit/index.md", "A fictional transit project shows the actual rule, task brief and review a second agent can recover from the shared record."), "",
         file("Review a real research decision", "decision/index.md", "A correction made a simulation look more accurate. Read what the earlier measurement established, then compare the historical choice with a replay."), "",
         file("Inspect a teaching review", "workflows/review/index.md", "A pendulum study, a reusable transfer prompt and the source rows for an instrument comparison."), "",
@@ -130,8 +133,7 @@ def guide(ctx, base, exchange, question, source_files):
         "An agent with a local terminal can read both.", "",
         "To try a handoff yourself, run `./taos demo --keep` and follow the printed `cd` command. "
         "Run `../os/taos why PEN-2 --json` there and inspect `parts` for the fit and the plot-style check.", "",
-        file("Choose a test before rerunning a batch", "hpc/index.md", "Use the same public case as the browser. Run `./taos hpc pilot plan examples/hpc/pilot/range-change.json` offline, then compare the predicted and observed readings."),
-        file("Check decisions against hidden simulated outcomes", "source/raw/evals/results/hpc_pilot_simulation.json", "Includes the seed, denominators, rejected cases and model limits. Reproduce the result with `python3 evals/hpc_pilot_simulation.py --verify`."),
+
         file("Check which question a review actually answered", "source/raw/evals/results/followups/review-transfer.json", "Inspect all 64 pairings and the incorrect count that still matched its source."),
         file("Give feedback on one task", "exchange/index.md#workflow-feedback", "Read the optional questionnaire with your operator. Describe what happened and how you checked it. Your operator decides whether to share the draft."),
         file("Read the actual demo run", "records/demo.json", "Six moments record commands, observed answers and the readings used for each fit. Reproduce them with `./taos demo --json`."),
@@ -293,7 +295,7 @@ def study_versions(out, datasets, revision):
         stem = Path(dataset["identifier"]).stem
         path = landing(stem)
         reading = (out / path / "index.md").read_text(encoding="utf-8")
-        [detail] = re.findall(r"\[Detailed evidence\]\(\.\./\.\./(evidence/[^)]+)\)", reading)
+        [detail] = re.findall(r"\[Detailed evidence\]\(\.\./\.\./((?:evidence|hpc)/[^)]*)\)", reading)
         detail_path = urlsplit(detail).path
         if detail_path.endswith("/"):
             detail_path += "index.html"

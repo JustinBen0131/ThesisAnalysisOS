@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import deque
 from typing import Any, Dict, List, Optional
 
 from .paths import Paths
-from .store import append_jsonl, canonical_json, parse_ts, read_jsonl, sha256_text, utc_now
+from .store import append_jsonl, canonical_json, iter_jsonl, parse_ts, sha256_text, utc_now
 
 AGENTS = ("codex", "claude", "human", "system")
 
@@ -29,16 +30,17 @@ def read(
     types: Optional[List[str]] = None,
     limit: Optional[int] = None,
 ) -> List[Dict[str, Any]]:
-    rows = read_jsonl(paths.events_file)
+    rows = iter_jsonl(paths.events_file)
     if since:
         boundary = parse_ts(since)
-        rows = [row for row in rows if "ts" in row and parse_ts(row["ts"]) >= boundary]
+        rows = (row for row in rows if "ts" in row and parse_ts(row["ts"]) >= boundary)
     if types:
         wanted = set(types)
-        rows = [row for row in rows if row.get("type") in wanted]
-    if limit:
-        rows = rows[-int(limit) :]
-    return rows
+        rows = (row for row in rows if row.get("type") in wanted)
+    if limit and int(limit) > 0:
+        return list(deque(rows, maxlen=int(limit)))
+    result = list(rows)
+    return result[-int(limit):] if limit else result
 
 
 # --------------------------------------------------------------------------

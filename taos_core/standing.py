@@ -24,11 +24,13 @@ from typing import Any, Dict, List, Optional
 from . import basis, page, plain
 from . import claims as claims_mod
 from . import gates as gates_mod
+from . import hpc_pilot as pilot_mod
 from . import kernels as kernels_mod
 from . import rules as rules_mod
 from . import tasks as tasks_mod
 from .paths import Paths
 from .store import age_hours, read_json
+from .util import TaosError
 
 CLOSED = ("review", "done")
 KERNEL_STATES = {"drifted": basis.STALE, "aged": basis.STALE, "missing": basis.UNKNOWN}
@@ -67,6 +69,10 @@ def _acceptance(paths: Paths, task: Dict[str, Any], snap: Dict[str, Any]) -> Opt
     verdict = basis.compare(given.get("basis") or {}, snap, listed=(receipt or {}).get("snapshot"))
     if verdict["state"] != basis.HOLDS:
         return _part("acceptance", given.get("by"), verdict["state"], "{0}; since then {1}".format(who, verdict["reason"]))
+    moved = _moved_uses(given.get("findings") or {}, finding_marks(task))
+    if moved:
+        return _part("acceptance", given.get("by"), basis.STALE,
+                     "{0}; since then the tests it rests on are not the ones accepted: {1}".format(who, ", ".join(moved)))
     changed = rules_mod.changes_since(paths, task, given.get("rules") or {})
     if changed:
         return _part("acceptance", given.get("by"), basis.STALE,
@@ -105,6 +111,95 @@ def _artifacts(task: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
+FINDING_WORDS = {"reuse": basis.HOLDS, "rerun": basis.STALE, "check": basis.UNKNOWN}
+
+
+def _uses(task: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Each distinct use a task makes of a test: a receipt, the case it was read from, and the earlier result
+    relied on (None when the task rests on the finding itself). Citing the same use twice is one use."""
+    seen, out = set(), []
+    for row in task.get("evidence", []):
+        link = row.get("finding")
+        if not isinstance(link, dict):
+            continue
+        use = {"ref": str(row.get("ref")), "case": str(link.get("case")), "result": link.get("result") or None,
+               "root": Path(link.get("root") or ".")}
+        key = (use["ref"], use["case"], use["result"], str(use["root"]))
+        if key not in seen:
+            seen.add(key)
+            out.append(use)
+    return out
+
+
+def _use_name(use: Dict[str, Any]) -> str:
+    return use["ref"] + (" for {0}".format(use["result"]) if use["result"] else "")
+
+
+def finding_marks(task: Dict[str, Any]) -> Dict[str, Optional[str]]:
+    """What each use of a test reads today, by content: the case, the receipt and the result relied on.
+    A person's acceptance keeps these marks, so it is of those uses as they were that day and of no others.
+    A use is named by the folder it was cited from as well, so the same relative path in two worktrees is two
+    uses. None marks a use that cannot be read."""
+    marks: Dict[str, Optional[str]] = {}
+    for use in _uses(task):
+        key = pilot_mod.canonical([use["ref"], use["case"], use["result"], str(use["root"])])
+        try:
+            marks[key] = pilot_mod.digest([pilot_mod.read_json(use["root"] / use["case"], "case"),
+                                           pilot_mod.read_json(use["root"] / use["ref"], "receipt"), use["result"]])
+        except TaosError:
+            marks[key] = None
+    return marks
+
+
+def _moved_uses(was: Dict[str, Any], now: Dict[str, Any]) -> List[str]:
+    """The uses that differ between an acceptance and today, each named with what happened to it."""
+    out = []
+    for key in sorted(set(was) | set(now)):
+        if was.get(key) == now.get(key) and key in was and key in now:
+            continue
+        try:
+            ref, _, result, root = json.loads(key)
+            name = str(ref) + (" for {0}".format(result) if result else "") + " in {0}".format(Path(root).name)
+        except (ValueError, TypeError):
+            name = str(key)
+        out.append("{0} ({1})".format(name, "cited after the acceptance" if key not in was
+                                      else "no longer cited" if key not in now else "its case or receipt changed"))
+    return out
+
+
+def _finding(use: Dict[str, Any]) -> Dict[str, Any]:
+    name = _use_name(use)
+    try:
+        case = pilot_mod.read_json(use["root"] / use["case"], "case")
+        receipt = pilot_mod.read_json(use["root"] / use["ref"], "receipt")
+        report = pilot_mod.verify(receipt, case)
+    except TaosError as error:
+        return _part("finding", name, basis.UNKNOWN, "it cannot be read: {0}".format(error))
+    if report["status"] == "changed":
+        return _part("finding", name, basis.STALE, report["message"])
+    if report["status"] != "reproduced":
+        return _part("finding", name, basis.UNKNOWN, report["message"])
+    if not use["result"]:
+        decided = receipt.get("state") == "decided"
+        return _part("finding", name, basis.HOLDS if decided else basis.UNKNOWN, str(receipt.get("reason", "")))
+    words = {item["id"]: item["action"] for item in receipt.get("reuse", [])}
+    labels = {item["id"]: item["label"] for item in case.get("prior_results", [])}
+    if use["result"] not in words:
+        return _part("finding", name, basis.UNKNOWN, "the case names no earlier result {0!r}".format(use["result"]))
+    state = FINDING_WORDS[words[use["result"]]]
+    return _part("finding", name, state, "{0} {1}. {2}".format(
+        labels.get(use["result"], use["result"]), state, receipt.get("reason", "")).strip())
+
+
+def _findings(task: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A finding from a test stands while its receipt replays on the case as the case is now.
+
+    The case holds the question, the explanations and what each predicted, so a changed case means the finding
+    answered an earlier question. When the task rests on one earlier result named in the case, the part carries
+    that result's word: it holds when every explanation still standing keeps it."""
+    return [dict(_finding(use), case=use["case"]) for use in _uses(task)]
+
+
 def _lease(store: claims_mod.ClaimStore, claim: Dict[str, Any]) -> Dict[str, Any]:
     """A lease is the one record whose basis is time: a promise that has to be renewed."""
     beat = claim.get("heartbeat_at") or claim.get("claimed_at")
@@ -128,6 +223,11 @@ def _next(task_id: str, parts: List[Dict[str, Any]]) -> List[str]:
         out.append("run the checks on the files as they are: {0}".format(gates_mod._again(task_id)))
     if "artifact" in short:
         out.append("rebuild the work products named above, or record them again with --depends-on")
+    if "finding" in short:
+        cases = sorted({part.get("case") or "<case>" for part in parts
+                        if part["kind"] == "finding" and part["state"] != basis.HOLDS})
+        out += ["read the test again on the case as it is now: taos hpc pilot plan {0}, then pilot read".format(case)
+                for case in cases]
     if "closure" in short and "check" not in short:
         out.append("read the changed instructions and decide whether the work still satisfies them")
     if "acceptance" in short:
@@ -147,7 +247,7 @@ def of_task(paths: Paths, task_id: str, snaps: Optional[Dict[str, Dict[str, Any]
     closed = task.get("status") in CLOSED
     checks = [_part("check", verdict["gate"], verdict["state"], verdict["reason"])
               for verdict in gates_mod.standing(paths, task["id"], snaps[root])]
-    parts = ([_closure(paths, task, checks)] if closed else []) + checks + _artifacts(task)
+    parts = ([_closure(paths, task, checks)] if closed else []) + checks + _artifacts(task) + _findings(task)
     accepted = _acceptance(paths, task, snaps[root]) if closed else None
     if accepted:
         parts.append(accepted)

@@ -73,6 +73,21 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual({p: p.stat().st_mtime_ns for p in Path.cwd().iterdir()}, mtimes)
         self.assertEqual(self.writes, [])
 
+    def test_mutation_rows_use_actual_catches_and_preserve_the_historical_count(self):
+        previous = "| First run caught 15 of 16 | 20 of 20 seeded faults caught | `python3 evals/mutations.py` | measured |\n"
+        landing = "| Remove 20 protections individually | 20 of 20 removals are caught | `python3 evals/mutations.py` |\n"
+        with mock.patch.object(refresh, "MUTATIONS", self.result):
+            self.result.write_text(json.dumps({"caught": 22, "faults": 23}))
+            table = refresh.mutation_row(previous, readme=False)
+            self.assertIn("First run caught 15 of 16 | 22 of 23 seeded faults caught", table)
+            self.assertIn("Remove 23 protections individually | 22 of 23 removals are caught",
+                          refresh.mutation_row(landing, readme=True))
+            with self.assertRaises(ValueError):
+                refresh.mutation_row(previous + previous, readme=False)
+            self.result.write_text(json.dumps({"caught": 24, "faults": 23}))
+            with self.assertRaises(ValueError):
+                refresh.mutation_row(previous, readme=False)
+
     def test_check_reports_prerequisite_and_write_rechecks_each_dependent(self):
         self.source.write_text("changed bytes")
         originals = {item.path: item.path.read_bytes() for item in self.entries}

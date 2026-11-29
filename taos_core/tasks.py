@@ -367,6 +367,12 @@ class TaskStore(object):
             )
             if not snap["complete"]:
                 raise TaosError("cannot bind an acceptance: {0}".format(snap["reason"]))
+            from . import standing as standing_mod
+
+            marks = standing_mod.finding_marks(task)                # the tests it rests on, as they read today
+            unread = sorted(name for name, mark in marks.items() if mark is None)
+            if unread:
+                raise TaosError("cannot bind an acceptance: the test finding {0} cannot be read".format(", ".join(unread)))
             now = utc_now()
             bound = rules_mod.binding(self.paths, task)
             # the receipt keeps the file listing, so a later reader is told which file changed
@@ -377,6 +383,8 @@ class TaskStore(object):
                                                  "note": str(note or ""), "snapshot": snap, "rules": bound})
             task["acceptance"] = {"ts": now, "by": by, "note": str(note or ""), "basis": basis_mod.digests(snap),
                                   "rules": bound, "receipt": receipt}
+            if marks:
+                task["acceptance"]["findings"] = marks
             task["updated_at"] = now
             events_mod.emit(self.paths, "task_accept", by, task_id=task["id"])
             self._save(data)
@@ -418,9 +426,13 @@ class TaskStore(object):
         note: str = "",
         depends_on: Optional[List[str]] = None,
         artifact: bool = False,
+        finding_case: Optional[str] = None,
+        finding_result: Optional[str] = None,
     ) -> Dict[str, Any]:
         if not str(ref or "").strip():
             raise TaosError("evidence needs a reference")
+        if finding_result and not finding_case:
+            raise TaosError("a finding names the case its receipt was read from: add --finding-case FILE")
         with locked(self.paths):
             data = self.load()
             task = data["tasks"].get(str(task_id))
@@ -446,6 +458,14 @@ class TaskStore(object):
                     "root": str(root),
                     "basis": {name: basis_mod.fingerprint(root, name) for name in names},
                 }
+            if finding_case:
+                # A finding from a test: the reference is its receipt. Nothing is copied or judged here;
+                # `taos why` replays the receipt against the case as it is on the day it is asked.
+                from . import gates as gates_mod
+
+                root = gates_mod._where(self.paths, task, gates_mod.latest(self.paths, task["id"]))
+                row["finding"] = {"case": str(finding_case), "result": str(finding_result) if finding_result else None,
+                                  "root": str(root)}
             task.setdefault("evidence", []).append(row)
             task["updated_at"] = now
             events_mod.emit(self.paths, "task_update", agent, task_id=task["id"], fields=["evidence"])
@@ -741,6 +761,7 @@ def _cmd_evidence(args: argparse.Namespace, paths: Paths) -> int:
     TaskStore(paths).add_evidence(
         args.task_id, args.ref, args.agent, note=args.note or "",
         depends_on=args.depends_on or None, artifact=bool(args.artifact),
+        finding_case=args.finding_case, finding_result=args.finding_result,
     )
     print("evidence added to {0}".format(args.task_id))
     return 0
@@ -844,6 +865,10 @@ def register(subparsers: Any) -> None:
     evidence.add_argument("--note")
     evidence.add_argument("--artifact", action="store_true", help="a reusable work product, with a validity contract")
     evidence.add_argument("--depends-on", dest="depends_on", action="append", help="a known input the artifact depends on")
+    evidence.add_argument("--finding-case", dest="finding_case", metavar="FILE",
+                          help="the reference is a test receipt; this is the case it was read from")
+    evidence.add_argument("--finding-result", dest="finding_result", metavar="ID",
+                          help="the earlier result in that case this task rests on")
     evidence.set_defaults(func=_cmd_evidence)
 
     invalidate = sub.add_parser("invalidate", help="mark an artifact invalid because a dependency changed")

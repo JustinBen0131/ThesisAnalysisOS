@@ -45,7 +45,6 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(HERE))  # support loaders that import the builder by filename
 
 import claims as read_back  # noqa: E402  (evals/claims.py)
-import measured  # noqa: E402
 import demo_walkthrough  # noqa: E402
 from copy_controls import copy_block  # noqa: E402
 from hpc_exhibit import DESCRIPTION as HPC_DESCRIPTION, PAGE_TITLE as HPC_TITLE, hpc_markdown, render_hpc, run_trace  # noqa: E402
@@ -103,7 +102,9 @@ SOFTWARE_CITATION = "source/files/CITATION.cff.html"
 DESCRIPTION = ("A research operating system for people working with multiple AI agents. The agents share task "
                "ownership, saved checks and the decisions a person still needs to make.")
 RUN_NAMES = {"at_revision": "known failures", "mutations": "seeded faults", "reuse_frontier": "reuse experiment",
-             "session_footprint": "session reading"}
+             "session_footprint": "session reading", "measurement_audit": "pendulum measurements",
+             "handoff_audit": "handoff checks", "model_evaluation": "instrument scores",
+             "hpc_pilot_simulation": "cluster pilot simulation"}
 
 
 USES = [
@@ -190,7 +191,7 @@ def recorded_runs() -> Dict[str, Any]:
     runs = {}
     for name in read_back.RUNS:
         run = read_back.recorded(name)
-        verdict = measured.standing(run) if run is not None else {"state": "unknown", "reason": "no recorded run"}
+        verdict = read_back.run_standing(name, run)
         if verdict["state"] != "holds":
             raise SystemExit("evals/results/{0}.json is {1}: {2}. Run evals/{0}.py --write, then build again.".format(
                 name, verdict["state"], verdict["reason"]))
@@ -277,7 +278,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
     """
     code, tests = read_back.sources("taos_core"), read_back.sources("tests")
     suite = sorted("tests/" + name for name in tests)
-    measured_on = {name: sorted(ctx["runs"][name]["measured_on"]["files"]["files"]) for name in read_back.RUNS}
+    measured_on = {name: read_back.source_files(name, ctx["runs"][name]) for name in read_back.RUNS}
+    checked = {row["claim"]: row for row in ctx["rows"] if row["where"] == "docs/CLAIMS.md"}
     rows: List[Tuple[str, int, List[str], Optional[str]]] = []
     section, run_name = -1, read_back.RUNS[0]
     for line in read_back.CLAIMS.read_text(encoding="utf-8").splitlines():
@@ -293,7 +295,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
             run_name = next((name for name in read_back.RUNS if "evals/{0}.py".format(name) in how), run_name)
             rows.append((claim, section, [], run_name))
         elif status.startswith("tested"):
-            named = {found for token in read_back.TICKED.findall(what + " " + how) for found in [home_of(token, code, tests)] if found}
+            named = {found for token in read_back.TICKED.findall(what) for found in [home_of(token, code, tests)] if found}
+            named.update(method.split("::", 1)[0] for method in checked[claim]["tests"])
             rows.append((claim, section, sorted(named), None))
     front = [row["claim"] for row in ctx["rows"] if row["where"] == "README.md"]
     repeats: List[Tuple[List[str], Optional[str]]] = [(suite, None), ([], "at_revision"), ([], "mutations")] + [([], "reuse_frontier")] * 3
@@ -340,8 +343,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
                 by_path[path] = len(nodes)
                 group = path.split("/")[0]
                 nodes.append({"k": "f", "l": path, "g": group if group in ("taos_core", "tests") else "other"})
-        run_index = len(nodes)
-        nodes.append({"k": "r", "l": record, "t": title})
+        run_index = by_path[record]
+        nodes[run_index]["t"] = title
         edges.extend([run_index, by_path[path]] for path in sorted(sources))
         edges.append([page_at, run_index])
         edges.extend([page_at, by_path[path]] for path in sorted(page_sources))
@@ -359,14 +362,20 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
                  "site/decision.html", "site/decision.md", "site/assets/living-brain.js",
                  "site/assets/living-brain.css", "site/assets/real-decisions.js", "site/assets/real-decisions.css",
                  "site/assets/journey.css", "site/assets/report-story.js", *SETTING_SOURCES):
-        edges.append([page_at, len(nodes)])
-        nodes.append({"k": "f", "l": path, "g": "other"})
+        if path not in by_path:
+            by_path[path] = len(nodes)
+            nodes.append({"k": "f", "l": path, "g": "other"})
+        edges.append([page_at, by_path[path]])
     correction = next(row for row in ctx["model_evaluation"]["cases"] if row["id"] == "offsetting-score-corrections")["counts"]
     group, pool = correction["A"], correction["pooled"]
     original_hits = dict(zip(ctx["model_evaluation"]["cell_order"], ctx["model_evaluation"]["baseline_counts"]["A"]))["tp"]
     trials = {row["id"]: row for row in ctx["audit"]["cases"]}
     handoff = ctx["handoff"]["counts"]
+    pilot = ctx["runs"]["hpc_pilot_simulation"]
+    chosen = next(row for row in pilot["policies"] if row["policy"] == "taos")
     findings = {
+        "hpc_pilot_simulation": f'The planner reached the correct explanation in {chosen["right_conclusions"]:,} of '
+                                f'{pilot["cases"]["accepted"]:,} simulated cases and left {chosen["no_conclusion"]:,} unresolved.',
         "model_evaluation": f'Instrument A caught {group["tp"]} of {group["tp"] + group["fn"]} faults, down from {original_hits}. '
                             f'Together, the instruments still caught {pool["tp"]} of {pool["tp"] + pool["fn"]}.',
         "measurement_audit": f'Correcting one timing moved the gravity estimate from {trials["baseline"]["g"]:.2f} '
@@ -388,7 +397,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
             node["t"] = visitor_claim_title(node["l"])
             if node["l"].startswith("A check marked isolated"):
                 node["finding"] = "The check can change its copies. The original files stay untouched."
-    return attach_policy_evidence({"nodes": nodes, "edges": edges}, REPO)
+    links = [list(pair) for pair in dict.fromkeys(tuple(edge) for edge in edges)]
+    return attach_policy_evidence({"nodes": nodes, "edges": links}, REPO)
 
 
 def pendulum_traversal(ctx: Dict[str, Any]) -> Dict[str, Any]:
@@ -617,7 +627,7 @@ def shell(ctx: Dict[str, Any], root: str, title: str, body: str, url: str, path:
         reuse_styles="\n".join(
             [f'<link rel="stylesheet" href="{esc(root)}assets/{asset}.css">' for asset in styles] +
             [f'<script defer src="{esc(root)}assets/{asset}.js"></script>' for asset in enhancements]),
-        analytics=(f'<script defer src="{esc(root)}assets/interactions.js" data-release="{esc(ctx["revision"][:12])}" '
+        analytics=(f'<script defer src="{esc(root)}assets/interactions.js" data-reader-protocol="4" data-release="{esc(ctx["revision"][:12])}" '
                    """data-cf-beacon='{"token":"4d73a9ec7d20404a82e7a8e2f480a27f"}'></script>\n"""
                    if count_visits else ""),
         canonical='<link rel="canonical" href="{0}">\n'.format(esc(url + path)) if url else "",
@@ -670,7 +680,7 @@ def bars(ctx: Dict[str, Any]) -> str:
 
 
 def timing_change(ctx: Dict[str, Any]):
-    """One corrected measurement shared by the homepage and the record explorer."""
+    """Read the documented correction and independent control for the record explorer."""
     cases = {row["id"]: row for row in ctx["audit"]["cases"]}
     baseline, trial = cases["baseline"], cases["row-6-1.05"]
     old_rows, new_rows = baseline["rows"], trial["rows"]
@@ -683,7 +693,13 @@ def timing_change(ctx: Dict[str, Any]):
     if not (float(original[1]) < float(corrected[1]) and trial["g"] < baseline["g"]
             and baseline["fresh_exit"] == 0 and trial["retained"] == "stale" and trial["fresh_exit"] != 0):
         raise ValueError("The recorded check no longer supports the illustrated timing correction.")
-    return baseline, trial, original, corrected
+    changed_input = "examples/measurement/data/swings.csv"
+    if changed_input not in ctx["audit"]["sources"] or changed_input in ctx["model_evaluation"]["sources"]:
+        raise SystemExit("The recorded inputs no longer support the two decisions in the handoff diagram.")
+    instrument_control = next(case for case in ctx["model_evaluation"]["cases"] if case["id"] == "figure-caption")
+    if instrument_control["old_receipts"]["pooled"] != "holds":
+        raise ValueError("The illustrated fault count requires a passing baseline instrument check.")
+    return baseline, trial, original, corrected, instrument_control
 
 
 def home(ctx: Dict[str, Any]) -> str:
@@ -707,15 +723,12 @@ def home(ctx: Dict[str, Any]) -> str:
             f'<p class="small source-link">{source(ctx, scene.code, "Read the implementation")}</p></details></article>')
     reuse = ctx["reuse"]
     service = ctx["service_report"]
-    baseline, trial, original, corrected = timing_change(ctx)
     source_readings = "".join(
         f'<li><h3>{esc(question)}</h3><p>{esc(example)}</p><p><a href="{esc(code)}">{esc(code_label)}</a> · '
         f'<a href="{esc(test)}">{esc(test_label)}</a></p></li>'
         for (question, example, _limit, code, code_label, test, test_label), _packet in ctx["decisions"])
     return Template((HERE / "home_reading.html").read_text(encoding="utf-8")).substitute(
         on_time=service["on_time"], logged=service["recorded"], scheduled=service["scheduled"], canceled=service["canceled"],
-        old_time=esc(original[1]), new_time=esc(corrected[1]), old_fit=f'{baseline["g"]:.2f}',
-        new_fit=f'{trial["g"]:.2f}', corrected_case=esc(trial["id"]),
         github=GITHUB, ref=esc(ctx["ref"]), film=ctx["film"], film_link=ctx["film_link"],
         source_readings=source_readings, bootstrap_block=copy_block("setup-prompt", messages[0], "Copy setup message"),
         first_lesson=render_lesson(ctx["demo_record"], ctx["audit"]), steps="".join(steps),
@@ -729,16 +742,12 @@ def home(ctx: Dict[str, Any]) -> str:
 
 def record_explorer(ctx: Dict[str, Any]) -> str:
     before, after = demo_walkthrough.fit_verdicts(ctx["chapters"])
-    baseline, trial, original, corrected = timing_change(ctx)
+    baseline, trial, original, corrected, instrument_control = timing_change(ctx)
     original_rows = baseline["rows"]
     received = next(row for row in ctx["handoff"]["observations"] if row["id"] == "new-task-sees-failure")
     if not (received["before"] == "fails" and received["actor_label"] == "codex"):
         raise SystemExit("The saved checks no longer support the pendulum handoff shown in the record explorer.")
-    changed_input = "examples/measurement/data/swings.csv"
-    if changed_input not in ctx["audit"]["sources"] or changed_input in ctx["model_evaluation"]["sources"]:
-        raise SystemExit("The recorded inputs no longer support the two decisions in the handoff diagram.")
     graph = ctx["graph"]
-    instrument_control = next(case for case in ctx["model_evaluation"]["cases"] if case["id"] == "figure-caption")
     counts = instrument_control["counts"]["pooled"]
     limits = re.fullmatch(r"g = [\d.]+ is outside ([\d.]+) to ([\d.]+)", trial["fresh_output"])
     if not limits:
@@ -750,8 +759,6 @@ def record_explorer(ctx: Dict[str, Any]) -> str:
             caught = float(row["score"]) >= instrument_control["threshold"]
             fill = "currentColor" if caught else "none"
             fault_marks.append(f'<circle cx="{7 + 9*x}" cy="{8 + y*11}" r="3" fill="{fill}"/>')
-    if instrument_control["old_receipts"]["pooled"] != "holds":
-        raise ValueError("The illustrated fault count requires a passing baseline instrument check.")
     drawn = json.dumps(graph, separators=(",", ":"))
     claim_lines = (REPO / "docs/CLAIMS.md").read_text(encoding="utf-8").splitlines()
     trace_line = next(i for i, line in enumerate(claim_lines, 1) if line.startswith("| " + TRACE_CLAIM + " |"))
@@ -970,10 +977,9 @@ Here is how much text the pendulum demo supplied for each kind of reading.</p>
 <a href="../exchange/">Follow a question in the research exchange</a></p></div></section>
 <section id="checked-claims"><div class="wrap prose">
 <h2>How the software claims were checked</h2>
-<p>At build time, $holding of $claims entries passed the repository's readback. For a tested claim,
-the readback confirms that the named code and test exist. The test suite runs separately. For a measured claim,
-it checks the quoted number against the saved run and compares the input fingerprints with the files now present.
-The count also includes numbers repeated in the README.</p>
+<p>At build time, $holding of $claims entries passed. Each tested claim names the test methods that ran
+on this version. For a measurement, the checker compares the quoted result and its input fingerprints
+with the saved experiment. The count includes selected measured statements in the README.</p>
 <p><a href="$github/blob/$ref/docs/CLAIMS.md">Claim definitions and limits</a> ·
 <!--evidence-source-download--> ·
 <a href="../claims.json">Readback results (JSON)</a> · Run locally with <code>python3 evals/claims.py --strict</code>.</p>
@@ -1096,9 +1102,9 @@ def evidence_markdown(ctx: Dict[str, Any]) -> str:
            "[Read the actual session texts and their sizes](../studies/session-footprint/index.md). "
            "[Follow a fictional transit report into a second session](../workflows/transit/index.md).", "",
            "## Software claims", "",
-           "At revision `{0}`, `python3 evals/claims.py --json` checked code and test references, measured values, and "
-           "the numbers repeated in the README. A tested row confirms the named code and test exist. "
-           "A measured row also checks the quoted number and the saved input fingerprints.".format(ctx["revision"]), "",
+           "At revision `{0}`, `python3 evals/claims.py --json` ran the named tests and checked the registered "
+           "measurements and selected README statements. A measured row checks the quoted number and "
+           "the saved input fingerprints.".format(ctx["revision"]), "",
            "| Standing | Claim | Reason |", "|---|---|---|"]
     out += ["| {0} | {1} | {2} |".format(row["state"], row["claim"].replace("|", "/"), row["reason"].replace("|", "/")) for row in ctx["rows"]]
     out += ["", "Full text with code, tests and what is not claimed: {0}/blob/{1}/docs/CLAIMS.md".format(GITHUB, ctx["ref"]), ""]

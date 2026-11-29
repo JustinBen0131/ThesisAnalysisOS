@@ -1,6 +1,6 @@
 # Contributing
 
-Start with the question you want another person to answer.
+The [documentation map](docs/README.md) links the example or study closest to your case. To challenge a scientific result, include the case, the expected observation, the recorded observation and the result of a fresh calculation if you have one.
 
 | What happened? | Where to take it |
 | --- | --- |
@@ -12,9 +12,14 @@ For a public report, keep the original receipt in your workspace. A small exampl
 
 ## Code
 
-Describe the change in an issue before sending code, so it can be agreed first.
-Code you contribute is licensed to the project and its users under the Apache
-License, Version 2.0, the same license as the rest of the repository.
+Before changing an implementation, trace the affected result to its source
+and a named test. Describe the change in an issue so the intended behavior
+can be agreed first. Include the smallest case that should change and a nearby
+case that should keep its answer. [Architecture and test map](docs/ARCHITECTURE.md#find-the-implementation) · [Build specification](docs/SPEC.md)
+
+From the checkout, run the focused test you changed and `./taos selftest`.
+For a change to a published result, also check its recorded evidence below.
+Contributed code is licensed under the Apache License, Version 2.0. [Project license](LICENSE)
 
 ## Maintaining saved evidence
 
@@ -30,7 +35,7 @@ A clean check exits 0. Exit 1 lists stale files, explains what changed, and name
 python3 evals/refresh_results.py --write
 ```
 
-This runs the affected studies, then checks the unequal-group replay, pendulum figure and timing claims against the updated records. The figure records the fingerprints of its input data and the script that drew it. The README picture is checked against the current demo opener.
+This runs the affected studies, then checks the unequal-group replay, pendulum figure and timing claims against the updated records. The figure records the fingerprints of its input data and the script that drew it. The terminal banner is checked against the current demo output. [Terminal illustration](docs/opener.svg)
 
 Drawing the figure requires Matplotlib. Checking an existing figure uses the standard library. If the historical comparison itself needs updating, run the refresh in a Git checkout that contains the two revisions named in `evals/at_revision.py`.
 

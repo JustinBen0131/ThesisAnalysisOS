@@ -11,7 +11,7 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any, BinaryIO, Dict, Iterator, List, Optional
 
 from .util import TaosError
 
@@ -110,47 +110,94 @@ def atomic_write_text(path: Path, text: str, mode: int = 0o644) -> None:
                 pass
 
 
+def _last_record(handle: BinaryIO) -> bytes:
+    """Read backward through the last nonblank record and trailing whitespace."""
+    position = handle.seek(0, os.SEEK_END)
+    pieces = []
+    while position:
+        size = min(position, 8192)
+        position -= size
+        handle.seek(position)
+        block = handle.read(size)
+        if not pieces:
+            block = block.rstrip(b" \t\r\n")
+            if not block:
+                continue
+        _, delimiter, tail = block.rpartition(b"\n")
+        pieces.append(tail)
+        if delimiter:
+            break
+    return b"".join(reversed(pieces))
+
+
+def _record(raw: bytes) -> Dict[str, Any]:
+    value = json.loads(raw.decode("utf-8"))
+    if not isinstance(value, dict):
+        raise TypeError("expected a JSON object")
+    return value
+
+
 def append_jsonl(path: Path, row: Dict[str, Any]) -> None:
     path = Path(path)
+    if not isinstance(row, dict):
+        raise TaosError("a journal record must be a JSON object")
+    encoded = (json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+    # Event notes and telemetry can write without taking the workspace lock.
+    with path.open("a+b") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        tail = _last_record(handle)
+        if tail:
+            try:
+                _record(tail)
+            except (ValueError, TypeError) as exc:
+                raise TaosError(f"{path}: last record is damaged; append refused. "
+                                "Preserve this file and recover from a verified copy.") from exc
+        if handle.seek(0, os.SEEK_END):
+            handle.seek(-1, os.SEEK_END)
+            if handle.read(1) != b"\n":
+                encoded = b"\n" + encoded
+        handle.write(encoded)
         handle.flush()
         os.fsync(handle.fileno())
 
 
-def read_jsonl(path: Path) -> List[Dict[str, Any]]:
+def iter_jsonl(path: Path, *, require_complete: bool = False) -> Iterator[Dict[str, Any]]:
+    """Read UTF-8 objects framed by LF. Prefix readers tolerate a torn final fragment."""
     path = Path(path)
     if not path.is_file():
-        return []
-    rows: List[Dict[str, Any]] = []
-    lines = path.read_text(encoding="utf-8").splitlines()
-    last = max((number for number, line in enumerate(lines, start=1) if line.strip()), default=0)
-    for number, line in enumerate(lines, start=1):
-        if not line.strip():
-            continue
-        try:
-            row = json.loads(line)
-        except ValueError as exc:
-            if number == last:                  # a write that died mid-line: skipped here, named by `taos doctor`
-                break
-            raise TaosError("{0} line {1} is not valid JSON: {2}".format(path, number, exc))
-        if isinstance(row, dict):
-            rows.append(row)
-    return rows
+        return
+    with path.open("rb") as handle:
+        for number, raw in enumerate(handle, start=1):
+            if not raw.strip(b" \t\r\n"):
+                continue
+            try:
+                row = _record(raw)
+            except ValueError as exc:
+                if not require_complete and not raw.endswith(b"\n"):
+                    return
+                raise TaosError(f"{path} line {number} is not valid UTF-8 JSON: {exc}") from exc
+            except TypeError as exc:
+                raise TaosError(f"{path} line {number}: {exc}") from exc
+            yield row
+
+
+def read_jsonl(path: Path) -> List[Dict[str, Any]]:
+    return list(iter_jsonl(path))
 
 
 def torn_last_line(path: Path) -> bool:
-    """Is the last line of this log not valid JSON (a process died while appending it)? `read_jsonl` skips such a line."""
+    """Does the last nonblank physical record fail to decode as a UTF-8 JSON object?"""
     path = Path(path)
     if not path.is_file():
         return False
-    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if not lines:
+    with path.open("rb") as handle:
+        raw = _last_record(handle)
+    if not raw:
         return False
     try:
-        json.loads(lines[-1])
-    except ValueError:
+        _record(raw)
+    except (ValueError, TypeError):
         return True
     return False
 

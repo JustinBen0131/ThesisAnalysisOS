@@ -343,14 +343,12 @@ def standing(paths: Paths, task_id: str, snap: Optional[Dict[str, Any]] = None) 
             verdict = basis.verdict(basis.UNKNOWN, kept.get("reason") or "the workspace could not be read when it ran")
         elif result.get("definition") != _definition(gate, settings):
             verdict = basis.verdict(basis.STALE, "the check itself changed since it ran")
+        elif result.get("changed_during_run"):
+            verdict = basis.verdict(basis.UNKNOWN, "files it depends on changed while it ran: {0}".format(
+                ", ".join(result["changed_during_run"][:basis.NAMED])))
         else:
             verdict = basis.compare(result["basis"], snap, listed=kept, declared=_depends(gate) is not None)
-            if verdict["state"] != basis.HOLDS:
-                pass
-            elif result.get("changed_during_run"):
-                verdict = basis.verdict(basis.UNKNOWN, "files it depends on changed while it ran: {0}".format(
-                    ", ".join(result["changed_during_run"][:basis.NAMED])))
-            else:
+            if verdict["state"] == basis.HOLDS:
                 verdict = _judge(gate, result, True)
         verdict["gate"] = _name(gate)
         verdict["ran_at"] = result.get("ran_at") if result else None

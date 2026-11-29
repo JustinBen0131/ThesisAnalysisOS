@@ -14,6 +14,40 @@ from reading_navigation import THEME_INTEGRITY
 from release_integrity import browser_policy, script_hash, verify_homepage_film, verify_manifest, write_manifest
 from build import broken, GITHUB, REPO, load_audit
 import demo_walkthrough
+from agent_guide import STUDIES as GUIDE_STUDIES, write_reading
+from research_catalog import research_catalog
+from study_briefs import study_briefs
+from verify_research_guide import STUDIES as VERIFIED_STUDIES, verify_observations
+
+
+class TestPilotStudyPublication(unittest.TestCase):
+    def test_pilot_reading_uses_all_four_rules_and_the_exact_observation_fields(self):
+        stem = "hpc_pilot_simulation"
+        records = REPO / "evals/results"
+        catalog = research_catalog(records, "")
+        datasets = {Path(item["identifier"]).stem: item for item in catalog["dataset"]}
+        self.assertEqual(set(datasets), {key for key, _ in GUIDE_STUDIES})
+        self.assertEqual(set(datasets), VERIFIED_STUDIES)
+        brief = study_briefs(records, datasets)[stem]
+        self.assertEqual(brief["test_command"], "python3 evals/hpc_pilot_simulation.py --verify")
+        raw_bytes = (records / (stem + ".json")).read_bytes()
+        raw = json.loads(raw_bytes)
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder)
+            (output / "records").mkdir()
+            (output / "records" / (stem + ".json")).write_bytes(raw_bytes)
+            rows = write_reading(output, stem, datasets[stem], brief)
+            selected = {"observations": rows}
+            self.assertEqual(verify_observations(stem, selected, raw), (5, 30))
+            self.assertIn("[Detailed evidence](../../hpc/#hpc-case)",
+                          (output / "studies/hpc-pilot-simulation/index.md").read_text())
+            wrong_policy = copy.deepcopy(selected)
+            wrong_policy["observations"][1]["sources"][0]["row"] = {"policy": "rerun"}
+            with self.assertRaisesRegex(ValueError, "row identity"):
+                verify_observations(stem, wrong_policy, raw)
+            raw["policies"][0]["wrong_conclusions"] += 1
+            with self.assertRaisesRegex(ValueError, "account for the accepted cases"):
+                verify_observations(stem, selected, raw)
 
 
 class TestBrowserPolicy(unittest.TestCase):

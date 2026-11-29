@@ -1,6 +1,6 @@
 # ThesisAnalysisOS — Build Specification (v1)
 
-<sub><b>Understand or change the system · 3 of 4</b> &nbsp;·&nbsp; [← The method](METHOD.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Lineage →](LINEAGE.md)</sub>
+[Documentation](README.md#understand-or-change-the-system) · [Implementation and tests](ARCHITECTURE.md#find-the-implementation) · [Contribute code](../CONTRIBUTING.md#code)
 
 This is the binding contract for every file in this repository. Builders,
 reviewers, and future agents modifying the OS read this first. Where prose
@@ -993,7 +993,7 @@ the worst of its parts (`basis.worst`).
   `--write`, each stores its numbers in `evals/results/<name>.json` with
   `measured_on`, the bytes of the code it measured (`evals/measured.py`).
   `evals/claims.py [--strict] [--json]` answers every tested or measured row
-  of `docs/CLAIMS.md` and every number `README.md` repeats; CI runs it with
+  of `docs/CLAIMS.md` and selected measured phrases in `README.md`. CI runs it with
   `--strict`. `tests/test_evals.py` runs a small case of each.
 
 ## 12. Builder ownership (parallel build)

@@ -11,13 +11,16 @@ from __future__ import annotations
 
 import argparse
 import json
-from typing import Any, Dict, List, Optional
+import math
+import os
+from pathlib import Path
+from typing import Any, Dict, Iterator, List, Optional
 
 from . import _science as sci
 from . import config as config_mod
 from . import events as events_mod
 from .paths import Paths
-from .store import append_jsonl, canonical_json, locked, read_jsonl, sha256_text, utc_now
+from .store import append_jsonl, canonical_json, iter_jsonl, locked, sha256_text, utc_now
 from .util import TaosError, short_id
 
 SEALED_FIELDS = ("title", "builder", "target", "prediction", "control", "canary", "rollback")
@@ -28,8 +31,62 @@ def _digest(change: Dict[str, Any]) -> str:
     return sha256_text(canonical_json({key: change[key] for key in SEALED_FIELDS}))
 
 
-def all_changes(paths: Paths) -> List[Dict[str, Any]]:
+def _stored_changes(paths: Paths) -> List[Dict[str, Any]]:
     return list(sci.load(paths, "changes", "changes")["changes"])
+
+
+def _receipt_log(paths: Paths) -> Path:
+    return sci.science_dir(paths) / "change_receipts.jsonl"
+
+
+def all_changes(paths: Paths) -> List[Dict[str, Any]]:
+    """Project current evidence standing while preserving the originally recorded verdict."""
+    with locked(paths):
+        return _project_scores(paths)
+
+
+def _score_digest(seal: str, score: Dict[str, Any]) -> str:
+    fields = {key: value for key, value in score.items() if key != "sha256"}
+    return sha256_text(canonical_json([seal, fields]))
+
+
+def _project_scores(paths: Paths) -> List[Dict[str, Any]]:
+    items = _stored_changes(paths)
+    direct = {}
+    for change in items:
+        score = change.get("score")
+        if not score:
+            continue
+        basis = score.get("measurement_basis") or {}
+        seal = (change.get("seal") or {}).get("sha256")
+        if (basis or "sha256" in score) and (
+                seal != _digest(change) or score.get("sha256") != _score_digest(seal, score)):
+            score["evidence_standing"] = "unknown"
+        elif basis.get("kind") == "single_receipt":
+            direct[change["id"]] = score
+        elif (basis.get("kind") == "named_source" or
+              (not basis and score.get("measured") == "attested by the grader" and score.get("source"))):
+            score["evidence_standing"] = "attested"
+        else:
+            score["evidence_standing"] = "unknown"
+    if direct:
+        counts = dict.fromkeys(direct, 0)
+        try:
+            for row in iter_jsonl(_receipt_log(paths), require_complete=True):
+                key = row.get("change_id")
+                if isinstance(key, str) and key in direct:
+                    counts[key] += 1
+                    digest = sha256_text(canonical_json(row))
+                    direct[key]["evidence_standing"] = (
+                        "holds" if counts[key] == 1 and digest == direct[key]["measurement_basis"]["sha256"]
+                        else "stale")
+            for key, count in counts.items():
+                if count == 0:
+                    direct[key]["evidence_standing"] = "unknown"
+        except TaosError:
+            for score in direct.values():
+                score["evidence_standing"] = "unknown"
+    return items
 
 
 def register_change(
@@ -49,6 +106,9 @@ def register_change(
     rollback: str,
 ) -> Dict[str, Any]:
     config_mod.require_actor(paths, builder)
+    if not all(math.isfinite(value) for value in
+               (baseline, predict_low, predict_high, control_baseline, control_tolerance)):
+        raise TaosError("the prediction, baseline and control must be finite numbers")
     if predict_low > predict_high:
         raise TaosError("the predicted range must run low to high")
     if control_tolerance < 0:
@@ -95,17 +155,44 @@ def seal(paths: Paths, change_id: str, agent: str) -> Dict[str, Any]:
 def receipt(paths: Paths, change_id: str, agent: str, value: float, note: Optional[str] = None) -> Dict[str, Any]:
     """One row per use of the changed mechanism, so its effect is counted, not estimated."""
     config_mod.require_actor(paths, agent)
-    change = sci.find(all_changes(paths), change_id, "change")
-    if change["status"] == "draft":
-        raise TaosError("seal {0} before it writes receipts".format(change_id))
-    row = {"ts": utc_now(), "change_id": change_id, "agent": agent, "value": float(value), "note": note}
-    append_jsonl(sci.science_dir(paths) / "change_receipts.jsonl", row)
+    if not math.isfinite(value):
+        raise TaosError("the measured value must be finite")
+    with locked(paths):
+        change = sci.find(_stored_changes(paths), change_id, "change")
+        if change["status"] == "draft":
+            raise TaosError("seal {0} before it writes receipts".format(change_id))
+        row = {"ts": utc_now(), "change_id": change_id, "agent": agent, "value": float(value), "note": note}
+        append_jsonl(_receipt_log(paths), row)
     return row
 
 
+def _receipts(paths: Paths, change_id: str) -> Iterator[Dict[str, Any]]:
+    return (row for row in iter_jsonl(_receipt_log(paths), require_complete=True)
+            if row.get("change_id") == change_id)
+
+
 def receipts(paths: Paths, change_id: str) -> List[Dict[str, Any]]:
-    rows = read_jsonl(sci.science_dir(paths) / "change_receipts.jsonl")
-    return [row for row in rows if row.get("change_id") == change_id]
+    return list(_receipts(paths, change_id))
+
+
+def _commit_score(paths: Paths, data: dict, change: dict, *, recovering: bool) -> dict:
+    """Finish an already durable intent under the workspace lock. Only recovery scans the log."""
+    pending = change["pending_score"]
+    event = {"change_id": change["id"], "verdict": pending["verdict"], "score_sha256": pending["sha256"]}
+    recorded = recovering and any(
+        row.get("type") == "change_score" and row.get("agent") == pending["grader"] and
+        all(row.get(key) == value for key, value in event.items())
+        for row in iter_jsonl(paths.events_file))
+    if recorded:
+        # A prior append may have raised during fsync after writing a whole row.
+        with paths.events_file.open("r+b") as journal:
+            os.fsync(journal.fileno())
+    else:
+        events_mod.emit(paths, "change_score", pending["grader"], **event)
+    change["score"] = change.pop("pending_score")
+    change["status"] = "scored"
+    sci.save(paths, "changes", data)
+    return change
 
 
 def score(
@@ -119,50 +206,79 @@ def score(
     from receipts, or attested by the grader. A number from nowhere is refused.
     """
     config_mod.require_actor(paths, grader)
-    counted = len(receipts(paths, change_id))
-    if not counted and not str(source or "").strip():
-        raise TaosError(
-            "{0} has no receipts, so say where the observed number came from: pass a source naming the measurement, "
-            "its window and how it was computed".format(change_id)
-        )
+    if not (math.isfinite(observed) and math.isfinite(control_observed)):
+        raise TaosError("observed target and control values must be finite")
     with locked(paths):
         data = sci.load(paths, "changes", "changes")
         change = sci.find(data["changes"], change_id, "change")
-        if change["status"] != "sealed":
+        if change["status"] not in ("sealed", "scored"):
             raise TaosError("{0} is {1}; only a sealed change can be scored".format(change_id, change["status"]))
         if grader == change["builder"]:
             raise TaosError("the builder does not grade its own change; ask another agent or the human")
         if _digest(change) != change["seal"]["sha256"]:
             raise TaosError("{0} no longer matches its seal; the record was edited after sealing".format(change_id))
+        prior = change.get("pending_score") or change.get("score")
+        if prior:
+            request = {"grader": grader, "observed": float(observed), "control_observed": float(control_observed),
+                       "source": str(source or "").strip() or None, "note": note}
+            if (prior.get("audit_protocol") != 1 or prior.get("sha256") != _score_digest(change["seal"]["sha256"], prior)
+                    or any(prior.get(key) != value for key, value in request.items())):
+                raise TaosError("this change already has a different or historical score; retry the exact original grade")
+            if change.get("pending_score"):
+                _commit_score(paths, data, change, recovering=True)
+            return sci.find(_project_scores(paths), change_id, "change")
+        counted = 0
+        last = {}
+        for row in _receipts(paths, change_id):
+            counted += 1
+            last = row
+        if not counted and not str(source or "").strip():
+            raise TaosError("no receipts: pass a source naming the measurement, its window and how it was computed")
+        named = str(source or "").strip()
+        basis = {"kind": "named_source", "source": named}
+        measured = "attested by the grader"
+        if counted and not named:
+            value = last.get("value")
+            if counted != 1 or value != observed or isinstance(value, bool):
+                raise TaosError("the observation needs one matching receipt or a named measurement source")
+            observed = value
+            basis = {"kind": "single_receipt", "sha256": sha256_text(canonical_json(last))}
+            measured = "read from one receipt"
         control = change["control"]
         prediction = change["prediction"]
         control_held = abs(float(control_observed) - control["baseline"]) <= control["tolerance"]
         in_range = prediction["low"] <= float(observed) <= prediction["high"]
         verdict = "CONTROL_MOVED" if not control_held else ("CONFIRMED" if in_range else "REFUTED")
-        change["score"] = {
+        pending = {
+            "audit_protocol": 1,
             "verdict": verdict,
             "observed": float(observed),
             "control_observed": float(control_observed),
             "receipts": counted,
-            "measured": "counted from receipts" if counted else "attested by the grader",
-            "source": str(source).strip() if source else None,
+            "measurement_basis": basis,
+            "measured": measured,
+            "source": named or None,
             "grader": grader,
             "scored_at": utc_now(),
             "note": note,
         }
-        change["status"] = "scored"
+        pending["sha256"] = _score_digest(change["seal"]["sha256"], pending)
+        # Persist the frozen measurement before touching the audit log. A retry can
+        # finish it even when more observations arrive after the initial attempt.
+        change["pending_score"] = pending
         sci.save(paths, "changes", data)
-        events_mod.emit(paths, "change_score", grader, change_id=change_id, verdict=verdict)
-    return change
+        return _commit_score(paths, data, change, recovering=False)
 
 
-def track_record(paths: Paths) -> Dict[str, int]:
+def track_record(paths: Paths, items: Optional[List[Dict[str, Any]]] = None) -> Dict[str, int]:
     """How often predictions held. The method is scored too."""
     tally = {verdict: 0 for verdict in VERDICTS}
-    tally.update({"draft": 0, "sealed": 0})
-    for change in all_changes(paths):
+    tally.update({"draft": 0, "sealed": 0, "stale": 0, "unknown": 0})
+    for change in all_changes(paths) if items is None else items:
         if change["status"] == "scored":
-            tally[change["score"]["verdict"]] += 1
+            score = change["score"]
+            standing = score["evidence_standing"]
+            tally[standing if standing in ("stale", "unknown") else score["verdict"]] += 1
         else:
             tally[change["status"]] += 1
     return tally
@@ -198,6 +314,10 @@ def _cmd_score(args: argparse.Namespace, paths: Paths) -> int:
     change = score(paths, args.change_id, grader=args.grader, observed=args.observed,
                    control_observed=args.control_observed, note=args.note, source=args.source)
     result = change["score"]
+    if result.get("evidence_standing") in ("stale", "unknown"):
+        print("{0} recorded {1}. Its evidence is now {2}. Current totals exclude this grade.".format(
+            change["id"], result["verdict"], result["evidence_standing"]))
+        return 0
     print("{0}: {1}. Predicted {2} to {3} {4}, observed {5} ({6}).".format(
         change["id"], result["verdict"], change["prediction"]["low"], change["prediction"]["high"],
         change["target"]["unit"], result["observed"], result["measured"]))
@@ -207,17 +327,21 @@ def _cmd_score(args: argparse.Namespace, paths: Paths) -> int:
 def _cmd_list(args: argparse.Namespace, paths: Paths) -> int:
     items = all_changes(paths)
     if args.json:
-        print(json.dumps({"changes": items, "track_record": track_record(paths)}, indent=2, sort_keys=True))
+        print(json.dumps({"changes": items, "track_record": track_record(paths, items)}, indent=2, sort_keys=True))
         return 0
     if not items:
         print("no registered changes")
         return 0
     for change in items:
-        state = change["score"]["verdict"] if change["score"] else change["status"]
+        state = "grade awaiting audit" if change.get("pending_score") else change["status"]
+        if change["score"]:
+            state = "{verdict} ({evidence_standing})".format(**change["score"])
         print("{0}  {1:<13}  {2}".format(change["id"], state, change["title"]))
-    record = track_record(paths)
+    record = track_record(paths, items)
     print("predictions: {0} confirmed, {1} refuted, {2} moved their control".format(
         record["CONFIRMED"], record["REFUTED"], record["CONTROL_MOVED"]))
+    if record["stale"] or record["unknown"]:
+        print("excluded from current totals: {stale} stale, {unknown} unknown".format(**record))
     return 0
 
 
@@ -257,7 +381,7 @@ def register(subparsers: Any) -> None:
     scorer.add_argument("--grader", required=True, choices=agents)
     scorer.add_argument("--observed", required=True, type=float)
     scorer.add_argument("--control-observed", required=True, type=float)
-    scorer.add_argument("--source", help="how the observed number was measured; required when the change wrote no receipts")
+    scorer.add_argument("--source", help="name the measurement and its window, or omit for one matching receipt")
     scorer.add_argument("--note")
     scorer.set_defaults(func=_cmd_score)
 

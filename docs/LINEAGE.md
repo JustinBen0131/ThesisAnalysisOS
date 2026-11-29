@@ -1,6 +1,6 @@
 # Lineage
 
-<sub><b>Understand or change the system · 4 of 4</b> &nbsp;·&nbsp; [← Build specification](SPEC.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Contributing →](../CONTRIBUTING.md)</sub>
+[Documentation](README.md#understand-or-change-the-system) · [Related methods](METHOD.md#where-the-idea-comes-from) · [Software citation](../CITATION.cff)
 
 The original physics project used Codex and Claude over a
 year of daily work. One researcher coordinated several hundred tasks and

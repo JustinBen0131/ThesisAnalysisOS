@@ -38,7 +38,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Check saved evidence and its refresh command
         run: |
-          python3 -m unittest evals.test_refresh_results evals.test_reuse_timing
+          python3 -m unittest evals.test_refresh_results evals.test_reuse_timing evals.test_claims
           python3 evals/refresh_results.py --check
       - name: selftest
         run: python3 taos selftest

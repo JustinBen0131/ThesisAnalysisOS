@@ -1,5 +1,7 @@
 # The public page
 
+[Documentation](../docs/README.md#understand-or-change-the-system) · [Maintain the saved evidence](../CONTRIBUTING.md#maintaining-saved-evidence)
+
 The two-session service report at `workflows/transit/` renders a fictional timetable and an actual TAOS command history. The film introduces the scenario. The walkthrough, Markdown reading and downloadable JSON share the record in `examples/transit/workflow.json`. Run `python3 evals/transit_workflow.py --verify` to replay it.
 
 The public site lets a reader follow an edit to a pendulum measurement, inspect
@@ -23,6 +25,12 @@ raw JSON, experiment script and independent verifier. The instrument comparison
 follows corrected scores into the separate and pooled fault counts. A seven-request
 handoff audit shows when another task can reuse an earlier pendulum fit.
 The source index provides line links and a downloadable snapshot of clean builds.
+
+The HPC page links its case to [the pilot study](https://whatstillholds.com/studies/hpc-pilot-simulation/).
+The study compares four ways of spending a simulated compute budget. Its reading
+shows correct calls, wrong calls, open questions and spend for each rule. Each
+number links to the field that supplies it. Use
+`python3 evals/hpc_pilot_simulation.py --verify` to replay the saved cases.
 
 The evidence page also links to `records/pendulum-boundaries.json`.
 This check exercises the example's actual acceptance rule at its cutoffs.

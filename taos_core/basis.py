@@ -12,9 +12,9 @@ result and answers one question about it later, in one vocabulary:
 
 Unknown is a value. It is never rounded to holds, to fails or to zero.
 
-The idea is old. A build system calls it a verifying trace; a truth
-maintenance system calls it a justification. This module is the one place
-TAOS implements it. Gates, artifacts, closures and acceptance all ask here.
+This module compares file fingerprints and supplies the shared status words.
+Gates also check their definition and age. Instructions and their scope are
+evaluated by the rules module.
 """
 
 from __future__ import annotations
@@ -48,9 +48,8 @@ def verdict(state: str, reason: str, **extra: Any) -> Dict[str, Any]:
 
 
 def worst(states: Iterable[str]) -> str:
-    """The state of a whole is the worst state of its parts. Nothing to rely on holds."""
-    rank = max([STATES.index(state) for state in states] or [0])
-    return STATES[rank]
+    """Report the part that needs most attention. With no records the answer is unknown."""
+    return max(states, key=STATES.index, default=UNKNOWN)
 
 
 # --------------------------------------------------------------------------

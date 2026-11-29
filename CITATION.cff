@@ -17,7 +17,7 @@ repository-code: "https://github.com/JustinBen0131/ThesisAnalysisOS"
 url: "https://whatstillholds.com/"
 license: Apache-2.0
 license-url: "https://www.apache.org/licenses/LICENSE-2.0"
-version: "3.0.0"
+version: "4.0.0"
 date-released: "2026-11-29"
 keywords:
   - research software

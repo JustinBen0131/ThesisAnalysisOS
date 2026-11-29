@@ -27,6 +27,7 @@ import contextlib
 import csv
 import io
 import json
+import os
 import re
 import shlex
 import shutil
@@ -253,6 +254,143 @@ def script(paths: Paths, work: Path) -> List[Moment]:
     ]
 
 
+METHOD_EXAMPLE = "Here: six batch jobs that finished cleanly and counted nothing in a new range."
+CASE, RETURNED, RECEIPT = "cases/range-change.json", "cases/returned.json", "cases/receipt.json"
+
+
+def build_method(tmp: Path) -> Paths:
+    """The second scene's home: six finished jobs, a check on their counts, and a case that asks about the zeros."""
+    work = tmp / "survey"
+    shutil.copytree(str(REPO / "examples" / "hpc" / "batch"), str(work), ignore=shutil.ignore_patterns("__pycache__"))
+    (work / "cases").mkdir()
+    shutil.copyfile(str(REPO / "examples" / "hpc" / "pilot" / "range-change.json"), str(work / CASE))
+    gate = {"name": "finished", "command": "\"{0}\" checks/finished.py".format(sys.executable)}
+    paths = scratch_home(
+        tmp, workspace=work, project="Survey", prefix="SUR", gates=[gate],
+        tasks=[{"title": "Decide whether the added-range zeros are a result",
+                "goal": "know whether the six jobs' zeros can be reported",
+                "next_action": "plan the least test that can tell the explanations apart",
+                "done_when": "a test fixed before it ran has settled which recipe the workers used"}],
+    )
+    configure(paths, gates=[dict(gate, depends_on=["jobs"])],
+              basis={"domains": {"jobs": ["jobs/*", "checks/*"], "cases": ["cases/*"]},
+                     "ignore": ["README.md", "AGENTS.md", "CLAUDE.md", ".taos-link.json"]})
+    for name in ("PROJECT_KERNEL", "PRINCIPAL_KERNEL"):
+        kernels_mod.index_refresh(paths, name, "taos")
+    return paths
+
+
+def method(paths: Paths, work: Path) -> List[Moment]:
+    """One question, from open to tested, accepted and stale. Ten parts of a method, each a command and its answer."""
+    from . import hpc_pilot as pilot_mod
+
+    case = pilot_mod.read_json(work / CASE, "case")
+    plan = pilot_mod.plan(case)
+    why = ("why", "SUR-1")
+
+    def save(name: str, value: Any) -> None:
+        (work / name).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    def returned() -> None:
+        members = pilot_mod.check_case(case)["pilots"][plan["choice"]]["probes"]
+        save(RETURNED, {name: value for name, value in case["worlds"]["stale"]["observations"].items() if name in members})
+
+    def receipt() -> None:
+        save(RECEIPT, pilot_mod.read(case, plan["choice"], pilot_mod.read_json(work / RETURNED, "observations"), plan["seal"]))
+
+    def amend() -> None:
+        amended = pilot_mod.read_json(work / CASE, "case")
+        amended["revision"] = str(amended["revision"]) + ", amended"
+        amended["hypotheses"].append({"id": "filtered", "label": "The wider range ran, and a filter upstream dropped everything above 60",
+                                      "action": "Remove the filter, then rerun the added ranges for the six files. "
+                                                "Keep the original-range results."})
+        for probe in amended["probes"]:                             # through the batch it predicts what the earlier recipe does
+            probe["predict"]["filtered"] = "same" if probe["id"] == "witness-other-build" else probe["predict"]["stale"]
+        for low, high in ((60, 70), (70, 80)):                      # and the reviewer names what would tell the two apart
+            witness = next(probe for probe in amended["probes"] if probe["id"] == "witness-{0}-{1}".format(low, high))
+            amended["probes"].append(dict(
+                witness, id="direct-{0}-{1}".format(low, high), cost=6,
+                label="Witness: range {0}–{1}, reference file handed straight to a worker".format(low, high),
+                detail="The same reference file, given to a batch worker directly, so that no filter upstream can touch it.",
+                predict={"effect": "same", "stale": "zero", "null": "same", "filtered": "same"}))
+        for result in amended["prior_results"]:
+            if result["id"] == "original-range":
+                result["holds_under"].append("filtered")
+        save(CASE, amended)
+
+    return [
+        Moment("open", "Finished and passing is not yet a result", "holds, unknown", [
+            say("A survey widened its accepted range from 0–60 to 0–80 and reran six files. Every job finished, "
+                "and the check on what they counted passes."),
+            ask("gate", "run", "--task", "SUR-1", "--agent", "codex", keep=_has("exit"), id="finished",
+                expect=("holds    finished     ran now and passed",),
+                brief="six jobs finished, and the check on their counts passes"),
+            say("The added ranges hold no records. No file says why. A case lists what could explain it, "
+                "and what each explanation predicts."),
+            ask("hpc", "pilot", "plan", CASE, keep=_has("Did the wider", "unknown  "), id="question",
+                expect=("Six jobs finished. Did the wider range take effect?",
+                        "unknown  Added-range zeros from the six jobs: they disagree about it"),
+                brief="question and hypotheses: are the zeros a result? Two explanations fit everything seen, "
+                      "and they disagree"),
+        ]),
+        Moment("sealed", "The test is fixed before it runs", "sealed, then stale", [
+            say("The same plan names the least expensive test that can tell the two apart, shows why nothing cheaper can, "
+                "and seals what each explanation predicts."),
+            ask("hpc", "pilot", "plan", CASE, keep=_has("Nothing under", "Seal SHA-256"), id="contract",
+                expect=("Nothing under 14 worker-minutes can settle it.", "Seal SHA-256: " + plan["seal"]),
+                brief="contract: the least test that can settle it costs 14 worker-minutes, and its predictions are sealed"),
+            change("That test runs on the batch recipe. Its control has not moved, and both inputs known to hold records "
+                   "in the added ranges come back empty.", returned),
+            ask("hpc", "pilot", "read", CASE, "--observed", RETURNED, "--seal", plan["seal"], id="evidence",
+                keep=_has("Decided", "Every observation fits", "stale   "),
+                expect=("Decided", "The earlier recipe ran, so nothing above 60 was ever counted",
+                        "stale    Added-range zeros from the six jobs"),
+                brief="execution and evidence: both known inputs come back empty. The earlier recipe ran, "
+                      "so the zeros are not a result"),
+        ]),
+        Moment("receipt", "A finding is a receipt anyone can replay", "reproduced, holds, accepted", [
+            change("The reading is saved as a receipt. A second reader replays it on their own copy of the case.", receipt),
+            ask("hpc", "pilot", "verify", RECEIPT, "--case", CASE, keep=_has("same reading"), id="verification",
+                expect=("This copy reaches the same reading from the same case and observations.",),
+                brief="verification: a second reader replays the receipt and reaches the same reading"),
+            ask("task", "evidence", "SUR-1", "--agent", "codex", "--ref", RECEIPT, "--finding-case", CASE,
+                expect=("evidence added to SUR-1",)),
+            ask("task", "transition", "SUR-1", "--to", "done", "--agent", "codex", "--reason", "the earlier recipe ran",
+                expect=("SUR-1 -> done",)),
+            ask(*why, keep=_verdicts, expect=("holds    check finished", "holds    finding", "SUR-1 stands as recorded."),
+                id="closed", brief="the task closes on the finding, beside the check that passed"),
+            ask("task", "accept", "SUR-1", "--note", "read the sealed predictions and the receipt",
+                expect=("SUR-1 accepted by human",), id="acceptance",
+                brief="acceptance: a person reads the receipt and accepts the result"),
+        ]),
+        Moment("changed", "It stands until the question changes", "stale, stale, unknown", [
+            change("A reviewer names an explanation the case left out, a filter upstream, and an observation that would "
+                   "tell it from the others. The case is amended.", amend),
+            ask(*why, keep=_has("finding", "acceptance:", "as recorded", "next:"), id="invalidation",
+                expect=("stale    finding", "The case changed after this receipt was written", "stale    acceptance:",
+                        "SUR-1 does not stand as recorded: stale.", "taos hpc pilot plan " + CASE),
+                brief="challenge and invalidation: a reviewer names a fourth explanation. The finding and the "
+                      "acceptance were of the earlier question"),
+            say("Later a different agent arrives with no memory of any of this. It asks the record where things stand."),
+            ask("status", keep=_has("no longer stands"), id="continuity",
+                expect=("Closed work that no longer stands as recorded: SUR-1.",),
+                brief="continuity: a new agent asks where things stand, and is pointed at what no longer does"),
+            say("It asks the question again, as the record told it to. No test on offer can settle the amended case, "
+                "so one is composed from the observations the case prices."),
+            ask("hpc", "pilot", "plan", CASE, keep=_has("unknown  ", "Nothing under", "Seal SHA-256"), id="next-test",
+                expect=("unknown  Added-range zeros from the six jobs", "A test composed from",
+                        "Nothing under 15 worker-minutes can settle it."),
+                brief="asked again, the zeros are unknown. The next test is composed, 15 worker-minutes, "
+                      "and nothing cheaper can settle it"),
+        ]),
+    ]
+
+
+# Each scene: the function that builds its home, the one that writes its script, and the line that says what it is about.
+# They are named, not held, so that a test can stand in for either.
+SCENES = {"record": ("build", "script", EXAMPLE), "method": ("build_method", "method", METHOD_EXAMPLE)}
+
+
 # After `--keep`: the demo again, by the reader's own hand. Each line is a command to paste, and what it will show.
 # The lines are printed bare, so that pasting one, or all of them, runs exactly what is shown.
 BY_HAND_SAYS = ("They show both checks holding, add a swing of your own, show the fit gone stale, "
@@ -283,9 +421,13 @@ def _run(paths: Paths, work: Path, step: Step) -> Dict[str, Any]:
     else:
         from .cli import main
 
-        printed = io.StringIO()
-        with contextlib.redirect_stdout(printed):
-            code = main(["--home", str(paths.home)] + list(step.argv))
+        printed, before = io.StringIO(), os.getcwd()
+        os.chdir(str(work))                                         # typed from the workspace, as the python3 steps are
+        try:
+            with contextlib.redirect_stdout(printed):
+                code = main(["--home", str(paths.home)] + list(step.argv))
+        finally:
+            os.chdir(before)
         text = printed.getvalue()
     if code not in (0, 1):
         raise TaosError("the demo stopped: `{0}` exited {1}".format(command, code))
@@ -308,12 +450,13 @@ def _run(paths: Paths, work: Path, step: Step) -> Dict[str, Any]:
     return ran
 
 
-def play(paths: Paths, watched: Optional[Arriving] = None) -> Dict[str, Any]:
-    """Run the script against a built home. The run comes back as a record: what was said, run, printed and expected.
-    A person watching is shown each command as it starts and each idea as soon as its commands have answered."""
+def play(paths: Paths, watched: Optional[Arriving] = None, scene: str = "record") -> Dict[str, Any]:
+    """Run a scene's script against its built home. The run comes back as a record: what was said, run, printed and
+    expected. A person watching is shown each command as it starts and each idea as soon as its commands have answered."""
     work = Path(json.loads(paths.config_file.read_text(encoding="utf-8"))["workspaces"][0]["path"])
+    _, written, example = SCENES[scene]
     moments = []
-    for number, moment in enumerate(script(paths, work), 1):
+    for number, moment in enumerate(globals()[written](paths, work), 1):
         steps: List[Dict[str, Any]] = []
         for step in moment.steps:
             if step.do:
@@ -328,39 +471,49 @@ def play(paths: Paths, watched: Optional[Arriving] = None) -> Dict[str, Any]:
         if watched:
             watched.idea(moments[-1])
     runs = [step for moment in moments for step in moment["steps"] if step["kind"] == "run"]
-    return {"schema": SCHEMA, "example": EXAMPLE, "promise": " ".join(PROMISE), "moments": moments,
-            "commands": len(runs), "checked": sum(len(step["expected"]) for step in runs)}
+    record = {"schema": SCHEMA, "example": example, "promise": " ".join(PROMISE), "moments": moments,
+              "commands": len(runs), "checked": sum(len(step["expected"]) for step in runs)}
+    return record if scene == "record" else dict(record, scene=scene)
 
 
 def run(out: Any = None, keep: bool = False, as_json: bool = False, full: Optional[bool] = None,
-        width: Optional[int] = None, color: Optional[bool] = None) -> int:
+        width: Optional[int] = None, color: Optional[bool] = None, scene: str = "record") -> int:
     """Play the demo. Left to itself it writes the one-screen page, to a terminal and to a pipe alike. `full` is the transcript."""
     out = out or sys.stdout
     full, me = bool(full), launcher()
+    made, _, example = SCENES[scene]
+    again = "demo" if scene == "record" else "demo " + scene
     tmp = Path(tempfile.mkdtemp(prefix="taos-demo-"))
-    watched = None if as_json or full else Arriving.at(out, EXAMPLE, width, color)
+    watched = None if as_json or full else Arriving.at(out, example, width, color, replay=scene == "record")
     try:
-        paths = build(tmp)
+        paths = globals()[made](tmp)
         began = time.perf_counter()
-        record = play(paths, watched)
+        record = play(paths, watched, scene)
         seconds = time.perf_counter() - began
         if as_json:
             out.write(json.dumps(dict(record, kept=str(tmp) if keep else None), indent=2) + "\n")
             return 0
         closing = ("{0} commands ran in {1:.1f} s, and the record gave all {2} answers expected of it.".format(
             record["commands"], seconds, record["checked"]),)
-        if not full:
+        if not full and scene == "record":
             closing += ("Each row is a real command and its answer. See them all: {0} demo --full".format(me),)
-        if keep:
+        elif not full:
+            closing += ("Each row is a real command and its answer: {0} {1} --full".format(me, again),)
+        if keep and scene == "record":
             closing += ("Kept. Do by hand what you just watched, one line at a time. " + BY_HAND_SAYS, "",
                         "  cd {0}".format(shlex.quote(str(tmp / "pendulum"))))
             closing += tuple("  " + command for command, _ in BY_HAND)
-        else:
+        elif keep:
+            closing += ("Kept. The folder holds the jobs, the case, what the test returned and its receipt.", "",
+                        "  cd {0}".format(shlex.quote(str(tmp / "survey"))), "  ../os/taos why SUR-1")
+        elif scene == "record":
             closing += ("Nothing of yours was touched. `{0} demo --keep` leaves the folder in place.".format(me),)
+        else:
+            closing += ("Nothing of yours was touched. `{0} {1} --keep` keeps the folder.".format(me, again),)
         if watched:
             watched.end(closing)
         else:
-            write(record, out, full=full, width=width, color=color, closing=closing)
+            write(record, out, full=full, width=width, color=color, closing=closing, replay=scene == "record")
         return 0
     finally:
         if watched:
@@ -370,11 +523,15 @@ def run(out: Any = None, keep: bool = False, as_json: bool = False, full: Option
 
 
 def _cmd_demo(args: argparse.Namespace, paths: Paths) -> int:
-    return run(keep=args.keep, as_json=args.json, full=True if args.full else False if args.brief else None)
+    return run(keep=args.keep, as_json=args.json, full=True if args.full else False if args.brief else None,
+               scene=args.scene)
 
 
 def register(subparsers: Any) -> None:
     demo = subparsers.add_parser("demo", help="see the idea in a minute, on a small example, touching nothing")
+    demo.add_argument("scene", nargs="?", default="record", choices=sorted(SCENES),
+                      help="record (the default): six ideas on a pendulum fit. "
+                           "method: one question about a finished batch, from open to tested, accepted and stale")
     demo.add_argument("--keep", action="store_true", help="leave the temporary folder in place afterwards")
     view = demo.add_mutually_exclusive_group()
     view.add_argument("--full", action="store_true", help="every command and what it printed")

@@ -79,6 +79,16 @@ EXPERIMENTS = (
          "Origin of the cited execution", "Check exit code"),
         "evidence/#handoff-audit",
     ),
+    Experiment(
+        "hpc_pilot_simulation", "When does a small cluster test settle what the batch results mean?",
+        "Give four decision rules the same {cases} accepted synthetic cases. Compare each conclusion with "
+        "the hidden explanation and each test cost with the budget.",
+        "These cases supply preset tests. The case frequencies and worker-minute costs are invented. The hidden explanation is always in the "
+        "supplied list. Actual queue times, hardware utilization and scientific outcomes need separate observations.",
+        ("Correct and incorrect conclusions", "Cases left unresolved", "Simulated worker-minutes",
+         "Cases over budget"),
+        "hpc/#hpc-case",
+    ),
 )
 
 
@@ -98,6 +108,8 @@ def _study_sizes(stem: str, raw: dict) -> dict:
         return {"readings": sum(raw["baseline_counts"]["pooled"]), "cases": len(raw["cases"])}
     if stem == "session_footprint":
         return {"surfaces": len(raw["surfaces"])}
+    if stem == "hpc_pilot_simulation":
+        return {"cases": raw["cases"]["accepted"]}
     observations = raw["observations"]
     return {"requests": len(observations), "tasks": len({row["task"] for row in observations})}
 

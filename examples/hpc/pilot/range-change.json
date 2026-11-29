@@ -15,8 +15,14 @@
       "check": "count-records-per-range-v1"
     },
     "regions": [
-      {"id": "added-60-70", "label": "Added range 60–70"},
-      {"id": "added-70-80", "label": "Added range 70–80"}
+      {
+        "id": "added-60-70",
+        "label": "Added range 60–70"
+      },
+      {
+        "id": "added-70-80",
+        "label": "Added range 70–80"
+      }
     ]
   },
   "hypotheses": [
@@ -44,7 +50,12 @@
       "input": "The six production files",
       "detail": "The same 480 records the earlier release counted. Every explanation expects this, so it cannot tell them apart.",
       "reference": 480,
-      "predict": {"effect": "same", "stale": "same", "null": "same"}
+      "predict": {
+        "effect": "same",
+        "stale": "same",
+        "null": "same"
+      },
+      "cost": 150
     },
     {
       "id": "batch-added",
@@ -52,7 +63,12 @@
       "kind": "observation",
       "input": "The six production files",
       "detail": "Zero is what a stale recipe returns. It is also what a correct recipe returns when the files hold nothing there.",
-      "predict": {"effect": "positive", "stale": "zero", "null": "zero"}
+      "predict": {
+        "effect": "positive",
+        "stale": "zero",
+        "null": "zero"
+      },
+      "cost": 30
     },
     {
       "id": "control",
@@ -61,7 +77,12 @@
       "input": "Production file 1",
       "detail": "This file held 82 records in the original range before the change. If the pilot run returns anything else, something besides the range differs and the pilot cannot be read.",
       "reference": 82,
-      "predict": {"effect": "same", "stale": "same", "null": "same"}
+      "predict": {
+        "effect": "same",
+        "stale": "same",
+        "null": "same"
+      },
+      "cost": 4
     },
     {
       "id": "witness-60-70",
@@ -72,7 +93,12 @@
       "source": "Bench log for reference file R: 37 hand-entered readings between 60 and 70.",
       "detail": "A file independently known to hold 37 readings between 60 and 70. A recipe that counts this range returns 37. The earlier recipe returns 0.",
       "reference": 37,
-      "predict": {"effect": "same", "stale": "zero", "null": "same"}
+      "predict": {
+        "effect": "same",
+        "stale": "zero",
+        "null": "same"
+      },
+      "cost": 5
     },
     {
       "id": "witness-70-80",
@@ -83,7 +109,12 @@
       "source": "Bench log for reference file R: 41 hand-entered readings between 70 and 80.",
       "detail": "The same reference file holds 41 readings between 70 and 80. Each added range needs its own witness.",
       "reference": 41,
-      "predict": {"effect": "same", "stale": "zero", "null": "same"}
+      "predict": {
+        "effect": "same",
+        "stale": "zero",
+        "null": "same"
+      },
+      "cost": 5
     },
     {
       "id": "witness-other-build",
@@ -93,52 +124,83 @@
       "input": "Reference file R",
       "source": "Bench log for reference file R: 37 hand-entered readings between 60 and 70.",
       "detail": "Quick to run on a laptop. It exercises a different build from the one the batch used.",
-      "basis": {"recipe": "survey-summary-dev"},
+      "basis": {
+        "recipe": "survey-summary-dev"
+      },
       "reference": 37,
-      "predict": {"effect": "same", "stale": "zero", "null": "same"}
+      "predict": {
+        "effect": "same",
+        "stale": "zero",
+        "null": "same"
+      },
+      "cost": 0
     }
   ],
-  "observed": {"batch-original": 480, "batch-added": 0},
+  "observed": {
+    "batch-original": 480,
+    "batch-added": 0
+  },
   "pilots": [
     {
       "id": "rerun-six",
       "label": "Run all six files again",
-      "probes": ["batch-original", "batch-added"],
+      "probes": [
+        "batch-original",
+        "batch-added"
+      ],
       "cost": 180,
       "note": "The largest spend, and both remaining explanations predict the same zeros."
     },
     {
       "id": "both-witnesses",
       "label": "One production file and both reference ranges",
-      "probes": ["control", "witness-60-70", "witness-70-80"],
+      "probes": [
+        "control",
+        "witness-60-70",
+        "witness-70-80"
+      ],
       "cost": 14,
       "note": "A control and a known-positive input for each added range, on the batch recipe."
     },
     {
       "id": "witnesses-and-production",
       "label": "Both reference ranges and two production files",
-      "probes": ["control", "witness-60-70", "witness-70-80", "batch-added"],
+      "probes": [
+        "control",
+        "witness-60-70",
+        "witness-70-80",
+        "batch-added"
+      ],
       "cost": 44,
       "note": "Separates the same explanations as the smaller pilot for three times the cost."
     },
     {
       "id": "one-witness",
       "label": "One production file and the 60–70 reference range",
-      "probes": ["control", "witness-60-70"],
+      "probes": [
+        "control",
+        "witness-60-70"
+      ],
       "cost": 9,
       "note": "Cheaper, and silent about 70–80."
     },
     {
       "id": "no-control",
       "label": "Both reference ranges, no production file",
-      "probes": ["witness-60-70", "witness-70-80"],
+      "probes": [
+        "witness-60-70",
+        "witness-70-80"
+      ],
       "cost": 10,
       "note": "Without a control, a broken pilot run looks like a finding."
     },
     {
       "id": "developer-build",
       "label": "Reference range on a developer build",
-      "probes": ["control", "witness-other-build"],
+      "probes": [
+        "control",
+        "witness-other-build"
+      ],
       "cost": 4,
       "note": "The cheapest, and it tests a different recipe."
     }
@@ -147,31 +209,65 @@
     {
       "id": "original-range",
       "label": "Original-range counts from the six jobs (480 records)",
-      "holds_under": ["effect", "stale", "null"]
+      "holds_under": [
+        "effect",
+        "stale",
+        "null"
+      ]
     },
     {
       "id": "added-range-zeros",
       "label": "Added-range zeros from the six jobs",
-      "holds_under": ["null"]
+      "holds_under": [
+        "null"
+      ]
     }
   ],
   "needs": "Find a file independently known to hold readings in each added range.",
   "worlds": {
     "stale": {
       "label": "The reference file also returns zero",
-      "observations": {"control": 82, "witness-60-70": 0, "witness-70-80": 0, "witness-other-build": 37, "batch-original": 480, "batch-added": 0}
+      "observations": {
+        "control": 82,
+        "witness-60-70": 0,
+        "witness-70-80": 0,
+        "witness-other-build": 37,
+        "batch-original": 480,
+        "batch-added": 0
+      }
     },
     "true-null": {
       "label": "The reference file returns its known counts",
-      "observations": {"control": 82, "witness-60-70": 37, "witness-70-80": 41, "witness-other-build": 37, "batch-original": 480, "batch-added": 0}
+      "observations": {
+        "control": 82,
+        "witness-60-70": 37,
+        "witness-70-80": 41,
+        "witness-other-build": 37,
+        "batch-original": 480,
+        "batch-added": 0
+      }
     },
     "half-widened": {
       "label": "Only the first added range returns its count",
-      "observations": {"control": 82, "witness-60-70": 37, "witness-70-80": 0, "witness-other-build": 37, "batch-original": 480, "batch-added": 0}
+      "observations": {
+        "control": 82,
+        "witness-60-70": 37,
+        "witness-70-80": 0,
+        "witness-other-build": 37,
+        "batch-original": 480,
+        "batch-added": 0
+      }
     },
     "control-moved": {
       "label": "The control comes back different",
-      "observations": {"control": 71, "witness-60-70": 37, "witness-70-80": 41, "witness-other-build": 37, "batch-original": 480, "batch-added": 0}
+      "observations": {
+        "control": 71,
+        "witness-60-70": 37,
+        "witness-70-80": 41,
+        "witness-other-build": 37,
+        "batch-original": 480,
+        "batch-added": 0
+      }
     }
   }
 }

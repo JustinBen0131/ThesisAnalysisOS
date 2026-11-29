@@ -1,6 +1,6 @@
 # What happens when assistants pass results to each other?
 
-<sub><b>Check the evidence · 5 of 6</b> &nbsp;·&nbsp; [← Model evaluation](MODEL_EVALUATION.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Transit workflow →](TRANSIT_WORKFLOW.md)</sub>
+<sub><b>Research evidence</b> · [All documents](README.md) · [Handoff audit](HANDOFF_AUDIT.md) · [Agent roles](AGENT_ROLES.md)</sub>
 
 This simulation asks how a recipient checks whether a copied result still
 holds. Each copy records the versions of its declared input files. The

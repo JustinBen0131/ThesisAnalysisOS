@@ -5,6 +5,8 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
+from evals import claims as register
+
 
 # Each example points inside the named test, to the assertion a visitor can inspect.
 _TESTS = (
@@ -34,8 +36,14 @@ _TESTS = (
     ("An isolated check sees", "A check needs a tuning setting from the caller. It passes in the caller's environment and fails when run in isolation.", "an_isolated_check_does_not_see_the_environment", 'self.assertFalse(gates.run'),
     ("Each isolated result", "The test tries a local network connection and an undeclared workspace file. It checks whether the run reported the access limits this machine could enforce.", "the_record_says_what_was_closed_and_it_was", 'self.assertEqual("network" in closed'),
     ("The setup answers", "The setup lists source and data folders as inputs to a fit. The generated settings retain both patterns and request an isolated check.", "setup_can_say_what_a_check_reads", 'self.assertEqual(config["basis"]["domains"]'),
-    ("No row of this file", "A test reads the public claim register and requires an empty list of rows with a failed source check.", "no_claim_names_something_that_is_not_there_or_misquotes_a_recorded_run", 'self.assertEqual([(row["claim"]'),
+    ("No row of this file", "The evaluator runs passing, failing and skipped examples. Only an ordinary pass supports the tested claim. Two rows naming the same method share one execution.", "only_an_ordinary_pass_supports_a_tested_row", 'self.assertEqual(row["state"], state, row)'),
     ("The demo runs", "The demo first omits the style file from a check's inputs. The check fails, then passes when the missing input is listed.", "it_runs_from_a_clean_copy_and_shows_each_idea_with_real_output", 'declared, the same check passes'),
+    ("The sensor review keeps", "A and B return their expected readings. C returns an empty file. The batch review identifies C as the only retry candidate.", "checked_and_partial_outputs_remain_distinct", '("C", "retry", 0, 2)'),
+    ("The scheduler evidence", "The test compares the worker time in the fictional scheduler record with the forecast for the proposed batch. Removing accounting leaves the measured time unknown.", "measured_accounting_and_unavailable_are_distinct_from_forecast", 'self.assertEqual(result["accounting"]["worker_seconds"], 220)'),
+    ("In the range-change example", "The test compares the example's budget with the costs of the two-reference pilot and the six-file repeat. Only the pilot can distinguish the explanations.", "sensor_pilot_costs_and_reference_counts_match_the_worked_example", 'self.assertEqual((case["budget"], selected["cost"]'),
+    ("An earlier recipe and a genuine zero", "The two simulated returns lead to different decisions about reusing the added-range counts. Both returns have the same control reading.", "a_real_null_and_a_stale_recipe_reach_different_conclusions", 'self.assertEqual(stale["observations"]["control"]'),
+    ("With the preset plans removed", "Two changed bands each need a five-minute reference check, and the four-minute control must also run. The bounds add up to the cost of the selected pilot.", "the_lower_bound_is_three_requirements_a_person_can_add_up", 'self.assertEqual(made["bound_total"], made["cost"])'),
+    ("A saved acceptance distinguishes", "Two working folders supply a finding under the same relative filename. Replacing the first folder’s receipt makes the earlier acceptance stale.", "the_same_path_cited_from_two_folders_is_two_uses", 'self.assertEqual(given["state"], basis.STALE)'),
 )
 
 
@@ -51,7 +59,8 @@ class _Sources:
         self.repo = Path(repo)
         self.files = {}
         self.tests = {}
-        for path in sorted((self.repo / "tests").glob("test_*.py")):
+        test_files = sorted((self.repo / "tests").glob("test_*.py")) + [self.repo / "evals/test_claims.py"]
+        for path in test_files:
             name = path.relative_to(self.repo).as_posix()
             for node in ast.walk(ast.parse("\n".join(self.lines(name)))):
                 if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
@@ -173,6 +182,45 @@ def _measured(src):
         raise ValueError("Read the revised outcome of restoring the original data")
     hand = observed("Later in the handoff, restoring the exact original readings allowed the next task to reuse the passing fit.",
                     hp, '"id": "restore-exact-bytes"', "Read the restoration observation")
+    totals = handoff["counts"]
+    hand_counts = observed(f"The three tasks made {totals['gate_requests']} requests. The check ran {totals['executions']} times, "
+                           f"reused a pass {totals['reused']} times and returned a failure {totals['exit_1']} times.",
+                           hp, '"gate_requests":', "Read the handoff totals")
+    unclassified = case(measurement, "cases", "id", "unclassified-1.02")
+    omitted = case(measurement, "cases", "id", "omission-1.02")
+    controls = _example("measured",
+        f"After the same 2% increase in every period, the unclassified data gave {unclassified['retained']}. "
+        f"With a named input group omitted from the check, the old pass read {omitted['retained']}. "
+        f"The fresh checks returned exits {unclassified['fresh_exit']} and {omitted['fresh_exit']}.",
+        field_link(mp, "id", unclassified["id"], "See the unclassified input"),
+        field_link(mp, "id", omitted["id"], "See the omitted input"))
+    offset = case(model, "cases", "id", "offsetting-score-corrections")
+    def hits(group):
+        cells = offset["counts"][group]
+        return f"{cells['tp']} of {cells['tp'] + cells['fn']}"
+    pooled = observed(f"After the two corrections, A detected {hits('A')} faults and B detected {hits('B')}. "
+                      f"The pooled check still detected {hits('pooled')}. The recorded verdict for A was {offset['result_after_consultation']['A']}.",
+                      model_path, '"id": "offsetting-score-corrections"', "Inspect the two corrections together")
+    executions = sum(len(row["executed"]) for row in model["cases"])
+    reuses = sum(len(row["reused"]) for row in model["cases"])
+    caption = case(model, "cases", "id", "figure-caption")
+    instrument_checks = _example("measured",
+        f"After {len(model['cases'])} instrument edits, {executions + reuses} check requests led to {executions} executions "
+        f"and {reuses} reuses. The caption-only edit reused {len(caption['reused'])} checks.",
+        field_link(model_path, "id", "figure-caption", "Inspect the caption-only control"),
+        src.link("evals/review_model_evaluation.py", "executions += len(rerun)", "See the independent count"))
+    pilot_path, pilot = record("hpc_pilot_simulation")
+    policy = case(pilot, "policies", "policy", "taos")
+    accepted = pilot["cases"]["accepted"]
+    designed = observed(f"The planner reached the correct explanation in {policy['right_conclusions']:,} of {accepted:,} "
+                        f"simulated cases. It was wrong in {policy['wrong_conclusions']:,} and left {policy['no_conclusion']:,} unresolved.",
+                        pilot_path, '"policy": "taos"', "See the per-case planner outcomes")
+    definite = case(pilot, "invariants", "id", "a")
+    calls = _example("measured",
+        f"The simulation examined {definite['examined']:,} definite calls across the plans and the truthful return for each listed pilot. "
+        f"{definite['count']:,} calls named the wrong hidden explanation.",
+        field_link(pilot_path, "id", "a", "See the definite-call count and denominator"),
+        src.link("evals/hpc_pilot_simulation.py", 'if receipts[chosen]["state"] == "decided":', "See which calls enter the count"))
     fp, followup = record("followups/instrument-imbalance")
     both = case(followup, "cases", "id", "both")
     pool = both["groups"]["pooled"]
@@ -184,9 +232,12 @@ def _measured(src):
                         "Run again on the new setting, the check passed.",
                         cp, '"id": "after"', "Read what the record answered")
     studies = {rev_path: revision, mutation_path: mutations, rp: proper, model_path: threshold_test,
-               mp: pendulum, hp: hand, fp: imbalance, cp: switched, sp: reading}
+               mp: pendulum, hp: hand, fp: imbalance, cp: switched, sp: reading, pilot_path: designed}
     claims = {"Reading one demo session": reading, "Earlier releases had": revision, "The tests notice": mutations, "Reuse by basis": proper,
               "Age limits trade": age, "In the open": missing, "Isolated, a check": isolated}
+    claims.update({register.FIT_LABEL: pendulum, register.CONTROL_LABEL: controls, register.HANDOFF_LABEL: hand_counts,
+                   register.MODEL_LABEL: pooled, register.MODEL_CHECKS_LABEL: instrument_checks,
+                   register.PILOT_LABEL: calls, register.PILOT_CASES_LABEL: designed})
     if any(line.startswith("| Cost of consulting") for line in src.lines("docs/CLAIMS.md")):
         claims.update({"Cost of consulting": upkeep, "Added cost of isolating": paired})
     else:
@@ -196,6 +247,8 @@ def _measured(src):
 
 def _file_examples(src, claims, studies, threshold):
     files = dict(studies)
+    files["examples/hpc/campaign.json"] = claims["The sensor review keeps"]
+    files["examples/hpc/pilot/range-change.json"] = claims["In the range-change example"]
     files["examples/model_evaluation/policy.json"] = threshold
     prediction_path = "examples/model_evaluation/predictions.json"
     prediction = src.data(prediction_path)
@@ -327,11 +380,8 @@ def attach_policy_evidence(graph, repo):
         src.link(".github/workflows/ci.yml", 'python: ["3.9", "3.12"]', "See the operating systems and versions"),
         src.link("evals/claims.py", "countTestCases()", "See how the tests are counted"))
     nodes = [node for node in graph["nodes"] if node["k"] == "c"]
-    ledger = {}
-    for line in src.lines("docs/CLAIMS.md"):
-        cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if len(cells) == 4 and cells[3].startswith(("tested", "measured")):
-            ledger[re.sub(r"[`*]", "", cells[0])] = line
+    ledger = {re.sub(r"[`*]", "", cells[0]): line
+              for line, cells in register.register_rows(src.lines("docs/CLAIMS.md"))}
     suite_row = _one((name for name in ledger if name.startswith(("The suite passes", "Cases collected by the self-test suite"))),
                      "test suite count row")
     claims[suite_row] = suite

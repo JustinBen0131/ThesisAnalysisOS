@@ -1,56 +1,66 @@
 # Documentation map
 
-Find a guide by task. Pick the row that matches what you came to do.
-
-> [!TIP]
-> New here? Run `./taos demo` first. It runs a temporary example, touches nothing of yours, and shows the four
-> answers a result can get: `holds`, `stale`, `fails` or `unknown`.
+Choose the question you are trying to answer. All of the reproduced studies
+below can be read from a checkout. The offline examples require Python 3.9 or
+later and use its standard library.
 
 ## Start
 
-| You want to | Read | Time |
-|---|---|---|
-| See what it does | [The front page](../README.md), then [the playable version](https://whatstillholds.com/) | 2 min |
-| Use it on your own folder | [The manual](../MANUAL.md) | 10 min |
-| Set up the full system with an AI agent | [BOOTSTRAP.md](../BOOTSTRAP.md), given to the agent as its first message | 15 min |
-| Decide whether a cluster result needs a rerun | [Try the pilot](https://whatstillholds.com/hpc/#hpc-case) or [reproduce it in your checkout](../policies/HPC.md) | Self-paced |
-
-## Work with AI agents
-
-| You want to | Read |
-|---|---|
-| Give a planner, a builder and a reviewer their own names | [Bring another agent into a project](AGENT_ROLES.md) |
-| Let a web assistant review a handoff you choose to share | [Bring another assistant into a research task](AGENT_INTERFACES.md) |
-| Read a project from an MCP client | [Read a TAOS project from an MCP client](MCP.md) |
-| Know the six rules every screen follows | [The interface, in six rules](INTERFACE.md) |
+| I want to… | Start here |
+| --- | --- |
+| Decide whether to rerun a cluster batch | [Try the six-job decision](../README.md#check-a-compute-campaign). Use the reference file to distinguish a genuine zero from the old settings. Follow the finding through a new challenge with `./taos demo method`. [Run the same case offline](../README.md#run-the-same-case-offline). |
+| Review a batch that has already finished | [Trace worker time and the outputs you can reuse](../README.md#after-the-batch). Use the campaign packet to follow a failed output to the recorded cause. |
+| See which results survive an edit | [Check a pendulum fit](../README.md#check-a-measurement-after-an-edit). Compare the failed check after a 5% correction with the passing check after a smaller correction. |
+| Record a check in my existing work | [Use one folder](../MANUAL.md#record-a-check-in-your-own-folder). Choose the command, identify its inputs and read its standing after an edit. |
+| Set up a long project with an agent | [Set up a private project](../MANUAL.md#2-set-up-a-private-project). The manual covers the workspace links, daily operation and how to remove them. |
 
 ## Check the evidence
 
-Each study is a small controlled example with its saved run in `evals/results/` and one command that reproduces it.
+The claim register identifies what each claim rests on. A study protocol
+explains the experiment. A saved run records what happened. Where a second
+implementation exists, use it to reconstruct the result. [Claim register](CLAIMS.md)
 
-| Question | Read |
-|---|---|
-| Which claims are tested, and by what? | [Claims](CLAIMS.md) |
-| Can a cheap pilot reach the wrong scientific conclusion? | [Replay the cluster decision study](../policies/HPC.md#check-the-decision-rules) |
-| Does the old receipt still support the measurement? | [Measurement audit](MEASUREMENT_AUDIT.md) |
-| Which pendulum result can the next task inherit? | [Handoff audit](HANDOFF_AUDIT.md) |
-| Can an unchanged pooled score hide a failure on one instrument? | [Model evaluation](MODEL_EVALUATION.md) |
-| What happens when assistants pass results to each other? | [Exchange simulation](EXCHANGE_SIMULATION.md) |
-| How does a morning service report continue across shifts? | [Transit workflow](TRANSIT_WORKFLOW.md) |
+| Research question | Evidence to inspect |
+| --- | --- |
+| Can a fit change while the new check still passes? | [Pendulum protocol](MEASUREMENT_AUDIT.md) · [36 cases](../evals/results/measurement_audit.json) · [Independent reconstruction](../evals/review_measurement_audit.py) |
+| Can the next task reuse a pass from the wrong copy of the data? | [Handoff audit and wrong-citation control](HANDOFF_AUDIT.md#was-the-cited-run-the-right-one) |
+| Can an unchanged pooled score conceal a failure in one instrument? | [Scores, predictions and independent count](MODEL_EVALUATION.md#how-to-check-the-conclusion) |
+| Which compute pilot can distinguish competing explanations? | [Compare four rules on the same simulated batches](https://whatstillholds.com/studies/hpc-pilot-simulation/) · [Decision rules and replay command](../policies/HPC.md#check-the-decision-rules) |
+| When does checking a handoff save work? | [Exchange simulation, costs and assumptions](EXCHANGE_SIMULATION.md) |
+| What happens if a writer stops mid-record or the evidence for a score changes? | [Journal and scoring experiments](../evals/JOURNAL_HISTORY.md) · [Regression cases](../tests/test_journal_history.py) |
+| What survives a change of shift? | [Two-session transit workflow and executable record](TRANSIT_WORKFLOW.md) |
+
+To challenge a finding, name the case and try the observation or alternative
+citation that would reverse it. A new report can include a small public or
+invented example. [How to contribute a correction](../CONTRIBUTING.md)
 
 ## Understand or change the system
 
-| You want to | Read |
-|---|---|
-| Trace a result from the original evidence to code and reviewer acceptance | [Follow one result](ARCHITECTURE.md#follow-one-result) |
-| Know why it is built this way, with the measurements | [The method](METHOD.md) |
-| Follow the binding specification | [Build specification](SPEC.md) |
-| See what carried over from the first version | [Lineage](LINEAGE.md) |
-| Propose a change | [Contributing](../CONTRIBUTING.md) |
-| Report a security concern, or share a research record safely | [Security](../SECURITY.md) |
+- Read the reasoning behind a result and the conditions that can invalidate it. [Method and prior work](METHOD.md#one-error-one-answer) · [Design history](LINEAGE.md)
+- Trace an individual result through its saved inputs, check, implementation and tests. [Follow one result](ARCHITECTURE.md#follow-one-result)
+- Change the implementation or its screens. [Build specification](SPEC.md) · [Interface rules](INTERFACE.md) · [Contribute code](../CONTRIBUTING.md#code)
+- Reproduce the public research site or inspect its source and release checks. [Website build and verification](../site/README.md)
+- Cite the software version or reuse its code. [Software citation](../CITATION.cff) · [License](../LICENSE) · [Attribution](../NOTICE)
+
+## Work with AI agents
+
+- Give a planner, builder and reviewer separate names or coordinate sessions that share one tool. [Agent roles](AGENT_ROLES.md)
+- Choose what to share with an outside assistant or connect a local client. [Local and web assistants](AGENT_INTERFACES.md) · [Read a project through MCP](MCP.md)
+- Establish what a local acceptance records before you share it with someone else. [Scope, identity and shared research records](../SECURITY.md#working-with-a-shared-research-record)
+
+<details>
+<summary>Find an operating policy by the decision you face</summary>
+
+- **Choose the work.** Set the objective, place a task and decide how much verification it needs. [Objective](../policies/OBJECTIVE.md) · [Operating loop](../policies/OPERATING_LOOP.md) · [Task decomposition](../policies/DECOMPOSITION.md) · [Verification effort](../policies/CONTROL.md)
+- **Coordinate a change.** Find the owner, check for existing work and pass the result to the next person. [Work claims](../policies/CLAIMS.md) · [Duplicate work](../policies/DUPLICATE_WORK.md) · [Handoffs](../policies/HANDOFFS.md)
+- **Establish the result.** Decide what can count as evidence, what must run and what requires review. [Evidence](../policies/EVIDENCE.md) · [Check inputs and isolation](../policies/GATES.md) · [Review](../policies/REVIEW.md) · [Science](../policies/SCIENCE.md) · [Compute campaigns](../policies/HPC.md)
+- **Work in a shared repository.** Check the boundary between a private record and a collaborator-facing change. [Repository split](../policies/REPO_SPLIT.md) · [Git practices](../policies/GIT.md) · [Hard stops](../policies/HARD_STOPS.md)
+- **Keep a project usable.** Find the current instructions, review old corrections and choose what appears on the local screen. [Context](../policies/CONTEXT.md) · [Corrections and retirement](../policies/SELF_ITERATION.md) · [Local panel](../policies/PANEL.md)
+
+</details>
 
 ## If you are an AI agent
 
-Do not set the system up before reading. [AGENTS.md](../AGENTS.md) says so in its first section.
-[The guide for AI agents](https://whatstillholds.com/llms.txt) lists the same documents with the commands
-that verify each claim.
+When asked to inspect TAOS itself, start with the repository instructions and
+use the temporary demo. For an explicit request to set up a private project,
+follow the bootstrap interview. [Repository instructions](../AGENTS.md) · [Claude Code notes](../CLAUDE.md) · [Setup interview](../BOOTSTRAP.md) · [Machine-readable site guide](https://whatstillholds.com/llms.txt)

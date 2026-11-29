@@ -1,32 +1,47 @@
 # The manual
 
-Start here if you want to see what TAOS can tell you about a result or a compute campaign. From a downloaded or cloned copy, run either command with Python 3.9 or later. Both work offline before you set up a project.
+Use this guide from the root of your TAOS copy. The examples run with Python
+3.9 or later. If the launcher lacks execute permission, substitute
+`python3 taos` for `./taos`.
 
-| What do you want to know? | Try it from the repository root |
+| Your task | Where to begin |
 | --- | --- |
-| A measurement changed. Which earlier results still hold? | `python3 taos demo` |
-| Three sensor outputs came back from a compute run. Which can I use? | `python3 taos usage progress --packet examples/hpc/campaign.json` |
-
-The demo changes one pendulum reading and shows why the fit needs checking again. In the sensor example, two outputs pass their supplied checks and one has no readings. Its recorded worker time still counts. To use the same tools on your own project, continue to [Set up a private project](#2-set-up-a-private-project).
+| Try the software in a temporary project | [Offline example](README.md#run-the-offline-example) |
+| Record and check a result in one work folder | [Record a check in your own folder](#record-a-check-in-your-own-folder) |
+| Set up several agents, tasks and a local panel | [Set up a private project](#2-set-up-a-private-project) |
+| Work out why a result changed | [Reading checks and acceptance](#7-gates) |
+| Decide which compute results to keep | [Pilot and campaign review](policies/HPC.md) |
+| Repair or remove a setup | [Troubleshooting](#14-troubleshooting) · [Uninstall](#13-uninstall) |
 
 ## 1. What you get
 
-- One task list all project agents share, with stable IDs.
-- Claims record which agent has taken responsibility for a task, branch,
-  worktree or path. Other tools with write access can still change its files.
-- Lanes: reserve a workspace for one agent. When the guard is active,
-  it blocks writes by other agents through the configured hooks.
-- Worktrees or branches per task, computed and printed for the agent by
-  `taos start`, so context stays bounded and nothing lands on main by accident.
-- Gates: your test and lint commands, run and recorded before anything may be
-  called reviewable.
-- Handoffs: a file with a fixed shape that the tool refuses if it is vague.
-- Decisions: agents queue questions for you instead of stalling.
-- A brief: what changed, what needs you. Top line reads `No action needed.`
-  most mornings, and that is the goal.
-- A panel: one local page, on when you want it, off when you do not.
-- Self-iteration: corrections become checkable atoms; kernels expire; a weekly
-  retro says what went stale; burns archive-verify-delete old working files.
+TAOS keeps a result with its check and the inputs it used. The `why` command
+reads that record against the current files. A full project also shares tasks,
+claims on work, handoffs and review decisions between the agents you name.
+A local panel and a daily brief show which decisions need you.
+
+### Record a check in your own folder
+
+In the example below, replace `~/my-analysis` with your work folder.
+Use a check you trust that returns exit status zero when the result passes.
+The command runs in the work folder. If the check reads ignored data, name
+the inputs explicitly. Here the check reads `analysis/` and `data/`.
+
+```sh
+./taos use ~/my-analysis --check "python3 analysis/check.py" --reads analysis --reads data
+./taos status
+./taos why
+```
+
+Edit one of the declared inputs and run `./taos why` again. It identifies
+what changed. To obtain a fresh verdict, run the `taos gate run` command printed by
+`./taos use`, including your new task ID. A plot or
+note can change independently when it falls outside the check’s input list.
+
+Your TAOS copy keeps the record in its Git-ignored `.taos/` directory. The work
+folder receives a marked block in `AGENTS.md` and `CLAUDE.md` and a
+`.taos-link.json` pointer. Review them before staging changes in a shared repo.
+The setup output includes the command to unlink that folder. [Workspace boundaries](policies/REPO_SPLIT.md)
 
 <a name="2-install-sixty-seconds"></a>
 
@@ -115,7 +130,15 @@ start of each session until any hook entries you want are merged and enabled.
 
 ## 4. The daily loop
 
-Morning:
+Review the task list and the results that need attention.
+
+```sh
+./taos status
+./taos why
+./taos task list
+```
+
+For the daily brief, run the following command.
 
 ```bash
 ./taos brief --print
@@ -195,8 +218,8 @@ the guard refuses `--force` removal from agents.
 in the task's worktree and records the result as evidence on the task. Each
 result is kept with a fingerprint of the files the gate read. A task cannot
 move to review or done, by any route, unless every gate holds on the files as
-they are now: an old pass on unchanged files counts, a fresh pass on files
-edited since does not. Agents can pass `--skip-gates` with a reason; the guard
+they are now. An earlier pass can count when its inputs and check definition
+still match. A later edit to either requires a current check. Agents can pass `--skip-gates` with a reason; the guard
 asks you, and the task is shown as closed without a holding check until the
 gates pass.
 
@@ -258,19 +281,19 @@ line each.
 
 ## 8a. Changing the system like an experiment
 
-Six commands turn "I think this helped" into a record. The reasons are in
-`docs/METHOD.md`; the binding rules are in `policies/SCIENCE.md`.
+Before changing how the project works, record the predicted effect and a
+control. Afterward, score the result against the prediction. [Study methods](docs/METHOD.md) · [Science policy](policies/SCIENCE.md)
 
 | When | Run |
 |---|---|
 | Before you change how the system works | `taos change register`, then `taos change seal` |
 | After the change has run for its window | `taos change score` (another agent, or you) |
 | You corrected the same thing twice | `taos lesson add`, with your words and the moment it applies |
-| An agent is about to reply, submit, delete or install | `taos lesson at <moment>` |
-| You want a new limit or brake | `taos replay` on your own history first |
-| You saved an instruction that has a deadline or a scope | `taos rule add --expires ... --scope ...` |
-| A number looks wrong, or suspiciously right | `taos anchor open`, then both anchors and a prediction |
-| A new model, or a big change to the system | `taos bank score` on your past decisions |
+| An agent is about to reply, submit, delete or install | `taos lesson at <moment>` retrieves past corrections. Use `taos lesson outcome` to record what actually happened. |
+| You want to compare two proposed limits on your saved history | `./taos replay --history h.jsonl --field gib --threshold 8 --threshold 16` |
+| You saved an instruction that has a deadline or a scope | `taos rule add --expires ... --scope ...` records it. For a past decision, ask `./taos rule governing plots --on 2026-03-02`. |
+| A number looks wrong, or suspiciously right | `taos anchor open`, then record the reference, control and prediction before `taos anchor resolve`. |
+| A new model, or a big change to the system | `./taos bank score answers.json` on your recorded decisions |
 
 ## 9. The panel
 
@@ -367,7 +390,7 @@ OS clone if you no longer need it.
 **Does it need the internet?** The TAOS CLI runs locally. Your agent client,
 Git remotes or project checks may need a connection.
 
-**Does it call a model?** No. Briefs, kernels, doctor, panel: all deterministic.
+**Does it call a model?** The TAOS commands compare local files and records. You can run the examples with the Python standard library.
 
 **Can I use only one agent?** Yes. Everything works with one; claims just never
 conflict.
@@ -381,7 +404,9 @@ adds missing task titles, and can refresh unedited generated files. It keeps
 existing tasks, edited kernels and customized root instructions. To apply a
 new template to a file you customized, merge the changes yourself.
 
-**How do I update the OS itself?** `git pull` in the clone. Your state is in
-`.taos/` and is ignored by git. If `.codex/hooks.json` conflicts, keep yours.
+**How do I update the software?** A clone tracking the original repository can use
+`git pull` on its tracking branch. A private template copy has its own history.
+Review the upstream changes you want to adopt and preserve any local configuration
+you customized. Your working records are in the Git-ignored `.taos/` directory.
 
-**Where is the spec?** `docs/SPEC.md`. Any agent changing the OS reads it first.
+**Where is the specification?** Start with the design laws and CLI grammar. [Build specification](docs/SPEC.md) · [Documentation map](docs/README.md)

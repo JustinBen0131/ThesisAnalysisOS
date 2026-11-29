@@ -150,7 +150,7 @@
       "reproduced": 0
     }
   ],
-  "engine": "taos.hpc.pilot.engine.v1",
+  "engine": "taos.hpc.pilot.engine.v2",
   "generator": "SplitMix64, integer draws only",
   "invariants": [
     {
@@ -199,13 +199,13 @@
     "files": {
       "count": 5,
       "files": {
-        "evals/hpc_pilot_simulation.py": "ad364fb33f9077b411ca13d3fb0f4a068ecf6892c4957ae04e97c38fee3a7b66",
+        "evals/hpc_pilot_simulation.py": "102b1c488f675929eb6c1743cf1992685da541fd8bbccb03171561f670603c8a",
         "evals/measured.py": "7fb496a405c29068c118873d34546d98ede75732fc75dfed61485f3fbede8869",
-        "taos_core/basis.py": "86c1e1c9fcd5db9453aef85ec6f315888293b3656dd73a4b4e358e21f34e614c",
-        "taos_core/hpc_pilot.py": "e0e3e8ba6d11a721e7d0339d507237a9f9378984b821d7cb4877417e17d7d2d0",
+        "taos_core/basis.py": "a7a9806b6f4a126bdbdd859cb344b2f6b5da32fa40283ed08ac77264be5774c3",
+        "taos_core/hpc_pilot.py": "f3efff02bd711cb3e9129c8ffd0f1569ba270f6c3c749b353272551daf629b93",
         "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0"
       },
-      "sha256": "3a8ff3edbfabae98040886c4e5508a19cc66eb70eaaac003cbd942c06145c6a9"
+      "sha256": "58c971ba276f7550e2c2b783a857066a073422052e50dd96c6e6b947aef54b72"
     },
     "patterns": [
       "evals/hpc_pilot_simulation.py",

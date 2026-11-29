@@ -1,6 +1,6 @@
 # Bring another agent into a project
 
-<sub><b>Work with AI agents · 1 of 4</b> &nbsp;·&nbsp; [← Front page](../README.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Outside assistants →](AGENT_INTERFACES.md)</sub>
+[Documentation](README.md#work-with-ai-agents) · [Coordinate a project](../MANUAL.md#5-working-with-multiple-ai-agents) · [Share a handoff](AGENT_INTERFACES.md)
 
 Choose a distinct project role name for each session that needs its own
 task ownership and handoffs. One person can coordinate many roles across

@@ -1,5 +1,7 @@
 # Reporting a software security concern
 
+[Documentation](docs/README.md) · [Report a scientific correction](CONTRIBUTING.md#the-research-exchange)
+
 If you find a security problem in the CLI, website, release process or research record checkers, sign in to GitHub and send it directly to the maintainer. Include the component, version or commit, what you observed, and what someone else could access. Use invented file names and data. Keep credentials, personal data and unpublished research in your own workspace. [Report a vulnerability privately](https://github.com/JustinBen0131/ThesisAnalysisOS/security/advisories/new)
 
 If a scientific result looks wrong, use the reply link on its research question. If TAOS made a surprising workflow decision, describe that decision in the public form. [Research exchange](https://whatstillholds.com/exchange/) · [Workflow feedback](https://github.com/JustinBen0131/ThesisAnalysisOS/issues/new?template=workflow-feedback.yml)

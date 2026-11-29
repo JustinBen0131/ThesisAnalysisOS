@@ -1,6 +1,6 @@
 # The interface, in six rules
 
-<sub><b>Work with AI agents · 4 of 4</b> &nbsp;·&nbsp; [← MCP client](MCP.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Claims →](CLAIMS.md)</sub>
+[Documentation](README.md#understand-or-change-the-system) · [Trace a result to the screen](ARCHITECTURE.md#follow-one-result)
 
 Everything a person sees from this system follows the same six rules: the
 command line, the demo, the pictures and the website. They are short on
