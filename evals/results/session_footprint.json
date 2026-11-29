@@ -37,7 +37,7 @@
         "policies/GIT.md": "a6da1bcf41687523beec1bcfa6e5e2bea604f9c0be1e0799bdae5c0725f01f1a",
         "policies/HANDOFFS.md": "c23f436058478529d48768e1e01104fb6a3a722b8406a41544ba92e6a6651666",
         "policies/HARD_STOPS.md": "262ddd86a81d1d94dd84dcdd0b1869dfa07ec36c41bc4f1bd59e92722b434e6b",
-        "policies/HPC.md": "c25c73e9d3997bdfde616972b7a817892a87ebeae7211f9a425992fbccdd5ad9",
+        "policies/HPC.md": "0b75ea22fb8de9432bd2b2ccc165a8f95cb96b257a0bed12b34b44205c100c5f",
         "policies/OBJECTIVE.md": "1b6dcf31b4249003ea351362c1f5fa841af2b40c4e5477cf3eaf026be1e44311",
         "policies/OPERATING_LOOP.md": "2eb530088d40d222aba7cb26d5c757ac5dfa780e2a9600d799ab72e8f0e94a9b",
         "policies/PANEL.md": "0711eb76a19dcbcd16cfde999dc532269043d85e413dd5741e548e4ad63ce8f7",
@@ -68,7 +68,7 @@
         "taos_core/gates.py": "f6248c9c6f746ea0a7da8dc8bbcc06f1185f4b0e329eca4eb5d8db2d085f12cb",
         "taos_core/handoff.py": "79368dc51a82170a36e5511ec9a8686ac8c48b9f9cb6a2353048c1c5e4cfb5d5",
         "taos_core/hpc.py": "05c960b621f906d33ab2081d51d6cbc29f9beafa90107a6e07b9d02306ca4156",
-        "taos_core/hpc_pilot.py": "1fd7b3ea3e1989affd1885cbdc4635e105a0eda1c4202b75864e8c4544f69f9a",
+        "taos_core/hpc_pilot.py": "252c9cce89b8c7a22f5eb433534feb88ab50cee22fb57b5c6dc6e9c1eb1c0028",
         "taos_core/kernels.py": "ae2b8e0a02ffb5f14a8cf7a3eb677025e79b642df1daff9053c8bbe82ad12a11",
         "taos_core/lessons.py": "5abcc2cafaa59ba67419dd919f69caff0b40ffa9eb5cc1e258f81d57f8f71a35",
         "taos_core/lifecycle.py": "152383dc772aef1453cfc5a157ca5f3cdbc714e3ca7c4f0da8eafffe7a4aa135",
@@ -99,7 +99,7 @@
         "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0",
         "taos_core/welcome.py": "121776e21d3f8a9fe678d672c787e20d5656cd5b3e71a2821e0f9e2df314dd63"
       },
-      "sha256": "b1551f3a4c118ab03bce69588a35c112521b2ff8dc95ecbdb48173ef1243657a"
+      "sha256": "60c7e83c03146303f425e1ee9af3cba5b20effac0cd3b2389f6c196d7bf2fe40"
     },
     "patterns": [
       ".claude/settings.json",

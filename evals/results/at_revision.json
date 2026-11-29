@@ -1,12 +1,12 @@
 {
   "here": {
-    "base_commit": "d8c1ad938266882c05b4c48812ad1ec53b92d1a2",
+    "base_commit": "e8a83fa67e5d73bb0e26c4ae1244d87a8918df0b",
     "case_roster_sha256": "fc7d175bdf3b45da863fb6a44940d9def55594482c9b4c08418b6497304ab565",
     "did_not_pass": 0,
     "names": [],
     "ran": 22,
-    "source_commit": "d8c1ad938266882c05b4c48812ad1ec53b92d1a2",
-    "source_sha256": "be571854ce8e6e397cacd4d8ac060234cb4d9bb6a8b9c404edffc3453c2547f2"
+    "source_commit": "e8a83fa67e5d73bb0e26c4ae1244d87a8918df0b",
+    "source_sha256": "c71dda1a3e0b056475fc3cef0caa570fc6aace2c5792d62529f4cc49c2c5b8c7"
   },
   "measured_on": {
     "files": {
@@ -40,7 +40,7 @@
         "taos_core/gates.py": "f6248c9c6f746ea0a7da8dc8bbcc06f1185f4b0e329eca4eb5d8db2d085f12cb",
         "taos_core/handoff.py": "79368dc51a82170a36e5511ec9a8686ac8c48b9f9cb6a2353048c1c5e4cfb5d5",
         "taos_core/hpc.py": "05c960b621f906d33ab2081d51d6cbc29f9beafa90107a6e07b9d02306ca4156",
-        "taos_core/hpc_pilot.py": "1fd7b3ea3e1989affd1885cbdc4635e105a0eda1c4202b75864e8c4544f69f9a",
+        "taos_core/hpc_pilot.py": "252c9cce89b8c7a22f5eb433534feb88ab50cee22fb57b5c6dc6e9c1eb1c0028",
         "taos_core/kernels.py": "ae2b8e0a02ffb5f14a8cf7a3eb677025e79b642df1daff9053c8bbe82ad12a11",
         "taos_core/lessons.py": "5abcc2cafaa59ba67419dd919f69caff0b40ffa9eb5cc1e258f81d57f8f71a35",
         "taos_core/lifecycle.py": "152383dc772aef1453cfc5a157ca5f3cdbc714e3ca7c4f0da8eafffe7a4aa135",
@@ -73,7 +73,7 @@
         "tests/helpers.py": "f601485fb48c21788c6bd9a47bb65588cea1abffa85ed4b46c8dd9c1ed711dd8",
         "tests/test_counterexamples.py": "e6f35d8c643bf98bea33ef3e9e5826fca85c2ecf43788b6100f50123301520cc"
       },
-      "sha256": "be571854ce8e6e397cacd4d8ac060234cb4d9bb6a8b9c404edffc3453c2547f2"
+      "sha256": "c71dda1a3e0b056475fc3cef0caa570fc6aace2c5792d62529f4cc49c2c5b8c7"
     },
     "patterns": [
       "bootstrap/*.json",

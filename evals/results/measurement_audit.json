@@ -1608,7 +1608,7 @@
     "taos_core/gates.py": "f6248c9c6f746ea0a7da8dc8bbcc06f1185f4b0e329eca4eb5d8db2d085f12cb",
     "taos_core/handoff.py": "79368dc51a82170a36e5511ec9a8686ac8c48b9f9cb6a2353048c1c5e4cfb5d5",
     "taos_core/hpc.py": "05c960b621f906d33ab2081d51d6cbc29f9beafa90107a6e07b9d02306ca4156",
-    "taos_core/hpc_pilot.py": "1fd7b3ea3e1989affd1885cbdc4635e105a0eda1c4202b75864e8c4544f69f9a",
+    "taos_core/hpc_pilot.py": "252c9cce89b8c7a22f5eb433534feb88ab50cee22fb57b5c6dc6e9c1eb1c0028",
     "taos_core/kernels.py": "ae2b8e0a02ffb5f14a8cf7a3eb677025e79b642df1daff9053c8bbe82ad12a11",
     "taos_core/lessons.py": "5abcc2cafaa59ba67419dd919f69caff0b40ffa9eb5cc1e258f81d57f8f71a35",
     "taos_core/lifecycle.py": "152383dc772aef1453cfc5a157ca5f3cdbc714e3ca7c4f0da8eafffe7a4aa135",

@@ -13,7 +13,7 @@ Find a guide by task. Pick the row that matches what you came to do.
 | See what it does | [The front page](../README.md), then [the playable version](https://whatstillholds.com/) | 2 min |
 | Use it on your own folder | [The manual](../MANUAL.md) | 10 min |
 | Set up the full system with an AI agent | [BOOTSTRAP.md](../BOOTSTRAP.md), given to the agent as its first message | 15 min |
-| Decide whether a cluster result needs a rerun | [Try the pilot](https://whatstillholds.com/hpc/#hpc-case) or [reproduce it in your checkout](../policies/HPC.md) | One case |
+| Decide whether a cluster result needs a rerun | [Try the pilot](https://whatstillholds.com/hpc/#hpc-case) or [reproduce it in your checkout](../policies/HPC.md) | Self-paced |
 
 ## Work with AI agents
 
