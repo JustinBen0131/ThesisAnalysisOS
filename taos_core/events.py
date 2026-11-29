@@ -5,9 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 from collections import deque
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .paths import Paths
+from .journal import verified_rows
 from .store import append_jsonl, canonical_json, iter_jsonl, parse_ts, sha256_text, utc_now
 
 AGENTS = ("codex", "claude", "human", "system")
@@ -29,8 +31,10 @@ def read(
     since: Optional[str] = None,
     types: Optional[List[str]] = None,
     limit: Optional[int] = None,
+    checkpoint: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
-    rows = iter_jsonl(paths.events_file)
+    rows = (iter_jsonl(paths.events_file) if checkpoint is None
+            else verified_rows(paths.events_file, checkpoint))
     if since:
         boundary = parse_ts(since)
         rows = (row for row in rows if "ts" in row and parse_ts(row["ts"]) >= boundary)
@@ -49,7 +53,7 @@ def read(
 
 
 def _cmd_events(args: argparse.Namespace, paths: Paths) -> int:
-    rows = read(paths, since=args.since, types=args.type or None, limit=args.limit)
+    rows = read(paths, since=args.since, types=args.type or None, limit=args.limit, checkpoint=args.checkpoint)
     if args.json:
         print(json.dumps(rows, indent=2, sort_keys=True))
         return 0
@@ -75,6 +79,7 @@ def register(subparsers: Any) -> None:
     events.add_argument("--type", action="append", help="filter by event type (repeatable)")
     events.add_argument("--limit", type=int, help="show only the last N events")
     events.add_argument("--json", action="store_true")
+    events.add_argument("--checkpoint", type=Path, help="require this trusted journal prefix before returning events")
     events.set_defaults(func=_cmd_events)
 
     event = subparsers.add_parser("event", help="add a short note to the log")

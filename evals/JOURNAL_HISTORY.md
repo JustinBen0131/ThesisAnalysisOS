@@ -21,6 +21,22 @@ The seeded fixture interleaves corrections, missing-input declarations, methodol
 
 Tail inspection costs O(last record bytes + trailing whitespace), with one fixed-size backward read for a short tail. A bounded event query checks every physical record to detect earlier damage. It uses O(history bytes) time and O(requested results + largest record) live data. An authenticated index would be required to skip history and retain that check.
 
+## Verify a journal after a handoff
+
+Once you have reviewed a journal, create a checkpoint in an existing local directory you trust. Keep the receipt where a later writer of the journal cannot replace it. For the event log in a TAOS home:
+
+```sh
+./taos journal checkpoint .taos/events.jsonl ../witnesses/run-42.json
+./taos journal verify .taos/events.jsonl ../witnesses/run-42.json
+./taos events --checkpoint ../witnesses/run-42.json --limit 5 --json
+```
+
+The receipt contains a schema version, an exact byte count and the SHA-256 of those bytes. Creation checks every record, fails on a damaged journal, and refuses to overwrite an existing receipt. The ordinary JSONL format and existing journals are supported. You can verify an exact copy under a different name.
+
+Verification returns the number of witnessed bytes (`verified_bytes`) and the number of later bytes (`appended_bytes`). It also checks that the current stream contains complete JSON objects. A rewrite or removal inside the witnessed prefix, an unreadable receipt or a malformed later record returns a nonzero exit. The optional checkpoint on `taos events` verifies before applying display filters and reads from the same open file under the writers' journal lock.
+
+Bytes appended after the checkpoint have only been checked for framing. An older witness cannot distinguish a repeated final observation from an intentional new one, or tell whether an unwitnessed suffix once existed. Review new records and issue a new receipt to cover them. The checkpoint attests to the bytes you witnessed at issuance. The caller supplies the trusted receipt for the intended journal.
+
 ## What a change score promises
 
 A grader may name an external measurement, or use the single receipt recorded for that change. For the direct route the program reads the value from that receipt and checks it against the grader's supplied value. Multiple receipts require the grader to name the measurement and its reduction. TAOS records this as an attestation. The control reading remains grader-supplied for both routes.

@@ -11,7 +11,7 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, BinaryIO, Dict, Iterator, List, Optional
+from typing import Any, BinaryIO, Dict, Iterable, Iterator, List, Optional
 
 from .util import TaosError
 
@@ -168,18 +168,23 @@ def iter_jsonl(path: Path, *, require_complete: bool = False) -> Iterator[Dict[s
     if not path.is_file():
         return
     with path.open("rb") as handle:
-        for number, raw in enumerate(handle, start=1):
-            if not raw.strip(b" \t\r\n"):
-                continue
-            try:
-                row = _record(raw)
-            except ValueError as exc:
-                if not require_complete and not raw.endswith(b"\n"):
-                    return
-                raise TaosError(f"{path} line {number} is not valid UTF-8 JSON: {exc}") from exc
-            except TypeError as exc:
-                raise TaosError(f"{path} line {number}: {exc}") from exc
-            yield row
+        yield from jsonl_rows(handle, path, require_complete=require_complete)
+
+
+def jsonl_rows(lines: Iterable[bytes], path: Path, *, require_complete: bool) -> Iterator[Dict[str, Any]]:
+    """Decode physical records from the caller's open journal snapshot."""
+    for number, raw in enumerate(lines, start=1):
+        if not raw.strip(b" \t\r\n"):
+            continue
+        try:
+            row = _record(raw)
+        except ValueError as exc:
+            if not require_complete and not raw.endswith(b"\n"):
+                return
+            raise TaosError(f"{path} line {number} is not valid UTF-8 JSON: {exc}") from exc
+        except TypeError as exc:
+            raise TaosError(f"{path} line {number}: {exc}") from exc
+        yield row
 
 
 def read_jsonl(path: Path) -> List[Dict[str, Any]]:
