@@ -1,7 +1,9 @@
-"""Check a built homepage in Chromium at desktop, three phone sizes and double text size."""
+"""Exercise the built homepage and compare the browser's HPC decisions with the public CLI."""
 
 import argparse
 import json
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -72,9 +74,57 @@ async function checkPage(width, height) {
     check(label + "choice advances the real story", get("#switch").hidden && get("#recap").textContent.trim());
   } finally { frame.remove(); }
 }
+async function checkHpc() {
+  const expected = await (await fetch("expected.json")).json();
+  const frame = document.createElement("iframe");
+  frame.width = 375; frame.height = 667;
+  const ready = new Promise(resolve => { frame.onload = resolve; });
+  frame.src = "site/hpc/";
+  document.body.append(frame);
+  await ready;
+  const doc = frame.contentDocument, view = frame.contentWindow;
+  const get = selector => doc.querySelector(selector);
+  const events = [];
+  doc.addEventListener("wsh:hpc-pilot", event => events.push(event.detail));
+  try {
+    await waitFor(() => get('[data-hpc-pilot][data-pilot-step="first"]'));
+    const importer = get("[data-pilot-import]");
+    check("A reviewer can reach the receipt verifier before playing the case", Boolean(importer));
+    const disclosure = importer.closest("details");
+    if (disclosure && !disclosure.open) disclosure.querySelector("summary").click();
+    function importFile(object) {
+      const transfer = new view.DataTransfer();
+      transfer.items.add(new view.File([JSON.stringify(object)], "pilot.json", {type:"application/json"}));
+      importer.files = transfer.files;
+      importer.dispatchEvent(new view.Event("change", {bubbles:true}));
+    }
+    const status = () => [...doc.querySelectorAll("[data-pilot-status]")].map(node => node.textContent).join(" ");
+    importFile({...expected["true-null"], next:"changed after the handoff"});
+    await waitFor(() => status().includes("Altered"));
+    check("An altered receipt cannot count as a successful replay", !events.includes("replayed"));
+    importFile(expected["true-null"]);
+    await waitFor(() => status().includes("Reproduced"));
+    check("Importing the CLI receipt records only a replay", events.join(",") === "replayed");
+    if (disclosure?.open) disclosure.querySelector("summary").click();
+    get('[data-pilot-first="test"]').click();
+    get("[data-pilot-continue]").click();
+    get('[data-pilot-option="both-witnesses"]').click();
+    get('[data-pilot-evidence="witness-60-70"]').click();
+    check("The witness can be examined and the chosen pilot recovered", Boolean(get("[data-pilot-back]")));
+    get("[data-pilot-back]").click();
+    get("[data-pilot-seal]").click();
+    check("The prediction is committed before the finding opens",
+          events.slice(-2).join(",") === "prediction,finding");
+    for (const world of ["stale","true-null","half-widened","control-moved"]) {
+      if (world !== "stale") get('[data-pilot-world="' + world + '"]').click();
+      check(world + " has the same complete receipt as the CLI", get("[data-receipt]").dataset.receipt === expected[world].receipt_sha256);
+    }
+  } finally { frame.remove(); }
+}
 let failure = "";
 try {
   for (const size of [[1440,900],[390,844],[375,667],[320,568]]) await checkPage(...size);
+  await checkHpc();
 } catch (error) { failure = String(error); }
 await fetch("/verdict", {method:"POST", headers:{"Content-Type":"application/json"},
   body:JSON.stringify({cases, failure})});
@@ -95,6 +145,17 @@ def main():
         root = Path(folder)
         (root / "site").symlink_to(site, target_is_directory=True)
         (root / "paths.html").write_text(HARNESS, encoding="utf-8")
+        project = Path(__file__).resolve().parents[1]
+        expected = {}
+        for world, state, hypothesis in (("stale","decided","stale"), ("true-null","decided","null"),
+                                         ("half-widened","no_call",None), ("control-moved","no_call",None)):
+            command = [sys.executable, "taos", "hpc", "pilot", "read", "examples/hpc/pilot/range-change.json",
+                       "--world", world, "--json"]
+            receipt = json.loads(subprocess.check_output(command, cwd=project, timeout=20))
+            if (receipt["state"], receipt["hypothesis"]) != (state, hypothesis):
+                raise ValueError(f"Unexpected CLI reading for {world}")
+            expected[world] = receipt
+        (root / "expected.json").write_text(json.dumps(expected), encoding="utf-8")
         # Keep the disposable browser profile outside the served directory.
         with tempfile.TemporaryDirectory(prefix="research-browser-") as profile:
             report = run_browser(browser, version, Path(profile), root, entry="paths.html")
