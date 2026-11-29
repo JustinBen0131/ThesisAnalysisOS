@@ -240,6 +240,12 @@ padding:7px 16px;cursor:pointer;flex:none}
 .visitor-story .visit-intro { width:100%; background:transparent; }
 .visitor-story .visit-intro h1 { max-width:none; }
 .visitor-story .visit-intro .lede { max-width:640px; color:var(--ink); }
+.visitor-story .entry-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 24px; margin:0 0 12px; }
+.visitor-story .entry-actions a { display:inline-flex; align-items:center; gap:.35em; min-height:44px; color:var(--ink); font-weight:600; }
+.visitor-story .decision-entry { padding:10px 18px; border-radius:9px; background:var(--ink); text-decoration:none; }
+.visitor-story .entry-actions .decision-entry { color:var(--bg); }
+.visitor-story .hpc-entry { text-underline-offset:.23em; }
+.visitor-story .visit-intro .cue { display:inline-flex; gap:.35em; align-items:center; min-height:44px; }
 .visitor-story :is(.beat h2,.h) { max-width:none; }
 .visitor-story :is(.visit-intro,.see,.visit-block,#watch) { scroll-margin-top:60px; }
 .visitor-page .x-stale, .visitor-story :is(.st,.s,.chip.chg) { color:var(--link); }
@@ -408,6 +414,20 @@ border-bottom:1px solid var(--line)}
 #try .steps button:disabled{opacity:.38;cursor:default}
 #stage:not([data-live]) .steps{display:none}
 @media (max-width:560px){#try .steps{position:static;margin:10px 0 0}}
+#try .steps:has(#back:disabled):has(#fwd:disabled){display:none}
+@media (max-width:600px){
+  .visitor-story .visit-intro { min-height:calc(100svh - 52px); padding-block:28px; }
+  .visitor-story .visit-intro .lede { margin-bottom:20px; }
+  .visitor-story .entry-actions { align-items:flex-start; flex-direction:column; gap:3px; margin-bottom:2px; }
+  .visitor-story #try { padding-top:22px; }
+  #try .kicker { margin-bottom:7px; }
+  #try .stage { margin-top:14px; padding:15px; }
+  #try .tag { margin-bottom:10px; }
+  #try .scene p { font-size:17px; line-height:1.4; margin-bottom:10px; }
+  #try #scene2 { margin-top:8px; }
+  #try .switch { gap:7px; }
+  #try .switch button { min-height:44px; padding:9px 12px; }
+}
 
 .visitor-page .top.reading-header .rail a.gh{display:inline-flex;align-items:center;gap:6px;min-height:0;margin-left:16px;padding:6px 12px 6px 9px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-weight:600;line-height:1;white-space:nowrap;box-shadow:none}
 .visitor-page .top.reading-header .rail a.gh:hover{border-color:var(--ink)}
