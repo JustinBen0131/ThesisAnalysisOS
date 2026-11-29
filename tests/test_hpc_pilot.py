@@ -140,6 +140,14 @@ class LegitimateZero(unittest.TestCase):
         self.assertEqual(moved["standing"], [])
         self.assertTrue(all(row["action"] == "check" for row in moved["reuse"] + half["reuse"]))
 
+    def test_a_control_is_a_quantity_every_explanation_expects_unchanged(self):
+        """Found by an independent check: a control predicted only as positive let a moved control pass."""
+        control = next(probe for probe in self.case["probes"] if probe["id"] == "control")
+        for name in control["predict"]:
+            control["predict"][name] = "positive"
+        with self.assertRaisesRegex(TaosError, "every explanation expects to stay"):
+            pilot.plan(self.case)
+
     def test_a_pilot_that_leaves_a_range_unwitnessed_says_where_the_evidence_runs_out(self):
         receipt = pilot.read(self.case, "one-witness", world(self.case, "true-null", "one-witness"))
         self.assertEqual((receipt["state"], receipt["uncovered"]), ("open", ["added-70-80"]))

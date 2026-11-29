@@ -96,6 +96,9 @@ def check_case(case):
             raise TaosError(f"Probe {row['id']!r} needs a kind and one prediction for each explanation.")
         if "same" in predict.values() and not _count(row.get("reference")):
             raise TaosError(f"Probe {row['id']!r} predicts the earlier value. Record that value as its reference.")
+        if row["kind"] == "control" and set(predict.values()) != {"same"}:
+            raise TaosError(f"Control {row['id']!r} must be a quantity every explanation expects to stay at its "
+                            "earlier value. A quantity the explanations disagree about is a witness or an observation.")
         if "region" in row and row["region"] not in {region["id"] for region in regions}:
             raise TaosError(f"Probe {row['id']!r} names an unknown region.")
         if "basis" in row and (not isinstance(row["basis"], dict) or any(
@@ -246,11 +249,11 @@ def read(case, pilot_id, observations, sealed=None):
     moved = [index["probes"][name] for name in pilot["probes"] if name in observations
              and index["probes"][name]["kind"] == "control" and observations[name] != index["probes"][name]["reference"]]
     hypothesis, reversal = None, []
-    if not left:
-        state = "no_call"
+    if moved or not left:
+        state, left = "no_call", ([] if moved else left)
         reason = "No listed explanation fits these observations."
         if moved:
-            reason += " " + " ".join(f"{probe['label']} moved from {probe['reference']} to {observations[probe['id']]}."
+            reason = "The pilot cannot be read. " + " ".join(f"{probe['label']} moved from {probe['reference']} to {observations[probe['id']]}."
                                      for probe in moved) + " Something outside the stated change differs."
         step = "Find what else differs before reading the changed range."
     elif missing:
