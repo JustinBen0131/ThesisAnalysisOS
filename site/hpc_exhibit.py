@@ -5,6 +5,7 @@ from html import escape
 from pathlib import Path
 from typing import NamedTuple
 
+import hpc_pilot
 from hpc_planner import TEMPLATE_LINK, render_planner, worksheet
 
 
@@ -326,11 +327,13 @@ def render_hpc() -> str:
     )
     frames = "".join(_frame_html(stage) for stage in STAGES)
     return f"""<article class="hpc-policy" aria-labelledby="hpc-heading">
-<header class="hpc-hero wrap"><div class="hpc-intro"><p class="hpc-eyebrow">High-performance computing</p>
-<h1 id="hpc-heading">{TITLE}</h1><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
+<header class="hpc-hero hpc-hero-case wrap"><div class="hpc-intro"><p class="hpc-eyebrow">High-performance computing</p>
+<h1 id="hpc-heading">{TITLE}</h1><p class="hpc-lead">{hpc_pilot.LEAD}</p></div></header>
+{hpc_pilot.render()}
+<div class="hpc-hero hpc-why wrap"><div class="hpc-intro"><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
 <p class="hpc-references"><a href="#hpc-pilot">Review your own run</a></p></div>
 <figure class="hpc-record"><figcaption>Worked example</figcaption><h2>{EXAMPLE}</h2>
-<dl class="hpc-figure-steps">{figure}</dl><p>{FIGURE_DECISION}</p></figure></header>
+<dl class="hpc-figure-steps">{figure}</dl><p>{FIGURE_DECISION}</p></figure></div>
 <section class="hpc-section wrap" aria-labelledby="hpc-policy"><h2 id="hpc-policy">{POLICY_TITLE}</h2>
 <ol class="hpc-stages">{stages}</ol><p class="hpc-scope"><strong>Who does what</strong> {SOFTWARE}</p></section>
 <section class="hpc-section wrap" aria-labelledby="hpc-environments"><h2 id="hpc-environments">{SITES_TITLE}</h2>
@@ -350,7 +353,7 @@ def render_hpc() -> str:
 
 
 def hpc_markdown() -> str:
-    lines = [f"# {TITLE}", "", OPENING, "", BENEFIT, "", "[Review your own run](./#hpc-pilot)", "",
+    lines = [f"# {TITLE}", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "", "[Review your own run](./#hpc-pilot)", "",
              f"## Worked example · {EXAMPLE}", ""]
     lines.extend(f"- {item} — {state}" for item, state in FIGURE_STEPS)
     lines.extend(["", FIGURE_DECISION, "", f"## {POLICY_TITLE}", ""])
