@@ -7,6 +7,7 @@ import json
 import os
 import re
 import tempfile
+from collections import deque
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -54,10 +55,7 @@ def checkpoint(path: Path, receipt: Path) -> dict:
     return witness
 
 
-@contextmanager
-def _matched(path, receipt):
-    if path.is_file() and receipt.is_file() and path.samefile(receipt):
-        raise TaosError("supply a checkpoint retained separately from the journal")
+def _witness(receipt):
     witness = read_json(receipt)
     if not isinstance(witness, dict) or witness.get("schema") != SCHEMA:
         raise TaosError(f"missing or unrecognized journal checkpoint: {receipt}")
@@ -65,38 +63,69 @@ def _matched(path, receipt):
     if (type(length) is not int or length < 0 or not isinstance(expected, str)
             or not re.fullmatch("[0-9a-f]{64}", expected)):
         raise TaosError(f"invalid byte length or SHA-256 in checkpoint: {receipt}")
+    return length, expected
+
+
+def _checked_read(path, receipt, collect):
+    """Internal collectors exhaust the rows into a private result. Only a successful check releases it."""
     with _locked_reader(path) as stream:
-        size = os.fstat(stream.fileno()).st_size
-        if size < length:
-            raise TaosError(f"journal is shorter than its checkpoint ({size} of {length} witnessed bytes)")
+        if receipt.is_file() and os.path.samestat(os.fstat(stream.fileno()), receipt.stat()):
+            raise TaosError("supply a checkpoint retained separately from the journal")
+        length, expected = _witness(receipt)
         digest = hashlib.sha256()
-        remaining = length
-        while remaining:
-            chunk = stream.read(min(remaining, 1024 * 1024))
-            if not chunk:
-                raise TaosError("journal ended before the witnessed prefix")
-            digest.update(chunk)
-            remaining -= len(chunk)
+        total = 0
+        boundary_error = None
+
+        def measured_lines():
+            nonlocal total, boundary_error
+            for raw in stream:
+                remaining = length - total
+                total += len(raw)
+                if remaining > 0:
+                    prefix = raw[:remaining]
+                    digest.update(prefix)
+                    if remaining < len(raw):
+                        # At issuance this physical line ended here. It must already
+                        # have been a complete object or blank, even without its LF.
+                        try:
+                            next(jsonl_rows([prefix], path, require_complete=True), None)
+                        except TaosError as exc:
+                            boundary_error = exc
+                yield raw
+
+        lines = measured_lines()
+        malformed = None
+
+        def decoded_rows():
+            nonlocal malformed
+            try:
+                yield from jsonl_rows(lines, path, require_complete=True)
+            except TaosError as exc:
+                malformed = exc
+                # Finish measuring even when a rewrite prevents JSON parsing.
+                deque(lines, maxlen=0)
+
+        result = collect(decoded_rows())
+        if total < length:
+            raise TaosError(f"journal is shorter than its checkpoint ({total} of {length} witnessed bytes)")
         if digest.hexdigest() != expected:
             raise TaosError(f"journal contents differ within the first {length} witnessed bytes")
-        stream.seek(0)
-        yield stream, length, size - length
+        if boundary_error is not None:
+            raise TaosError("checkpoint ends inside a journal record") from boundary_error
+        if malformed is not None:
+            raise TaosError(f"witnessed prefix matches, but the current journal is malformed: {malformed}") from malformed
+    return result, {"verified_bytes": length, "appended_bytes": total - length}
 
 
 def verified_rows(path: Path, receipt: Path):
-    """Replay from the same locked descriptor whose prefix matched the supplied checkpoint."""
-    with _matched(path, receipt) as (stream, _, _):
-        yield from jsonl_rows(stream, path, require_complete=True)
+    """Expose the decoded snapshot only after its measured bytes match the witness."""
+    rows, _ = _checked_read(path, receipt, list)
+    yield from rows
 
 
 def verify(path: Path, receipt: Path) -> dict:
-    with _matched(path, receipt) as (stream, witnessed, appended):
-        try:
-            for _ in jsonl_rows(stream, path, require_complete=True):
-                pass
-        except TaosError as exc:
-            raise TaosError(f"witnessed prefix matches, but the current journal is malformed: {exc}") from exc
-    return {"verified_bytes": witnessed, "appended_bytes": appended}
+    _, counts = _checked_read(path, receipt, lambda rows: deque(rows, maxlen=0))
+    return counts
 
 
 def register(subparsers):

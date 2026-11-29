@@ -131,18 +131,40 @@ class JournalCheckpoint(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(result.stdout, "")
 
-    def test_verified_replay_holds_the_writer_lock_and_reads_the_matched_descriptor(self):
+    def test_verified_replay_releases_the_writer_lock_and_retains_the_matched_snapshot(self):
         self.log.write_bytes(b'{"v":1}\n{"v":2}\n')
         journal.checkpoint(self.log, self.receipt)
         reader = journal.verified_rows(self.log, self.receipt)
         with self.log.open("rb") as competing:
             self.assertEqual(next(reader), {"v": 1})
-            with self.assertRaises(BlockingIOError):
-                fcntl.flock(competing, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(competing, fcntl.LOCK_EX | fcntl.LOCK_NB)
             replacement = self.root / "replacement"
             replacement.write_bytes(b'{"v":99}\n')
             os.replace(replacement, self.log)
             self.assertEqual(list(reader), [{"v": 2}])
-            fcntl.flock(competing, fcntl.LOCK_EX | fcntl.LOCK_NB)
         with self.assertRaises(TaosError):
             journal.verify(self.log, self.receipt)
+
+    def test_reported_rows_survive_an_in_place_rewrite_after_the_first_yield(self):
+        middle = b'{"padding":"' + b'x' * (2**20) + b'"}\n'
+        last = b'{"v":2}\n'
+        self.log.write_bytes(b'{"v":1}\n' + middle + last)
+        journal.checkpoint(self.log, self.receipt)
+        reader = journal.verified_rows(self.log, self.receipt)
+        self.assertEqual(next(reader), {"v": 1})
+        with self.log.open("r+b") as edit:
+            edit.seek(-len(last), os.SEEK_END)
+            edit.write(b'{"v":9}\n')
+        self.assertEqual(list(reader)[-1], {"v": 2})
+        with self.assertRaises(TaosError):
+            journal.verify(self.log, self.receipt)
+
+    def test_independent_digest_must_end_at_a_complete_record_or_blank(self):
+        raw = b'{"a":0}\n{"amount":1299}\n'
+        self.log.write_bytes(raw)
+        self.receipt.write_text(json.dumps({"schema":journal.SCHEMA, "byte_length":20,
+                                            "sha256":hashlib.sha256(raw[:20]).hexdigest()}))
+        for read in (lambda: journal.verify(self.log, self.receipt),
+                     lambda: list(journal.verified_rows(self.log, self.receipt))):
+            with self.assertRaisesRegex(TaosError, "inside a journal record"):
+                read()

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .paths import Paths
-from .journal import verified_rows
+from .journal import _checked_read
 from .store import append_jsonl, canonical_json, iter_jsonl, parse_ts, sha256_text, utc_now
 
 AGENTS = ("codex", "claude", "human", "system")
@@ -33,18 +33,22 @@ def read(
     limit: Optional[int] = None,
     checkpoint: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
-    rows = (iter_jsonl(paths.events_file) if checkpoint is None
-            else verified_rows(paths.events_file, checkpoint))
-    if since:
-        boundary = parse_ts(since)
-        rows = (row for row in rows if "ts" in row and parse_ts(row["ts"]) >= boundary)
-    if types:
-        wanted = set(types)
-        rows = (row for row in rows if row.get("type") in wanted)
-    if limit and int(limit) > 0:
-        return list(deque(rows, maxlen=int(limit)))
-    result = list(rows)
-    return result[-int(limit):] if limit else result
+    def select(rows):
+        if since:
+            boundary = parse_ts(since)
+            rows = (row for row in rows if "ts" in row and parse_ts(row["ts"]) >= boundary)
+        if types:
+            wanted = set(types)
+            rows = (row for row in rows if row.get("type") in wanted)
+        if limit and int(limit) > 0:
+            return list(deque(rows, maxlen=int(limit)))
+        result = list(rows)
+        return result[-int(limit):] if limit else result
+
+    if checkpoint is None:
+        return select(iter_jsonl(paths.events_file))
+    selected, _ = _checked_read(paths.events_file, checkpoint, select)
+    return selected
 
 
 # --------------------------------------------------------------------------
