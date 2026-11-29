@@ -1,0 +1,616 @@
+/* The pilot decision, in the browser. The rules below mirror taos_core/hpc_pilot.py line for line and write
+   the same receipt bytes from the same case file. tests/test_hpc_pilot_browser.py compares the two.
+   Nothing here sends a case, a choice or a receipt anywhere. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.TaosPilot = api;
+  if (typeof document !== "undefined") api.mount(document);
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const CASE = "taos.hpc.pilot.v1", PLAN = "taos.hpc.pilot.plan.v1", RECEIPT = "taos.hpc.pilot.receipt.v1";
+  const ENGINE = "taos.hpc.pilot.engine.v1";
+  const PREDICTIONS = ["same", "zero", "positive", "any"], KINDS = ["control", "witness", "observation"];
+  const BASIS = ["recipe", "settings", "check"], MAX_ROWS = 64, LIMIT = 1024 * 1024;
+  const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+  const WORDS = {same: "the earlier value", zero: "zero", positive: "more than zero", any: "no prediction"};
+  const REUSE = {reuse: "Reuse", rerun: "Run again after the fix", check: "Hold until the question is settled"};
+
+  class PilotError extends Error {}
+  const fail = message => { throw new PilotError(message); };
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const text = value => typeof value === "string" && value.trim().length > 0;
+  const name = value => typeof value === "string" && NAME.test(value);
+  const count = value => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+  const quote = value => JSON.stringify(value).replace(/^"|"$/g, "'");
+
+  function canonical(value) {
+    if (value === null || typeof value !== "object") return JSON.stringify(value);
+    if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonical(value[key])).join(",") + "}";
+  }
+
+  function sha256(message) {
+    const bytes = new TextEncoder().encode(message), K = [];
+    for (let n = 2, found = 0; found < 64; n++) {
+      let prime = true;
+      for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+      if (prime) K[found++] = (Math.cbrt(n) % 1) * 4294967296 >>> 0;
+    }
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const padded = new Uint8Array(((bytes.length + 8 >> 6) + 1) << 6);
+    padded.set(bytes);
+    padded[bytes.length] = 0x80;
+    const view = new DataView(padded.buffer);
+    view.setUint32(padded.length - 8, Math.floor(bytes.length / 536870912));
+    view.setUint32(padded.length - 4, bytes.length * 8 >>> 0);
+    const w = new Uint32Array(64), rot = (x, n) => x >>> n | x << 32 - n;
+    for (let offset = 0; offset < padded.length; offset += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const a = w[i - 15], b = w[i - 2];
+        w[i] = (rot(b, 17) ^ rot(b, 19) ^ b >>> 10) + w[i - 7] + (rot(a, 7) ^ rot(a, 18) ^ a >>> 3) + w[i - 16] >>> 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + (e & f ^ ~e & g) + K[i] + w[i] >>> 0;
+        const t2 = (rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + (a & b ^ a & c ^ b & c) >>> 0;
+        h = g; g = f; f = e; e = d + t1 >>> 0; d = c; c = b; b = a; a = t1 + t2 >>> 0;
+      }
+      [a, b, c, d, e, f, g, h].forEach((value, i) => { H[i] = H[i] + value >>> 0; });
+    }
+    return H.map(value => value.toString(16).padStart(8, "0")).join("");
+  }
+  const digest = value => sha256(canonical(value));
+
+  function rows(holder, key, minimum) {
+    const list = holder[key] === undefined ? [] : holder[key];
+    if (!Array.isArray(list) || list.length < minimum || list.length > MAX_ROWS)
+      fail(`${key} must list between ${minimum} and ${MAX_ROWS} entries.`);
+    const seen = new Set();
+    for (const row of list) {
+      if (!isObject(row) || !name(row.id) || !text(row.label))
+        fail(`Each entry in ${key} needs a label and a short id of letters, digits, dots and hyphens.`);
+      if (seen.has(row.id)) fail(`Two entries in ${key} share the id ${quote(row.id)}.`);
+      seen.add(row.id);
+    }
+    return list;
+  }
+
+  function readings(values, probes, where) {
+    if (!isObject(values)) fail(`${where} must map probe ids to whole-number observations.`);
+    for (const [key, value] of Object.entries(values)) {
+      if (!Object.prototype.hasOwnProperty.call(probes, key)) fail(`${where} names an unknown probe: ${quote(key)}.`);
+      if (!count(value)) fail(`${where} needs a whole number of at least zero for ${quote(key)}. An unknown stays absent.`);
+    }
+    return values;
+  }
+
+  function checkCase(item) {
+    if (!isObject(item) || item.format !== CASE) fail(`Expected a ${CASE} case.`);
+    for (const key of ["id", "revision", "title", "question", "units"]) if (!text(item[key])) fail(`The case needs a ${key}.`);
+    if (!name(item.id)) fail("The case id must be short: letters, digits, dots and hyphens.");
+    if (!count(item.budget)) fail("The case needs a whole-number budget in its declared units.");
+    const change = item.change;
+    if (!isObject(change) || !text(change.summary) || !isObject(change.basis) || BASIS.some(key => !text(change.basis[key])))
+      fail("Describe the change and name the recipe, settings and check under test.");
+    const hypotheses = rows(item, "hypotheses", 2);
+    if (hypotheses.some(row => !text(row.action)))
+      fail("Each explanation needs the action that follows if it is the one left standing.");
+    const names = hypotheses.map(row => row.id), regions = rows(change, "regions", 1), probes = {};
+    for (const row of rows(item, "probes", 1)) {
+      const predict = row.predict;
+      if (!KINDS.includes(row.kind) || !isObject(predict) || canonical(Object.keys(predict).sort()) !== canonical([...names].sort())
+          || Object.values(predict).some(value => !PREDICTIONS.includes(value)))
+        fail(`Probe ${quote(row.id)} needs a kind and one prediction for each explanation.`);
+      if (Object.values(predict).includes("same") && !count(row.reference))
+        fail(`Probe ${quote(row.id)} predicts the earlier value. Record that value as its reference.`);
+      if (row.kind === "control" && Object.values(predict).some(value => value !== "same"))
+        fail(`Control ${quote(row.id)} must be a quantity every explanation expects to stay at its earlier value. `
+             + "A quantity the explanations disagree about is a witness or an observation.");
+      if ("region" in row && !regions.some(region => region.id === row.region))
+        fail(`Probe ${quote(row.id)} needs its region to be the id of one changed region, as text.`);
+      if ("basis" in row && (!isObject(row.basis) || Object.entries(row.basis).some(([key, value]) => !BASIS.includes(key) || !text(value))))
+        fail(`Probe ${quote(row.id)} has an unreadable recipe, settings or check.`);
+      probes[row.id] = row;
+    }
+    const pilots = {};
+    for (const row of rows(item, "pilots", 1)) {
+      const members = row.probes;
+      if (!Array.isArray(members) || !members.length || new Set(members).size !== members.length
+          || members.some(member => typeof member !== "string" || !Object.prototype.hasOwnProperty.call(probes, member)) || !count(row.cost))
+        fail(`Pilot ${quote(row.id)} needs distinct known probes, each named by its id as text, and a whole-number cost.`);
+      pilots[row.id] = row;
+    }
+    for (const row of rows(item, "prior_results", 0)) {
+      if (!Array.isArray(row.holds_under) || row.holds_under.some(value => !names.includes(value)))
+        fail(`Earlier result ${quote(row.id)} must list the explanations under which it still holds.`);
+    }
+    readings(item.observed === undefined ? {} : item.observed, probes, "observed");
+    const worlds = item.worlds === undefined ? {} : item.worlds;
+    if (!isObject(worlds) || Object.keys(worlds).length > MAX_ROWS) fail("worlds must map a name to its label and observations.");
+    for (const [key, world] of Object.entries(worlds)) {
+      if (!name(key) || !isObject(world) || !text(world.label)) fail(`World ${quote(key)} needs a short plain name and a label.`);
+      readings(world.observations, probes, `World ${quote(key)}`);
+    }
+    /* Listed order is kept in arrays: a JavaScript object would move digit-only ids to the front. */
+    const index = {hypotheses: {}, probes, pilots, regions, names, order: item.pilots.map(row => row.id)};
+    for (const row of hypotheses) index.hypotheses[row.id] = row;
+    return index;
+  }
+
+  const identity = item => ({id: item.id, revision: item.revision, sha256: digest(item)});
+  const fits = (prediction, value, reference) => prediction === "same" ? value === reference
+    : prediction === "zero" ? value === 0 : prediction === "any" || value > 0;
+
+  function exclusive(first, second, reference) {
+    if (first === "any" || second === "any" || first === second) return false;
+    const pair = [first, second].sort().join("+");
+    if (pair === "positive+zero") return true;
+    return pair === "same+zero" ? reference !== 0 : reference === 0;
+  }
+
+  function standing(item, index, values, among) {
+    const names = among === undefined ? index.names : among;
+    return names.filter(key => Object.entries(values).every(([probe, value]) =>
+      fits(index.probes[probe].predict[key], value, index.probes[probe].reference)));
+  }
+
+  function assess(item, index, pilot, live) {
+    const probes = pilot.probes.map(key => index.probes[key]), units = item.units, issues = [];
+    if (pilot.cost > item.budget) issues.push(`It costs ${pilot.cost} ${units}. The budget is ${item.budget}.`);
+    if (!probes.some(probe => probe.kind === "control" && count(probe.reference)))
+      issues.push("It has no control: a quantity the change should leave alone, with its earlier value.");
+    const witnesses = probes.filter(probe => probe.kind === "witness" && text(probe.source));
+    if (!witnesses.length) issues.push("It has no witness: an input independently known to contain what the change adds.");
+    for (const probe of probes) {
+      for (const key of Object.keys(probe.basis || {}).sort())
+        if (probe.basis[key] !== item.change.basis[key])
+          issues.push(`${probe.label} runs a different ${key}. It would test something other than the batch.`);
+      if (live.some(key => probe.predict[key] === "any")) issues.push(`${probe.label} states no prediction for an explanation still standing.`);
+    }
+    const openPairs = [];
+    live.forEach((a, i) => live.slice(i + 1).forEach(b => {
+      if (!probes.some(probe => exclusive(probe.predict[a], probe.predict[b], probe.reference))) openPairs.push([a, b]);
+    }));
+    const covered = new Set(witnesses.map(probe => probe.region));
+    const uncovered = index.regions.filter(region => !covered.has(region.id)).map(region => region.id);
+    return {id: pilot.id, cost: pilot.cost, admissible: !issues.length, issues, open_pairs: openPairs, uncovered,
+            settles: !issues.length && !openPairs.length && !uncovered.length};
+  }
+
+  function seal(item, index, pilot) {
+    const predictions = {};
+    for (const key of pilot.probes) predictions[key] = index.probes[key].predict;
+    return digest({case: digest(item), pilot: pilot.id, predictions});
+  }
+
+  function gap(item, index, row) {
+    const label = key => index.hypotheses[key].label;
+    const parts = [...row.issues, ...row.open_pairs.map(([a, b]) => `It cannot tell “${label(a)}” from “${label(b)}”.`)];
+    if (row.uncovered.length && row.uncovered.length < index.regions.length)
+      parts.push("No witness covers " + row.uncovered.map(key => index.regions.find(region => region.id === key).label).join(", ") + ".");
+    return parts.join(" ");
+  }
+
+  const needs = item => text(item.needs) ? item.needs : "Name the missing reference or enlarge the budget.";
+
+  function plan(item) {
+    const index = checkCase(item), live = standing(item, index, item.observed || {});
+    const table = index.order.map(key => assess(item, index, index.pilots[key], live));
+    for (const row of table) row.gap = gap(item, index, row);
+    const settling = table.filter(row => row.settles).sort((a, b) => a.cost - b.cost
+      || index.pilots[a.id].probes.length - index.pilots[b.id].probes.length || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const result = {format: PLAN, engine: ENGINE, case: identity(item), live,
+                    ruled_out: index.names.filter(key => !live.includes(key)), pilots: table, choice: null, seal: null};
+    if (!live.length) {
+      result.state = "no_call";
+      result.reason = "No listed explanation fits what was already observed. Something outside the stated change differs.";
+    } else if (live.length === 1) {
+      result.state = "single";
+      result.reason = "One explanation fits what was already observed: “" + index.hypotheses[live[0]].label + "”.";
+    } else if (settling.length) {
+      const choice = index.pilots[settling[0].id];
+      Object.assign(result, {state: "pilot", choice: choice.id, seal: seal(item, index, choice),
+        reason: `${choice.label} is the least expensive pilot on offer that can settle the question, at ${choice.cost} ${item.units}.`});
+    } else {
+      result.state = "no_call";
+      result.reason = "No pilot on offer can settle the question within the budget. " + needs(item);
+    }
+    return result;
+  }
+
+  function nextPilot(item, index, left, used) {
+    const remaining = Object.assign({}, item, {budget: Math.max(item.budget - used.cost, 0)});
+    const table = index.order.map(key => assess(remaining, index, index.pilots[key], left))
+      .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    for (const row of table)
+      if (row.settles && row.id !== used.id) return `${index.pilots[row.id].label} can settle it for ${row.cost} more ${item.units}.`;
+    return "No pilot on offer settles it within the remaining budget. " + needs(item);
+  }
+
+  function read(item, pilotId, observations, sealed) {
+    const index = checkCase(item);
+    if (typeof pilotId !== "string" || !Object.prototype.hasOwnProperty.call(index.pilots, pilotId))
+      fail(`Unknown pilot: ${quote(pilotId)}. The case offers ${index.order.join(", ")}.`);
+    const pilot = index.pilots[pilotId], members = {};
+    for (const key of pilot.probes) members[key] = 1;
+    readings(observations, members, "The observations");
+    const fingerprint = seal(item, index, pilot);
+    if (sealed !== undefined && sealed !== null && sealed !== fingerprint)
+      fail("The predictions differ from the ones sealed before the run. Keep the sealed plan, and read these observations as a new case.");
+    const known = item.observed || {}, live = standing(item, index, known);
+    let left = standing(item, index, observations, live);
+    const row = assess(item, index, pilot, live), label = key => index.hypotheses[key].label;
+    const missing = pilot.probes.filter(key => !Object.prototype.hasOwnProperty.call(observations, key));
+    const moved = pilot.probes.filter(key => Object.prototype.hasOwnProperty.call(observations, key)
+      && index.probes[key].kind === "control" && observations[key] !== index.probes[key].reference).map(key => index.probes[key]);
+    let state, reason, step, hypothesis = null;
+    const reversal = [];
+    if (moved.length || !left.length) {
+      state = "no_call";
+      if (moved.length) left = [];
+      reason = "No listed explanation fits these observations.";
+      if (moved.length)
+        reason = "The pilot cannot be read. " + moved.map(probe => `${probe.label} moved from ${probe.reference} to ${observations[probe.id]}.`).join(" ")
+          + " Something outside the stated change differs.";
+      step = "Find what else differs before reading the changed range.";
+    } else if (missing.length) {
+      state = "open";
+      reason = "Still waiting for: " + missing.map(key => index.probes[key].label).join(", ") + ".";
+      step = "Keep the sealed predictions and read the remaining observations when they return.";
+    } else if (left.length > 1 || !row.settles) {
+      state = "open";
+      reason = left.length > 1
+        ? "These observations fit more than one explanation: " + left.map(key => `“${label(key)}”`).join(", ") + "."
+        : "These observations fit “" + label(left[0]) + "”. " + gap(item, index, row);
+      step = nextPilot(item, index, left, pilot);
+    } else {
+      state = "decided";
+      hypothesis = left[0];
+      reason = "Every observation fits “" + label(hypothesis) + "” and no other listed explanation.";
+      step = index.hypotheses[hypothesis].action;
+      for (const key of pilot.probes) {
+        const predict = index.probes[key].predict, reference = index.probes[key].reference;
+        for (const other of live)
+          if (other !== hypothesis && exclusive(predict[other], predict[hypothesis], reference))
+            reversal.push({probe: key, outcome: predict[other], hypothesis: other});
+      }
+    }
+    const reuse = (item.prior_results || []).map(result => ({id: result.id,
+      action: hypothesis === null ? "check" : result.holds_under.includes(hypothesis) ? "reuse" : "rerun"}));
+    const body = {format: RECEIPT, engine: ENGINE, case: identity(item), pilot: pilotId, seal: fingerprint,
+                  known: Object.assign({}, known), observations: Object.assign({}, observations), state, hypothesis,
+                  standing: left, missing, uncovered: row.uncovered, admissible: row.admissible, reason, next: step, reuse, reversal};
+    return Object.assign({}, body, {receipt_sha256: digest(body)});
+  }
+
+  function verify(receipt, item) {
+    const recorded = isObject(receipt) ? {state: receipt.state === undefined ? null : receipt.state,
+                                           hypothesis: receipt.hypothesis === undefined ? null : receipt.hypothesis} : {};
+    const result = (status, message, current) => ({status, message, recorded, current: current === undefined ? null : current});
+    if (!isObject(receipt) || receipt.format !== RECEIPT) return result("unreadable", `Expected a ${RECEIPT} receipt.`);
+    if (receipt.engine !== ENGINE)
+      return result("unreadable", `This receipt was written by ${quote(receipt.engine === undefined ? null : receipt.engine)}. `
+        + `This copy reads ${ENGINE}. Use the release that wrote it, or read the pilot again here.`);
+    if (typeof receipt.pilot !== "string" || !isObject(receipt.observations))
+      return result("unreadable", "The receipt must name its pilot as text and list its observations by probe id. Ask for the original file.");
+    const body = {};
+    for (const key of Object.keys(receipt)) if (key !== "receipt_sha256") body[key] = receipt[key];
+    if (digest(body) !== receipt.receipt_sha256)
+      return result("altered", "The receipt no longer matches its own SHA-256. Ask for the original file.");
+    let current;
+    try { current = read(item, receipt.pilot, receipt.observations); }
+    catch (error) {
+      if (!(error instanceof PilotError)) throw error;
+      return result("changed", "This copy of the case cannot replay the receipt. " + error.message);
+    }
+    const theirs = isObject(receipt.case) ? receipt.case : {};
+    if (theirs.sha256 !== current.case.sha256)
+      return result("changed", `The case changed after this receipt was written (it read revision ${theirs.revision}, `
+        + `this copy is revision ${current.case.revision}). Its conclusion stands for the earlier case only. `
+        + "The same observations read here: " + current.reason, current);
+    if (current.receipt_sha256 !== receipt.receipt_sha256)
+      return result("altered", "The observations give a different reading here. Ask for the original file.", current);
+    return result("reproduced", "This copy reaches the same reading from the same case and observations.", current);
+  }
+
+  const said = (probe, prediction) => prediction === "same" ? `${probe.reference}, as before` : WORDS[prediction];
+
+  /* ---- The page. Built with text nodes only, so nothing read from a file is ever treated as markup. ---- */
+
+  function el(tag, attributes, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attributes || {})) {
+      if (value === false || value === null || value === undefined) continue;
+      if (key === "class") node.className = value;
+      else if (key === "text") node.textContent = value;
+      else node.setAttribute(key, value === true ? "" : String(value));
+    }
+    for (const child of children.flat()) if (child !== null && child !== undefined && child !== false)
+      node.append(child.nodeType ? child : document.createTextNode(String(child)));
+    return node;
+  }
+
+  const STATE_WORDS = {decided: "Decided", open: "Still open", no_call: "No call"};
+  const KIND_WORDS = {control: "Control", witness: "Witness", observation: "Batch observation"};
+
+  function mount(doc) {
+    const host = doc.querySelector("[data-hpc-pilot]"), source = doc.getElementById("hpc-pilot-cases");
+    if (!host || !source) return;
+    let cases;
+    try {
+      cases = JSON.parse(source.textContent);
+      for (const item of cases) checkCase(item);
+    } catch (_) { return; }
+    const app = host.querySelector("[data-pilot-app]"), fallback = host.querySelector("[data-pilot-static]");
+    if (!app || !cases.length) return;
+    const repository = host.dataset.repository || "";
+    const fresh = () => ({item: cases[0].id, step: "first", first: null, pilot: null, world: null, evidence: null});
+    let state = fresh(), announced = "";
+
+    const save = push => {
+      try { sessionStorage.setItem("wsh-hpc-pilot", JSON.stringify(state)); } catch (_) { /* private windows */ }
+      try { history[push ? "pushState" : "replaceState"](Object.assign({}, history.state, {wshPilot: state}), ""); } catch (_) { /* previews */ }
+    };
+    const valid = candidate => {
+      if (!isObject(candidate)) return null;
+      const item = cases.find(entry => entry.id === candidate.item);
+      if (!item || !["first", "pilot", "finding"].includes(candidate.step)) return null;
+      const next = Object.assign(fresh(), {item: item.id, step: candidate.step});
+      if (["accept", "rerun", "test"].includes(candidate.first)) next.first = candidate.first;
+      if (typeof candidate.pilot === "string" && item.pilots.some(pilot => pilot.id === candidate.pilot)) next.pilot = candidate.pilot;
+      if (typeof candidate.world === "string" && Object.prototype.hasOwnProperty.call(item.worlds || {}, candidate.world)) next.world = candidate.world;
+      if (typeof candidate.evidence === "string" && item.probes.some(probe => probe.id === candidate.evidence)) next.evidence = candidate.evidence;
+      if (next.step === "finding" && (!next.pilot || !next.world)) next.step = next.pilot ? "pilot" : "first";
+      if (next.step !== "pilot") next.evidence = null;
+      return next;
+    };
+    const milestone = word => {
+      host.dataset.pilotState = word;
+      doc.dispatchEvent(new CustomEvent("wsh:hpc-pilot", {detail: word}));
+    };
+
+    function go(change, focus) {
+      state = Object.assign({}, state, change);
+      save(true);
+      render(focus === undefined ? "heading" : focus);
+    }
+
+    function receiptFor(item, pilotId, worldName) {
+      const members = item.pilots.find(pilot => pilot.id === pilotId).probes, observed = {};
+      for (const [key, value] of Object.entries(item.worlds[worldName].observations)) if (members.includes(key)) observed[key] = value;
+      return read(item, pilotId, observed, seal(item, checkCase(item), item.pilots.find(pilot => pilot.id === pilotId)));
+    }
+
+    function header(item) {
+      const tabs = cases.length < 2 ? null : el("div", {class: "pilot-fields", role: "group", "aria-label": "Choose a field"},
+        cases.map(entry => el("button", {type: "button", "data-pilot-case": entry.id, "aria-pressed": String(entry.id === item.id)},
+          entry.domain || entry.title)));
+      const facts = el("dl", {class: "pilot-facts"}, Object.entries(item.observed || {}).map(([key, value]) => {
+        const probe = item.probes.find(entry => entry.id === key);
+        return el("div", {}, el("dt", {text: probe.label}), el("dd", {},
+          el("strong", {text: value.toLocaleString("en-US")}), probe.reference === value ? " as before" : ""));
+      }));
+      return [tabs, el("h2", {id: "pilot-title", tabindex: "-1", text: item.title}), facts];
+    }
+
+    function firstStep(item, report) {
+      const index = checkCase(item), label = key => index.hypotheses[key].label;
+      const repeat = item.pilots.find(pilot => pilot.probes.every(key => Object.prototype.hasOwnProperty.call(item.observed || {}, key)));
+      const options = [["accept", "Accept the zeros"], ["rerun", "Run the whole batch again"], ["test", "Run one small test first"]];
+      const block = el("section", {class: "pilot-step", "data-pilot-step": "first", "aria-labelledby": "pilot-first-heading"},
+        el("h3", {id: "pilot-first-heading", tabindex: "-1", text: "What would you do first?"}),
+        el("div", {class: "pilot-choices"}, options.map(([key, words]) =>
+          el("button", {type: "button", "data-pilot-first": key, "aria-pressed": String(state.first === key)}, words))));
+      if (state.first) {
+        const standingList = el("ul", {class: "pilot-standing"}, report.live.map(key => el("li", {text: label(key)})));
+        const words = state.first === "accept"
+          ? "Accepting the zeros is right under one of these explanations and wrong under the other. Nothing observed so far tells them apart."
+          : state.first === "rerun"
+            ? (repeat ? `${repeat.label} costs ${repeat.cost} ${item.units} against a budget of ${item.budget}. ` : "")
+              + "Both explanations predict the same zeros again, so the result would look exactly like the one you have."
+            : "A small test can settle it, if it is the right one. It has to return something different under each explanation.";
+        block.append(el("div", {class: "pilot-feedback", role: "status"},
+          el("p", {class: "pilot-kicker", text: report.live.length + " explanations still fit what came back"}), standingList, el("p", {text: words}),
+          el("button", {type: "button", class: "pilot-primary", "data-pilot-continue": true},
+            state.first === "test" ? "Choose the test" : "See which small test can settle it")));
+      }
+      block.append(el("details", {class: "pilot-story"}, el("summary", {text: "Read the whole situation"}),
+        el("p", {text: item.question}), el("p", {text: item.change.summary})));
+      return block;
+    }
+
+    function evidencePanel(item, index, probe, report) {
+      const basis = Object.assign({}, item.change.basis, probe.basis || {});
+      const facts = [["What it is", KIND_WORDS[probe.kind]], ["Input", probe.input], ["Independent record", probe.source],
+                     ["Earlier value", count(probe.reference) ? probe.reference.toLocaleString("en-US") : null],
+                     ["Recipe", basis.recipe], ["Settings", basis.settings], ["Check", basis.check]];
+      return el("section", {class: "pilot-evidence", "data-pilot-step": "evidence", "aria-labelledby": "pilot-evidence-heading"},
+        el("button", {type: "button", class: "pilot-back", "data-pilot-back": true}, "← Back to the predictions"),
+        el("h3", {id: "pilot-evidence-heading", tabindex: "-1", text: probe.label}),
+        probe.detail ? el("p", {text: probe.detail}) : null,
+        el("dl", {class: "pilot-ledger"}, facts.filter(([, value]) => value !== null && value !== undefined).map(([key, value]) =>
+          el("div", {}, el("dt", {text: key}), el("dd", {text: value})))),
+        el("h4", {text: "What each explanation predicts here"}),
+        el("ul", {class: "pilot-predictions"}, report.live.map(key =>
+          el("li", {}, el("span", {text: index.hypotheses[key].label}), el("strong", {text: said(probe, probe.predict[key])})))));
+    }
+
+    function pilotStep(item, report) {
+      const index = checkCase(item);
+      if (state.evidence) return evidencePanel(item, index, index.probes[state.evidence], report);
+      const block = el("section", {class: "pilot-step", "data-pilot-step": "pilot", "aria-labelledby": "pilot-pick-heading"},
+        el("button", {type: "button", class: "pilot-back", "data-pilot-restart": true}, "← Back to the first decision"),
+        el("h3", {id: "pilot-pick-heading", tabindex: "-1", text: "Which test can tell them apart?"}),
+        el("p", {class: "pilot-budget", text: `Budget: ${item.budget} ${item.units}. Pick one to see what each explanation predicts for it.`}));
+      block.append(el("div", {class: "pilot-options", role: "group", "aria-label": "Pilots on offer"}, item.pilots.map(pilot => {
+        const row = report.pilots.find(entry => entry.id === pilot.id);
+        return el("button", {type: "button", "data-pilot-option": pilot.id, "aria-pressed": String(state.pilot === pilot.id)},
+          el("span", {class: "pilot-option-name", text: pilot.label}),
+          el("span", {class: "pilot-option-cost", text: `${pilot.cost} ${item.units}`}),
+          el("span", {class: "pilot-option-verdict", "data-verdict": row.settles ? "settles" : "gap"},
+            state.pilot === pilot.id ? (row.settles ? "Can settle it" : "Cannot settle it") : ""));
+      })));
+      if (state.pilot) {
+        const pilot = index.pilots[state.pilot], row = report.pilots.find(entry => entry.id === state.pilot);
+        const verdict = row.settles
+          ? (report.choice === pilot.id ? "This is the least expensive pilot on offer that can settle the question."
+                                         : "This can settle the question. A cheaper pilot on offer can too.")
+          : row.gap;
+        block.append(el("div", {class: "pilot-verdict", role: "status", "data-verdict": row.settles ? "settles" : "gap"},
+          el("p", {class: "pilot-kicker", text: row.settles ? "Can settle it" : "Cannot settle it"}), el("p", {text: verdict}),
+          pilot.note ? el("p", {class: "pilot-note", text: pilot.note}) : null));
+        block.append(el("h4", {text: "Predictions, fixed before anything runs"}),
+          el("ul", {class: "pilot-probes"}, pilot.probes.map(key => {
+            const probe = index.probes[key];
+            return el("li", {}, el("button", {type: "button", "data-pilot-evidence": key, "aria-label": `Inspect ${probe.label}`},
+              el("span", {class: "pilot-probe-kind", text: KIND_WORDS[probe.kind]}),
+              el("span", {class: "pilot-probe-name", text: probe.label.replace(/^(Control|Witness): /, "")}),
+              el("span", {class: "pilot-probe-table"}, report.live.map(name => el("span", {},
+                el("small", {text: index.hypotheses[name].label}), el("b", {text: said(probe, probe.predict[name])})))),
+              el("span", {class: "pilot-probe-open", "aria-hidden": "true", text: "Inspect →"})));
+          })));
+        const worldNames = Object.keys(item.worlds || {});
+        if (worldNames.length) block.append(el("button", {type: "button", class: "pilot-primary", "data-pilot-seal": true},
+          "Seal these predictions and see what came back"));
+      } else if (report.state === "no_call") {
+        block.append(el("div", {class: "pilot-verdict", role: "status", "data-verdict": "gap"},
+          el("p", {class: "pilot-kicker", text: "No call"}), el("p", {text: report.reason})));
+      }
+      return block;
+    }
+
+    function findingStep(item, report) {
+      const index = checkCase(item), receipt = receiptFor(item, state.pilot, state.world), pilot = index.pilots[state.pilot];
+      const label = key => index.hypotheses[key].label;
+      const block = el("section", {class: "pilot-step", "data-pilot-step": "finding", "data-pilot-outcome": receipt.state,
+                                   "aria-labelledby": "pilot-finding-heading"},
+        el("button", {type: "button", class: "pilot-back", "data-pilot-repick": true}, "← Back to the pilots"),
+        el("p", {class: "pilot-kicker", text: `${pilot.label} · ${pilot.cost} ${item.units}`}),
+        el("h3", {id: "pilot-finding-heading", tabindex: "-1", text: STATE_WORDS[receipt.state]
+          + (receipt.hypothesis ? ": " + label(receipt.hypothesis).replace(/^The /, "the ") : "")}));
+      block.append(el("ul", {class: "pilot-returns"}, pilot.probes.map(key => {
+        const probe = index.probes[key], value = receipt.observations[key];
+        return el("li", {}, el("span", {text: probe.label}), el("strong", {text: value === undefined ? "not returned" : value.toLocaleString("en-US")}),
+          el("small", {text: report.live.map(name => `${fits(probe.predict[name], value, probe.reference) ? "fits" : "rules out"} “${label(name)}”`).join(" · ")}));
+      })));
+      block.append(el("p", {class: "pilot-reason", text: receipt.reason}),
+        el("p", {class: "pilot-next"}, el("strong", {text: "Next "}), receipt.next));
+      if (receipt.reuse.length) block.append(el("h4", {text: "Earlier results"}), el("ul", {class: "pilot-reuse"}, receipt.reuse.map(row =>
+        el("li", {"data-reuse": row.action}, el("span", {text: item.prior_results.find(entry => entry.id === row.id).label}),
+          el("strong", {text: REUSE[row.action]})))));
+      if (receipt.reversal.length) block.append(el("h4", {text: "What would have reversed this"}), el("ul", {class: "pilot-reversal"},
+        receipt.reversal.map(row => el("li", {text: `${index.probes[row.probe].label} returning ${said(index.probes[row.probe], row.outcome)} would point to “${label(row.hypothesis)}”.`}))));
+      if (receipt.uncovered.length) block.append(el("p", {class: "pilot-limit", text: "Where the evidence runs out: no witness covers "
+        + receipt.uncovered.map(key => index.regions.find(region => region.id === key).label).join(", ") + "."}));
+      const others = Object.keys(item.worlds).filter(key => key !== state.world);
+      if (others.length) block.append(el("h4", {text: "The same test, a different return"}),
+        el("div", {class: "pilot-worlds"}, others.map(key =>
+          el("button", {type: "button", "data-pilot-world": key}, item.worlds[key].label))));
+      const command = `./taos hpc pilot read examples/hpc/pilot/${item.id}.json --pilot ${pilot.id} --world ${state.world}`;
+      block.append(el("div", {class: "pilot-receipt"},
+        el("h4", {text: "Take this decision with you"}),
+        el("p", {text: "The receipt holds the case fingerprint, the sealed predictions, what came back and this reading. It stays on your device."}),
+        el("div", {class: "pilot-receipt-actions"},
+          el("button", {type: "button", "data-pilot-export": true}, "Save the receipt"),
+          el("label", {class: "pilot-import"}, el("span", {text: "Check a colleague’s receipt"}),
+            el("input", {type: "file", accept: "application/json,.json", "data-pilot-import": true}))),
+        el("p", {class: "pilot-status", role: "status", "data-pilot-status": true}),
+        el("details", {class: "pilot-replay"}, el("summary", {text: "Reproduce it in the repository"}),
+          el("p", {text: "In a fresh download of the project, with Python 3.9 or later and no network:"}),
+          el("pre", {}, el("code", {text: command})),
+          el("p", {}, "It prints this receipt fingerprint: ", el("code", {class: "pilot-sha", text: receipt.receipt_sha256})),
+          repository ? el("p", {}, el("a", {href: repository}, "Get the project")) : null)));
+      block.dataset.receipt = receipt.receipt_sha256;
+      return block;
+    }
+
+    function render(focus) {
+      const item = cases.find(entry => entry.id === state.item), report = plan(item);
+      const parts = state.step === "first" ? firstStep(item, report) : state.step === "pilot" ? pilotStep(item, report) : findingStep(item, report);
+      app.replaceChildren(...header(item).filter(Boolean), parts);
+      app.hidden = false;
+      if (fallback) fallback.hidden = true;
+      host.dataset.pilotCase = item.id;
+      host.dataset.pilotStep = state.evidence ? "evidence" : state.step;
+      if (focus) {
+        const target = focus === "heading" ? parts.querySelector("h3") : app.querySelector(focus);
+        if (target) target.focus({preventScroll: focus !== "heading"});
+        if (focus === "heading") {
+          const top = host.getBoundingClientRect().top;
+          if (top < 0 || top > innerHeight * 0.6) host.scrollIntoView({block: "start", behavior: "auto"});
+        }
+      }
+      if (state.step === "finding") {
+        const key = state.item + "/" + state.pilot + "/" + state.world;
+        if (announced !== key) { announced = key; milestone("finding"); }
+      }
+    }
+
+    app.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || !app.contains(button)) return;
+      const data = button.dataset, item = cases.find(entry => entry.id === state.item);
+      if (data.pilotCase) go(Object.assign(fresh(), {item: data.pilotCase}), '[data-pilot-case="' + data.pilotCase + '"]');
+      else if (data.pilotFirst) go({first: data.pilotFirst}, '[data-pilot-first="' + data.pilotFirst + '"]');
+      else if ("pilotContinue" in data) go({step: "pilot", pilot: state.pilot || null});
+      else if ("pilotRestart" in data) go({step: "first", evidence: null});
+      else if (data.pilotOption) go({pilot: data.pilotOption}, '[data-pilot-option="' + data.pilotOption + '"]');
+      else if (data.pilotEvidence) go({evidence: data.pilotEvidence});
+      else if ("pilotBack" in data) go({evidence: null}, '[data-pilot-evidence="' + state.evidence + '"]');
+      else if ("pilotRepick" in data) go({step: "pilot", evidence: null});
+      else if ("pilotSeal" in data) {
+        milestone("prediction");
+        go({step: "finding", world: Object.keys(item.worlds)[0], evidence: null});
+      } else if (data.pilotWorld) go({world: data.pilotWorld});
+      else if ("pilotExport" in data) {
+        const receipt = receiptFor(item, state.pilot, state.world), status = app.querySelector("[data-pilot-status]");
+        try {
+          const link = el("a", {download: `hpc-pilot-receipt-${item.id}-${receipt.receipt_sha256.slice(0, 12)}.json`,
+            href: URL.createObjectURL(new Blob([JSON.stringify(receipt, null, 2) + "\n"], {type: "application/json"}))});
+          doc.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+          status.textContent = "Saved to your device. Nothing was sent.";
+          milestone("receipt");
+        } catch (_) { status.textContent = "This browser could not save the file. Use the command below instead."; }
+      }
+    });
+
+    app.addEventListener("change", event => {
+      const input = event.target.closest("[data-pilot-import]");
+      if (!input || !input.files || !input.files[0]) return;
+      const file = input.files[0], status = app.querySelector("[data-pilot-status]");
+      const say = words => { status.textContent = words; input.value = ""; };
+      if (file.size > LIMIT) return say("Choose a receipt of at most 1 MiB.");
+      file.text().then(content => {
+        let receipt;
+        try { receipt = JSON.parse(content); } catch (_) { return say("That file is not JSON. Choose a receipt saved from this page or printed by the command."); }
+        const item = cases.find(entry => isObject(receipt) && isObject(receipt.case) && entry.id === receipt.case.id);
+        if (!item) return say("This page carries " + cases.map(entry => entry.id).join(", ") + ". For another case, run ./taos hpc pilot verify in the project.");
+        const report = verify(receipt, item), heading = {reproduced: "Reproduced", changed: "The case changed", altered: "Altered", unreadable: "Unreadable"}[report.status];
+        say(heading + ". " + report.message + (report.recorded.state ? " Recorded when written: " + STATE_WORDS[report.recorded.state]
+          + (typeof report.recorded.hypothesis === "string" && item.hypotheses.some(entry => entry.id === report.recorded.hypothesis)
+            ? " (" + item.hypotheses.find(entry => entry.id === report.recorded.hypothesis).label + ")" : "") + "." : ""));
+        if (report.status === "reproduced") milestone("replayed");
+      }, () => say("The file could not be read."));
+    });
+
+    addEventListener("popstate", event => {
+      const restored = valid(event.state && event.state.wshPilot);
+      state = restored || fresh();
+      render("heading");
+    });
+
+    let stored = null;
+    try { stored = valid(history.state && history.state.wshPilot) || valid(JSON.parse(sessionStorage.getItem("wsh-hpc-pilot"))); } catch (_) { /* start fresh */ }
+    if (stored) state = stored;
+    save(false);
+    host.dataset.pilotState = "invited";
+    render(null);
+  }
+
+  return {CASE, PLAN, RECEIPT, ENGINE, canonical, sha256, digest, checkCase, plan, read, verify, exclusive, fits, seal, mount, PilotError};
+});

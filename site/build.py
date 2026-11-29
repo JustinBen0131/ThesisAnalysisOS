@@ -49,6 +49,7 @@ import measured  # noqa: E402
 import demo_walkthrough  # noqa: E402
 from copy_controls import copy_block  # noqa: E402
 from hpc_exhibit import DESCRIPTION as HPC_DESCRIPTION, PAGE_TITLE as HPC_TITLE, hpc_markdown, render_hpc, run_trace  # noqa: E402
+import hpc_pilot  # noqa: E402
 import hpc_review  # noqa: E402
 from hpc_planner import worksheet as pilot_worksheet  # noqa: E402
 from first_game import game_markdown, render_game  # noqa: E402
@@ -576,7 +577,7 @@ def shell(ctx: Dict[str, Any], root: str, title: str, body: str, url: str, path:
               "record.html": ("journey",),
               "workflows/transit/": ("transit",),
               "workflows/review/": ("review-practice",), "workflows/everyday/": ("first-game",),
-              "hpc/": ("hpc", "hpc-planner", "hpc-review")}.get(path, ())
+              "hpc/": ("hpc", "hpc-planner", "hpc-review", "hpc-pilot")}.get(path, ())
     enhancements = [asset for asset in styles if asset not in ("transit", "reuse", "journey")]
     markdown_name = "record.md" if path == "record.html" else "index.md"
     count_visits = ctx.get("public_analytics") and path != "404.html"
@@ -1287,6 +1288,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
                       for link in node.get("evidence", {}).get("links", [])}
     evidence_files.update(agent_guide.GUIDE_SOURCES)
     evidence_files.update(hpc_review.SOURCES)
+    evidence_files.update(hpc_pilot.SOURCES)
     # Keep source URLs cited by previously published research pages available to returning readers.
     evidence_files.update(("site/build.py", "taos_core/standing.py", "taos_core/handoff.py", "taos_core/lifecycle.py"))
     for _, packet in ctx["decisions"]:

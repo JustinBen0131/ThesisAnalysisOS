@@ -215,6 +215,12 @@ class IndependentReviewer(unittest.TestCase):
 
     def test_unknown_versions_and_malformed_files_fail_with_an_action(self):
         self.assertEqual(pilot.verify(dict(self.receipt, engine="taos.hpc.pilot.engine.v9"), self.case)["status"], "unreadable")
+        for key, value in (("pilot", ["both-witnesses"]), ("pilot", None), ("observations", [1, 2]), ("observations", None)):
+            forged = dict(self.receipt, **{key: value})
+            forged["receipt_sha256"] = pilot.digest({k: v for k, v in forged.items() if k != "receipt_sha256"})
+            self.assertEqual(pilot.verify(forged, self.case)["status"], "unreadable", key)
+        with self.assertRaisesRegex(TaosError, "Unknown pilot"):
+            pilot.read(self.case, ["both-witnesses"], {})
         for bad in (None, [], {"format": "something-else"}, "text"):
             report = pilot.verify(bad, self.case)
             self.assertEqual(report["status"], "unreadable")
@@ -225,6 +231,22 @@ class IndependentReviewer(unittest.TestCase):
                 path.write_text(text, encoding="utf-8")
                 with self.assertRaises(TaosError):
                     pilot.plan(pilot.read_json(path, "case"))
+
+    def test_the_observations_option_explains_that_it_wants_a_saved_file(self):
+        base = [sys.executable, str(REPO / "taos"), "hpc", "pilot", "read", str(CASES / "range-change.json"), "--observed"]
+        inline = subprocess.run(base + ['{"control": 82}'], capture_output=True, text=True)
+        self.assertNotEqual(inline.returncode, 0)
+        self.assertIn("path of a saved observations file", inline.stdout + inline.stderr)
+        self.assertNotIn("Traceback", inline.stdout + inline.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            saved = Path(tmp) / "observed.json"
+            saved.write_text('{"control": 82, "witness-60-70": 0, "witness-70-80": 0}', encoding="utf-8")
+            done = subprocess.run(base + [str(saved)], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("Decided", done.stdout)
+            saved.write_text("[1, 2]", encoding="utf-8")
+            listed = subprocess.run(base + [str(saved)], capture_output=True, text=True)
+            self.assertIn("one JSON object", listed.stdout + listed.stderr)
 
     def test_the_command_line_round_trip_exits_nonzero_unless_reproduced(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -319,6 +341,9 @@ class Rules(unittest.TestCase):
                               (lambda c: c["probes"][2]["predict"].pop("null"), "one prediction for each explanation"),
                               (lambda c: c["pilots"][0].update(cost=1.5), "whole-number cost"),
                               (lambda c: c["pilots"][0].update(probes=["missing"]), "distinct known probes"),
+                              (lambda c: c["pilots"][0].update(probes=[["control"]]), "named by its id as text"),
+                              (lambda c: c["probes"][3].update(region=["low"]), "id of one changed region"),
+                              (lambda c: c["prior_results"][0].update(holds_under=[["null"]]), "still holds"),
                               (lambda c: c.update(budget=-1), "whole-number budget"),
                               (lambda c: c["hypotheses"].pop(), "one prediction for each explanation"),
                               (lambda c: c["worlds"]["stale"]["observations"].update(control=-3), "whole number")):

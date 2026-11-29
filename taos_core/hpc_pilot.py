@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from .util import TaosError
@@ -25,6 +26,7 @@ BASIS = ("recipe", "settings", "check")
 LIMIT = 1024 * 1024
 MAX_ROWS = 64
 MAX_COUNT = 2**53 - 1
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 WORDS = {"same": "the earlier value", "zero": "zero", "positive": "more than zero", "any": "no prediction"}
 REUSE = {"reuse": "Reuse", "rerun": "Run again after the fix", "check": "Hold until the question is settled"}
 
@@ -41,6 +43,10 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def _name(value):
+    return isinstance(value, str) and NAME.match(value) is not None
+
+
 def _count(value):
     return type(value) is int and 0 <= value <= MAX_COUNT
 
@@ -51,8 +57,8 @@ def _rows(case, key, minimum=0):
         raise TaosError(f"{key} must list between {minimum} and {MAX_ROWS} entries.")
     seen = set()
     for row in rows:
-        if not isinstance(row, dict) or not _text(row.get("id")) or not _text(row.get("label")):
-            raise TaosError(f"Each entry in {key} needs an id and a label.")
+        if not isinstance(row, dict) or not _name(row.get("id")) or not _text(row.get("label")):
+            raise TaosError(f"Each entry in {key} needs a label and a short id of letters, digits, dots and hyphens.")
         if row["id"] in seen:
             raise TaosError(f"Two entries in {key} share the id {row['id']!r}.")
         seen.add(row["id"])
@@ -77,6 +83,8 @@ def check_case(case):
     for key in ("id", "revision", "title", "question", "units"):
         if not _text(case.get(key)):
             raise TaosError(f"The case needs a {key}.")
+    if not _name(case["id"]):
+        raise TaosError("The case id must be short: letters, digits, dots and hyphens.")
     if not _count(case.get("budget")):
         raise TaosError("The case needs a whole-number budget in its declared units.")
     change = case.get("change")
@@ -99,8 +107,9 @@ def check_case(case):
         if row["kind"] == "control" and set(predict.values()) != {"same"}:
             raise TaosError(f"Control {row['id']!r} must be a quantity every explanation expects to stay at its "
                             "earlier value. A quantity the explanations disagree about is a witness or an observation.")
-        if "region" in row and row["region"] not in {region["id"] for region in regions}:
-            raise TaosError(f"Probe {row['id']!r} names an unknown region.")
+        if "region" in row and (not isinstance(row["region"], str)
+                                or row["region"] not in {region["id"] for region in regions}):
+            raise TaosError(f"Probe {row['id']!r} needs its region to be the id of one changed region, as text.")
         if "basis" in row and (not isinstance(row["basis"], dict) or any(
                 key not in BASIS or not _text(value) for key, value in row["basis"].items())):
             raise TaosError(f"Probe {row['id']!r} has an unreadable recipe, settings or check.")
@@ -108,21 +117,23 @@ def check_case(case):
     pilots = {}
     for row in _rows(case, "pilots", 1):
         members = row.get("probes")
-        if not isinstance(members, list) or not members or len(set(members)) != len(members) \
-                or any(member not in probes for member in members) or not _count(row.get("cost")):
-            raise TaosError(f"Pilot {row['id']!r} needs distinct known probes and a whole-number cost.")
+        if not isinstance(members, list) or not members or any(not isinstance(member, str) for member in members) \
+                or len(set(members)) != len(members) or any(member not in probes for member in members) \
+                or not _count(row.get("cost")):
+            raise TaosError(f"Pilot {row['id']!r} needs distinct known probes, each named by its id as text, "
+                            "and a whole-number cost.")
         pilots[row["id"]] = row
     for row in _rows(case, "prior_results"):
         holds = row.get("holds_under")
-        if not isinstance(holds, list) or any(name not in names for name in holds):
+        if not isinstance(holds, list) or any(not isinstance(name, str) or name not in names for name in holds):
             raise TaosError(f"Earlier result {row['id']!r} must list the explanations under which it still holds.")
     _readings(case.get("observed", {}), probes, "observed")
     worlds = case.get("worlds", {})
     if not isinstance(worlds, dict) or len(worlds) > MAX_ROWS:
         raise TaosError("worlds must map a name to its label and observations.")
     for name, world in worlds.items():
-        if not isinstance(world, dict) or not _text(world.get("label")):
-            raise TaosError(f"World {name!r} needs a label.")
+        if not _name(name) or not isinstance(world, dict) or not _text(world.get("label")):
+            raise TaosError(f"World {name!r} needs a short plain name and a label.")
         _readings(world.get("observations"), probes, f"World {name!r}")
     return {"hypotheses": {row["id"]: row for row in hypotheses}, "probes": probes, "pilots": pilots,
             "regions": regions}
@@ -232,7 +243,7 @@ def plan(case):
 def read(case, pilot_id, observations, sealed=None):
     """Read what a pilot returned. A definite call needs an admissible pilot and exactly one explanation left."""
     index = check_case(case)
-    if pilot_id not in index["pilots"]:
+    if not isinstance(pilot_id, str) or pilot_id not in index["pilots"]:
         raise TaosError(f"Unknown pilot: {pilot_id!r}. The case offers " + ", ".join(index["pilots"]) + ".")
     pilot = index["pilots"][pilot_id]
     _readings(observations, {name: 1 for name in pilot["probes"]}, "The observations")
@@ -305,6 +316,9 @@ def verify(receipt, case):
     if receipt.get("engine") != ENGINE:
         return result("unreadable", f"This receipt was written by {receipt.get('engine')!r}. This copy reads {ENGINE}. "
                                     "Use the release that wrote it, or read the pilot again here.")
+    if not isinstance(receipt.get("pilot"), str) or not isinstance(receipt.get("observations"), dict):
+        return result("unreadable", "The receipt must name its pilot as text and list its observations by probe id. "
+                                    "Ask for the original file.")
     body = {key: value for key, value in receipt.items() if key != "receipt_sha256"}
     try:
         altered = digest(body) != receipt.get("receipt_sha256")
@@ -341,7 +355,7 @@ def read_json(path, what):
 
     try:
         if not path.is_file() or path.stat().st_size > LIMIT:
-            raise TaosError(f"Choose a local {what} of at most 1 MiB.")
+            raise TaosError(f"Give the path of a saved {what} file of at most 1 MiB. {str(path)[:80]!r} is not one.")
         return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique, parse_constant=invalid)
     except (OSError, ValueError, RecursionError) as exc:
         raise TaosError(f"Could not read the {what}: {exc}") from exc
@@ -411,7 +425,8 @@ def register(sub):
     reader.add_argument("case", type=Path)
     source = reader.add_mutually_exclusive_group(required=True)
     source.add_argument("--world", help="replay one of the returns saved in the case")
-    source.add_argument("--observed", type=Path, help="a JSON object of probe ids and whole-number observations")
+    source.add_argument("--observed", type=Path, metavar="FILE",
+                        help='path of a saved JSON file such as {"control": 82, "witness-60-70": 0}')
     reader.add_argument("--pilot", help="the pilot that ran (default: the one the plan chooses)")
     reader.add_argument("--seal", help="the seal printed by plan, to confirm the predictions were fixed first")
     reader.add_argument("--json", action="store_true", help="print the receipt the HPC page can open")
@@ -443,6 +458,8 @@ def _read(args, paths):
         observations = {name: value for name, value in worlds[args.world]["observations"].items() if name in members}
     else:
         observations = read_json(args.observed, "observations")
+        if not isinstance(observations, dict):
+            raise TaosError('The observations file must hold one JSON object, such as {"control": 82}.')
     receipt = read(case, pilot, observations, args.seal)
     print(json.dumps(receipt, indent=2, ensure_ascii=False) if args.json else receipt_text(case, receipt))
 
