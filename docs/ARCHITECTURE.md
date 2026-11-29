@@ -4,24 +4,34 @@
 
 ## Reading this repository cold
 
-For a person or an agent who has to understand, test or change TAOS itself.
-Nothing here needs setup, and none of it should be bootstrapped first.
+TAOS saves a result with the check that produced it and the inputs that check declared. On a later reading it compares those inputs with the record. A passing check on the same inputs `holds`. An executed check can return `fails`. A changed input makes an earlier check `stale`. Missing evidence can leave the answer `unknown`.
 
-**The idea.** A recorded result is kept with who made it and what it stood
-on, and is answered later as `holds`, `fails`, `stale` or `unknown`, with the
-reason. Everything below is that one comparison applied to a different kind
-of record.
+## Follow one result
+
+An operator approved a fictional Monday report at 16 on-time departures out of 20. A later correction changes one trip. The saved recording lets you ask four different questions about the same edit.
+
+| Question | What you can establish |
+|---|---|
+| What evidence exists? | The timetable and dispatch rows identify each trip. The independent counter gives 17/20 after the correction. [Counter](../examples/transit/count.py) |
+| Does the old check still hold? | The recorded check names its inputs. Changing one makes its earlier pass stale. Checking the old 16/20 report against the corrected data fails. The rebuilt 17/20 report passes. [Recording](../examples/transit/workflow.json) |
+| What counted as finished? | The handoff was judged under the instructions in force for that task. A newly applicable instruction can make an earlier closure stale even with identical files. [Closure and instruction tests](../tests/test_standing.py) |
+| Which version did a person accept? | The scripted operator accepted the 16/20 version. The corrected report needs a new review. The receipt records the supplied reviewer label and version. [Acceptance implementation](../taos_core/tasks.py) |
+
+Reproduce the recorded commands from the repository root with `python3 evals/transit_workflow.py --verify`. The replay uses temporary files and Python’s standard library. A missing input declaration can still make a stale result look reusable. [Worked example](TRANSIT_WORKFLOW.md) · [Measured missing-input case](CLAIMS.md)
+
+On a cluster, a successful job can still have run the old recipe. The HPC example asks which affordable pilot could distinguish a real zero from a range that was never counted. Its receipt carries the predictions and observations for someone else to verify. [Try the decision](https://whatstillholds.com/hpc/#hpc-case) · [Case file](../examples/hpc/pilot/range-change.json) · [Decision code](../taos_core/hpc_pilot.py)
+
+## Find the implementation
 
 | To understand | Read | Its tests |
 |---|---|---|
-| the one comparison | `taos_core/basis.py` | `tests/test_standing.py` |
-| check results, sharing between tasks, isolation | `taos_core/gates.py` | `tests/test_standing.py`, `tests/test_counterexamples.py` |
-| the single point of closure, and acceptance | `TaskStore.transition` and `TaskStore.accept` in `taos_core/tasks.py` | `tests/test_closure.py` |
-| instructions by date and scope | `taos_core/rules.py` | `tests/test_counterexamples.py` |
-| what an agent is handed when it starts | `taos_core/lifecycle.py` | `tests/test_standing.py` |
-| `taos why` | `taos_core/standing.py` | `tests/test_standing.py` |
-| every case that once went wrong | `tests/test_counterexamples.py` | `python3 evals/at_revision.py` |
-| what the repository claims, and whether it still does | `docs/CLAIMS.md` | `python3 evals/claims.py` |
+| Comparing a record with current inputs | [Basis](../taos_core/basis.py) | [Standing](../tests/test_standing.py) |
+| Running and reusing checks | [Gates](../taos_core/gates.py) | [Counterexamples](../tests/test_counterexamples.py) |
+| Task closure and acceptance | [TaskStore.transition and TaskStore.accept](../taos_core/tasks.py) | [Closure](../tests/test_closure.py), [version-specific acceptance](../tests/test_standing.py) |
+| Instructions by date and scope | [Rules](../taos_core/rules.py) | [Counterexamples](../tests/test_counterexamples.py) |
+| What an agent receives at the start | [Lifecycle](../taos_core/lifecycle.py) | [Standing](../tests/test_standing.py) |
+| The `taos why` explanation | [Standing](../taos_core/standing.py) | [Standing tests](../tests/test_standing.py) |
+| Published claims and historical failures | [Claims](CLAIMS.md), [counterexamples](../tests/test_counterexamples.py) | [Claims audit](../evals/claims.py), [revision replay](../evals/at_revision.py) |
 
 **Verify, cheapest first.**
 
@@ -43,9 +53,7 @@ for the repository's own claims.
 
 **Changing it.**
 
-- A change under `taos_core/` or `tests/` makes the recorded measurements
-  stale. Rerun the three evaluations with `--write`, and propose the change
-  once `python3 evals/claims.py --strict` passes. CI runs the same command.
+- Run `python3 evals/refresh_results.py --check` to see which measurements depend on your edits. Use `--write` to regenerate those records, review the changes, then run `python3 evals/claims.py --strict`. [Contributor instructions](../CONTRIBUTING.md)
 - A new protection gets a case in `tests/test_counterexamples.py` and an
   entry in `evals/mutations.py`, so that removing it is noticed.
 - A new claim gets a row in `docs/CLAIMS.md`, or is not made.

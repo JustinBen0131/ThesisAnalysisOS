@@ -13,7 +13,7 @@ Find a guide by task. Pick the row that matches what you came to do.
 | See what it does | [The front page](../README.md), then [the playable version](https://whatstillholds.com/) | 2 min |
 | Use it on your own folder | [The manual](../MANUAL.md) | 10 min |
 | Set up the full system with an AI agent | [BOOTSTRAP.md](../BOOTSTRAP.md), given to the agent as its first message | 15 min |
-| Plan work on a workstation, a cluster or a cloud budget | [Decide what needs to run](../policies/HPC.md) | 10 min |
+| Decide whether a cluster result needs a rerun | [Try the pilot](https://whatstillholds.com/hpc/#hpc-case) or [reproduce it in your checkout](../policies/HPC.md) | One case |
 
 ## Work with AI agents
 
@@ -41,7 +41,7 @@ Each study is a small controlled example with its saved run in `evals/results/` 
 
 | You want to | Read |
 |---|---|
-| Find where each idea lives in the code | [Architecture](ARCHITECTURE.md), "Reading this repository cold" |
+| Trace a result from the original evidence to code and reviewer acceptance | [Follow one result](ARCHITECTURE.md#follow-one-result) |
 | Know why it is built this way, with the measurements | [The method](METHOD.md) |
 | Follow the binding specification | [Build specification](SPEC.md) |
 | See what carried over from the first version | [Lineage](LINEAGE.md) |
