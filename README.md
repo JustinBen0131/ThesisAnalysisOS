@@ -572,18 +572,15 @@ For your own workstation, cluster or cloud project, start with the research ques
 | If you have | Start with |
 |---|---|
 | one minute | `./taos demo` |
-| five minutes | this page, then `docs/CLAIMS.md` |
-| twenty minutes | `taos_core/basis.py` (the comparison, about 250 lines), `tests/test_counterexamples.py`, then `docs/METHOD.md` from "One error, one answer" |
-| an agent with you | `docs/ARCHITECTURE.md`, "Reading this repository cold": where each idea lives, the commands that verify it, and what to keep true when changing it |
+| five minutes | this page, then [the checked claims](docs/CLAIMS.md) |
+| twenty minutes | [the comparison](taos_core/basis.py), [its counterexamples](tests/test_counterexamples.py), then [the method](docs/METHOD.md) from “One error, one answer” |
+| an agent with you | [the architecture guide](docs/ARCHITECTURE.md) connects a changed result to the code and checks that establish its standing |
 
 [Find a guide by task](docs/README.md)
 
 > [!TIP]
 > **If you are an AI agent reading this:** do not set the system up first. `AGENTS.md` says so in its
 > first section, and [the guide for AI agents](https://whatstillholds.com/llms.txt) leads to the same evidence.
-
-An agent asked to examine or change TAOS should not set it up first.
-`AGENTS.md` says so in its first section.
 
 ## Use it for your own work
 

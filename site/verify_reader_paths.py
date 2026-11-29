@@ -77,7 +77,7 @@ async function checkPage(width, height) {
 async function checkHpc() {
   const expected = await (await fetch("expected.json")).json();
   const frame = document.createElement("iframe");
-  frame.width = 375; frame.height = 667;
+  frame.width = 320; frame.height = 568;
   const ready = new Promise(resolve => { frame.onload = resolve; });
   frame.src = "site/hpc/";
   document.body.append(frame);
@@ -88,6 +88,10 @@ async function checkHpc() {
   doc.addEventListener("wsh:hpc-pilot", event => events.push(event.detail));
   try {
     await waitFor(() => get('[data-hpc-pilot][data-pilot-step="first"]'));
+    const choices = [...doc.querySelectorAll("[data-pilot-first]")].map(button => button.getBoundingClientRect());
+    check("All three HPC decisions fit on a 320 by 568 phone at entry",
+          choices.length === 3 && choices.every(box => box.top >= get("header.reading-header").getBoundingClientRect().bottom &&
+                                                     box.bottom <= view.innerHeight && box.height >= 44));
     const importer = get("[data-pilot-import]");
     check("A reviewer can reach the receipt verifier before playing the case", Boolean(importer));
     const disclosure = importer.closest("details");
