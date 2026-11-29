@@ -28,7 +28,9 @@ MAX_ROWS = 64
 MAX_COUNT = 2**53 - 1
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 WORDS = {"same": "the earlier value", "zero": "zero", "positive": "more than zero", "any": "no prediction"}
-REUSE = {"reuse": "Reuse", "rerun": "Run again after the fix", "check": "Hold until the question is settled"}
+# An earlier result, in the words the rest of the project uses, and what to do when it no longer holds.
+REUSE = {"reuse": ("holds", ""), "rerun": ("stale", "run again after the fix"),
+         "check": ("unknown", "hold until the question is settled")}
 
 
 def canonical(value):
@@ -441,7 +443,10 @@ def receipt_text(case, receipt):
     lines += ["", receipt["reason"], "Next: " + receipt["next"]]
     if receipt["reuse"]:
         results = {row["id"]: row["label"] for row in case["prior_results"]}
-        lines += ["", "Earlier results"] + [f"  {results[row['id']]}: {REUSE[row['action']]}" for row in receipt["reuse"]]
+        lines += ["", "What still holds"]
+        for row in receipt["reuse"]:
+            word, action = REUSE[row["action"]]
+            lines.append(f"  {word:<9}{results[row['id']]}" + (f" · {action}" if action else ""))
     if receipt["reversal"]:
         lines += ["", "What would have reversed this"]
         lines += [f"  {index['probes'][row['probe']]['label']} returning "

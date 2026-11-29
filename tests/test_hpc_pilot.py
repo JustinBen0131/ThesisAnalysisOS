@@ -62,8 +62,11 @@ class FirstReaderOffline(unittest.TestCase):
     def test_the_readme_quotes_the_receipt_this_checkout_prints(self):
         receipt = pilot.read(self.case, self.plan["choice"], world(self.case, "stale", self.plan["choice"]))
         readme = (REPO / "README.md").read_text(encoding="utf-8")
-        if "hpc pilot read" in readme:
-            self.assertIn(receipt["receipt_sha256"], readme)
+        self.assertIn("./taos hpc pilot read examples/hpc/pilot/range-change.json --world stale", readme)
+        self.assertIn("```text\n" + pilot.receipt_text(self.case, receipt) + "\n```", readme)
+        policy = (REPO / "policies/HPC.md").read_text(encoding="utf-8")
+        self.assertIn("(policies/HPC.md#decide-before-a-rerun)", readme)
+        self.assertIn("\n## Decide before a rerun\n", policy)
 
 
 class OperatorWithSixGreenJobs(unittest.TestCase):
