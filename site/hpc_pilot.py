@@ -33,15 +33,19 @@ def readings(case):
     return blocks
 
 
-def render():
+def render(source=None):
+    """`source` is the page's link to the archive of the exact commit this page was built from, when one exists.
+    A finding then stays reproducible after the main branch moves on."""
     items = cases()
     first = items[0]
+    download = (f' <a href="{escape(source)}" data-pilot-source data-source-download download>'
+                'Download this exact version (ZIP)</a>' if source else "")
     static = "".join(f"<h3>{escape(title)}</h3><pre>{escape(text)}</pre>" for title, text in readings(first))
     data = json.dumps(items, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return f"""<section class="hpc-pilot wrap" id="hpc-case" data-hpc-pilot data-repository="{REPOSITORY}" aria-label="Try a decision">
 <p class="pilot-eyebrow">{EYEBROW}</p><div class="pilot-app" data-pilot-app hidden></div>
 <div class="pilot-static" data-pilot-static><h2>{escape(first["title"])}</h2><p>{escape(first["question"])}</p>{static}
-<p>Run it yourself in the downloaded project: <code>{escape(COMMANDS[0])}</code></p></div>
+<p>Run it yourself in the downloaded project: <code>{escape(COMMANDS[0])}</code>{download}</p></div>
 <script type="application/json" id="hpc-pilot-cases">{data}</script></section>"""
 
 

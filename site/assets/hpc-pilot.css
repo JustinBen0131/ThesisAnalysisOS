@@ -124,13 +124,17 @@
 .pilot-step[data-pilot-outcome] > h3 { padding-left: .7rem; border-left: 4px solid var(--unknown); font-size: clamp(1.15rem, 4vw, 1.5rem); }
 .pilot-step[data-pilot-outcome="decided"] > h3 { border-left-color: var(--holds); }
 .pilot-step[data-pilot-outcome="open"] > h3 { border-left-color: var(--stale); }
-.pilot-returns li, .pilot-reuse li { display: grid; gap: .15rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 10px; }
+.pilot-returns li { display: grid; gap: .15rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 10px; }
 .pilot-returns strong { font: 650 1.3rem/1.15 var(--mono); }
 .pilot-returns small { color: var(--soft); line-height: 1.4; }
-.pilot-reuse strong::before { content: "→ "; }
+/* What still holds: the project's own three words, as a ledger. The word carries the meaning, the colour repeats it. */
+.pilot-reuse { gap: 0; }
+.pilot-reuse li { display: grid; grid-template-columns: 4.9rem minmax(0, 1fr); gap: .1rem .6rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.pilot-reuse strong { font: 650 .92rem/1.5 var(--mono); }
+.pilot-reuse small { grid-column: 2; color: var(--soft); line-height: 1.4; }
 .pilot-reuse li[data-reuse="reuse"] strong { color: var(--holds); }
-.pilot-reuse li[data-reuse="rerun"] strong { color: var(--fails); }
-.pilot-reuse li[data-reuse="check"] strong { color: var(--stale); }
+.pilot-reuse li[data-reuse="rerun"] strong { color: var(--stale); }
+.pilot-reuse li[data-reuse="check"] strong { color: var(--unknown); }
 .pilot-reason { margin-top: .9rem; }
 .pilot-next { padding: .7rem .8rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--paper); }
 .pilot-reversal li, .pilot-limit { color: var(--soft); line-height: 1.45; }
@@ -142,6 +146,16 @@
 .pilot-import input { max-width: 100%; font: inherit; color: var(--soft); }
 .pilot-status:empty { display: none; }
 .pilot-status { margin-top: .7rem; padding: .6rem .7rem; border-left: 3px solid var(--link); background: var(--paper); }
+.pilot-status[data-verdict="reproduced"] { border-left-color: var(--holds); }
+.pilot-status[data-verdict="changed"] { border-left-color: var(--stale); }
+.pilot-status[data-verdict="altered"], .pilot-status[data-verdict="unreadable"], .pilot-status[data-verdict="refused"] { border-left-color: var(--fails); }
+/* One verifier for the whole panel, reachable before any choice is made. */
+.pilot-verify { margin-top: 1.1rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .94rem; }
+.pilot-verify[open] { color: var(--ink); }
+.pilot-verify summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
+.pilot-story summary::before, .pilot-replay summary::before, .pilot-verify summary::before { content: "+"; flex: none; width: 1.1rem; font-family: var(--mono); }
+.pilot-story[open] summary::before, .pilot-replay[open] summary::before, .pilot-verify[open] summary::before { content: "−"; }
+.pilot-story summary::-webkit-details-marker, .pilot-replay summary::-webkit-details-marker, .pilot-verify summary::-webkit-details-marker { display: none; }
 .pilot-app pre, .pilot-static pre {
   margin: .5rem 0;
   padding: .7rem;
