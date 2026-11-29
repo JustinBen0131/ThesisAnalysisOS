@@ -460,16 +460,21 @@
       return read(item, pilotId, observed, seal(item, checkCase(item), item.pilots.find(pilot => pilot.id === pilotId)));
     }
 
-    function header(item) {
-      const tabs = cases.length < 2 ? null : el("div", {class: "pilot-fields", role: "group", "aria-label": "Choose a field"},
+    function fields(item) {
+      return cases.length < 2 ? null : el("div", {class: "pilot-fields", role: "group", "aria-labelledby": "pilot-fields-label"},
+        el("p", {id: "pilot-fields-label", text: "The same decision in another field"}),
         cases.map(entry => el("button", {type: "button", "data-pilot-case": entry.id, "aria-pressed": String(entry.id === item.id)},
           entry.domain || entry.title)));
-      const facts = el("dl", {class: "pilot-facts"}, Object.entries(item.observed || {}).map(([key, value]) => {
+    }
+
+    function header(item) {
+      const facts = el("dl", {class: "pilot-seen"}, Object.entries(item.observed || {}).map(([key, value]) => {
         const probe = item.probes.find(entry => entry.id === key);
         return el("div", {}, el("dt", {text: probe.label}), el("dd", {},
           el("strong", {text: value.toLocaleString("en-US")}), probe.reference === value ? " as before" : ""));
       }));
-      return [tabs, el("h2", {id: "pilot-title", tabindex: "-1", text: item.title}), facts];
+      return [item.domain ? el("p", {class: "pilot-kicker pilot-domain", text: item.domain}) : null,
+              el("h2", {id: "pilot-title", tabindex: "-1", text: item.title}), facts];
     }
 
     function firstStep(item, report) {
@@ -490,7 +495,7 @@
             : "A small test can settle it, if it is the right one. It has to return something different under each explanation.";
         block.append(el("div", {class: "pilot-feedback", role: "status"},
           el("p", {class: "pilot-kicker", text: report.live.length + " explanations still fit what came back"}), standingList, el("p", {text: words}),
-          el("button", {type: "button", class: "pilot-primary", "data-pilot-continue": true},
+          el("button", {type: "button", class: "pilot-go", "data-pilot-continue": true},
             state.first === "test" ? "Choose the test" : "See which small test can settle it")));
       }
       block.append(el("details", {class: "pilot-story"}, el("summary", {text: "Read the whole situation"}),
@@ -549,7 +554,7 @@
               el("span", {class: "pilot-probe-open", "aria-hidden": "true", text: "Inspect →"})));
           })));
         const worldNames = Object.keys(item.worlds || {});
-        if (worldNames.length) block.append(el("button", {type: "button", class: "pilot-primary", "data-pilot-seal": true},
+        if (worldNames.length) block.append(el("button", {type: "button", class: "pilot-go", "data-pilot-seal": true},
           "Seal these predictions and see what came back"));
       } else if (report.state === "no_call") {
         block.append(el("div", {class: "pilot-verdict", role: "status", "data-verdict": "gap"},
@@ -605,15 +610,16 @@
     function render(focus) {
       const item = cases.find(entry => entry.id === state.item), report = plan(item);
       const parts = state.step === "first" ? firstStep(item, report) : state.step === "pilot" ? pilotStep(item, report) : findingStep(item, report);
-      stage.replaceChildren(...header(item).filter(Boolean), parts);
+      stage.replaceChildren(...[...header(item), parts, fields(item)].filter(Boolean));
       app.hidden = false;
       if (fallback) fallback.hidden = true;
       host.dataset.pilotCase = item.id;
       host.dataset.pilotStep = state.evidence ? "evidence" : state.step;
       if (focus) {
-        const target = focus === "heading" ? parts.querySelector("h3") : app.querySelector(focus);
-        if (target) target.focus({preventScroll: focus !== "heading"});
-        if (focus === "heading") {
+        const jump = focus === "heading" || focus === "title";
+        const target = focus === "heading" ? parts.querySelector("h3") : focus === "title" ? stage.querySelector("#pilot-title") : app.querySelector(focus);
+        if (target) target.focus({preventScroll: !jump});
+        if (jump) {
           const top = host.getBoundingClientRect().top;
           if (top < 0 || top > innerHeight * 0.6) host.scrollIntoView({block: "start", behavior: "auto"});
         }
@@ -628,7 +634,7 @@
       const button = event.target.closest("button");
       if (!button || !app.contains(button)) return;
       const data = button.dataset, item = cases.find(entry => entry.id === state.item);
-      if (data.pilotCase) go(Object.assign(fresh(), {item: data.pilotCase}), '[data-pilot-case="' + data.pilotCase + '"]');
+      if (data.pilotCase) go(Object.assign(fresh(), {item: data.pilotCase}), "title");
       else if (data.pilotFirst) go({first: data.pilotFirst}, '[data-pilot-first="' + data.pilotFirst + '"]');
       else if ("pilotContinue" in data) go({step: "pilot", pilot: state.pilot || null});
       else if ("pilotRestart" in data) go({step: "first", evidence: null});

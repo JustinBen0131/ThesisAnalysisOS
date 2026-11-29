@@ -6,13 +6,14 @@
   padding-block: clamp(1.1rem, 3.4vw, 3rem) clamp(.7rem, 1.6vw, 1.3rem);
 }
 .hpc-hero-case .hpc-eyebrow { margin-bottom: .5rem; }
-.hpc-hero.hpc-hero-case h1 { max-width: 22ch; font-size: clamp(1.9rem, 6.4vw, 3.6rem); }
-.hpc-hero-case .hpc-lead { margin: .55rem 0 0; max-width: 58ch; font-size: clamp(1rem, 1.3vw, 1.18rem); color: var(--soft); }
+.hpc-hero.hpc-hero-case h1 { max-width: 22ch; font-size: clamp(1.55rem, 7.6vw, 3.6rem); }
 .hpc-hero.hpc-why { padding-block: clamp(2rem, 5vw, 4rem); }
 .hpc-why .hpc-lead { margin-top: 0; }
 
-.hpc-pilot { scroll-margin-top: 1rem; padding-bottom: clamp(1.4rem, 4vw, 3rem); }
-.pilot-eyebrow, .pilot-kicker, .pilot-probe-kind {
+/* The site gives every section a tall top margin and a rule. Inside this panel a section is one step. */
+.hpc-pilot { scroll-margin-top: 1rem; padding-block: 0 clamp(1.4rem, 4vw, 3rem); border-top: 0; }
+.pilot-app section { padding: 0; border: 0; }
+.pilot-kicker, .pilot-probe-kind {
   margin: 0 0 .5rem;
   font: 650 .78rem/1.4 var(--mono);
   letter-spacing: .07em;
@@ -53,7 +54,7 @@
 }
 .pilot-app button[aria-pressed="true"] { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
 .pilot-app button[aria-pressed="true"]::before { content: "✓ "; color: var(--link); }
-.pilot-app button.pilot-primary {
+.pilot-app button.pilot-go {
   display: block;
   width: 100%;
   margin-top: 1rem;
@@ -72,13 +73,18 @@
   font-size: .92rem;
 }
 
-.pilot-fields { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .9rem; }
+.pilot-domain { margin-bottom: .3rem; color: var(--soft); }
+/* The other fields come after the decision. A first reader needs one case, not a choice of three. */
+.pilot-fields { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.3rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.pilot-fields p { flex-basis: 100%; margin: 0 0 .15rem; font-size: .88rem; color: var(--soft); }
 .pilot-fields button { min-height: 2.75rem; padding: .35rem .7rem; font-size: .88rem; border-radius: 999px; }
-.pilot-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .8rem 0 1rem; }
-.pilot-facts div { border: 1px solid var(--line); border-radius: 10px; padding: .55rem .65rem; min-width: 0; }
-.pilot-facts dt { font-size: .8rem; line-height: 1.3; color: var(--soft); }
-.pilot-facts dd { margin: .2rem 0 0; font-size: .92rem; }
-.pilot-facts strong { font: 650 1.5rem/1.1 var(--mono); margin-right: .3rem; }
+/* What the batch returned: two figures on one line of the page, ruled above and below. */
+.pilot-seen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: .7rem 0 .9rem; padding-block: .5rem; border-block: 1px solid var(--line); }
+.pilot-seen div { min-width: 0; }
+.pilot-seen div + div { padding-left: .8rem; border-left: 1px solid var(--line); }
+.pilot-seen dt { font-size: .8rem; line-height: 1.3; color: var(--soft); }
+.pilot-seen dd { margin: .15rem 0 0; font-size: .92rem; }
+.pilot-seen strong { font: 650 1.5rem/1.1 var(--mono); margin-right: .3rem; }
 
 .pilot-choices, .pilot-options, .pilot-worlds, .pilot-receipt-actions { display: grid; gap: .5rem; }
 .pilot-feedback, .pilot-verdict {
@@ -173,10 +179,18 @@
 @media (min-width: 46rem) {
   .pilot-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pilot-choices button { text-align: center; }
-  .pilot-app button.pilot-primary { width: auto; min-width: 18rem; }
+  .pilot-app button.pilot-go { width: auto; min-width: 18rem; }
   .pilot-options, .pilot-probes, .pilot-returns, .pilot-reuse, .pilot-worlds, .pilot-receipt-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pilot-ledger div { grid-template-columns: 11rem minmax(0, 1fr); }
-  .pilot-facts { max-width: 40rem; }
+  .pilot-seen { max-width: 40rem; }
+}
+/* On a phone the panel is the page: no frame, full width, and the three choices inside the first screen. */
+@media (max-width: 45.99rem) {
+  .pilot-app, .pilot-static { border: 0; border-radius: 0; background: none; padding: 0; }
+  .pilot-app button, .pilot-import { background: var(--card); }
+  .pilot-app button.pilot-go { background: var(--link); }
+  .pilot-choices { gap: .4rem; }
+  .pilot-choices button { min-height: 2.75rem; padding-block: .5rem; }
 }
 @media (min-width: 70rem) {
   .pilot-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }

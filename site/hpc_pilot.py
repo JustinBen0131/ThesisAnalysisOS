@@ -11,7 +11,6 @@ SOURCES = ("taos_core/hpc_pilot.py", "tests/test_hpc_pilot.py", "tests/test_hpc_
            *(f"examples/hpc/pilot/{name}.json" for name in NAMES))
 REPOSITORY = "https://github.com/JustinBen0131/ThesisAnalysisOS"
 LEAD = "A batch can finish cleanly and still answer the old question. Try the decision on one case."
-EYEBROW = "Try a decision · fictional cases"
 COMMANDS = ("./taos hpc pilot plan examples/hpc/pilot/range-change.json",
             "./taos hpc pilot read examples/hpc/pilot/range-change.json --world stale",
             "./taos hpc pilot read examples/hpc/pilot/range-change.json --world true-null")
@@ -43,8 +42,8 @@ def render(source=None):
     static = "".join(f"<h3>{escape(title)}</h3><pre>{escape(text)}</pre>" for title, text in readings(first))
     data = json.dumps(items, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return f"""<section class="hpc-pilot wrap" id="hpc-case" data-hpc-pilot data-repository="{REPOSITORY}" aria-label="Try a decision">
-<p class="pilot-eyebrow">{EYEBROW}</p><div class="pilot-app" data-pilot-app hidden></div>
-<div class="pilot-static" data-pilot-static><h2>{escape(first["title"])}</h2><p>{escape(first["question"])}</p>{static}
+<div class="pilot-app" data-pilot-app hidden></div>
+<div class="pilot-static" data-pilot-static><p class="pilot-kicker pilot-domain">{escape(first.get("domain", "Fictional case"))}</p><h2>{escape(first["title"])}</h2><p>{escape(first["question"])}</p>{static}
 <p>Run it yourself in the downloaded project: <code>{escape(COMMANDS[0])}</code>{download}</p></div>
 <script type="application/json" id="hpc-pilot-cases">{data}</script></section>"""
 
