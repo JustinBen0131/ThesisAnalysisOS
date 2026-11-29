@@ -43,6 +43,23 @@
     update();
   }
 
+  const reading = document.querySelector("[data-reading-reveal]");
+  if (reading) {
+    let readerOpened = false;
+    reading.querySelector("summary").addEventListener("click", event => {
+      if (!event.isTrusted || event.defaultPrevented) return;
+      const wasOpen = reading.open;
+      // A native disclosure changes state after the click or keyboard activation.
+      requestAnimationFrame(() => {
+        if (reading.open === wasOpen) return;
+        if (reading.open || readerOpened) {
+          document.dispatchEvent(new CustomEvent("wsh:reader-v4", {detail: reading.open ? "outcome" : "return"}));
+        }
+        readerOpened = reading.open;
+      });
+    });
+  }
+
   const startingView = byId("try").cloneNode(true);
   let changeTimer;
   let instant = false;
