@@ -67,7 +67,7 @@
         "tests/test_hooks.py": "39b71aa1449d53548f448204d01a1e939c3e01b29510213dfb1a7fac33f6ba3c",
         "tests/test_hpc_exhibit.py": "472f977269114b4cc94e60f88e1cb32cd3a28e73a8f4f755498e58194a3eb3f7",
         "tests/test_hpc_pilot.py": "48e1e68d628000cb81d7ab653d41655b89d0ca029f77b08635d14a91aed8210f",
-        "tests/test_hpc_pilot_browser.py": "68ab1c72874acda2ecd79b2bab3462870b08625cc3bbe54bfa9772934f23f7f6",
+        "tests/test_hpc_pilot_browser.py": "71aec725d3e1764b0e9252bae389efb6f9a09fa116ee41cda41c5fc0664c41ca",
         "tests/test_hpc_review.py": "8414e5dccbed810157d64a4fb576689f41f44d2de1c7c51712feea2abdf2faa9",
         "tests/test_input_snapshots.py": "d6d57ec5b969b72b78c338d6c9b95d1ee9de25384feb5427d115d2934f92a967",
         "tests/test_mcp_stdio.py": "f969df35e23922b9d0c7b4bddb68acb1d6cb3ddb10ff669a46edb1f2f86769ba",
@@ -89,7 +89,7 @@
         "tests/test_use.py": "9e0954110511d578802d0d51b0fc83c21dcc0bf1b635628ad93cd44b865d774b",
         "tests/test_welcome.py": "f30f65ccbea66cb1e0690629d7710f644d69d999316e2a2c29ba4bcd86e9c3fd"
       },
-      "sha256": "16d32beba1ebce6589d63fb388b0f07415c2af4ec295d9448bf89a8d8ad20ed8"
+      "sha256": "2beceda4ab3b3f8a8176bbd13a6f64b23b627840ef04afb0409935c1584f37ae"
     },
     "patterns": [
       "evals/mutations.py",

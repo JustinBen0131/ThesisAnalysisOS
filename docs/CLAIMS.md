@@ -77,7 +77,7 @@ find a compatible recorded run, it returns `unknown`.
 | Cost of consulting six unchanged checks at three tree sizes | 48 files 1.5× (1.4 to 1.6), 480 files 3.3× (3.1 to 3.4), 4,800 files 23× (20 to 29) the uncached check time (paired medians and 95% intervals) | same | measured, one workload and machine |
 | Added cost of isolating one check after an edit | 0.96× (0.87 to 1.1) the uncached check time (isolated minus open, 36 paired edits, 95% interval) | same | measured, one workload and machine |
 | Reading one demo session | compact status 458 bytes / 8 lines, PEN-1 capsule 185 bytes / 4 lines, root AGENTS.md 7,944 bytes / 194 lines | `python3 evals/session_footprint.py` | measured, fresh pendulum demo, normalized UTF-8 |
-| Cases collected by the self-test suite | 366 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | tested |
+| Cases collected by the self-test suite | 368 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | tested |
 
 ## Reported, not reproducible here
 
