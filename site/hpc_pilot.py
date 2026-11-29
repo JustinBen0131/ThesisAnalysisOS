@@ -8,6 +8,7 @@ from taos_core import hpc_pilot as pilot
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = ("range-change", "station-frost", "dim-cells")
 SOURCES = ("taos_core/hpc_pilot.py", "tests/test_hpc_pilot.py", "tests/test_hpc_pilot_browser.py",
+           "evals/hpc_pilot_simulation.py", "evals/results/hpc_pilot_simulation.json",
            *(f"examples/hpc/pilot/{name}.json" for name in NAMES))
 REPOSITORY = "https://github.com/JustinBen0131/ThesisAnalysisOS"
 LEAD = "A batch can finish cleanly and still answer the old question. Try the decision on one case."

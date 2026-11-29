@@ -30,7 +30,11 @@ Write your own case with the same fields. [Example case](../examples/hpc/pilot/r
 
 `read --observed FILE` takes the returned counts, a JSON object from probe id to whole number, and answers `decided`, `open` or `no call`. Each earlier result is marked `holds`, `stale` or `unknown`. A control that moved is always `no call`. The receipt lists the return that would have reversed the finding and every changed region no witness covered. `verify` replays a saved receipt against the case and answers `reproduced`, `changed`, `altered` or `unreadable`.
 
-The command reads saved files and does not submit jobs. It checks that a witness cites an independent record. A person reviews the record. Numbers are whole and ids use letters, digits, `.`, `_` and `-`, so the command line and the HPC page write the same receipt bytes.
+The command reads saved files. A reading from a different recipe, settings or check stays in the record with the reason it was set aside. A witness can distinguish explanations only if it cites an independent source. A person reviews what that source establishes. A named follow-up test must fit the remaining budget and can be read against the same case. Numbers are whole and ids use letters, digits, `.`, `_` and `-`, so the command line and the HPC page write the same receipt bytes.
+
+### Check the decision rules
+
+A seeded simulation gives each fictional case a hidden explanation before the planner sees it. It varies which regions changed, which references have independent evidence, which software produced the observations, and how much each proposed test costs. Replay the published run with `python3 evals/hpc_pilot_simulation.py --verify`. To examine one case and its hidden explanation, run `python3 evals/hpc_pilot_simulation.py --case 33`. The saved result lists the number of comparisons behind each count and the limits of the model. The costs are invented for the experiment. [Simulation](../evals/hpc_pilot_simulation.py) · [Recorded cases and outcomes](../evals/results/hpc_pilot_simulation.json)
 
 ## Inspect your campaign
 

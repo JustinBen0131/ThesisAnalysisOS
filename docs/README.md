@@ -31,6 +31,7 @@ Each study is a small controlled example with its saved run in `evals/results/` 
 | Question | Read |
 |---|---|
 | Which claims are tested, and by what? | [Claims](CLAIMS.md) |
+| Can a cheap pilot reach the wrong scientific conclusion? | [Replay the cluster decision study](../policies/HPC.md#check-the-decision-rules) |
 | Does the old receipt still support the measurement? | [Measurement audit](MEASUREMENT_AUDIT.md) |
 | Which pendulum result can the next task inherit? | [Handoff audit](HANDOFF_AUDIT.md) |
 | Can an unchanged pooled score hide a failure on one instrument? | [Model evaluation](MODEL_EVALUATION.md) |

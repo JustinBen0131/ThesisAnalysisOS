@@ -331,7 +331,7 @@ def render_hpc(source=None) -> str:
 <h1 id="hpc-heading">{TITLE}</h1></div></header>
 {hpc_pilot.render(source)}
 <div class="hpc-hero hpc-why wrap"><div class="hpc-intro"><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
-<p class="hpc-references"><a href="#hpc-pilot">Review your own run</a></p></div>
+<p class="hpc-references"><a href="#hpc-pilot">Review your own run</a> · <a href="../source/files/evals/hpc_pilot_simulation.py.html">How the pilot rules are tested</a></p></div>
 <figure class="hpc-record"><figcaption>Worked example</figcaption><h2>{EXAMPLE}</h2>
 <dl class="hpc-figure-steps">{figure}</dl><p>{FIGURE_DECISION}</p></figure></div>
 <section class="hpc-section wrap" aria-labelledby="hpc-policy"><h2 id="hpc-policy">{POLICY_TITLE}</h2>
