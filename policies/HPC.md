@@ -75,9 +75,24 @@ The time of each attempt is placed once. An attempt that timed out, ran out of m
 
 ### From a saved scheduler export
 
+To try it from the repository root, read the saved seven-attempt Slurm export. The first command
+compares the converted record with the one cited by the six-stack example. If they match, the
+second command shows which outputs a researcher can reuse and how the recorded time was spent.
+
 ```sh
-./taos hpc account --from slurm sacct.txt --packet campaign.json --out returns/accounting.json
+./taos hpc account --from slurm examples/hpc/gpu/exports/sacct.txt --packet examples/hpc/gpu/campaign.json | diff - examples/hpc/gpu/returns/accounting.json
+./taos hpc review examples/hpc/gpu/campaign.json
 ```
+
+For your own campaign, run this command from the top level of your TAOS copy.
+Supply paths to the saved export, the campaign packet and a new file in the packet folder.
+
+```sh
+./taos hpc account --from slurm path/to/sacct.txt --packet path/to/campaign.json --out path/to/imported-accounting.json
+```
+
+Paste the printed `accounting` entry into your packet, then run `./taos hpc review path/to/campaign.json`.
+The reviewer checks the cited bytes and compares each attempt with the expected outputs.
 
 | Scheduler | Save this | One attempt is |
 |---|---|---|

@@ -26,12 +26,43 @@ def gpu_review():
     return hpc.review(hpc.read_packet(GPU_EXAMPLE), GPU_EXAMPLE.parent)
 
 
+GPU_OUTCOMES = (("holds", "Usable outputs"), ("fails", "Failed attempts"),
+                ("stale", "Earlier results"), ("unknown", "Unresolved attempts"))
+EXPORT_REVIEW = "./taos hpc review campaign.json --json > review.json"
+
+
+def gpu_table(buckets=()):
+    amounts = {}
+    for bucket in buckets:
+        attempts, known = bucket["attempts"], bucket["recorded"]["gpu_seconds"]
+        if not attempts:
+            amount = "No attempts"
+        elif not known:
+            amount = "Unreported"
+        elif known < attempts:
+            amount = f"At least {bucket['gpu_seconds']:,} ({known} of {attempts} reported)"
+        else:
+            amount = f"{bucket['gpu_seconds']:,}"
+        amounts[bucket["standing"]] = amount
+    rows = "".join(f'<tr data-standing="{word}"><th scope="row">{label}</th>'
+                   f'<td>{escape(amounts.get(word, ""))}</td></tr>' for word, label in GPU_OUTCOMES)
+    return ('<table class="compute-time"><caption>Where the recorded GPU time went</caption>'
+            '<thead><tr><th scope="col">Attempt outcome</th><th scope="col">GPU-seconds</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table>')
+
+
 def record_block(report):
-    target, *next_steps = hpc.target_lines(report)
-    rows = "".join(('<p class="compute-bought">' if line.startswith("  ") else "<p>") + escape(line.strip()) + "</p>"
-                   for line in [*next_steps, *hpc.time_lines(report)])
-    return (f'<div class="compute-record" data-campaign-record>'
-            f'<p class="compute-target" data-campaign-target>{escape(target)}</p>{rows}</div>')
+    target, usage = report["target"], report["accounting"]
+    counts = " · ".join(f"{target[word]} {label}" for word, label in
+                        (("fails", "failed"), ("stale", "stale"), ("unknown", "unknown")) if target[word])
+    if not counts:
+        counts = "Every listed output passed its current check." if target["reached"] else "The manifest needs reconciling."
+    table = gpu_table(usage["bought"]) if usage.get("bought") and usage["recorded"]["gpu_seconds"] else ""
+    rows = "".join(f"<p>{escape(line.strip())}</p>" for line in report["record"])
+    return (f'<div class="compute-decision"><p class="compute-target" data-campaign-target>'
+            f'{target["holds"]} of {target["listed"]} hold</p><p class="compute-counts">{counts}</p>{table}'
+            f'<details class="compute-transcript"><summary>Read the full command output</summary>'
+            f'<div class="compute-record" data-campaign-record>{rows}</div></details></div>')
 
 
 def default_brief():
@@ -42,7 +73,7 @@ def reading():
     return (f"## Review your own run\n\nStart with your research question and the expected outputs. "
             f"[Download the inspection brief]({BRIEF_LINK}) and give it to your agent. "
             "It works from your local manifest, run records and output checks. "
-            "Use `./taos hpc review campaign.json --json` in the downloaded project to produce the review. "
+            f"Run `{EXPORT_REVIEW}` in the downloaded project and open `review.json` on the page. "
             "For recorded worker time and output coverage, run `./taos usage progress --packet campaign.json`. "
             f"[Read the six-stack GPU campaign]({GPU_REPORT_LINK}) or open [the campaign review on the page](./#campaign-review). "
             f"[Read the fictional three-sample report]({REPORT_LINK}) or "
@@ -71,11 +102,12 @@ def render():
 <template data-brief-template>{escape(hpc.BRIEF)}</template>
 <p class="pilot-local"><a href="{BRIEF_LINK}" download>Download a blank inspection brief</a> · <a href="../source/files/policies/HPC.md.html">Read the policy</a> · <a href="../source/">Get the matching project source</a></p>
 <div class="pilot-form compute-read">
-<h3 id="campaign-review" tabindex="-1">Review a finished batch</h3><p>Open the JSON from <code>taos hpc review</code> or inspect a worked example. Your file stays in this browser.</p>
+<h3 id="campaign-review" tabindex="-1">Review a finished batch</h3><p>Try the six-stack example or open a review from your own project. Your file stays in this browser.</p>
+<template data-gpu-table>{gpu_table()}</template>
 <label class="pilot-field" data-import-label hidden><span>Review file</span><input type="file" data-review-file accept=".json,application/json"></label>
 <p role="status" data-report-status></p><div aria-live="polite" data-imported></div>
 <details class="compute-example" data-record-example><summary>Inspect the six-stack GPU campaign</summary>
-<p id="gpu-campaign">Seven attempts ran across six image stacks in this fictional Slurm export. The output checks and the scheduler record answer different questions.</p>
+<p id="gpu-campaign">Seven attempts ran across six image stacks in this fictional Slurm batch.</p>
 {record_block(gpu_review())}
 <p><a href="../source/files/examples/hpc/gpu/campaign.json.html">Read the campaign packet</a> · <a href="../source/files/examples/hpc/gpu/exports/sacct.txt.html">See the saved scheduler export behind its time record</a></p>
 <p><a href="{GPU_REPORT_LINK}" download>Download this GPU review (JSON)</a></p></details>
@@ -83,6 +115,9 @@ def render():
 <p>{escape(hpc.accounting_line(report["accounting"], len(report["outputs"])))} <a href="../source/files/examples/hpc/returns/worker-accounting.json.html">See the three recorded run times</a>.</p>
 <p>{escape(report["next"])}</p>{record_block(report)}<ul class="compute-rows">{example_rows}</ul>
 <p><a href="{REPORT_LINK}" download>Download this review (JSON)</a></p></details>
+<details class="compute-example"><summary>Make a review file for this page</summary>
+<p>From your TAOS folder, run this with the path to your campaign packet. Open <code>review.json</code> above.</p>
+<pre><code>{escape(EXPORT_REVIEW)}</code></pre></details>
 <p>In your project, use <code>./taos hpc review campaign.json --task TASK-ID</code> to file your review. Open <code>./taos usage progress --task TASK-ID</code> to see it beside your checks and approvals.</p>
 <p class="pilot-local">A shared review includes your research question, output labels, evidence paths and check settings.</p>
 <noscript><p>Read the example here. For your own project, the command prints every finding in plain text.</p></noscript>
