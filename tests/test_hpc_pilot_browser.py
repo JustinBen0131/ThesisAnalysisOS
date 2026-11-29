@@ -101,6 +101,45 @@ class BrowserAndCommandLineAgree(unittest.TestCase):
                                str(REPO / "site/assets/hpc-pilot.js")], input=json.dumps(value), capture_output=True, text=True)
         self.assertEqual(done.stdout, pilot.digest(value), done.stderr)
 
+    def test_names_past_the_basic_plane_keep_one_order(self):
+        """Found by an independent check: Python orders names by code point, the browser's sort by UTF-16 unit."""
+        case = pilot.read_json(CASES[0], "case")
+        case["change"]["metadata"] = {"\ufa11サイト": "S45", "\U00020bb7サイト": "S85", "z": "\U0001f600", "\uffff": 1}
+        chosen = case["pilots"][-1]
+        observed = {key: 0 for key in chosen["probes"]}
+        jobs = [{"op": "plan", "case": case}, {"op": "read", "case": case, "pilot": chosen["id"], "observations": observed}]
+        done = subprocess.run(["node", "-e", SCRIPT, str(REPO / "site/assets/hpc-pilot.js")],
+                              input=json.dumps(jobs), capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        for job, theirs in zip(jobs, json.loads(done.stdout)):
+            mine = python(job)
+            self.assertNotIn("error", mine)
+            self.assertEqual(json.loads(json.dumps(mine)), theirs)
+
+    def test_half_a_character_and_a_repeated_name_are_refused_by_both(self):
+        text = CASES[0].read_text(encoding="utf-8")
+        variants = [text.replace('"units"', extra + ', "units"', 1) for extra in (
+            '"note": "\\ud83d"', '"note": "\\ude00 alone"', '"\\ud83d": 1', '"units": "x"', '"\\u0075nits": "x"',
+            '"deep": {"a": 1, "b": [{"a": 1, "a": 2}]}')]
+        fine = text.replace('"units"', '"note": "\\ud83d\\ude00 : \\"units\\": {", "deep": [{"a": 1}, {"a": 1}], "units"', 1)
+        script = ("const e=require(process.argv[1]);const out=JSON.parse(require('fs').readFileSync(0,'utf8')).map(t=" + ">" + "{"
+                  "try{e.plan(e.parse(t));return 'accepted'}catch(x){if(x instanceof e.PilotError)return 'refused';throw x}});"
+                  "process.stdout.write(JSON.stringify(out))")
+        done = subprocess.run(["node", "-e", script, str(REPO / "site/assets/hpc-pilot.js")],
+                              input=json.dumps([text, fine] + variants), capture_output=True, text=True)
+        self.assertEqual(json.loads(done.stdout), ["accepted"] * 2 + ["refused"] * len(variants), done.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "case.json"
+            for index, variant in enumerate([fine] + variants):
+                path.write_bytes(variant.encode("utf-8"))
+                if index:
+                    with self.assertRaises(pilot.TaosError):
+                        pilot.plan(pilot.read_json(path, "case"))
+                else:
+                    pilot.plan(pilot.read_json(path, "case"))
+            path.write_bytes(b"\xef\xbb\xbf" + text.encode("utf-8"))
+            self.assertEqual(pilot.digest(pilot.read_json(path, "case")), pilot.digest(pilot.read_json(CASES[0], "case")))
+
     def test_a_number_written_another_way_is_refused_by_both(self):
         """Found by an independent check: 8.0 and 8 hashed differently in Python and the browser."""
         text = CASES[0].read_text(encoding="utf-8")
@@ -119,7 +158,7 @@ class BrowserAndCommandLineAgree(unittest.TestCase):
                 path.write_text(variant, encoding="utf-8")
                 with self.assertRaisesRegex(pilot.TaosError, "whole number"):
                     pilot.plan(pilot.read_json(path, "case"))
-        self.assertEqual(pilot.stray({"a": [1, {"b": 1.0}]}), "case.a[1].b")
+        self.assertIn("Check case.a[1].b.", pilot.portable({"a": [1, {"b": 1.0}]}))
         with self.assertRaisesRegex(pilot.TaosError, "whole number.*case.metadata.previous"):
             pilot.plan(dict(pilot.read_json(CASES[0], "case"), metadata={"previous": 1.0}))
 

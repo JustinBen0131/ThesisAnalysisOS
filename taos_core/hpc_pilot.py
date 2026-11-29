@@ -76,31 +76,42 @@ def _readings(values, probes, where):
     return values
 
 
-def stray(value, path="case"):
-    """Where the first number sits that is not a whole number from 0 to 2**53 - 1, or None. Python and a browser
-    read 8.0 and 8 as one value and fingerprint them as two, so every number in a case or receipt is whole."""
+def _paired(text):
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def portable(value, path="case"):
+    """None, or why Python and a browser would read or fingerprint this value differently. They read 8.0 and 8
+    as one value and write them as two, and they disagree about half of a character pair, so every number is
+    a whole number from 0 to 2**53 - 1 and every piece of text is whole characters. Names are ordered by
+    Unicode code point on both sides."""
     if isinstance(value, dict):
+        if not all(isinstance(key, str) and _paired(key) for key in value):
+            return f"{TEXT} Check the names inside {path}."
         rows = [(f"{path}.{key}", item) for key, item in value.items()]
     elif isinstance(value, list):
         rows = [(f"{path}[{index}]", item) for index, item in enumerate(value)]
+    elif isinstance(value, str):
+        return None if _paired(value) else f"{TEXT} Check {path}."
     else:
-        return None if value is None or isinstance(value, (str, bool)) or _count(value) else path
-    return next((found for found in (stray(item, where) for where, item in rows) if found), None)
-
-
-def whole(value):
-    return stray(value) is None
+        return None if value is None or isinstance(value, bool) or _count(value) else f"{NUMBERS} Check {path}."
+    return next((found for found in (portable(item, where) for where, item in rows) if found), None)
 
 
 NUMBERS = "Write every number as a whole number from 0 up, without a decimal point, exponent or sign."
+TEXT = "Text must be whole characters, and one piece holds half of a character pair. Save the file as UTF-8 again."
 
 
 def check_case(case):
     """Refuse a case the rules cannot read exactly. Return it indexed by id."""
     if not isinstance(case, dict) or case.get("format") != CASE:
         raise TaosError(f"Expected a {CASE} case.")
-    if not whole(case):
-        raise TaosError(f"{NUMBERS} Check {stray(case)}.")
+    if portable(case):
+        raise TaosError(portable(case))
     for key in ("id", "revision", "title", "question", "units"):
         if not _text(case.get(key)):
             raise TaosError(f"The case needs a {key}.")
@@ -337,8 +348,8 @@ def verify(receipt, case):
     if receipt.get("engine") != ENGINE:
         return result("unreadable", f"This receipt was written by {receipt.get('engine')!r}. This copy reads {ENGINE}. "
                                     "Use the release that wrote it, or read the pilot again here.")
-    if not whole(receipt):
-        return result("unreadable", NUMBERS + " Ask for the original file.")
+    if portable(receipt, "receipt"):
+        return result("unreadable", portable(receipt, "receipt") + " Ask for the original file.")
     if not isinstance(receipt.get("pilot"), str) or not isinstance(receipt.get("observations"), dict):
         return result("unreadable", "The receipt must name its pilot as text and list its observations by probe id. "
                                     "Ask for the original file.")
@@ -384,7 +395,7 @@ def read_json(path, what):
     try:
         if not path.is_file() or path.stat().st_size > LIMIT:
             raise TaosError(f"Give the path of a saved {what} file of at most 1 MiB. {str(path)[:80]!r} is not one.")
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique, parse_constant=invalid,
+        return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique, parse_constant=invalid,
                           parse_float=invalid, parse_int=integer)
     except (OSError, ValueError, RecursionError) as exc:
         raise TaosError(f"Could not read the {what}: {exc}") from exc

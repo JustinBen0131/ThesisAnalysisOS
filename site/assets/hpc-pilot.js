@@ -25,18 +25,59 @@
   const quote = value => JSON.stringify(value).replace(/^"|"$/g, "'");
 
   const NUMBERS = "Write every number as a whole number from 0 up, without a decimal point, exponent or sign.";
-  function stray(value, path) {
-    const rows = Array.isArray(value) ? value.map((item, i) => [`${path}[${i}]`, item])
-      : isObject(value) ? Object.keys(value).map(key => [`${path}.${key}`, value[key]]) : null;
-    if (!rows) return value === null || typeof value === "string" || typeof value === "boolean" || count(value) ? null : path;
-    for (const [where, item] of rows) { const found = stray(item, where); if (found) return found; }
+  const TEXT = "Text must be whole characters, and one piece holds half of a character pair. Save the file as UTF-8 again.";
+  function paired(text) {
+    for (let i = 0; i < text.length; i++) {
+      const unit = text.charCodeAt(i);
+      if (unit >= 0xDC00 && unit <= 0xDFFF) return false;
+      if (unit >= 0xD800 && unit <= 0xDBFF) {
+        const next = text.charCodeAt(++i);
+        if (!(next >= 0xDC00 && next <= 0xDFFF)) return false;
+      }
+    }
+    return true;
+  }
+  /* Python orders text by Unicode code point. The built-in sort orders by UTF-16 unit, which differs past U+FFFF. */
+  function byCodePoint(first, second) {
+    const a = Array.from(first), b = Array.from(second);
+    for (let i = 0; i < a.length && i < b.length; i++)
+      if (a[i] !== b[i]) return a[i].codePointAt(0) - b[i].codePointAt(0);
+    return a.length - b.length;
+  }
+  function portable(value, path) {
+    let rows;
+    if (Array.isArray(value)) rows = value.map((item, i) => [`${path}[${i}]`, item]);
+    else if (isObject(value)) {
+      const keys = Object.keys(value);
+      if (!keys.every(paired)) return `${TEXT} Check the names inside ${path}.`;
+      rows = keys.map(key => [`${path}.${key}`, value[key]]);
+    } else if (typeof value === "string") return paired(value) ? null : `${TEXT} Check ${path}.`;
+    else return value === null || typeof value === "boolean" || count(value) ? null : `${NUMBERS} Check ${path}.`;
+    for (const [where, item] of rows) { const found = portable(item, where); if (found) return found; }
     return null;
   }
-  function whole(value) { return stray(value, "case") === null; }
-  /* JSON.parse reads 8.0 as 8, so the text is checked before it is parsed: Python refuses the same bytes. */
+  /* JSON.parse reads 8.0 as 8 and keeps the last of two fields with one name, so the text is checked before it
+     is parsed: Python refuses the same bytes. */
   function parse(source) {
+    const open = [];
     for (let i = 0; i < source.length; i++) {
-      if (source[i] === '"') { for (i++; i < source.length && source[i] !== '"'; i++) if (source[i] === "\\") i++; continue; }
+      if (source[i] === "{") open.push(new Set());
+      else if (source[i] === "[") open.push(null);
+      else if (source[i] === "}" || source[i] === "]") open.pop();
+      if (source[i] === '"') {
+        const start = i;
+        for (i++; i < source.length && source[i] !== '"'; i++) if (source[i] === "\\") i++;
+        const names = open[open.length - 1];
+        let after = i + 1;
+        while (after < source.length && " \t\n\r".includes(source[after])) after++;
+        if (names && source[after] === ":") {
+          let name;
+          try { name = JSON.parse(source.slice(start, i + 1)); } catch (_) { continue; }
+          if (names.has(name)) fail(`Conflicting duplicate JSON field: ${JSON.stringify(name)}.`);
+          names.add(name);
+        }
+        continue;
+      }
       if (source[i] === "-" || (source[i] >= "0" && source[i] <= "9")) {
         let end = i;
         while (end < source.length && /[-+0-9.eE]/.test(source[end])) end++;
@@ -51,7 +92,7 @@
   function canonical(value) {
     if (value === null || typeof value !== "object") return JSON.stringify(value);
     if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
-    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonical(value[key])).join(",") + "}";
+    return "{" + Object.keys(value).sort(byCodePoint).map(key => JSON.stringify(key) + ":" + canonical(value[key])).join(",") + "}";
   }
 
   function sha256(message) {
@@ -112,7 +153,7 @@
 
   function checkCase(item) {
     if (!isObject(item) || item.format !== CASE) fail(`Expected a ${CASE} case.`);
-    if (!whole(item)) fail(`${NUMBERS} Check ${stray(item, "case")}.`);
+    if (portable(item, "case")) fail(portable(item, "case"));
     for (const key of ["id", "revision", "title", "question", "units"]) if (!text(item[key])) fail(`The case needs a ${key}.`);
     if (!name(item.id)) fail("The case id must be short: letters, digits, dots and hyphens.");
     if (!count(item.budget)) fail("The case needs a whole-number budget in its declared units.");
@@ -125,7 +166,7 @@
     const names = hypotheses.map(row => row.id), regions = rows(change, "regions", 1), probes = {};
     for (const row of rows(item, "probes", 1)) {
       const predict = row.predict;
-      if (!KINDS.includes(row.kind) || !isObject(predict) || canonical(Object.keys(predict).sort()) !== canonical([...names].sort())
+      if (!KINDS.includes(row.kind) || !isObject(predict) || canonical(Object.keys(predict).sort(byCodePoint)) !== canonical([...names].sort(byCodePoint))
           || Object.values(predict).some(value => !PREDICTIONS.includes(value)))
         fail(`Probe ${quote(row.id)} needs a kind and one prediction for each explanation.`);
       if (Object.values(predict).includes("same") && !count(row.reference))
@@ -189,7 +230,7 @@
     const witnesses = probes.filter(probe => probe.kind === "witness" && text(probe.source));
     if (!witnesses.length) issues.push("It has no witness: an input independently known to contain what the change adds.");
     for (const probe of probes) {
-      for (const key of Object.keys(probe.basis || {}).sort())
+      for (const key of Object.keys(probe.basis || {}).sort(byCodePoint))
         if (probe.basis[key] !== item.change.basis[key])
           issues.push(`${probe.label} runs a different ${key}. It would test something other than the batch.`);
       if (live.some(key => probe.predict[key] === "any")) issues.push(`${probe.label} states no prediction for an explanation still standing.`);
@@ -318,7 +359,7 @@
     if (receipt.engine !== ENGINE)
       return result("unreadable", `This receipt was written by ${quote(receipt.engine === undefined ? null : receipt.engine)}. `
         + `This copy reads ${ENGINE}. Use the release that wrote it, or read the pilot again here.`);
-    if (!whole(receipt)) return result("unreadable", NUMBERS + " Ask for the original file.");
+    if (portable(receipt, "receipt")) return result("unreadable", portable(receipt, "receipt") + " Ask for the original file.");
     if (typeof receipt.pilot !== "string" || !isObject(receipt.observations))
       return result("unreadable", "The receipt must name its pilot as text and list its observations by probe id. Ask for the original file.");
     const body = {};
@@ -641,5 +682,5 @@
     render(null);
   }
 
-  return {CASE, PLAN, RECEIPT, ENGINE, canonical, sha256, digest, parse, whole, checkCase, plan, read, verify, exclusive, fits, seal, mount, PilotError};
+  return {CASE, PLAN, RECEIPT, ENGINE, canonical, sha256, digest, parse, portable, checkCase, plan, read, verify, exclusive, fits, seal, mount, PilotError};
 });
