@@ -98,7 +98,7 @@ async function checkHpc() {
       importer.files = transfer.files;
       importer.dispatchEvent(new view.Event("change", {bubbles:true}));
     }
-    const status = () => [...doc.querySelectorAll("[data-pilot-status]")].map(node => node.textContent).join(" ");
+    const status = () => get("[data-pilot-verdict]").textContent;
     importFile({...expected["true-null"], next:"changed after the handoff"});
     await waitFor(() => status().includes("Altered"));
     check("An altered receipt cannot count as a successful replay", !events.includes("replayed"));
