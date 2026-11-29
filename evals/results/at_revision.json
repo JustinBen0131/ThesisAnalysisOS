@@ -1,16 +1,16 @@
 {
   "here": {
-    "base_commit": "af6b990517d34d317211bfedb24f26bf9b8ceb6d",
+    "base_commit": "d8c1ad938266882c05b4c48812ad1ec53b92d1a2",
     "case_roster_sha256": "fc7d175bdf3b45da863fb6a44940d9def55594482c9b4c08418b6497304ab565",
     "did_not_pass": 0,
     "names": [],
     "ran": 22,
-    "source_commit": "af6b990517d34d317211bfedb24f26bf9b8ceb6d",
-    "source_sha256": "e34c294b10b51d8219e4e3a5f1a6c2a53f99a9e3aa94e566f08369ef427df3e0"
+    "source_commit": "d8c1ad938266882c05b4c48812ad1ec53b92d1a2",
+    "source_sha256": "be571854ce8e6e397cacd4d8ac060234cb4d9bb6a8b9c404edffc3453c2547f2"
   },
   "measured_on": {
     "files": {
-      "count": 59,
+      "count": 60,
       "files": {
         "bootstrap/answers.example.json": "3be8a24afb6b69e93ab4c4c87b2a4f3714ae458bf8fe9bd6e752fcad6450ffa8",
         "bootstrap/answers.schema.json": "5d888f22174dab4f56eeecd12ddb6de2c2c72c44799bd09407e85c9ffb9c0ac2",
@@ -19,7 +19,7 @@
         "evals/measured.py": "7fb496a405c29068c118873d34546d98ede75732fc75dfed61485f3fbede8869",
         "evals/revision_suite.py": "0805451d0e602f4171e8e1d236e903fe93649dfb5489b4b047931885ad709770",
         "taos": "58fa0d76b7326f31463b2b8990afca1fdf532579bf3e58f5e160ea68cce32863",
-        "taos_core/__init__.py": "66629c3555bb4a5eb5d6ab16af575f0adf6b656cfd82f59dea5b15e19a40326c",
+        "taos_core/__init__.py": "97da25e42d7b059a3abe01f3085e56bf0e8e90cd545a69b84111044d74e1fc62",
         "taos_core/_science.py": "72488b088fcb3a9f12f3fed832d9d9d6272a0ae9e816b783e3bcced66cb81cda",
         "taos_core/anchors.py": "63866bcad11b202ef48c643c9c6b468b533a408f7b279d65e9a5a205c6e6e870",
         "taos_core/atoms.py": "1b113ba76d07bfcb50f764becb31b1017c2da7777a26926a79e125da65c785bb",
@@ -35,11 +35,12 @@
         "taos_core/control.py": "8d414cfa65735319ce182daa80e09a31e45dbf4d5d142dfa1a25ba416fce8167",
         "taos_core/decisions.py": "ea76401780a93b7bedca1df132617e859abe9598c50805ae576d51fd049c6022",
         "taos_core/demo.py": "324026ac5734231077acc1926fafb87732b5a5a23959054924ef41b3ede1a3a9",
-        "taos_core/doctor.py": "243c505bd8b63568222ade179b4db3e3665b16a8d2e62eb3a0a62ed8300aa836",
+        "taos_core/doctor.py": "2810f93b2c5d984ffd24cf6132e126b445a1a7ee1ae3cf4c4afdfb071c64a625",
         "taos_core/events.py": "688a9ab160a2342f34f0dbe93f8d2589180bd22eeab9de02f768fb8dbffae816",
         "taos_core/gates.py": "f6248c9c6f746ea0a7da8dc8bbcc06f1185f4b0e329eca4eb5d8db2d085f12cb",
         "taos_core/handoff.py": "79368dc51a82170a36e5511ec9a8686ac8c48b9f9cb6a2353048c1c5e4cfb5d5",
-        "taos_core/hpc.py": "e93cf370e1d1dd65c24db274501e069966d5e860d5209c80936050118d76903a",
+        "taos_core/hpc.py": "05c960b621f906d33ab2081d51d6cbc29f9beafa90107a6e07b9d02306ca4156",
+        "taos_core/hpc_pilot.py": "1fd7b3ea3e1989affd1885cbdc4635e105a0eda1c4202b75864e8c4544f69f9a",
         "taos_core/kernels.py": "ae2b8e0a02ffb5f14a8cf7a3eb677025e79b642df1daff9053c8bbe82ad12a11",
         "taos_core/lessons.py": "5abcc2cafaa59ba67419dd919f69caff0b40ffa9eb5cc1e258f81d57f8f71a35",
         "taos_core/lifecycle.py": "152383dc772aef1453cfc5a157ca5f3cdbc714e3ca7c4f0da8eafffe7a4aa135",
@@ -72,7 +73,7 @@
         "tests/helpers.py": "f601485fb48c21788c6bd9a47bb65588cea1abffa85ed4b46c8dd9c1ed711dd8",
         "tests/test_counterexamples.py": "e6f35d8c643bf98bea33ef3e9e5826fca85c2ecf43788b6100f50123301520cc"
       },
-      "sha256": "e34c294b10b51d8219e4e3a5f1a6c2a53f99a9e3aa94e566f08369ef427df3e0"
+      "sha256": "be571854ce8e6e397cacd4d8ac060234cb4d9bb6a8b9c404edffc3453c2547f2"
     },
     "patterns": [
       "bootstrap/*.json",
