@@ -428,6 +428,11 @@ border-bottom:1px solid var(--line)}
   #try .switch { gap:7px; }
   #try .switch button { min-height:44px; padding:9px 12px; }
 }
+@media (max-width:360px){
+  .visitor-story .visit-intro h1 { font-size:clamp(36px,11.5vw,42px); margin-bottom:16px; }
+  .visitor-story .visit-intro .lede { font-size:18px; line-height:1.35; }
+  #try .h { font-size:28px; }
+}
 
 .visitor-page .top.reading-header .rail a.gh{display:inline-flex;align-items:center;gap:6px;min-height:0;margin-left:16px;padding:6px 12px 6px 9px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-weight:600;line-height:1;white-space:nowrap;box-shadow:none}
 .visitor-page .top.reading-header .rail a.gh:hover{border-color:var(--ink)}
