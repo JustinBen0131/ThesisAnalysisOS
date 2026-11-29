@@ -9,6 +9,15 @@
   padding-block: clamp(3rem, 7vw, 6.4rem) clamp(2.8rem, 5.8vw, 5.2rem);
 }
 .hpc-intro { min-width: 0; overflow-wrap: anywhere; }
+.hpc-entry-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
+.hpc-hero-case .hpc-entry-line .hpc-eyebrow { margin: 0; }
+.hpc-entry-line abbr { display: none; text-decoration: none; }
+.hpc-entry-line a { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; color: var(--link); font: 600 .93rem/1.3 var(--sans); text-underline-offset: .2em; }
+@media (max-width: 37rem) {
+  .hpc-entry-line .hpc-eyebrow span { display: none; }
+  .hpc-entry-line .hpc-eyebrow abbr { display: inline; }
+  .hpc-policy > .hpc-hero.hpc-hero-case { padding-top: .55rem; }
+}
 .hpc-eyebrow, .hpc-record figcaption, .hpc-phase, .hpc-mobile-label {
   font: 650 .82rem/1.4 var(--mono);
   letter-spacing: .075em;

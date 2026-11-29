@@ -343,11 +343,13 @@ def render_hpc(source=None) -> str:
     )
     frames = "".join(_frame_html(stage) for stage in STAGES)
     return f"""<article class="hpc-policy" aria-labelledby="hpc-heading">
-<header class="hpc-hero hpc-hero-case wrap"><div class="hpc-intro"><p class="hpc-eyebrow">High-performance computing</p>
+<header class="hpc-hero hpc-hero-case wrap"><div class="hpc-intro">
+<div class="hpc-entry-line"><p class="hpc-eyebrow"><span>High-performance computing</span><abbr title="High-performance computing">HPC</abbr></p>
+<a href="#hpc-pilot">Review a finished batch <span aria-hidden="true">↓</span></a></div>
 <h1 id="hpc-heading">{TITLE}</h1></div></header>
 {hpc_pilot.render(source)}
 <div class="hpc-hero hpc-why wrap"><div class="hpc-intro"><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
-<p class="hpc-references"><a href="#hpc-pilot">Review your own run</a></p>
+
 <details class="pilot-story"><summary>How the pilot rules were tested</summary><p>{pilot_study_reading()}</p>
 <p><a href="{PILOT_STUDY_PAGE}">Compare the four decision rules</a> · <a href="{PILOT_STUDY_RESULTS}">Read the raw results</a> · <a href="{PILOT_STUDY_METHOD}">Inspect the simulation</a></p>
 <p><code>{PILOT_STUDY_COMMAND}</code></p></details></div>
@@ -372,7 +374,7 @@ def render_hpc(source=None) -> str:
 
 
 def hpc_markdown() -> str:
-    lines = [f"# {TITLE}", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "", "[Review your own run](./#hpc-pilot)", "",
+    lines = [f"# {TITLE}", "", "[Review a finished batch](./#hpc-pilot)", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "",
              "## How the pilot rules were tested", "", pilot_study_reading(), "",
              f"[Compare the four decision rules]({PILOT_STUDY_PAGE}) · [Raw results]({PILOT_STUDY_RESULTS}) · [Simulation]({PILOT_STUDY_METHOD})",
              "", f"`{PILOT_STUDY_COMMAND}`", "",

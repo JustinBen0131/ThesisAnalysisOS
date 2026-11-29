@@ -25,11 +25,21 @@ def readings(case):
     """The plan and each saved return, in the words the command prints."""
     report = pilot.plan(case)
     blocks = [("The plan", pilot.plan_text(case, report))]
-    chosen = report["choice"] or case["pilots"][-1]["id"]
-    members = pilot.check_case(case)["pilots"][chosen]["probes"]
-    for world in list(case["worlds"].values())[:2]:
+    chosen = report["choice"]
+    if chosen == pilot.DESIGNED:
+        members = report["design"]["probes"]
+    else:
+        offered = pilot.check_case(case)["pilots"]
+        if not chosen:
+            if not offered:
+                return blocks
+            # The cell-count example demonstrates why its last offered pilot is inconclusive.
+            chosen = next(reversed(offered))
+        members = offered[chosen]["probes"]
+    for world in list(case.get("worlds", {}).values())[:2]:
         observed = {key: value for key, value in world["observations"].items() if key in members}
-        blocks.append((world["label"], pilot.receipt_text(case, pilot.read(case, chosen, observed))))
+        receipt = pilot.read(case, chosen, observed, report["seal"])
+        blocks.append((world["label"], pilot.receipt_text(case, receipt)))
     return blocks
 
 
