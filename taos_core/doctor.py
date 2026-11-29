@@ -11,6 +11,7 @@ import sys
 import tempfile
 from typing import Any, Dict, List
 
+from . import __version__ as VERSION
 from . import atoms as atoms_mod
 from . import claims as claims_mod
 from . import config as config_mod
@@ -19,8 +20,6 @@ from . import tasks as tasks_mod
 from .paths import Paths
 from .store import age_days, read_json, read_jsonl, torn_last_line
 from .util import TaosError
-
-VERSION = "1.1.0"
 
 
 def _check(name: str, status: str, detail: str) -> Dict[str, str]:
