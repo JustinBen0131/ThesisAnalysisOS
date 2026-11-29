@@ -201,13 +201,13 @@ class WorksheetHandler(SimpleHTTPRequestHandler):
         self.server.verdict.put(report)
 
 
-def run_browser(browser, version, root, pages):
+def run_browser(browser, version, root, pages, entry="worksheet.html"):
     handler = partial(WorksheetHandler, directory=str(pages))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, tempfile.TemporaryFile() as errors:
         server.verdict = queue.Queue()
         server.last_path = "(no page requested)"
         server.timeout = 0.2
-        url = f"http://127.0.0.1:{server.server_port}/worksheet.html"
+        url = f"http://127.0.0.1:{server.server_port}/{entry}"
         process = subprocess.Popen([browser, "--headless", "--disable-background-networking", "--no-first-run",
                                     "--user-data-dir=" + str(root / "profile"), url],
                                    stdout=subprocess.DEVNULL, stderr=errors)

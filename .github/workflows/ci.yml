@@ -106,6 +106,7 @@ jobs:
           python3 site/build.py --release --out "$RUNNER_TEMP/checked-site" --ref "$GITHUB_SHA" --url "https://whatstillholds.com/"
           python3 site/release_integrity.py "$RUNNER_TEMP/checked-site"
           python3 site/verify_demo_download.py "$RUNNER_TEMP/checked-site"
+          python3 site/verify_reader_paths.py "$RUNNER_TEMP/checked-site"
 
   build:
     needs: test
