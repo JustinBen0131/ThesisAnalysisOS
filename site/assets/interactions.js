@@ -181,7 +181,7 @@
       const options = {method:"POST", body, credentials:"omit", mode:"cors", referrerPolicy:"no-referrer", keepalive:true};
       const retry = () => { if (retryLeft) send(false); };
       fetch(endpoint, options).then(response => {
-        if (v3 && response.status === 400 && flags === sent) {
+        if (v3 && response.status === 400 && flags === sent && response.headers?.get("X-Reader-Protocol") !== "3") {
           // Preserve the original audience funnel through a staged release or collector rollback.
           useLegacyCollector = true;
           send(false);
