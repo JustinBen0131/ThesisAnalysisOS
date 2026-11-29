@@ -79,6 +79,9 @@ results hold, which are stale, and why.
 **An answer costs no tokens.** It is worked out by comparing files on your own
 disk. An agent pays only to read it.
 
+**Running a batch on a cluster or in the cloud?** Six jobs finished and the
+new range came back empty. [Decide what to run next](#check-a-compute-campaign).
+
 ## Try the decision here
 
 This page is playable. Open one choice at a time.
@@ -205,7 +208,7 @@ files and instructions around it change. This is everything it prints.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│  ╺┳╸ ┏━┓ ┏━┓ ┏━╸   ThesisAnalysisOS 1.1.0                whatstillholds.com  │
+│  ╺┳╸ ┏━┓ ┏━┓ ┏━╸   ThesisAnalysisOS 3.0.0                whatstillholds.com  │
 │   ┃  ┣━┫ ┃ ┃ ┗━┓   Every result is kept with what it stood on.               │
 │   ╹  ╹ ╹ ┗━┛ ╺━┛   Ask it later: holds, stale, fails or unknown, and why.    │
 └──────────────────────────────────────────────────────────────────────────────┘
@@ -452,6 +455,104 @@ before the code existed, so the history shows the order (`docs/METHOD.md`,
   needs a study this repository does not contain.
 
 ## Check a compute campaign
+
+A batch can finish cleanly and still answer the old question.
+
+<p>
+  <a href="https://whatstillholds.com/hpc/#hpc-case"><kbd>&nbsp;Decide it in the browser&nbsp;</kbd></a>&nbsp;
+  <a href="#decide-it-in-a-terminal"><kbd>&nbsp;Decide it in a terminal&nbsp;</kbd></a>
+</p>
+
+> A survey widened its accepted reading range from 0–60 to 0–80 and reran six
+> input files. Every job finished. The original range still holds 480 records.
+> The two added ranges hold none. **What would you do first?**
+
+<details>
+<summary><b>Accept the zeros.</b> Six jobs finished cleanly.</summary>
+<br>
+
+Right if the wider range ran and these files hold nothing above 60. Wrong if
+the earlier recipe ran: it never counts above 60, so it returns the same zeros
+for any file. Nothing that came back tells the two apart.
+
+</details>
+
+<details>
+<summary><b>Run the whole batch again.</b> Something may have gone wrong.</summary>
+<br>
+
+It costs 180 worker-minutes against a budget of 60, and both explanations
+predict the same zeros again. The result would look exactly like the one you
+have.
+
+</details>
+
+<details>
+<summary><b>Run one small test first.</b> If it is the right one.</summary>
+<br>
+
+It has to return something different under each explanation. Two reference
+files are independently known to hold 37 and 41 readings in the added ranges.
+Run them beside one production file as a control, for 14 worker-minutes. The
+earlier recipe returns 0 and 0. The wider range returns 37 and 41.
+
+</details>
+
+### Decide it in a terminal
+
+`plan` lists the explanations that still fit, finds the least expensive test
+that can separate them, and fixes what each one predicts before anything runs.
+`read` turns what came back into a finding.
+
+```sh
+./taos hpc pilot plan examples/hpc/pilot/range-change.json
+./taos hpc pilot read examples/hpc/pilot/range-change.json --world stale
+```
+
+```text
+Decided · One production file and both reference ranges
+
+  Control: original range, one production file: 82
+  Witness: range 60–70, reference file: 0
+  Witness: range 70–80, reference file: 0
+
+Every observation fits “The earlier recipe ran, so nothing above 60 was ever counted” and no other listed explanation.
+Next: Find why the earlier recipe ran. After the fix, run the witness again, then rerun the added ranges for the six files. Keep the original-range results.
+
+What still holds
+  holds    Original-range counts from the six jobs (480 records)
+  stale    Added-range zeros from the six jobs · run again after the fix
+
+What would have reversed this
+  Witness: range 60–70, reference file returning 37, as before would point to “The wider range ran and these six files hold nothing above 60”.
+  Witness: range 70–80, reference file returning 41, as before would point to “The wider range ran and these six files hold nothing above 60”.
+
+Receipt SHA-256: b17725bcca192b37421086d6faf1fdc0b66b285cb1afa0de8bed55ed128d05c4
+```
+
+Your checkout prints the same fingerprint. `--world true-null` replays the
+other return, where the reference files come back as 37 and 41. The zeros are
+then a measurement, and both earlier results hold.
+
+- **Hand it to a colleague.** Add `--json` and save the receipt. They run
+  `./taos hpc pilot verify receipt.json --case examples/hpc/pilot/range-change.json`
+  or open the file on the [HPC page](https://whatstillholds.com/hpc/#hpc-case).
+  The answer is `reproduced`, or the reason it was not.
+- **When nothing affordable can settle it, it says so.** In
+  `examples/hpc/pilot/dim-cells.json` the one test that could separate the
+  explanations costs three times the budget. The answer is `no call`, with what
+  would change that. `station-frost.json` is the same decision in a network of
+  weather stations.
+- **Your own campaign.** Copy a case file and replace the explanations, the
+  test inputs and their costs. [The format and the rules](policies/HPC.md#decide-before-a-rerun)
+  fit on one page. The command reads files you saved. It does not submit a job
+  or contact a scheduler.
+- **Limits.** The three cases are fictional, and `tests/test_hpc_pilot.py`
+  checks the rules on them. A finding is only as good as the explanations you
+  list. The command checks that a known-positive input cites an independent
+  record. It cannot check the record.
+
+### After the batch
 
 Three jobs finished. One returned an empty result. See which outputs you can keep and which one needs attention.
 

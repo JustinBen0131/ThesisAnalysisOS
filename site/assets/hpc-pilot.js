@@ -14,7 +14,7 @@
   const BASIS = ["recipe", "settings", "check"], MAX_ROWS = 64, LIMIT = 1024 * 1024;
   const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
   const WORDS = {same: "the earlier value", zero: "zero", positive: "more than zero", any: "no prediction"};
-  const REUSE = {reuse: "Reuse", rerun: "Run again after the fix", check: "Hold until the question is settled"};
+  const REUSE = {reuse: ["holds", ""], rerun: ["stale", "run again after the fix"], check: ["unknown", "hold until the question is settled"]};
 
   class PilotError extends Error {}
   const fail = message => { throw new PilotError(message); };
@@ -564,9 +564,10 @@
       })));
       block.append(el("p", {class: "pilot-reason", text: receipt.reason}),
         el("p", {class: "pilot-next"}, el("strong", {text: "Next "}), receipt.next));
-      if (receipt.reuse.length) block.append(el("h4", {text: "Earlier results"}), el("ul", {class: "pilot-reuse"}, receipt.reuse.map(row =>
-        el("li", {"data-reuse": row.action}, el("span", {text: item.prior_results.find(entry => entry.id === row.id).label}),
-          el("strong", {text: REUSE[row.action]})))));
+      if (receipt.reuse.length) block.append(el("h4", {text: "What still holds"}), el("ul", {class: "pilot-reuse"}, receipt.reuse.map(row =>
+        el("li", {"data-reuse": row.action}, el("strong", {text: REUSE[row.action][0]}),
+          el("span", {text: item.prior_results.find(entry => entry.id === row.id).label}),
+          REUSE[row.action][1] ? el("small", {text: REUSE[row.action][1]}) : null))));
       if (receipt.reversal.length) block.append(el("h4", {text: "What would have reversed this"}), el("ul", {class: "pilot-reversal"},
         receipt.reversal.map(row => el("li", {text: `${index.probes[row.probe].label} returning ${said(index.probes[row.probe], row.outcome)} would point to “${label(row.hypothesis)}”.`}))));
       if (receipt.uncovered.length) block.append(el("p", {class: "pilot-limit", text: "Where the evidence runs out: no witness covers "
