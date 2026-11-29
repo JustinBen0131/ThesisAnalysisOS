@@ -3,10 +3,11 @@
 <a name="who-it-is-for"></a>
 <a name="the-idea"></a>
 
-ThesisAnalysisOS (TAOS) helps researchers decide which results they can still
-use after an analysis changes and which observation would settle the rest.
+When your data or code changes, which results can you still use? ThesisAnalysisOS (TAOS)
+keeps each result with the inputs and checks it depended on. You or your research agent can
+see what still holds, what went stale, what failed and where the evidence is missing.
 
-[Visit What Still Holds](https://whatstillholds.com/) · [Use TAOS on your project](#use-taos-on-your-project) · [Explore the evidence](#reproduce-or-challenge-a-result) · [Documentation](docs/README.md)
+[Try it in your browser](https://whatstillholds.com/) · [Use it on your project](#use-taos-on-your-project) · [Check the evidence](#reproduce-or-challenge-a-result) · [Documentation](docs/README.md)
 
 ## Check a compute campaign
 
@@ -27,8 +28,9 @@ zeros.
 
 ### Run the same case offline
 
-From a downloaded or cloned copy with Python 3.9 or later, run the complete
-example in a temporary local project.
+Download and unzip the repository, or open an existing clone. From its top-level folder,
+run the example with Python 3.9 or later. It creates a temporary research project.
+[Download ZIP](https://github.com/JustinBen0131/ThesisAnalysisOS/archive/refs/heads/main.zip)
 
 ```sh
 ./taos demo method
@@ -151,7 +153,7 @@ passes. In both examples TAOS flags the old pass as soon as its input changes.
 
 Use `./taos demo --full` to see the commands, `--json` for their machine-readable
 record, or `--keep` to change another reading yourself. You can also follow the
-experiment in a browser. [Pendulum evidence in the browser](https://whatstillholds.com/evidence/pendulum/#readings-row-6-1.05) · [Download the repository](https://github.com/JustinBen0131/ThesisAnalysisOS/archive/refs/heads/main.zip)
+experiment in a browser. [Inspect the six readings](https://whatstillholds.com/evidence/pendulum/#readings-row-6-1.05)
 
 <details>
 <summary>Inspect the terminal record from the six-swing example</summary>

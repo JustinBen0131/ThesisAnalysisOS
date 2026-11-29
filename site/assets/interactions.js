@@ -169,13 +169,18 @@
   const v4 = loader.dataset.readerProtocol === "4";
   const v4Home = v4 && page === "home";
   const v4Hpc = v4 && page === "hpc";
+  const batchEntry = v4Hpc && document.querySelector('.hpc-entry-line a[href^="#"]');
   // Keep the prior 28-bit event mask intact. The upper mask is another small bitset in an exact integer.
   const V4_UNIT = 2 ** 28;
   const V4_LOAD=1, V4_INVITE=2, V4_ENTRY=4, V4_ACTION=8, V4_OUTCOME=16, V4_EVIDENCE=32;
   const V4_RETURN=64, V4_CLI=128, V4_SOURCE=256, V4_GITHUB=512, V4_PROOF=1024, V4_OUTCOME_VISIBLE=2048;
-  const EVIDENCE_AVAILABLE=4096, CAMPAIGN_EVIDENCE=8192, COVERAGE_AVAILABLE=16384, CAMPAIGN_COVERAGE=32768;
+  const EVIDENCE_AVAILABLE=4096, CAMPAIGN_EVIDENCE=8192, TARGET_AVAILABLE=16384, TARGET_VISIBLE=32768;
+  const REPORT_VISIBLE=65536, REPORT_AFTER_ENTRY=131072;
+  const CAMPAIGN_SOURCE_AVAILABLE=262144, CAMPAIGN_SOURCE=524288;
+  const PRACTICE_VISIBLE=2**20, PRACTICE_CHANGE=2**21, PRACTICE_CHECK=2**22;
+  const PRACTICE_REPAIR_OFFER=2**23, PRACTICE_REPAIR=2**24;
   let version = v4 ? 4 : extended ? 3 : 2;
-  let flags = 0, milestones = 0, observeOutcome;
+  let flags = 0, milestones = 0, observeOutcome, observeAfterEntry;
   function mark(bits, step = 0) {
     if (optedOut() || document.hidden || document.prerendering) return;
     const legacy = OPEN | bits | (extended ? JOURNEY : 0);
@@ -183,8 +188,10 @@
     if ((flags & legacy) === legacy && (version !== 4 || (milestones & extra) === extra)) return;
     flags |= legacy;
     const firstOutcome = (extra & V4_OUTCOME) && !(milestones & V4_OUTCOME);
+    const firstReportEntry = v4Hpc && (extra & V4_ENTRY) && !(milestones & V4_ENTRY);
     milestones |= extra;
     if (firstOutcome) observeOutcome?.();
+    if (firstReportEntry) observeAfterEntry?.();
     // Complete snapshots merge by page key, including when requests complete out of order.
     const sent = flags, sentMilestones = milestones;
     const current = () => flags === sent && milestones === sentMilestones;
@@ -336,7 +343,7 @@
     }
     function armAll() { for (const element of seen.keys()) arm(element); }
     function refresh() {
-      const targets = new Set(document.querySelectorAll(selector));
+      const targets = new Set(typeof selector === "string" ? document.querySelectorAll(selector) : [selector]);
       for (const element of seen.keys()) {
         if (targets.has(element)) continue;
         observer.unobserve(element);
@@ -364,9 +371,8 @@
     document.addEventListener("click", event => {
       if (!event.isTrusted || event.defaultPrevented || document.hidden) return;
       const first = v4Home ? !(flags & START) && event.target.closest?.("#switch #build, #switch #check")
-        : event.target.closest?.("[data-reader-v4], [data-pilot-first], [data-pilot-seal]");
-      if (!v4Home && first?.dataset.readerV4 === "entry") mark(0, V4_ENTRY);
-      else if (first) mark(0, V4_ACTION);
+        : event.target.closest?.("[data-pilot-first], [data-pilot-seal]");
+      if (first) mark(0, V4_ACTION);
     }, true);
     if (!v4Home) document.addEventListener("wsh:reader-v4", event => {
       if (event.target !== document) return;
@@ -375,28 +381,68 @@
       if (event.detail === "return") mark(0, V4_RETURN);
     });
   }
-  const coverageInput = 'select[data-reader-v4-campaign="coverage"], input[type="radio"][data-reader-v4-campaign="coverage"], input[type="checkbox"][data-reader-v4-campaign="coverage"]';
-  const campaignMarks = new Map([
-    ["evidence",[EVIDENCE_AVAILABLE,CAMPAIGN_EVIDENCE]],
-    ["coverage",[COVERAGE_AVAILABLE,CAMPAIGN_COVERAGE]]
-  ]);
+  const practice = v4Home && document.querySelector("#standing-board");
+  if (practice) {
+    v4Exposure("#standing-board [data-input]", PRACTICE_VISIBLE, 0, PRACTICE_CHANGE);
+    let pending;
+    practice.addEventListener("click", event => {
+      pending = undefined;
+      if (!event.isTrusted || event.defaultPrevented || event.detail > 1 || document.hidden) return;
+      const button = event.target.closest?.("button");
+      if (!visibleControl(button)) return;
+      const card = button.closest(".sb-result");
+      const act = button.hasAttribute("data-input") ? "change" : button.dataset.act;
+      const before = act === "change" ? button.getAttribute("aria-pressed") : card?.dataset.state;
+      const action = {act, before, button, card};
+      pending = action;
+      setTimeout(() => { if (pending === action) pending = undefined; }, 0);
+    }, true);
+    practice.addEventListener("standing-board", event => {
+      const action = pending;
+      pending = undefined;
+      if (event.target !== practice || !action || event.detail?.act !== action.act) return;
+      const {act, before, button, card} = action;
+      const after = card?.dataset.state;
+      if (act === "change" && before === "false" && button.getAttribute("aria-pressed") === "true") {
+        mark(0, PRACTICE_CHANGE);
+      } else if (act === "check" && (milestones & PRACTICE_CHANGE) && before === "stale" &&
+                 (after === "holds" || after === "fails")) {
+        const offered = after === "fails" && visibleControl(card.querySelector('[data-act="redo"]'));
+        mark(0, PRACTICE_CHECK | (offered ? PRACTICE_REPAIR_OFFER : 0));
+      } else if (act === "redo" && (milestones & PRACTICE_REPAIR_OFFER) && before === "fails" && after === "holds") {
+        mark(0, PRACTICE_REPAIR);
+      }
+    });
+  }
+  const campaignExample = "details[data-record-example]";
+  const campaignTarget = campaignExample + " [data-campaign-target]";
+  const campaignSource = campaignExample + ' a[href*="/examples/hpc/gpu/"]';
   if (v4Hpc) {
+    const target = batchEntry && document.getElementById(batchEntry.hash.slice(1));
+    const heading = target?.matches("h1,h2,h3,h4") ? target : target?.querySelector("h2,h3,h4");
+    if (heading) {
+      v4Exposure(heading, REPORT_VISIBLE);
+      observeAfterEntry = v4Exposure(heading, REPORT_VISIBLE | REPORT_AFTER_ENTRY, V4_ENTRY);
+    }
+    v4Exposure(campaignTarget, TARGET_AVAILABLE | TARGET_VISIBLE);
     const available = () => {
       let steps = 0;
-      for (const control of document.querySelectorAll("details[data-reader-v4-campaign], "+coverageInput)) {
-        const button = control.matches("details") ? control.querySelector(":scope > summary") : control;
-        if (visibleControl(button))
-          steps |= campaignMarks.get(control.dataset.readerV4Campaign)?.[0] || 0;
-      }
+      if (visibleControl(document.querySelector(campaignExample + " > summary"))) steps |= EVIDENCE_AVAILABLE;
+      if (visibleControl(document.querySelector(campaignTarget))) steps |= TARGET_AVAILABLE;
+      if (Array.from(document.querySelectorAll(campaignSource)).some(visibleControl)) steps |= CAMPAIGN_SOURCE_AVAILABLE;
       if (steps) mark(0, steps);
     };
-    new MutationObserver(available).observe(document.body, {subtree:true, childList:true, attributes:true,
-      attributeFilter:["open","hidden","disabled","data-reader-v4-campaign"]});
+    const example = document.querySelector(campaignExample);
+    if (example) {
+      const changes = new MutationObserver(available);
+      changes.observe(example, {subtree:true, childList:true, attributes:true, attributeFilter:["open","hidden"]});
+      for (let parent = example.parentElement?.closest("details"); parent;
+           parent = parent.parentElement?.closest("details")) {
+        changes.observe(parent, {attributes:true, attributeFilter:["open","hidden"]});
+      }
+    }
     document.addEventListener("visibilitychange", available);
     document.addEventListener("prerenderingchange", available);
-    document.addEventListener("change", event => {
-      if (event.isTrusted && event.target.matches?.(coverageInput)) mark(0, COVERAGE_AVAILABLE | CAMPAIGN_COVERAGE);
-    });
     available();
   }
   if (page === "record") exposure("#mind-start", OFFER);
@@ -458,14 +504,15 @@
     if (!(target instanceof Element)) return;
     if (event.type === "click") {
       controls(target);
+      if (batchEntry && target.closest(".hpc-entry-line a") === batchEntry) mark(0, V4_ENTRY);
       if (v4) {
         const details = target.closest("summary")?.parentElement;
         const command = details?.matches("details.pilot-replay, details[data-reader-v4-cli], details.recorded-steps") ||
           (v4Home && details?.matches("#start .reading-start details.reading-drawer"));
-        const campaign = v4Hpc && details?.matches("details") && campaignMarks.get(details.dataset.readerV4Campaign);
+        const campaign = v4Hpc && details?.matches(campaignExample);
         if ((command || campaign) && !details.open) setTimeout(() => {
           if (details.open && details.isConnected)
-            mark(0, (command ? V4_CLI : 0) | (campaign ? campaign[0] | campaign[1] : 0));
+            mark(0, (command ? V4_CLI : 0) | (campaign ? EVIDENCE_AVAILABLE | CAMPAIGN_EVIDENCE : 0));
         }, 0);
         if (v4Home && (milestones & V4_OUTCOME) && target.closest("#back, #replay") && !shown("#after"))
           mark(0, V4_RETURN);
@@ -483,6 +530,7 @@
     if (github && dest.pathname === "/JustinBen0131/ThesisAnalysisOS/issues/new" && page === "exchange") mark(FEEDBACK);
     if (github && v4) mark(0, V4_GITHUB);
     if (dest.origin !== own) return;
+    if (v4Hpc && link.matches(campaignSource)) mark(0, CAMPAIGN_SOURCE_AVAILABLE | CAMPAIGN_SOURCE);
     if (page === "home" && surface(dest.pathname) === "home" && dest.hash === "#try") mark(ENTRY, V4_ENTRY);
     if (page === "home" && surface(dest.pathname) === "hpc") mark(HPC_LINK, V4_ENTRY);
     if (decision && flags & FINISH && link.closest("#after, #second .onward")) mark(CONTINUE);
