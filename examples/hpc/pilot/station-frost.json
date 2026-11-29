@@ -1,0 +1,117 @@
+{
+  "format": "taos.hpc.pilot.v1",
+  "id": "station-frost",
+  "revision": "1",
+  "title": "Four stations reprocessed. No frost hours anywhere.",
+  "question": "A field team extended its temperature calibration below freezing and reprocessed a month from four weather stations. Every job finished. Hours above freezing match the earlier release. Frost hours are zero at all four. Was it a mild month?",
+  "domain": "Fictional environmental sensor network",
+  "units": "processing minutes",
+  "budget": 20,
+  "change": {
+    "summary": "The calibration table was extended from 0 °C down to −20 °C.",
+    "basis": {
+      "recipe": "station-hours-v5",
+      "settings": "calibration-minus20",
+      "check": "count-hours-per-band-v1"
+    },
+    "regions": [
+      {"id": "below-freezing", "label": "Hours below 0 °C"}
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "effect",
+      "label": "The extended calibration ran and the stations logged frost",
+      "action": "Use the frost-hour results."
+    },
+    {
+      "id": "stale",
+      "label": "The earlier calibration ran, so readings below 0 °C were dropped",
+      "action": "Find why the earlier calibration ran. After the fix, run the witness again, then reprocess the frost hours for the four stations. Keep the above-freezing hours."
+    },
+    {
+      "id": "null",
+      "label": "The extended calibration ran and it was a month without frost",
+      "action": "Accept the zeros as measured. Report a frost-free month at these four stations, and cite the witness."
+    }
+  ],
+  "probes": [
+    {
+      "id": "batch-above",
+      "label": "Hours above freezing, four stations",
+      "kind": "observation",
+      "input": "The four station files",
+      "detail": "The same 2,784 hours the earlier release reported. Every explanation expects this.",
+      "reference": 2784,
+      "predict": {"effect": "same", "stale": "same", "null": "same"}
+    },
+    {
+      "id": "batch-frost",
+      "label": "Frost hours, four stations",
+      "kind": "observation",
+      "input": "The four station files",
+      "detail": "Zero under the earlier calibration. Zero in a month without frost.",
+      "predict": {"effect": "positive", "stale": "zero", "null": "zero"}
+    },
+    {
+      "id": "control",
+      "label": "Control: hours above freezing, station 1",
+      "kind": "control",
+      "input": "Station 1",
+      "detail": "Station 1 reported 696 hours above freezing before the change.",
+      "reference": 696,
+      "predict": {"effect": "same", "stale": "same", "null": "same"}
+    },
+    {
+      "id": "witness-frost",
+      "label": "Witness: frost hours, mountain station",
+      "kind": "witness",
+      "region": "below-freezing",
+      "input": "Mountain station M, same month",
+      "source": "Observer's paper log for station M: 12 hours below 0 °C in the same month.",
+      "detail": "A station whose paper log records 12 frost hours. The extended calibration returns 12. The earlier calibration returns 0.",
+      "reference": 12,
+      "predict": {"effect": "same", "stale": "zero", "null": "same"}
+    }
+  ],
+  "observed": {"batch-above": 2784, "batch-frost": 0},
+  "pilots": [
+    {
+      "id": "reprocess-four",
+      "label": "Reprocess all four stations",
+      "probes": ["batch-above", "batch-frost"],
+      "cost": 40,
+      "note": "Repeats the observation both explanations already predict."
+    },
+    {
+      "id": "mountain-station",
+      "label": "Station 1 and the mountain station",
+      "probes": ["control", "witness-frost"],
+      "cost": 6,
+      "note": "A control and a station with frost on paper."
+    }
+  ],
+  "prior_results": [
+    {
+      "id": "above-freezing",
+      "label": "Hours above freezing at the four stations (2,784)",
+      "holds_under": ["effect", "stale", "null"]
+    },
+    {
+      "id": "frost-zeros",
+      "label": "Zero frost hours at the four stations",
+      "holds_under": ["null"]
+    }
+  ],
+  "needs": "Find a station with an independent record of frost in the same month.",
+  "worlds": {
+    "stale": {
+      "label": "The mountain station also returns zero",
+      "observations": {"control": 696, "witness-frost": 0, "batch-above": 2784, "batch-frost": 0}
+    },
+    "true-null": {
+      "label": "The mountain station returns its 12 hours",
+      "observations": {"control": 696, "witness-frost": 12, "batch-above": 2784, "batch-frost": 0}
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "format": "taos.hpc.pilot.v1",
+  "id": "dim-cells",
+  "revision": "1",
+  "title": "Eight fields segmented. No dim cells found.",
+  "question": "A microscopy group lowered its segmentation threshold to catch dim cells and reprocessed eight fields. Every job finished. Bright-cell counts match the earlier release. The dim-cell count is zero in every field. Can a small test settle whether the threshold took effect?",
+  "domain": "Fictional microscopy screen",
+  "units": "analysis minutes",
+  "budget": 30,
+  "change": {
+    "summary": "The segmentation threshold was lowered to include dim cells.",
+    "basis": {
+      "recipe": "segment-v9",
+      "settings": "threshold-low",
+      "check": "count-cells-per-class-v1"
+    },
+    "regions": [
+      {"id": "dim", "label": "Dim cells"}
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "effect",
+      "label": "The lower threshold ran and the fields contain dim cells",
+      "action": "Use the dim-cell results."
+    },
+    {
+      "id": "stale",
+      "label": "The earlier threshold ran, so dim cells were never segmented",
+      "action": "Find why the earlier threshold ran. After the fix, run the witness again, then reprocess the eight fields. Keep the bright-cell counts."
+    },
+    {
+      "id": "null",
+      "label": "The lower threshold ran and these fields contain no dim cells",
+      "action": "Accept the zeros as measured. Report no dim cells in these eight fields, and cite the witness."
+    }
+  ],
+  "probes": [
+    {
+      "id": "batch-bright",
+      "label": "Bright cells, eight fields",
+      "kind": "observation",
+      "input": "The eight fields",
+      "detail": "The same 1,930 bright cells the earlier release counted.",
+      "reference": 1930,
+      "predict": {"effect": "same", "stale": "same", "null": "same"}
+    },
+    {
+      "id": "batch-dim",
+      "label": "Dim cells, eight fields",
+      "kind": "observation",
+      "input": "The eight fields",
+      "detail": "Zero under the earlier threshold. Zero if the fields hold no dim cells.",
+      "predict": {"effect": "positive", "stale": "zero", "null": "zero"}
+    },
+    {
+      "id": "control",
+      "label": "Control: bright cells, field 1",
+      "kind": "control",
+      "input": "Field 1",
+      "detail": "Field 1 held 244 bright cells before the change.",
+      "reference": 244,
+      "predict": {"effect": "same", "stale": "same", "null": "same"}
+    },
+    {
+      "id": "expert-slide",
+      "label": "Witness: dim cells, expert-counted slide",
+      "kind": "witness",
+      "region": "dim",
+      "input": "Reference slide counted by hand",
+      "source": "Hand count by a second microscopist: 58 dim cells on the reference slide.",
+      "detail": "The only input with an independent count of dim cells. Preparing and imaging it costs more than this budget.",
+      "reference": 58,
+      "predict": {"effect": "same", "stale": "zero", "null": "same"}
+    },
+    {
+      "id": "darkened-copy",
+      "label": "Field 1 darkened in software",
+      "kind": "witness",
+      "region": "dim",
+      "input": "A darkened copy of field 1",
+      "detail": "Cheap to make. Nobody has counted how many of its cells a correct threshold should find, so there is no independent record to compare with.",
+      "predict": {"effect": "positive", "stale": "zero", "null": "positive"}
+    }
+  ],
+  "observed": {"batch-bright": 1930, "batch-dim": 0},
+  "pilots": [
+    {
+      "id": "reprocess-eight",
+      "label": "Reprocess all eight fields",
+      "probes": ["batch-bright", "batch-dim"],
+      "cost": 64,
+      "note": "Repeats the observation both explanations already predict."
+    },
+    {
+      "id": "expert-slide",
+      "label": "Field 1 and the expert-counted slide",
+      "probes": ["control", "expert-slide"],
+      "cost": 90,
+      "note": "It would settle the question. It costs three times the budget."
+    },
+    {
+      "id": "darkened-copy",
+      "label": "Field 1 and its darkened copy",
+      "probes": ["control", "darkened-copy"],
+      "cost": 5,
+      "note": "Within budget, with no independent count behind it."
+    }
+  ],
+  "prior_results": [
+    {
+      "id": "bright-cells",
+      "label": "Bright-cell counts from the eight fields (1,930)",
+      "holds_under": ["effect", "stale", "null"]
+    },
+    {
+      "id": "dim-zeros",
+      "label": "Zero dim cells in the eight fields",
+      "holds_under": ["null"]
+    }
+  ],
+  "needs": "The question stays open until someone approves 90 analysis minutes for the expert-counted slide, or supplies another field with an independent count of dim cells.",
+  "worlds": {
+    "stale": {
+      "label": "The darkened copy returns zero",
+      "observations": {"control": 244, "darkened-copy": 0, "expert-slide": 0, "batch-bright": 1930, "batch-dim": 0}
+    },
+    "true-null": {
+      "label": "The darkened copy returns cells",
+      "observations": {"control": 244, "darkened-copy": 9, "expert-slide": 58, "batch-bright": 1930, "batch-dim": 0}
+    }
+  }
+}
