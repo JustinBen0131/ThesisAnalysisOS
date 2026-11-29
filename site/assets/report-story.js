@@ -9,60 +9,25 @@
   const scrollStory = byId("see");
   const scenes = [5, 3, 4, 4, 5, 5];
   let scene = 0;
-  let beatNumber = 1;
   let section = scrollStory ? "top" : "try";
 
   function setMood() {
-    const mood = section === "see" ? beatNumber : section === "try" ? scenes[scene] : 5;
+    const mood = section === "try" ? scenes[scene] : 5;
     if (root.dataset.mood !== String(mood)) root.dataset.mood = String(mood);
   }
 
   if (scrollStory) {
-    const beats = Array.from(scrollStory.querySelectorAll(".beat"));
-    const tiles = [];
-    const pile = byId("pile");
-    const panels = ["top", "see", "watch", "try", "run"];
+    const panels = ["top", "see", "try", "watch", "run"].map(byId);
     const links = Array.from(document.querySelectorAll(".rail a[href^='#']"));
-    const words = [
-      ["finished ✓", "", "", "nothing yet", "Scroll. One of these is about to change."],
-      ["finished ✓", "", "", "nothing yet", "Keep scrolling. Does anyone notice?"],
-      ["finished ✓", "every agent reads: finished", "up", "one agent, then another, then ten", "Keep scrolling. Someone finds out."],
-      ["in doubt", "found late, by a person", "bad", "all of it, in doubt", "One more. What should have happened."],
-      ["stale", "changed: a setting", "", "nothing more is built on it unnoticed", ""]
-    ];
-    for (let i = 0; i < 10; i++) {
-      const tile = document.createElement("i");
-      tile.style.transitionDelay = reduced.matches ? "0s" : (i * 70) + "ms";
-      pile.append(tile);
-      tiles.push(tile);
-    }
-    let last = -1;
     let frame = 0;
     function update() {
       frame = 0;
-      const middle = window.innerHeight * 0.5;
-      const onScreen = panels.map(byId).find(panel => {
-        const r = panel.getBoundingClientRect();
-        return r.top <= middle && r.bottom > middle;
+      const middle = window.innerHeight / 2;
+      const visible = panels.find(panel => {
+        const rect = panel.getBoundingClientRect();
+        return rect.top <= middle && rect.bottom > middle;
       });
-      section = onScreen ? onScreen.id : "";
-      const line = matchMedia("(max-width:820px)").matches ? window.innerHeight * .72 : middle;
-      let current = 0;
-      beats.forEach((beat, index) => { if (beat.getBoundingClientRect().top <= line) current = index; });
-      beatNumber = current + 1;
-      if (current !== last) {
-        last = current;
-        const [word, reason, status, count, hint] = words[current];
-        byId("obj").dataset.b = String(beatNumber);
-        byId("word").textContent = word;
-        byId("why").textContent = reason || "\u00a0";
-        byId("pilelabel").textContent = count;
-        byId("hint").textContent = hint ? hint + " ↓" : "";
-        byId("setting").textContent = current ? "a setting · changed" : "a setting";
-        byId("setting").classList.toggle("chg", current > 0);
-        tiles.forEach(tile => { tile.className = status; });
-        beats.forEach((beat, index) => beat.classList.toggle("on", current === index));
-      }
+      section = visible ? visible.id : "";
       links.forEach(link => {
         if (link.hash === "#" + section) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
@@ -72,7 +37,6 @@
       setMood();
     }
     function queue() { if (!frame) frame = requestAnimationFrame(update); }
-    scrollStory.dataset.live = "true";
     window.addEventListener("scroll", queue, {passive: true});
     window.addEventListener("resize", queue);
     window.addEventListener("pageshow", queue);

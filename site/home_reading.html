@@ -1,48 +1,43 @@
 <div class="visitor-story">
-<section class="visit-intro" id="top">
-  <h1>Something changed.<br><em>What still holds?</em></h1>
-  <p class="lede">ThesisAnalysisOS links your team's AI-assisted research to its evidence. When an input changes, see which results you can reuse and what needs checking.</p>
-  <div class="entry-actions">
-    <a class="decision-entry" href="#try">Try a one-minute decision <span aria-hidden="true">↓</span></a>
-    <a class="hpc-entry" href="hpc/">Check a cluster run <span>(HPC)</span><span aria-hidden="true"> →</span></a>
-  </div>
-  <a class="cue" href="#see">Read the 30-second explanation <span aria-hidden="true">↓</span></a>
-</section>
-
-<section class="see" id="see" aria-label="The problem">
-  <div class="beats" id="lineage">
-    <article class="beat on" data-b="1" id="one-question"><h2>Every result stands on something.</h2>
-      <p>The data it used. The code that made it. A setting someone chose.</p></article>
-    <article class="beat" data-b="2" id="idea"><h2>Then one of those changes.</h2>
-      <p>Someone flips a setting. Someone edits a file. An ordinary Tuesday.</p></article>
-    <article class="beat" data-b="3"><h2>Nothing says so.</h2>
-      <p>The result still looks finished. One agent builds on it. Then another. Then ten.</p></article>
-    <article class="beat" data-b="4"><h2>Someone finds out late.</h2>
-      <p>A person, by luck. By then, everything built since is in doubt.</p></article>
-    <article class="beat" data-b="5"><h2>This says so. In one word.</h2>
-      <p>The earlier check reads <b class="st">stale</b> and names the changed input. Run the check again. A pass on the new inputs reads <b class="ho">holds</b>. You decide whether the evidence answers your question.</p>
-      <a class="onward film-entry" href="#field-film">Watch it work · 1 min 40 <span aria-hidden="true">↓</span></a></article>
-  </div>
-  <div class="sticky">
-    <div class="obj" id="obj" data-b="1" aria-hidden="true">
-      <span class="lab">Built on it</span>
-      <div class="pile" id="pile"></div>
-      <div class="pilelabel" id="pilelabel">nothing yet</div>
-      <span class="lab">A result</span>
-      <div class="res"><span class="word" id="word">finished ✓</span><span class="why" id="why">&nbsp;</span></div>
-      <div class="stem"></div>
-      <span class="lab">Stands on</span>
-      <div class="base"><span class="chip">the data</span><span class="chip">the code</span><span class="chip" id="setting">a setting</span></div>
-      <div class="hint" id="hint"></div>
+<section class="visit-intro method-opening" id="top" aria-labelledby="opening-title">
+  <div class="opening-copy">
+    <h1 id="opening-title">What still <em>holds?</em></h1>
+    <p class="lede">When research data or code changes, which results can you still use? Follow the evidence with your team and its AI agents.</p>
+    <div class="entry-actions">
+      <a class="decision-entry" href="#try">Try a one-minute decision <span aria-hidden="true">↓</span></a>
+      <a class="hpc-entry" href="hpc/">Choose a cluster test <span>(HPC)</span><span aria-hidden="true">→</span></a>
     </div>
   </div>
+  <figure class="opening-record" id="one-question">
+    <figcaption id="lineage"><span>Pendulum experiment</span><strong>One swing time changed.</strong></figcaption>
+    <dl class="input-change">
+      <div><dt>Recorded</dt><dd>$old_time <small>s</small></dd></div>
+      <div><dt>Corrected</dt><dd>$new_time <small>s</small></dd></div>
+    </dl>
+    <p class="old-result"><strong>Earlier gravity check</strong><span class="st">Stale</span></p>
+    <p class="record-reason">It passed on the old timing sheet.</p>
+    <details class="check-reading" data-reading-reveal>
+      <summary>See what the rerun found</summary>
+      <p>The estimate moved from <b>$old_fit</b> to <b>$new_fit m/s²</b>. The new fit failed the experiment’s recorded check.</p>
+      <a href="evidence/pendulum/#case-$corrected_case">Inspect the measurements and check <span aria-hidden="true">→</span></a>
+    </details>
+  </figure>
 </section>
-<div id="watch">
-$film
-<p class="film-next"><a class="onward" href="#try">Try the one-minute decision <span aria-hidden="true">↓</span></a></p>
-</div>
+<section id="see" class="reader-routes" aria-labelledby="idea">
+  <h2 id="idea">Where would you like to start?</h2>
+  <nav aria-label="Ways to use the method">
+    <a href="#try"><span>One minute</span><strong>Make a research decision</strong><span aria-hidden="true">↓</span></a>
+    <a href="hpc/"><span>A few minutes</span><strong>Work through a cluster run</strong><span aria-hidden="true">→</span></a>
+    <a href="#run"><span>At your desk</span><strong>Run it on your own computer</strong><span aria-hidden="true">↓</span></a>
+    <a href="#evidence"><span>For a review</span><strong>Check the evidence and limits</strong><span aria-hidden="true">↓</span></a>
+  </nav>
+</section>
 <div id="try-decision"><span id="record"></span><span id="practice"></span></div>
 <!--next-agent-->
+<div id="watch">
+$film
+<p class="film-next"><a class="onward" href="hpc/">Try the cluster experiment <span aria-hidden="true">→</span></a></p>
+</div>
 <section class="visit-block" id="run">
   <h2 class="h">Put it under your own work.</h2>
   <p class="fine"><!--welcome-source--></p>
@@ -56,18 +51,10 @@ $film
   <a class="code" href="record.html">Explore the project record</a>
   <span aria-hidden="true"> · </span><a class="code" href="$github">Read the code</a>
   <span class="fine">&nbsp; Open source under the Apache License 2.0.</span>
-  <p class="doors"><span>Keep going</span>
-    <a href="decision/#decisions">Five more real decisions</a>
-    <a href="workflows/transit/">A worked example</a>
-    <a href="evidence/">The evidence</a></p>
-  <details class="more"><summary>Everything else</summary>
-    <a href="llms.txt">Guide for AI agents</a>
-    <a href="hpc/">Shared computing</a>
-  </details>
-  <p class="fine source-option"><a href="#start">More setup options</a></p>
+  <p class="fine source-option"><a href="#start">Download and setup options</a></p>
 </section>
 </div>
-<details class="research-library full-library"><summary>Download, examples and evidence</summary>
+<div class="research-library full-library">
 <section id="start" class="reader-band"><div class="wrap">
 <h2>Try it on your computer.</h2>
 <div class="reading-start"><div><h3>Run the example</h3><p><!--demo-setup--></p><!--demo-command-block-->
@@ -107,7 +94,7 @@ $reuse_play
 <a href="hpc/#hpc-case">Choose a test before rerunning a batch</a></div></div></section>
 
 <section id="agents" class="reader-band"><div class="wrap reading-pair">
-<h2>Follow a result to its source.</h2><div><p>One corrected trip changed a report from 16/20 to 17/20. Follow the input, the check and the exact version the reviewer approved. <a href="$github/blob/$ref/docs/ARCHITECTURE.md#follow-one-result">Trace the result in the repository</a>.</p>
+<h2>Follow a result to its source.</h2><div><p>A corrected trip changed a transit report. Follow the input, the check and the exact version the reviewer approved. <a href="$github/blob/$ref/docs/ARCHITECTURE.md#follow-one-result">Trace the result in the repository</a>.</p>
 <details class="reading-drawer"><summary>Inspect the code and tests behind these decisions</summary><ul>$source_readings</ul></details>
 <div class="reading-links"><a href="llms.txt">Agent guide</a><a href="record.html" data-record-archive>Explore the project record</a><a href="claims.json">Claim records</a><a href="source/">Browse this build’s source</a></div></div></div></section>
-</details>
+</div>

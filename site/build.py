@@ -669,6 +669,23 @@ def bars(ctx: Dict[str, Any]) -> str:
             '<th scope="col">Stale results relied on</th></tr></thead><tbody>{0}</tbody></table>').format("".join(lines))
 
 
+def timing_change(ctx: Dict[str, Any]):
+    """One corrected measurement shared by the homepage and the record explorer."""
+    cases = {row["id"]: row for row in ctx["audit"]["cases"]}
+    baseline, trial = cases["baseline"], cases["row-6-1.05"]
+    old_rows, new_rows = baseline["rows"], trial["rows"]
+    if [row[0] for row in old_rows] != [row[0] for row in new_rows]:
+        raise ValueError("The timing correction requires the same pendulum lengths.")
+    changes = [(old, new) for old, new in zip(old_rows, new_rows) if old[1] != new[1]]
+    if len(changes) != 1:
+        raise ValueError("The timing correction requires one changed period.")
+    original, corrected = changes[0]
+    if not (float(original[1]) < float(corrected[1]) and trial["g"] < baseline["g"]
+            and baseline["fresh_exit"] == 0 and trial["retained"] == "stale" and trial["fresh_exit"] != 0):
+        raise ValueError("The recorded check no longer supports the illustrated timing correction.")
+    return baseline, trial, original, corrected
+
+
 def home(ctx: Dict[str, Any]) -> str:
     chapters = ctx["chapters"]
     readme = (REPO / "README.md").read_text(encoding="utf-8")
@@ -690,12 +707,15 @@ def home(ctx: Dict[str, Any]) -> str:
             f'<p class="small source-link">{source(ctx, scene.code, "Read the implementation")}</p></details></article>')
     reuse = ctx["reuse"]
     service = ctx["service_report"]
+    baseline, trial, original, corrected = timing_change(ctx)
     source_readings = "".join(
         f'<li><h3>{esc(question)}</h3><p>{esc(example)}</p><p><a href="{esc(code)}">{esc(code_label)}</a> · '
         f'<a href="{esc(test)}">{esc(test_label)}</a></p></li>'
         for (question, example, _limit, code, code_label, test, test_label), _packet in ctx["decisions"])
     return Template((HERE / "home_reading.html").read_text(encoding="utf-8")).substitute(
         on_time=service["on_time"], logged=service["recorded"], scheduled=service["scheduled"], canceled=service["canceled"],
+        old_time=esc(original[1]), new_time=esc(corrected[1]), old_fit=f'{baseline["g"]:.2f}',
+        new_fit=f'{trial["g"]:.2f}', corrected_case=esc(trial["id"]),
         github=GITHUB, ref=esc(ctx["ref"]), film=ctx["film"], film_link=ctx["film_link"],
         source_readings=source_readings, bootstrap_block=copy_block("setup-prompt", messages[0], "Copy setup message"),
         first_lesson=render_lesson(ctx["demo_record"], ctx["audit"]), steps="".join(steps),
@@ -709,20 +729,10 @@ def home(ctx: Dict[str, Any]) -> str:
 
 def record_explorer(ctx: Dict[str, Any]) -> str:
     before, after = demo_walkthrough.fit_verdicts(ctx["chapters"])
-    trial = next(row for row in ctx["audit"]["cases"] if row["id"] == "row-6-1.05")
-    baseline = next(row for row in ctx["audit"]["cases"] if row["id"] == "baseline")
-    original_rows, corrected_rows = baseline["rows"], trial["rows"]
-    if [row[0] for row in original_rows] != [row[0] for row in corrected_rows]:
-        raise ValueError("The illustrated timing correction requires the same pendulum lengths in order.")
-    changes = [(a, b) for a, b in zip(original_rows, corrected_rows) if a[1] != b[1]]
-    if len(changes) != 1:
-        raise ValueError("The illustrated gravity fit requires one corrected period.")
-    original, corrected = changes[0]
-    if not (float(original[1]) < float(corrected[1]) and trial["g"] < baseline["g"]):
-        raise ValueError("The walkthrough requires a longer swing time and a lower gravity estimate.")
+    baseline, trial, original, corrected = timing_change(ctx)
+    original_rows = baseline["rows"]
     received = next(row for row in ctx["handoff"]["observations"] if row["id"] == "new-task-sees-failure")
-    if not (baseline["fresh_exit"] == 0 and trial["retained"] == "stale" and trial["fresh_exit"] != 0
-            and received["before"] == "fails" and received["actor_label"] == "codex"):
+    if not (received["before"] == "fails" and received["actor_label"] == "codex"):
         raise SystemExit("The saved checks no longer support the pendulum handoff shown in the record explorer.")
     changed_input = "examples/measurement/data/swings.csv"
     if changed_input not in ctx["audit"]["sources"] or changed_input in ctx["model_evaluation"]["sources"]:
