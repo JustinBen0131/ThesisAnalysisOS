@@ -79,9 +79,11 @@ def verify_method(root, package):
     if replay["scene"] != "method" or method_readback(replay) != method_readback(saved):
         raise ValueError("downloaded cluster handoff differs from the commands or observations in records/method.json")
     verify_text_views(root, package, saved)
-    reviewed = json.loads(run(["./taos", "hpc", "review", "examples/hpc/campaign.json", "--json"], package))
-    if reviewed != read_json(root / "hpc/sample-review.json"):
-        raise ValueError("the downloaded campaign and the HPC page reach different reviews")
+    for packet, report in (("examples/hpc/campaign.json", "sample-review.json"),
+                           ("examples/hpc/gpu/campaign.json", "gpu-review.json")):
+        reviewed = json.loads(run(["./taos", "hpc", "review", packet, "--json"], package))
+        if reviewed != read_json(root / "hpc" / report):
+            raise ValueError(f"the downloaded campaign and hpc/{report} reach different reviews")
 
 
 def verify(root):
@@ -129,7 +131,7 @@ def main():
         parser.exit(1, f"Visitor download check failed: {error}\n")
     print(f"{revision[:12]}: downloaded demo matched {commands} commands, {checks} checks and both text views")
     if (args.directory / "records/method.json").is_file():
-        print("The downloaded cluster handoff, its complete transcript and the campaign review matched the site.")
+        print("The downloaded cluster handoff, its complete transcript and both campaign reviews matched the site.")
 
 
 if __name__ == "__main__":

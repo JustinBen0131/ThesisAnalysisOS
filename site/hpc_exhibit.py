@@ -345,7 +345,7 @@ def render_hpc(source=None) -> str:
     return f"""<article class="hpc-policy" aria-labelledby="hpc-heading">
 <header class="hpc-hero hpc-hero-case wrap"><div class="hpc-intro">
 <div class="hpc-entry-line"><p class="hpc-eyebrow"><span>High-performance computing</span><abbr title="High-performance computing">HPC</abbr></p>
-<a href="#hpc-pilot">Review a finished batch <span aria-hidden="true">↓</span></a></div>
+<a href="#campaign-review">Review a finished batch <span aria-hidden="true">↓</span></a></div>
 <h1 id="hpc-heading">{TITLE}</h1></div></header>
 {hpc_pilot.render(source)}
 <div class="hpc-hero hpc-why wrap"><div class="hpc-intro"><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
@@ -375,7 +375,7 @@ def render_hpc(source=None) -> str:
 
 
 def hpc_markdown() -> str:
-    lines = [f"# {TITLE}", "", "[Review a finished batch](./#hpc-pilot)", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "",
+    lines = [f"# {TITLE}", "", "[Review a finished batch](./#campaign-review)", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "",
              "[Read the six-job handoff](../records/method-transcript.txt) · [Commands and observations (JSON)](../records/method.json)", "",
              "Replay the handoff locally with `./taos demo method`.", "",
              "## How the pilot rules were tested", "", pilot_study_reading(), "",

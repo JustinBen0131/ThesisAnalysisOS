@@ -1,0 +1,7 @@
+{
+  "stack": "stack-02",
+  "frames_expected": 4,
+  "frames_checked": 4,
+  "check": "frame-count-and-noise-floor-v1",
+  "noise_floor_within_limit": true
+}

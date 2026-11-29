@@ -1,0 +1,82 @@
+[
+  {
+    "ClusterId": 4101,
+    "ProcId": 0,
+    "JobBatchName": "stack-01",
+    "JobStatus": 4,
+    "RemoteWallClockTime": 600.0,
+    "RequestCpus": 4,
+    "RequestGPUs": 1,
+    "ExitBySignal": false,
+    "ExitCode": 0,
+    "CpusProvisioned": 4,
+    "GPUsProvisioned": 1
+  },
+  {
+    "ClusterId": 4102,
+    "ProcId": 0,
+    "JobBatchName": "stack-02",
+    "JobStatus": 3,
+    "RemoteWallClockTime": 900.0,
+    "RequestCpus": 4,
+    "RequestGPUs": 1
+  },
+  {
+    "ClusterId": 4103,
+    "ProcId": 0,
+    "JobBatchName": "stack-02",
+    "JobStatus": 4,
+    "RemoteWallClockTime": 700.0,
+    "RequestCpus": 4,
+    "RequestGPUs": 1,
+    "ExitBySignal": false,
+    "ExitCode": 0,
+    "CpusProvisioned": 4,
+    "GPUsProvisioned": 1
+  },
+  {
+    "ClusterId": 4104,
+    "ProcId": 0,
+    "JobBatchName": "stack-03",
+    "JobStatus": 4,
+    "RemoteWallClockTime": 600.0,
+    "RequestCpus": 4,
+    "RequestGPUs": 1,
+    "ExitBySignal": false,
+    "ExitCode": 0,
+    "CpusProvisioned": 4,
+    "GPUsProvisioned": 1
+  },
+  {
+    "ClusterId": 4105,
+    "ProcId": 0,
+    "JobBatchName": "stack-04",
+    "JobStatus": 5,
+    "RemoteWallClockTime": 300.0,
+    "RequestCpus": 4,
+    "RequestGPUs": 1,
+    "HoldReasonCode": 34
+  },
+  {
+    "ClusterId": 4106,
+    "ProcId": 0,
+    "JobBatchName": "stack-05",
+    "JobStatus": 2,
+    "RemoteWallClockTime": 400.0,
+    "RequestCpus": 4,
+    "RequestGPUs": 1
+  },
+  {
+    "ClusterId": 4107,
+    "ProcId": 0,
+    "JobBatchName": "stack-06",
+    "JobStatus": 4,
+    "RemoteWallClockTime": 650.0,
+    "RequestCpus": 4,
+    "RequestGPUs": 1,
+    "ExitBySignal": false,
+    "ExitCode": 0,
+    "CpusProvisioned": 4,
+    "GPUsProvisioned": 1
+  }
+]

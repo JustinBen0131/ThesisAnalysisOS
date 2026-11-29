@@ -95,18 +95,26 @@ judges its independence.
 
 ### What did the finished batch deliver?
 
-Three sensor jobs finished and used **220 worker-seconds** in this example.
-Two outputs passed their checks. The third returned zero of two expected
-readings. Its transfer record points to an empty input. The reviewer can
-keep A and B and take C alone to the operator for a retry.
+Four attempts finished in the six-stack GPU example. **Two of six outputs are ready to use.** One was checked against an earlier input, one exceeded its memory request, one is still running, and one finished without its output check.
+
+```sh
+./taos hpc review examples/hpc/gpu/campaign.json
+```
+
+The saved Slurm export accounts for **4,150 GPU-seconds of allocation** across seven attempts. The report places 1,300 behind reusable outputs, 1,200 in failed attempts, 600 behind an older result and 1,050 against outputs whose status is still unknown. Each interval is counted once. A device utilization measurement requires separate telemetry. [Inspect the GPU campaign in the browser](https://whatstillholds.com/hpc/#gpu-campaign) · [Read the Slurm export](examples/hpc/gpu/exports/sacct.txt) · [Convert a saved Slurm, HTCondor, Kubernetes or AWS Batch export](policies/HPC.md#from-a-saved-scheduler-export)
+
+<details>
+<summary>Try a three-job campaign with an empty input</summary>
+
+Three sensor jobs used **220 worker-seconds**. Two outputs passed. The third returned zero of two expected readings. The transfer record identifies its empty input. Keep A and B and take C alone to the operator for a retry.
 
 ```sh
 ./taos usage progress --packet examples/hpc/campaign.json
 ```
 
-Use `./taos hpc review examples/hpc/campaign.json` to trace each decision
-to its output file and compare the recorded time with the estimate for a
-retry. [Campaign packet](examples/hpc/campaign.json) · [Recorded worker time](examples/hpc/returns/worker-accounting.json) · [Review your own batch](policies/HPC.md#evidence-format)
+Use `./taos hpc review examples/hpc/campaign.json` to trace each decision to the output and compare the recorded time with the retry estimate. [Campaign packet](examples/hpc/campaign.json) · [Recorded worker time](examples/hpc/returns/worker-accounting.json) · [Review your own batch](policies/HPC.md#evidence-format)
+
+</details>
 
 <a name="see-it-in-a-minute"></a>
 <a name="run-the-offline-example"></a>
@@ -307,7 +315,7 @@ label for a particular version. [Input and isolation policy](policies/GATES.md) 
 Start at the comparison that gives a result its standing, follow it through one
 task, and inspect a case designed to break it. For other questions the
 documentation map groups the evidence, operating guides and specifications by
-task. [Trace one result](docs/ARCHITECTURE.md#follow-one-result) · [Counterexamples](tests/test_counterexamples.py) · [Documentation map](docs/README.md)
+task. [Definition and limits of standing](docs/FOUNDATION.md) · [Trace one result](docs/ARCHITECTURE.md#follow-one-result) · [Counterexamples](tests/test_counterexamples.py) · [Documentation map](docs/README.md)
 
 <a name="use-it-for-your-own-work"></a>
 <a name="what-a-day-looks-like"></a>

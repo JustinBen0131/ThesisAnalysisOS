@@ -14,7 +14,7 @@
   const labels = {keep: "Reuse", wait: "Already in flight", inspect: "Inspect evidence",
     retry: "Review a targeted retry", pilot: "Plan unstarted work"};
   const metrics = {jobs:"Jobs", concurrent:"Concurrent jobs", waves:"Waves", elapsed_seconds:"Elapsed seconds before queue waits",
-    worker_seconds:"Worker-seconds", space_mib:"Peak storage (MiB)", files:"Peak file slots", shared_memory_mib:"Peak shared memory (MiB)", cost_minor:"Estimated cost in minor units"};
+    worker_seconds:"Worker-seconds", core_seconds:"Core-seconds", gpu_seconds:"GPU-seconds", space_mib:"Peak storage (MiB)", files:"Peak file slots", shared_memory_mib:"Peak shared memory (MiB)", cost_minor:"Estimated cost in minor units"};
   function text(tag, value) {
     const el = document.createElement(tag);
     el.textContent = String(value);
@@ -96,6 +96,8 @@
           !Object.prototype.hasOwnProperty.call(labels, row.action) || !isText(row.reason) || !isText(row.reference)) return false;
       ids.add(row.id);
     }
+    if (report.record !== undefined && !(Array.isArray(report.record) && report.record.length <= 40 &&
+        report.record.every(isText))) return false;
     const usage = report.accounting;
     if (usage !== undefined) {
       if (!isObject(usage) || !isText(usage.reason)) return false;
@@ -123,6 +125,17 @@
     } else {
       part.append(text("p", usage.worker_seconds.toLocaleString() + " recorded worker-seconds across " +
         usage.attempts + " attempt(s) covering " + usage.outputs + " of " + report.outputs.length + " listed outputs."));
+    }
+    if (report.record && report.record.length) {
+      const record = document.createElement("div");
+      record.className = "compute-record";
+      record.setAttribute("data-campaign-record", "");
+      for (const line of report.record) {
+        const row = text("p", line.trim());
+        if (line.startsWith("  ")) row.className = "compute-bought";
+        record.append(row);
+      }
+      part.append(record);
     }
     const list = document.createElement("ul");
     list.className = "compute-rows";

@@ -57,11 +57,40 @@ Generate an inspection brief for HTCondor, Slurm, AWS Batch, a workstation or an
 ./taos hpc review campaign.json --json
 ```
 
-Save the JSON output and open it under **Read a review** on the HPC page. The command also prints a human-readable summary when run without the JSON option. Both work locally. The report fingerprints the evidence packet and the reviewer and lists the input, recipe, settings and check for each output. Carry those identities across handoffs.
+Save the JSON output and open it under **Review a finished batch** on the HPC page. The command also prints a human-readable summary when run without the JSON option. Both work locally. The report fingerprints the evidence packet and the reviewer and lists the input, recipe, settings and check for each output. Carry those identities across handoffs.
+
+## Read the campaign record
+
+The target of a campaign is every listed output holding. `review` gives each output one of four words. It `holds` when the basis, the count, the check and the file hash agree. It `fails` when the attempt or its check failed. It is `stale` when it was checked against an earlier input, recipe, settings or check. Everything else is `unknown`. That covers an output in flight, one never started and one that finished with no check. The last lines say how many hold, what reaches the target and what a proposed batch would use.
+
+```sh
+./taos hpc review examples/hpc/gpu/campaign.json
+```
+
+Six image stacks each ran on one GPU. Two hold. One ran out of memory. One input was revised after its run. One is still running. One finished with no check. Of 4,150 recorded GPU-seconds, 1,300 stand behind outputs that hold. [Example packet](../examples/hpc/gpu/campaign.json)
+
+The time of each attempt is placed once. An attempt that timed out, ran out of memory, was preempted, was cancelled or failed ended without a usable output. An attempt still running, queued or held is not yet known. Of the attempts that finished, one stands behind the result a return describes, and it takes that output's word. Name it in the return's `attempt` when an output has more than one. The other finished attempts made results that were since replaced. With several candidates and no name the time stays unknown, and the review names the return to complete. A time that was not recorded is reported as not recorded. It is never added as zero.
+
+### From a saved scheduler export
+
+```sh
+./taos hpc account --from slurm sacct.txt --packet campaign.json --out returns/accounting.json
+```
+
+| Scheduler | Save this | One attempt is |
+|---|---|---|
+| Slurm | `sacct -X --parsable2 --format=JobID,JobName,State,ElapsedRaw,CPUTimeRAW,AllocTRES` | a job |
+| HTCondor | `condor_history -json` | a job |
+| Kubernetes | `kubectl get pods -o json` | a pod |
+| AWS Batch | `aws batch describe-jobs` | one try of a job |
+
+The command reads the file you saved and contacts nothing. It takes the job name as the output ID. In HTCondor that is the batch name. In Kubernetes it is the Job a pod belongs to. Give `--names FILE`, a JSON object from job ID or job name to output ID, when they differ. It prints how many rows it read, how many it kept and why it left the others out, then the line that cites the record in the packet.
+
+Each scheduler keeps its own meaning. An HTCondor job past its memory is held and can be released, so its time is not yet known. A Slurm job in the same position has ended. A row still running in a Kubernetes or AWS Batch export has no end time and is left out. The scheduler's own word for each state is kept in `reported`. Core-seconds and GPU-seconds are resource time: the cores and GPUs held for an attempt, times its elapsed seconds. They do not measure how much of that was used. Slurm reports what it allocated. HTCondor reports what it provisioned, or the request when the job record has no more. Kubernetes and AWS Batch report what the job asked for. A Kubernetes limit is a cap and is never counted. An allocation the export does not state stays unrecorded. [Saved exports for the example](../examples/hpc/gpu/exports)
 
 ## Connect compute to a research task
 
-Run `./taos usage progress --packet campaign.json` to see recorded worker time and how many listed outputs were reusable when checked. Accounting is optional. Cite a saved JSON file and its original SHA-256 in `accounting`. Each attempt in the file names a unique ID, its output and whole elapsed worker-seconds. Durations from parallel workers add. Coverage counts only the outputs represented in the record. Missing or unreadable accounting leaves time unknown. Batch forecasts and possible savings are separate from observed usage. [Fictional accounting record](../examples/hpc/returns/worker-accounting.json)
+Run `./taos usage progress --packet campaign.json` to see recorded worker time and how many listed outputs were reusable when checked. Accounting is optional. Cite a saved JSON file and its original SHA-256 in `accounting`. Each attempt in the file names a unique ID, its output and whole elapsed worker-seconds. It can add its `state` (`finished`, `failed`, `timed_out`, `out_of_memory`, `preempted`, `cancelled`, `running`, `queued` or `held`), `core_seconds` and `gpu_seconds`. Durations from parallel workers add. Coverage counts only the outputs represented in the record. Missing or unreadable accounting leaves time unknown. Batch forecasts and possible savings are separate from observed usage. [Fictional accounting record](../examples/hpc/returns/worker-accounting.json)
 
 To keep the review with a project, replace `TASK-ID` below with the ID from `./taos task list`. Use a stable campaign name for each independent set of outputs.
 
@@ -74,9 +103,9 @@ The task capsule carries the latest review of each campaign into the next sessio
 
 ## Evidence format
 
-The `manifest` names the original source and its independently recorded `total` number of outputs. Each entry in `expected` has a distinct `id`, workload `profile`, expected `count` and a `basis` with `input`, `recipe`, `settings` and `check`. Each entry in `returns` names an ID, a `source` for its execution state and one of `unstarted`, `queued`, `running`, `finished`, `failed` or `unknown`. A finished receipt contains its original basis, observed count, boolean `passed`, and a local `file` and `sha256`. File paths are relative to the packet directory. Use small audit receipts for large datasets. A diagnosed failure cites its `cause`, the local `reference` behind it and that file's recorded `sha256`.
+The `manifest` names the original source and its independently recorded `total` number of outputs. Each entry in `expected` has a distinct `id`, workload `profile`, expected `count` and a `basis` with `input`, `recipe`, `settings` and `check`. Each entry in `returns` names an ID, a `source` for its execution state and one of `unstarted`, `queued`, `running`, `finished`, `failed` or `unknown`. A return can name the `attempt` that produced it, by its ID in the accounting record. A finished receipt contains its original basis, observed count, boolean `passed`, and a local `file` and `sha256`. File paths are relative to the packet directory. Use small audit receipts for large datasets. A diagnosed failure cites its `cause`, the local `reference` behind it and that file's recorded `sha256`.
 
-The optional `batch` section in the example scopes a proposal to exact IDs. Retained output accumulates across the batch. Temporary use is charged for concurrent workers. Supply the capacity still available after other reservations. The estimate assumes independent, comparable jobs and one storage pool. Check each pool if data and scratch use separate volumes. Elapsed time excludes queue waits. Use whole seconds, MiB, file slots and minor currency units. Round measured usage up. Workstations also need the memory available to all workers in `limits.shared_memory_mib`. An estimate that exactly consumes a limit calls out the missing headroom. A proposal that fits still goes to its named resource owner.
+The optional `batch` section in the example scopes a proposal to exact IDs. Retained output accumulates across the batch. Temporary use is charged for concurrent workers. Supply the capacity still available after other reservations. The estimate assumes independent, comparable jobs and one storage pool. Check each pool if data and scratch use separate volumes. Elapsed time excludes queue waits. Use whole seconds, MiB, file slots and minor currency units. Round measured usage up. A batch on an allocation can state `measured.core_seconds` and `measured.gpu_seconds` for one job and what is still available in `limits.worker_seconds`, `limits.core_seconds` and `limits.gpu_seconds`. Workstations also need the memory available to all workers in `limits.shared_memory_mib`. An estimate that exactly consumes a limit calls out the missing headroom. A proposal that fits still goes to its named resource owner.
 
 ## Improve a rule after an incident
 

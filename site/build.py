@@ -1219,6 +1219,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     write("hpc/pilot-worksheet.md", pilot_worksheet())
     write("hpc/" + hpc_review.BRIEF_LINK, hpc_review.default_brief() + "\n")
     write("hpc/" + hpc_review.REPORT_LINK, json.dumps(hpc_review.sample_review(), indent=2, ensure_ascii=False) + "\n")
+    write("hpc/" + hpc_review.GPU_REPORT_LINK, json.dumps(hpc_review.gpu_review(), indent=2, ensure_ascii=False) + "\n")
     write("hpc/example-run.json", json.dumps(run_trace(), ensure_ascii=False, indent=2) + "\n")
     write("workflows/review/reviewer-prompt.txt", reviewer_prompt)
     write("workflows/review/reviewer-sources.md", reviewer_sources)

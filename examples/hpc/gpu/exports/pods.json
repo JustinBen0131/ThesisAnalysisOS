@@ -1,0 +1,298 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "metadata": {
+        "name": "stack-01-4101",
+        "labels": {
+          "batch.kubernetes.io/job-name": "stack-01"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "work",
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Succeeded",
+        "startTime": "2030-01-05T10:00:00Z",
+        "containerStatuses": [
+          {
+            "name": "work",
+            "state": {
+              "terminated": {
+                "exitCode": 0,
+                "reason": "Completed",
+                "startedAt": "2030-01-05T10:00:00Z",
+                "finishedAt": "2030-01-05T10:10:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "stack-02-4102",
+        "labels": {
+          "batch.kubernetes.io/job-name": "stack-02"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "work",
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "startTime": "2030-01-05T10:00:00Z",
+        "containerStatuses": [
+          {
+            "name": "work",
+            "state": {
+              "terminated": {
+                "exitCode": 137,
+                "reason": "Error",
+                "startedAt": "2030-01-05T10:00:00Z",
+                "finishedAt": "2030-01-05T10:15:00Z"
+              }
+            }
+          }
+        ],
+        "reason": "DeadlineExceeded"
+      }
+    },
+    {
+      "metadata": {
+        "name": "stack-02-4103",
+        "labels": {
+          "batch.kubernetes.io/job-name": "stack-02"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "work",
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Succeeded",
+        "startTime": "2030-01-05T10:00:00Z",
+        "containerStatuses": [
+          {
+            "name": "work",
+            "state": {
+              "terminated": {
+                "exitCode": 0,
+                "reason": "Completed",
+                "startedAt": "2030-01-05T10:00:00Z",
+                "finishedAt": "2030-01-05T10:11:40Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "stack-03-4104",
+        "labels": {
+          "batch.kubernetes.io/job-name": "stack-03"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "work",
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Succeeded",
+        "startTime": "2030-01-05T10:00:00Z",
+        "containerStatuses": [
+          {
+            "name": "work",
+            "state": {
+              "terminated": {
+                "exitCode": 0,
+                "reason": "Completed",
+                "startedAt": "2030-01-05T10:00:00Z",
+                "finishedAt": "2030-01-05T10:10:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "stack-04-4105",
+        "labels": {
+          "batch.kubernetes.io/job-name": "stack-04"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "work",
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "startTime": "2030-01-05T10:00:00Z",
+        "containerStatuses": [
+          {
+            "name": "work",
+            "state": {
+              "terminated": {
+                "exitCode": 137,
+                "reason": "OOMKilled",
+                "startedAt": "2030-01-05T10:00:00Z",
+                "finishedAt": "2030-01-05T10:05:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "stack-05-4106",
+        "labels": {
+          "batch.kubernetes.io/job-name": "stack-05"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "work",
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "startTime": "2030-01-05T10:00:00Z",
+        "containerStatuses": [
+          {
+            "name": "work",
+            "state": {
+              "running": {
+                "startedAt": "2030-01-05T10:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "stack-06-4107",
+        "labels": {
+          "batch.kubernetes.io/job-name": "stack-06"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "work",
+            "resources": {
+              "requests": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "4",
+                "nvidia.com/gpu": "1"
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Succeeded",
+        "startTime": "2030-01-05T10:00:00Z",
+        "containerStatuses": [
+          {
+            "name": "work",
+            "state": {
+              "terminated": {
+                "exitCode": 0,
+                "reason": "Completed",
+                "startedAt": "2030-01-05T10:00:00Z",
+                "finishedAt": "2030-01-05T10:10:50Z"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

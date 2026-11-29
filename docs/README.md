@@ -9,7 +9,7 @@ later and use its standard library.
 | I want to… | Start here |
 | --- | --- |
 | Decide whether to rerun a cluster batch | [Try the six-job decision](../README.md#check-a-compute-campaign). Use the reference file to distinguish a genuine zero from the old settings. Follow the finding through a new challenge with `./taos demo method`. [Run the same case offline](../README.md#run-the-same-case-offline). |
-| Review a batch that has already finished | [Trace worker time and the outputs you can reuse](../README.md#after-the-batch). Use the campaign packet to follow a failed output to the recorded cause. |
+| Review a batch that has already finished | [Trace the target and GPU time across seven attempts](../README.md#after-the-batch). Compare checked, failed, stale and unresolved outputs. [Use a saved scheduler export](../policies/HPC.md#from-a-saved-scheduler-export). |
 | See which results survive an edit | [Check a pendulum fit](../README.md#check-a-measurement-after-an-edit). Compare the failed check after a 5% correction with the passing check after a smaller correction. |
 | Record a check in my existing work | [Use one folder](../MANUAL.md#record-a-check-in-your-own-folder). Choose the command, identify its inputs and read its standing after an edit. |
 | Set up a long project with an agent | [Set up a private project](../MANUAL.md#2-set-up-a-private-project). The manual covers the workspace links, daily operation and how to remove them. |
@@ -35,6 +35,8 @@ citation that would reverse it. A new report can include a small public or
 invented example. [How to contribute a correction](../CONTRIBUTING.md)
 
 ## Understand or change the system
+
+[How TAOS decides what still holds](FOUNDATION.md) defines the four outcomes and gives examples of the evidence each requires. [Study designs and their measured results](METHOD.md) explains how the research claims were tested.
 
 - Read the reasoning behind a result and the conditions that can invalidate it. [Method and prior work](METHOD.md#one-error-one-answer) · [Design history](LINEAGE.md)
 - Trace an individual result through its saved inputs, check, implementation and tests. [Follow one result](ARCHITECTURE.md#follow-one-result)

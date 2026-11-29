@@ -1,0 +1,163 @@
+{
+  "jobs": [
+    {
+      "jobName": "stack-01",
+      "jobId": "fictional-job-01",
+      "attempts": [
+        {
+          "startedAt": 1893837600000,
+          "container": {
+            "exitCode": 0
+          },
+          "stoppedAt": 1893838200000
+        }
+      ],
+      "container": {
+        "resourceRequirements": [
+          {
+            "type": "VCPU",
+            "value": "4"
+          },
+          {
+            "type": "GPU",
+            "value": "1"
+          }
+        ]
+      },
+      "status": "SUCCEEDED"
+    },
+    {
+      "jobName": "stack-02",
+      "jobId": "fictional-job-02",
+      "attempts": [
+        {
+          "startedAt": 1893837600000,
+          "container": {},
+          "stoppedAt": 1893838500000,
+          "statusReason": "Host EC2 terminated"
+        },
+        {
+          "startedAt": 1893837600000,
+          "container": {
+            "exitCode": 0
+          },
+          "stoppedAt": 1893838300000
+        }
+      ],
+      "container": {
+        "resourceRequirements": [
+          {
+            "type": "VCPU",
+            "value": "4"
+          },
+          {
+            "type": "GPU",
+            "value": "1"
+          }
+        ]
+      },
+      "status": "SUCCEEDED"
+    },
+    {
+      "jobName": "stack-03",
+      "jobId": "fictional-job-03",
+      "attempts": [
+        {
+          "startedAt": 1893837600000,
+          "container": {
+            "exitCode": 0
+          },
+          "stoppedAt": 1893838200000
+        }
+      ],
+      "container": {
+        "resourceRequirements": [
+          {
+            "type": "VCPU",
+            "value": "4"
+          },
+          {
+            "type": "GPU",
+            "value": "1"
+          }
+        ]
+      },
+      "status": "SUCCEEDED"
+    },
+    {
+      "jobName": "stack-04",
+      "jobId": "fictional-job-04",
+      "attempts": [
+        {
+          "startedAt": 1893837600000,
+          "container": {
+            "exitCode": 137
+          },
+          "stoppedAt": 1893837900000
+        }
+      ],
+      "container": {
+        "resourceRequirements": [
+          {
+            "type": "VCPU",
+            "value": "4"
+          },
+          {
+            "type": "GPU",
+            "value": "1"
+          }
+        ]
+      },
+      "status": "FAILED"
+    },
+    {
+      "jobName": "stack-05",
+      "jobId": "fictional-job-05",
+      "attempts": [
+        {
+          "startedAt": 1893837600000,
+          "container": {}
+        }
+      ],
+      "container": {
+        "resourceRequirements": [
+          {
+            "type": "VCPU",
+            "value": "4"
+          },
+          {
+            "type": "GPU",
+            "value": "1"
+          }
+        ]
+      },
+      "status": "RUNNING"
+    },
+    {
+      "jobName": "stack-06",
+      "jobId": "fictional-job-06",
+      "attempts": [
+        {
+          "startedAt": 1893837600000,
+          "container": {
+            "exitCode": 0
+          },
+          "stoppedAt": 1893838250000
+        }
+      ],
+      "container": {
+        "resourceRequirements": [
+          {
+            "type": "VCPU",
+            "value": "4"
+          },
+          {
+            "type": "GPU",
+            "value": "1"
+          }
+        ]
+      },
+      "status": "SUCCEEDED"
+    }
+  ]
+}

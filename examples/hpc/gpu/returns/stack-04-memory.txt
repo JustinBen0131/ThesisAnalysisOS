@@ -1,0 +1,3 @@
+Fictional scheduler note for job 4105
+The job ended when it passed its memory request.
+The stack holds frames at twice the usual width. The request was sized for the usual width.
