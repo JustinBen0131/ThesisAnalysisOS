@@ -141,13 +141,13 @@ None of this is new as an idea, and it is better for that.
 - A build system keeps each result with a trace of the inputs it was built
   from and rebuilds only what a change reached (Mokhov, Mitchell and Peyton
   Jones, "Build systems à la carte", *Proc. ACM Program. Lang.* 2(ICFP),
-  2018, which names the verifying trace used here).
+  2018, which names the verifying trace used here). [Published paper](https://doi.org/10.1145/3236774)
 - A temporal database separates the time a fact was true from the time it was
   recorded (Snodgrass and Ahn, "A taxonomy of time in databases", SIGMOD
   1985). `taos rule governing --on` asks the first question and `--known-by`
   the second.
 - The W3C provenance model records what was derived from what, and by whom
-  (PROV-DM, W3C Recommendation, 2013).
+  [PROV-DM, W3C Recommendation (2013)](https://www.w3.org/TR/prov-dm/)
 - A sandboxed build runs each step where only its declared inputs exist, so
   an undeclared input breaks the step instead of being depended on in
   silence. Bazel's sandboxing and the Nix build sandbox both work this way.

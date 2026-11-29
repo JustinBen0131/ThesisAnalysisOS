@@ -27,7 +27,7 @@ implementation exists, use it to reconstruct the result. [Claim register](CLAIMS
 | Can an unchanged pooled score conceal a failure in one instrument? | [Scores, predictions and independent count](MODEL_EVALUATION.md#how-to-check-the-conclusion) |
 | Which compute pilot can distinguish competing explanations? | [Compare four rules on the same simulated batches](https://whatstillholds.com/studies/hpc-pilot-simulation/) · [Decision rules and replay command](../policies/HPC.md#check-the-decision-rules) |
 | When does checking a handoff save work? | [Exchange simulation, costs and assumptions](EXCHANGE_SIMULATION.md) |
-| What happens if a writer stops mid-record or the evidence for a score changes? | [Journal and scoring experiments](../evals/JOURNAL_HISTORY.md) · [Regression cases](../tests/test_journal_history.py) |
+| Can I check the history I reviewed before a handoff? | [Verify earlier journal entries and read later appends](../evals/JOURNAL_HISTORY.md#verify-a-journal-after-a-handoff) · [Interruption and scoring experiments](../evals/JOURNAL_HISTORY.md) |
 | What survives a change of shift? | [Two-session transit workflow and executable record](TRANSIT_WORKFLOW.md) |
 
 To challenge a finding, name the case and try the observation or alternative

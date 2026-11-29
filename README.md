@@ -81,6 +81,7 @@ Receipt SHA-256: 1fc1f36f35f8607a6ccc78f30efe89e47d1c336b2720aab79a3a88759899974
 To share a finding, save
 the output from `read --json` as `receipt.json`. In a second checkout, run
 `./taos hpc pilot verify receipt.json --case examples/hpc/pilot/range-change.json`.
+For a receipt saved from v3, run the same command on its original case in the [v3 source download](https://whatstillholds.com/source/thesisanalysisos-ac336d41f7b7.zip).
 
 If the budget cannot cover a test that separates the listed explanations,
 the planner returns `no call`. [Example with insufficient budget](examples/hpc/pilot/dim-cells.json)

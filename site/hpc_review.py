@@ -74,8 +74,8 @@ def render():
 <h3 id="campaign-review" tabindex="-1">Review a finished batch</h3><p>Open the JSON from <code>taos hpc review</code> or inspect a worked example. Your file stays in this browser.</p>
 <label class="pilot-field" data-import-label hidden><span>Review file</span><input type="file" data-review-file accept=".json,application/json"></label>
 <p role="status" data-report-status></p><div aria-live="polite" data-imported></div>
-<details class="compute-example" data-record-example><summary id="gpu-campaign">Inspect the six-stack GPU campaign</summary>
-<p>Seven attempts ran across six image stacks in this fictional Slurm export. The output checks and the scheduler record answer different questions.</p>
+<details class="compute-example" data-record-example><summary>Inspect the six-stack GPU campaign</summary>
+<p id="gpu-campaign">Seven attempts ran across six image stacks in this fictional Slurm export. The output checks and the scheduler record answer different questions.</p>
 {record_block(gpu_review())}
 <p><a href="../source/files/examples/hpc/gpu/campaign.json.html">Read the campaign packet</a> · <a href="../source/files/examples/hpc/gpu/exports/sacct.txt.html">See the saved scheduler export behind its time record</a></p>
 <p><a href="{GPU_REPORT_LINK}" download>Download this GPU review (JSON)</a></p></details>

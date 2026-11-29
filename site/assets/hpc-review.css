@@ -19,5 +19,6 @@
 .compute-record {margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-inline-start:3px solid var(--line);}
 .compute-record p {margin:.35rem 0;}
 .compute-record .compute-target {font-weight:650;color:var(--ink);}
-#campaign-review, #gpu-campaign {scroll-margin-block-start:5rem;}
+#campaign-review {scroll-margin-block-start:5rem;}
+#gpu-campaign {scroll-margin-block-start:8.5rem;}
 .compute-record .compute-bought {padding-inline-start:1rem;}

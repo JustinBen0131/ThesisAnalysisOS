@@ -36,6 +36,8 @@ Run `./taos demo method` to follow the finding into a research task. A colleague
 
 The command reads saved files. A reading from a different recipe, settings or check stays in the record with the reason it was set aside. A witness can distinguish explanations only if it cites an independent source. A person reviews what that source establishes. A named follow-up test must fit the remaining budget and can be read against the same case. Numbers are whole and ids use letters, digits, `.`, `_` and `-`, so the command line and the HPC page write the same receipt bytes.
 
+To replay a receipt saved on the v3 website, open the version that wrote it and use the case as it was then. The `verify` command checks the saved readings against that case. [Retained v3 source and example cases](https://whatstillholds.com/source/thesisanalysisos-ac336d41f7b7.zip)
+
 ### Check the decision rules
 
 A seeded simulation gives each fictional case a hidden explanation before the planner sees it. It varies which regions changed, which references have independent evidence, which software produced the observations, and how much each proposed test costs. Replay the published run with `python3 evals/hpc_pilot_simulation.py --verify`. To examine one case and its hidden explanation, run `python3 evals/hpc_pilot_simulation.py --case 33`. The saved result lists the number of comparisons behind each count and the limits of the model. The costs are invented for the experiment. [Simulation](../evals/hpc_pilot_simulation.py) · [Recorded cases and outcomes](../evals/results/hpc_pilot_simulation.json)

@@ -203,9 +203,12 @@ for isolated checks. This list adds the sources for the definition, for tests an
 - Fixing predictions before the data by a hash: Mazor, Mazor and Mukamel (2019).
 - A human approval dismissed when the content changes: stale review dismissal on protected branches, and the
   signature-to-record linking of 21 CFR 11.70.
-- Records bound to content digests with validity conditions for reuse in AI pipelines: Mukhopadhyay and Nalla
-  (arXiv:2610.27672, 2026). Claim records with evidence bindings for scientific agents: Yin and others
-  (arXiv:2608.18312, 2026).
+- Mukhopadhyay and Nalla bind assurance records to content digests and test when a pipeline can reuse them.
+  [Reusing Assurance Evidence in AI Pipelines (2026)](https://arxiv.org/abs/2610.27672)
+- Yin and others connect scientific claims to the artifacts and evidence behind them.
+  [Artifact-centered Claim-aware Observability for Autonomous Scientific Agents (2026)](https://arxiv.org/abs/2608.18312)
+- SciTeX Clew records the status of a verification chain and the state of the evidence for a claim separately.
+  [SciTeX Clew's verification contract](https://scitex-clew.readthedocs.io/en/latest/verify-claim-contract.html#two-status-vocabularies)
 
 What this project adds is a combination: one small record format with no dependencies that binds passed checks,
 tests with fixed predictions, compute time and a named person's acceptance to what they rested on, and reports the
