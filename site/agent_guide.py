@@ -130,7 +130,8 @@ def guide(ctx, base, exchange, question, source_files):
         "An agent with a local terminal can read both.", "",
         "To try a handoff yourself, run `./taos demo --keep` and follow the printed `cd` command. "
         "Run `../os/taos why PEN-2 --json` there and inspect `parts` for the fit and the plot-style check.", "",
-        file("Plan a small cluster pilot", "hpc/index.md", "Change one batch, compare the counts and plan a pilot with your operator."),
+        file("Choose a test before rerunning a batch", "hpc/index.md", "Use the same public case as the browser. Run `./taos hpc pilot plan examples/hpc/pilot/range-change.json` offline, then compare the predicted and observed readings."),
+        file("Check decisions against hidden simulated outcomes", "source/raw/evals/results/hpc_pilot_simulation.json", "Includes the seed, denominators, rejected cases and model limits. Reproduce the result with `python3 evals/hpc_pilot_simulation.py --verify`."),
         file("Check which question a review actually answered", "source/raw/evals/results/followups/review-transfer.json", "Inspect all 64 pairings and the incorrect count that still matched its source."),
         file("Give feedback on one task", "exchange/index.md#workflow-feedback", "Read the optional questionnaire with your operator. Describe what happened and how you checked it. Your operator decides whether to share the draft."),
         file("Read the actual demo run", "records/demo.json", "Six moments record commands, observed answers and the readings used for each fit. Reproduce them with `./taos demo --json`."),

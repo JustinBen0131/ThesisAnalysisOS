@@ -13,7 +13,7 @@ Find a guide by task. Pick the row that matches what you came to do.
 | See what it does | [The front page](../README.md), then [the playable version](https://whatstillholds.com/) | 2 min |
 | Use it on your own folder | [The manual](../MANUAL.md) | 10 min |
 | Set up the full system with an AI agent | [BOOTSTRAP.md](../BOOTSTRAP.md), given to the agent as its first message | 15 min |
-| Plan work on a workstation, a cluster or a cloud budget | [Decide what needs to run](../policies/HPC.md) | 10 min |
+| Decide whether a cluster result needs a rerun | [Try the pilot](https://whatstillholds.com/hpc/#hpc-case) or [reproduce it in your checkout](../policies/HPC.md) | Self-paced |
 
 ## Work with AI agents
 
@@ -31,6 +31,7 @@ Each study is a small controlled example with its saved run in `evals/results/` 
 | Question | Read |
 |---|---|
 | Which claims are tested, and by what? | [Claims](CLAIMS.md) |
+| Can a cheap pilot reach the wrong scientific conclusion? | [Replay the cluster decision study](../policies/HPC.md#check-the-decision-rules) |
 | Does the old receipt still support the measurement? | [Measurement audit](MEASUREMENT_AUDIT.md) |
 | Which pendulum result can the next task inherit? | [Handoff audit](HANDOFF_AUDIT.md) |
 | Can an unchanged pooled score hide a failure on one instrument? | [Model evaluation](MODEL_EVALUATION.md) |
@@ -41,7 +42,7 @@ Each study is a small controlled example with its saved run in `evals/results/` 
 
 | You want to | Read |
 |---|---|
-| Find where each idea lives in the code | [Architecture](ARCHITECTURE.md), "Reading this repository cold" |
+| Trace a result from the original evidence to code and reviewer acceptance | [Follow one result](ARCHITECTURE.md#follow-one-result) |
 | Know why it is built this way, with the measurements | [The method](METHOD.md) |
 | Follow the binding specification | [Build specification](SPEC.md) |
 | See what carried over from the first version | [Lineage](LINEAGE.md) |

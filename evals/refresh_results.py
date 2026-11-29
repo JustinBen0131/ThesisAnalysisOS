@@ -206,6 +206,7 @@ raise SystemExit(module.main())
 def items():
     import at_revision
     import handoff_audit
+    import hpc_pilot_simulation
     import measurement_audit
     import mutations
     import reuse_frontier
@@ -224,6 +225,9 @@ def items():
         return check
 
     return [
+        Item(RESULTS / "hpc_pilot_simulation.json",
+             lambda p: measured_reason(p, hpc_pilot_simulation, hpc_pilot_simulation.verify_record),
+             writer("evals/hpc_pilot_simulation.py", "--write", output_attribute="RESULT")),
         Item(RESULTS / "at_revision.json", lambda p: measured_reason(p, at_revision),
              writer("evals/at_revision.py", "--write", output_attribute="RECORD")),
         Item(RESULTS / "mutations.json", lambda p: measured_reason(p, mutations),

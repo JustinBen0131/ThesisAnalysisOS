@@ -162,16 +162,33 @@
   const OPEN=1, OFFER=2, START=4, CHECKPOINT=8, FINISH=16, PROOF=32, ZIP=64, FEEDBACK=128;
   const FILM_PLAY=256, FILM_END=512, SETUP=1024, PACKET=2048, BUILD=4096, CHECK=8192;
   const CASE=16384, SHEET=32768, REFERENCE=65536, CONTINUE=131072, FILM_OFFER=262144;
+  const JOURNEY=524288, ENTRY=1048576, QUESTION=2097152, CHOICE_VISIBLE=4194304, HPC_LINK=8388608;
+  const PREDICTION=16777216, FINDING=33554432, RECEIPT=67108864, REPLAYED=134217728;
+  const decision = page === "home" || page === "decision";
+  const extended = decision || page === "hpc";
+  let useLegacyCollector = false;
   let flags = 0;
   function mark(bits) {
     if (optedOut() || document.hidden || document.prerendering || (flags & bits) === bits) return;
-    flags |= OPEN | bits;
-    const body = ["2", key, release, page, entry, layout, Number(test), flags].join("|");
-    const options = {method:"POST", body, credentials:"omit", mode:"cors", referrerPolicy:"no-referrer", keepalive:true};
+    flags |= OPEN | bits | (extended ? JOURNEY : 0);
     // Each update contains the full state. Retried or reordered requests merge into the same page row.
     const sent = flags;
-    const retry = () => { if (!optedOut() && flags === sent) fetch(endpoint, options).catch(() => {}); };
-    fetch(endpoint, options).then(response => { if (response.status >= 500) retry(); }, retry);
+    function send(retryLeft) {
+      if (optedOut() || flags !== sent) return;
+      const v3 = extended && !useLegacyCollector;
+      const body = [v3 ? "3" : "2", key, release, page, entry, layout, Number(test),
+                    v3 ? sent : sent & (JOURNEY - 1)].join("|");
+      const options = {method:"POST", body, credentials:"omit", mode:"cors", referrerPolicy:"no-referrer", keepalive:true};
+      const retry = () => { if (retryLeft) send(false); };
+      fetch(endpoint, options).then(response => {
+        if (v3 && response.status === 400 && flags === sent && response.headers?.get("X-Reader-Protocol") !== "3") {
+          // Preserve the original audience funnel through a staged release or collector rollback.
+          useLegacyCollector = true;
+          send(false);
+        } else if (response.status >= 500) retry();
+      }, retry);
+    }
+    send(true);
   }
   function opened() { mark(OPEN); }
   opened();
@@ -204,8 +221,52 @@
     if (!sheet.hidden && sheet.getClientRects().length &&
         sheet.closest("[data-run-sheet]").querySelector('[name="reuse"]')?.value === "new") mark(SHEET);
   }).observe(sheet, {attributes:true, attributeFilter:["hidden"]});
-  const decision = page === "home" || page === "decision";
   if (decision) exposure("#switch #build", OFFER);
+  // These observations describe the opening question. A fast choice records START independently.
+  function openingExposure(selector, bit, milliseconds) {
+    if (!window.IntersectionObserver) return;
+    const header = document.querySelector("header.reading-header");
+    const inset = Math.ceil(header?.getBoundingClientRect().height || 0);
+    const pending = new Map();
+    const seen = new Set();
+    function eligible(element) {
+      if (document.hidden || document.prerendering || (flags & (START | bit)) ||
+          !element.isConnected || element.disabled || element.closest("[hidden]")) return false;
+      return element.checkVisibility ? element.checkVisibility({checkOpacity:true, checkVisibilityCSS:true})
+        : Boolean(element.getClientRects().length);
+    }
+    function arm(element) {
+      clearTimeout(pending.get(element));
+      if (seen.has(element) && eligible(element)) pending.set(element, setTimeout(() => {
+        if (seen.has(element) && eligible(element)) {
+          mark(bit);
+          observer.disconnect();
+          document.removeEventListener("visibilitychange", visibilityChanged);
+          pending.forEach(clearTimeout);
+        }
+      }, milliseconds));
+    }
+    function visibilityChanged() { seen.forEach(arm); }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= .5) seen.add(entry.target);
+        else seen.delete(entry.target);
+        arm(entry.target);
+      }
+    }, {threshold:[0, .5], rootMargin:"-" + inset + "px 0px 0px 0px"});
+    document.querySelectorAll(selector).forEach(element => observer.observe(element));
+    document.addEventListener("visibilitychange", visibilityChanged);
+  }
+  if (decision) {
+    openingExposure("#tryh", QUESTION, 250);
+    openingExposure("#switch button", CHOICE_VISIBLE, 1000);
+  }
+  if (page === "hpc") document.addEventListener("wsh:hpc-pilot", event => {
+    if (event.detail === "prediction") mark(PREDICTION);
+    if (event.detail === "finding" && (flags & PREDICTION)) mark(FINDING);
+    if (event.detail === "receipt" && (flags & FINDING)) mark(RECEIPT);
+    if (event.detail === "replayed") mark(REPLAYED);
+  });
   if (page === "record") exposure("#mind-start", OFFER);
   if (page === "hpc") exposure('[data-stage="plan"] [data-go="returned"]', OFFER);
   const video = document.querySelector("video#preview-film");
@@ -269,6 +330,8 @@
     if (dest.origin === "https://github.com" && dest.pathname === "/JustinBen0131/ThesisAnalysisOS/issues/new" &&
         page === "exchange") mark(FEEDBACK);
     if (dest.origin !== own) return;
+    if (page === "home" && surface(dest.pathname) === "home" && dest.hash === "#try") mark(ENTRY);
+    if (page === "home" && surface(dest.pathname) === "hpc") mark(HPC_LINK);
     if (decision && flags & FINISH && link.closest("#after, #second .onward")) mark(CONTINUE);
     if (/^\/(evidence|studies|records)(\/|$)/.test(dest.pathname) &&
         (dest.pathname !== location.pathname || dest.hash && dest.hash !== location.hash)) mark(PROOF);

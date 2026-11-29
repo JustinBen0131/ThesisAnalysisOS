@@ -1,0 +1,201 @@
+/* The pilot decision. Written for a 320-pixel phone first: one column, one decision in view, large targets.
+   Every state is also said in words, so nothing depends on colour, hover, motion or orientation. */
+.hpc-hero.hpc-hero-case {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-block: clamp(1.1rem, 3.4vw, 3rem) clamp(.7rem, 1.6vw, 1.3rem);
+}
+.hpc-hero-case .hpc-eyebrow { margin-bottom: .5rem; }
+.hpc-hero.hpc-hero-case h1 { max-width: 22ch; font-size: clamp(1.55rem, 7.6vw, 3.6rem); }
+.hpc-hero.hpc-why { padding-block: clamp(2rem, 5vw, 4rem); }
+.hpc-why .hpc-lead { margin-top: 0; }
+
+/* The site gives every section a tall top margin and a rule. Inside this panel a section is one step. */
+.hpc-pilot { scroll-margin-top: 1rem; padding-block: 0 clamp(1.4rem, 4vw, 3rem); border-top: 0; }
+.pilot-app section { padding: 0; border: 0; }
+.pilot-kicker, .pilot-probe-kind {
+  margin: 0 0 .5rem;
+  font: 650 .78rem/1.4 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+.pilot-app, .pilot-static {
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--card);
+  padding: clamp(.9rem, 3.2vw, 1.9rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pilot-app h2, .pilot-static h2 {
+  margin: 0;
+  font: 600 clamp(1.3rem, 4.6vw, 2.05rem)/1.14 var(--serif);
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.pilot-app h3 { margin: 0 0 .7rem; font: 650 clamp(1.08rem, 3.6vw, 1.32rem)/1.25 var(--sans); }
+.pilot-app h4 { margin: 1.3rem 0 .5rem; font: 650 .95rem/1.3 var(--sans); color: var(--soft); }
+.pilot-app p { margin: 0 0 .7rem; line-height: 1.5; }
+.pilot-app :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.pilot-app h2:focus, .pilot-app h3:focus { outline: none; }
+
+.pilot-app button, .pilot-import {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  min-height: 3rem;
+  padding: .65rem .9rem;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pilot-app button[aria-pressed="true"] { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+.pilot-app button[aria-pressed="true"]::before { content: "✓ "; color: var(--link); }
+.pilot-app button.pilot-go {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  background: var(--link);
+  border-color: var(--link);
+  color: #10140f;
+  font-weight: 650;
+  text-align: center;
+}
+.pilot-app button.pilot-back {
+  min-height: 2.75rem;
+  margin: 0 0 .9rem;
+  padding: .35rem .7rem;
+  border-color: var(--line);
+  color: var(--soft);
+  font-size: .92rem;
+}
+
+.pilot-domain { margin-bottom: .3rem; color: var(--soft); }
+/* The other fields come after the decision. A first reader needs one case, not a choice of three. */
+.pilot-fields { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.3rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.pilot-fields p { flex-basis: 100%; margin: 0 0 .15rem; font-size: .88rem; color: var(--soft); }
+.pilot-fields button { min-height: 2.75rem; padding: .35rem .7rem; font-size: .88rem; border-radius: 999px; }
+/* What the batch returned: two figures on one line of the page, ruled above and below. */
+.pilot-seen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: .7rem 0 .9rem; padding-block: .5rem; border-block: 1px solid var(--line); }
+.pilot-seen div { min-width: 0; }
+.pilot-seen div + div { padding-left: .8rem; border-left: 1px solid var(--line); }
+.pilot-seen dt { font-size: .8rem; line-height: 1.3; color: var(--soft); }
+.pilot-seen dd { margin: .15rem 0 0; font-size: .92rem; }
+.pilot-seen strong { font: 650 1.5rem/1.1 var(--mono); margin-right: .3rem; }
+
+.pilot-choices, .pilot-options, .pilot-worlds, .pilot-receipt-actions { display: grid; gap: .5rem; }
+.pilot-feedback, .pilot-verdict {
+  margin-top: 1rem;
+  padding: .8rem .9rem;
+  border-left: 3px solid var(--link);
+  background: var(--paper);
+  border-radius: 0 10px 10px 0;
+}
+.pilot-verdict[data-verdict="settles"] { border-left-color: var(--holds); }
+.pilot-verdict[data-verdict="gap"] { border-left-color: var(--stale); }
+.pilot-verdict[data-verdict="settles"] .pilot-kicker { color: var(--holds); }
+.pilot-verdict[data-verdict="gap"] .pilot-kicker { color: var(--stale); }
+.pilot-standing { margin: 0 0 .7rem; padding-left: 1.15rem; }
+.pilot-standing li { margin-bottom: .3rem; line-height: 1.4; }
+.pilot-story { margin-top: 1rem; color: var(--soft); }
+.pilot-story summary, .pilot-replay summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
+.pilot-budget, .pilot-note { color: var(--soft); }
+
+.pilot-options button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .7rem; align-items: baseline; }
+.pilot-options button[aria-pressed="true"]::before { content: none; }
+.pilot-option-cost { font: 600 .9rem/1.3 var(--mono); color: var(--soft); white-space: nowrap; }
+.pilot-option-verdict { grid-column: 1 / -1; font-size: .86rem; font-weight: 650; }
+.pilot-option-verdict:empty { display: none; }
+.pilot-option-verdict[data-verdict="settles"] { color: var(--holds); }
+.pilot-option-verdict[data-verdict="gap"] { color: var(--stale); }
+
+.pilot-probes, .pilot-returns, .pilot-reuse, .pilot-reversal, .pilot-predictions { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.pilot-probes button { display: grid; width: 100%; gap: .3rem; }
+.pilot-probe-kind { margin: 0; color: var(--soft); }
+.pilot-probe-name { font-weight: 650; }
+.pilot-probe-table { display: grid; gap: .35rem; }
+.pilot-probe-table > span, .pilot-predictions li { display: grid; gap: .1rem; padding-top: .35rem; border-top: 1px solid var(--line); }
+.pilot-probe-table small, .pilot-predictions span { color: var(--soft); font-size: .84rem; line-height: 1.35; }
+.pilot-probe-table b, .pilot-predictions strong { font: 650 .98rem/1.3 var(--mono); }
+.pilot-probe-open { font-size: .86rem; color: var(--link); }
+
+.pilot-ledger { margin: .8rem 0; display: grid; gap: .45rem; }
+.pilot-ledger div { display: grid; gap: .1rem; padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
+.pilot-ledger dt { font-size: .8rem; color: var(--soft); }
+.pilot-ledger dd { margin: 0; }
+
+.pilot-step[data-pilot-outcome] > h3 { padding-left: .7rem; border-left: 4px solid var(--unknown); font-size: clamp(1.15rem, 4vw, 1.5rem); }
+.pilot-step[data-pilot-outcome="decided"] > h3 { border-left-color: var(--holds); }
+.pilot-step[data-pilot-outcome="open"] > h3 { border-left-color: var(--stale); }
+.pilot-returns li { display: grid; gap: .15rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 10px; }
+.pilot-returns strong { font: 650 1.3rem/1.15 var(--mono); }
+.pilot-returns small { color: var(--soft); line-height: 1.4; }
+/* What still holds: the project's own three words, as a ledger. The word carries the meaning, the colour repeats it. */
+.pilot-reuse { gap: 0; }
+.pilot-reuse li { display: grid; grid-template-columns: 4.9rem minmax(0, 1fr); gap: .1rem .6rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.pilot-reuse strong { font: 650 .92rem/1.5 var(--mono); }
+.pilot-reuse small { grid-column: 2; color: var(--soft); line-height: 1.4; }
+.pilot-reuse li[data-reuse="reuse"] strong { color: var(--holds); }
+.pilot-reuse li[data-reuse="rerun"] strong { color: var(--stale); }
+.pilot-reuse li[data-reuse="check"] strong { color: var(--unknown); }
+.pilot-reason { margin-top: .9rem; }
+.pilot-next { padding: .7rem .8rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--paper); }
+.pilot-reversal li, .pilot-limit { color: var(--soft); line-height: 1.45; }
+.pilot-limit { margin-top: .9rem; }
+
+.pilot-receipt { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--edge); }
+.pilot-receipt h4 { margin-top: 0; color: var(--ink); }
+.pilot-import { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.pilot-import input { max-width: 100%; font: inherit; color: var(--soft); }
+.pilot-status:empty { display: none; }
+.pilot-status { margin-top: .7rem; padding: .6rem .7rem; border-left: 3px solid var(--link); background: var(--paper); }
+.pilot-status[data-verdict="reproduced"] { border-left-color: var(--holds); }
+.pilot-status[data-verdict="changed"] { border-left-color: var(--stale); }
+.pilot-status[data-verdict="altered"], .pilot-status[data-verdict="unreadable"], .pilot-status[data-verdict="refused"] { border-left-color: var(--fails); }
+/* One verifier for the whole panel, reachable before any choice is made. */
+.pilot-verify { margin-top: 1.1rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .94rem; }
+.pilot-verify[open] { color: var(--ink); }
+.pilot-verify summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
+.pilot-story summary::before, .pilot-replay summary::before, .pilot-verify summary::before { content: "+"; flex: none; width: 1.1rem; font-family: var(--mono); }
+.pilot-story[open] summary::before, .pilot-replay[open] summary::before, .pilot-verify[open] summary::before { content: "−"; }
+.pilot-story summary::-webkit-details-marker, .pilot-replay summary::-webkit-details-marker, .pilot-verify summary::-webkit-details-marker { display: none; }
+.pilot-app pre, .pilot-static pre {
+  margin: .5rem 0;
+  padding: .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--panel-ink);
+  font: .82rem/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pilot-sha { font: .82rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.pilot-static h3 { margin: 1.1rem 0 .3rem; font: 650 1rem/1.3 var(--sans); }
+
+@media (min-width: 46rem) {
+  .pilot-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pilot-choices button { text-align: center; }
+  .pilot-app button.pilot-go { width: auto; min-width: 18rem; }
+  .pilot-options, .pilot-probes, .pilot-returns, .pilot-reuse, .pilot-worlds, .pilot-receipt-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pilot-ledger div { grid-template-columns: 11rem minmax(0, 1fr); }
+  .pilot-seen { max-width: 40rem; }
+}
+/* On a phone the panel is the page: no frame, full width, and the three choices inside the first screen. */
+@media (max-width: 45.99rem) {
+  .pilot-app, .pilot-static { border: 0; border-radius: 0; background: none; padding: 0; }
+  .pilot-app button, .pilot-import { background: var(--card); }
+  .pilot-app button.pilot-go { background: var(--link); }
+  .pilot-choices { gap: .4rem; }
+  .pilot-choices button { min-height: 2.75rem; padding-block: .5rem; }
+}
+@media (min-width: 70rem) {
+  .pilot-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pilot-probes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media print {
+  .pilot-app button, .pilot-import { border-color: #999; background: #fff; color: #111; }
+}

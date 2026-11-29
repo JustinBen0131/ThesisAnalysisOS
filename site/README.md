@@ -81,3 +81,8 @@ action uses that same workflow on main. The release build checks its commit and
 requires a downloadable ZIP whose files match that commit. A Pages deployment
 uses the artifact from that build. A template copy runs the tests and skips the
 project-specific site build and deployment.
+
+Before replacing a public release, read its `release.json` and add the outgoing
+commit and source ZIP SHA-256 to [published-archives.tsv](published-archives.tsv).
+Each release rebuilds these exact archives and verifies their previously published
+hashes so a reader can keep using a link saved with an earlier result.

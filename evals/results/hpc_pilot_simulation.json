@@ -1,0 +1,305 @@
+{
+  "beyond_the_five": {
+    "follow_up": {
+      "decided_on_the_same_case": 1066,
+      "decided_with_the_first_observations_added": 1066,
+      "named": 1066,
+      "wrong_with_the_first_observations_added": 0
+    },
+    "unsourced_witness": {
+      "chosen_pilots_reading_one_whose_input_lacks_the_claimed_content": 1,
+      "chosen_pilots_telling_a_pair_apart_only_with_one": 0,
+      "wrong_definite_calls_from_that_input": 0
+    }
+  },
+  "cases": {
+    "accepted": 3000,
+    "careful": 1212,
+    "generated": 3000,
+    "observing_a_probe_on_another_build": 58,
+    "rejected": 0,
+    "rejected_reasons": {}
+  },
+  "does_not_cover": [
+    "No real batch ran. The case shapes, rates and costs are invented.",
+    "The hidden truth is always one of the listed explanations. A truth outside the list, such as a moved control, is not drawn.",
+    "A probe on the batch's own recipe, settings and check returns exactly what the true explanation predicts. Noise and drift inside a probe are not modelled.",
+    "A witness without a source returns what the truth predicts in the five counts. Only the line beyond them lets its input lack the claimed content.",
+    "Each way of acting runs at most one pilot. None follows a receipt's next step; the next-step line is read apart.",
+    "Spend counts pilot and rerun costs only, not the cost of acting on a wrong conclusion."
+  ],
+  "edits": [
+    {
+      "category": "budget or unit",
+      "examined": 3000,
+      "field": "budget",
+      "reproduced": 0
+    },
+    {
+      "category": "check revision",
+      "examined": 3000,
+      "field": "change.basis.check",
+      "reproduced": 0
+    },
+    {
+      "category": "scientific input",
+      "examined": 3000,
+      "field": "change.basis.recipe",
+      "reproduced": 0
+    },
+    {
+      "category": "scientific input",
+      "examined": 3000,
+      "field": "change.basis.settings",
+      "reproduced": 0
+    },
+    {
+      "category": "version",
+      "examined": 3000,
+      "field": "format",
+      "reproduced": 0
+    },
+    {
+      "category": "observation",
+      "examined": 2999,
+      "field": "observed entry added",
+      "reproduced": 0
+    },
+    {
+      "category": "observation",
+      "examined": 2154,
+      "field": "observed entry removed",
+      "reproduced": 0
+    },
+    {
+      "category": "observation",
+      "examined": 2154,
+      "field": "observed value",
+      "reproduced": 0
+    },
+    {
+      "category": "budget or unit",
+      "examined": 3000,
+      "field": "pilots[].cost",
+      "reproduced": 0
+    },
+    {
+      "category": "scientific input",
+      "examined": 3000,
+      "field": "probes[].input",
+      "reproduced": 0
+    },
+    {
+      "category": "prediction",
+      "examined": 3000,
+      "field": "probes[].predict",
+      "reproduced": 0
+    },
+    {
+      "category": "scientific input",
+      "examined": 3000,
+      "field": "probes[].reference",
+      "reproduced": 0
+    },
+    {
+      "category": "scientific input",
+      "examined": 2932,
+      "field": "probes[].source",
+      "reproduced": 0
+    },
+    {
+      "category": "version",
+      "examined": 3000,
+      "field": "receipt engine",
+      "reproduced": 0
+    },
+    {
+      "category": "version",
+      "examined": 3000,
+      "field": "receipt engine, resealed",
+      "reproduced": 0
+    },
+    {
+      "category": "conclusion",
+      "examined": 3000,
+      "field": "receipt explanation, resealed",
+      "reproduced": 0
+    },
+    {
+      "category": "observation",
+      "examined": 3000,
+      "field": "receipt observation",
+      "reproduced": 0
+    },
+    {
+      "category": "conclusion",
+      "examined": 3000,
+      "field": "receipt state, resealed",
+      "reproduced": 0
+    },
+    {
+      "category": "check revision",
+      "examined": 3000,
+      "field": "revision",
+      "reproduced": 0
+    },
+    {
+      "category": "budget or unit",
+      "examined": 3000,
+      "field": "units",
+      "reproduced": 0
+    }
+  ],
+  "engine": "taos.hpc.pilot.engine.v1",
+  "generator": "SplitMix64, integer draws only",
+  "invariants": [
+    {
+      "count": 0,
+      "examined": 3162,
+      "first_cases": [],
+      "id": "a",
+      "in_cases_observing_another_build": 0,
+      "text": "definite calls naming a wrong explanation"
+    },
+    {
+      "count": 0,
+      "examined": 744,
+      "first_cases": [],
+      "id": "b",
+      "in_cases_observing_another_build": 0,
+      "text": "chosen pilots whose truthful return leaves the question open"
+    },
+    {
+      "count": 0,
+      "examined": 2334,
+      "first_cases": [],
+      "id": "c",
+      "in_cases_observing_another_build": 0,
+      "text": "settling pilots cheaper than the chosen one"
+    },
+    {
+      "count": 0,
+      "examined": 20654,
+      "first_cases": [],
+      "id": "d",
+      "in_cases_observing_another_build": 0,
+      "text": "receipts verify fails to reproduce"
+    },
+    {
+      "count": 0,
+      "examined": 58239,
+      "first_cases": [],
+      "id": "e",
+      "in_cases_observing_another_build": 0,
+      "text": "single-field edits verify still calls reproduced"
+    }
+  ],
+  "kind": "model, not a measurement",
+  "measured_on": {
+    "files": {
+      "count": 5,
+      "files": {
+        "evals/hpc_pilot_simulation.py": "ad364fb33f9077b411ca13d3fb0f4a068ecf6892c4957ae04e97c38fee3a7b66",
+        "evals/measured.py": "7fb496a405c29068c118873d34546d98ede75732fc75dfed61485f3fbede8869",
+        "taos_core/basis.py": "86c1e1c9fcd5db9453aef85ec6f315888293b3656dd73a4b4e358e21f34e614c",
+        "taos_core/hpc_pilot.py": "e0e3e8ba6d11a721e7d0339d507237a9f9378984b821d7cb4877417e17d7d2d0",
+        "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0"
+      },
+      "sha256": "3a8ff3edbfabae98040886c4e5508a19cc66eb70eaaac003cbd942c06145c6a9"
+    },
+    "patterns": [
+      "evals/hpc_pilot_simulation.py",
+      "evals/measured.py",
+      "taos_core/basis.py",
+      "taos_core/hpc_pilot.py",
+      "taos_core/util.py"
+    ]
+  },
+  "parameters": {
+    "absent_content_percent": 50,
+    "budget_ceiling": 100,
+    "careful_percent": 40,
+    "cases": 3000,
+    "designed_pilot_percent": 60,
+    "explanations": [
+      2,
+      4
+    ],
+    "named_basis_percent": 6,
+    "noise_percent": [
+      0,
+      10,
+      30,
+      100
+    ],
+    "observed_batch_percent": 50,
+    "observed_other_percent": 6,
+    "other_basis_percent": 10,
+    "pilot_cost_ceiling": 40,
+    "pilots": [
+      2,
+      6
+    ],
+    "probes": [
+      3,
+      9
+    ],
+    "regions": [
+      1,
+      3
+    ],
+    "rerun_cost": [
+      80,
+      240
+    ],
+    "seed": 20261129,
+    "unsourced_witness_percent": 25,
+    "value_ceiling": 9,
+    "zero_reference_percent": 20
+  },
+  "plans": {
+    "no_call": 1590,
+    "pilot": 744,
+    "single": 666
+  },
+  "policies": [
+    {
+      "label": "TAOS: plan, then read the chosen pilot",
+      "no_conclusion": 1590,
+      "policy": "taos",
+      "right_conclusions": 1410,
+      "spend": 10354,
+      "spend_over_budget": 0,
+      "wrong_conclusions": 0
+    },
+    {
+      "label": "accept the zeros",
+      "no_conclusion": 80,
+      "policy": "accept",
+      "right_conclusions": 1606,
+      "spend": 0,
+      "spend_over_budget": 0,
+      "wrong_conclusions": 1314
+    },
+    {
+      "label": "rerun everything",
+      "no_conclusion": 109,
+      "policy": "rerun",
+      "right_conclusions": 1981,
+      "spend": 478570,
+      "spend_over_budget": 2811,
+      "wrong_conclusions": 910
+    },
+    {
+      "label": "cheapest pilot regardless of admissibility",
+      "no_conclusion": 115,
+      "policy": "cheapest",
+      "right_conclusions": 2318,
+      "spend": 33558,
+      "spend_over_budget": 390,
+      "wrong_conclusions": 567
+    }
+  ],
+  "question": "Can a random valid case lead the pilot rules to a wrong call, an unsettled pilot, an overspend or a false replay?",
+  "units": "worker-minutes"
+}

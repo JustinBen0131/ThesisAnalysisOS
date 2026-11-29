@@ -99,6 +99,9 @@ jobs:
       - name: Check the interactive pilot worksheet in Chrome
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: python3 site/verify_hpc_planner.py
+      - name: Replay the seeded scientific pilot study
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python3 evals/hpc_pilot_simulation.py --verify
       - name: Build and verify the website before merge
         if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
@@ -106,6 +109,7 @@ jobs:
           python3 site/build.py --release --out "$RUNNER_TEMP/checked-site" --ref "$GITHUB_SHA" --url "https://whatstillholds.com/"
           python3 site/release_integrity.py "$RUNNER_TEMP/checked-site"
           python3 site/verify_demo_download.py "$RUNNER_TEMP/checked-site"
+          python3 site/verify_reader_paths.py "$RUNNER_TEMP/checked-site"
 
   build:
     needs: test

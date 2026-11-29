@@ -2,16 +2,16 @@
   "checks": 6,
   "edits": 60,
   "environment": {
-    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
-    "python": "3.13.5"
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.10.18"
   },
   "folders": 12,
   "measured_on": {
     "files": {
-      "count": 46,
+      "count": 47,
       "files": {
         "evals/reuse_frontier.py": "6f0375b076aab95018f3dc98b341c410ee05dea4586495ccc5509b443779fa8c",
-        "taos_core/__init__.py": "66629c3555bb4a5eb5d6ab16af575f0adf6b656cfd82f59dea5b15e19a40326c",
+        "taos_core/__init__.py": "97da25e42d7b059a3abe01f3085e56bf0e8e90cd545a69b84111044d74e1fc62",
         "taos_core/_science.py": "72488b088fcb3a9f12f3fed832d9d9d6272a0ae9e816b783e3bcced66cb81cda",
         "taos_core/anchors.py": "63866bcad11b202ef48c643c9c6b468b533a408f7b279d65e9a5a205c6e6e870",
         "taos_core/atoms.py": "1b113ba76d07bfcb50f764becb31b1017c2da7777a26926a79e125da65c785bb",
@@ -27,11 +27,12 @@
         "taos_core/control.py": "8d414cfa65735319ce182daa80e09a31e45dbf4d5d142dfa1a25ba416fce8167",
         "taos_core/decisions.py": "ea76401780a93b7bedca1df132617e859abe9598c50805ae576d51fd049c6022",
         "taos_core/demo.py": "324026ac5734231077acc1926fafb87732b5a5a23959054924ef41b3ede1a3a9",
-        "taos_core/doctor.py": "243c505bd8b63568222ade179b4db3e3665b16a8d2e62eb3a0a62ed8300aa836",
+        "taos_core/doctor.py": "2810f93b2c5d984ffd24cf6132e126b445a1a7ee1ae3cf4c4afdfb071c64a625",
         "taos_core/events.py": "688a9ab160a2342f34f0dbe93f8d2589180bd22eeab9de02f768fb8dbffae816",
         "taos_core/gates.py": "f6248c9c6f746ea0a7da8dc8bbcc06f1185f4b0e329eca4eb5d8db2d085f12cb",
         "taos_core/handoff.py": "79368dc51a82170a36e5511ec9a8686ac8c48b9f9cb6a2353048c1c5e4cfb5d5",
-        "taos_core/hpc.py": "e93cf370e1d1dd65c24db274501e069966d5e860d5209c80936050118d76903a",
+        "taos_core/hpc.py": "05c960b621f906d33ab2081d51d6cbc29f9beafa90107a6e07b9d02306ca4156",
+        "taos_core/hpc_pilot.py": "e0e3e8ba6d11a721e7d0339d507237a9f9378984b821d7cb4877417e17d7d2d0",
         "taos_core/kernels.py": "ae2b8e0a02ffb5f14a8cf7a3eb677025e79b642df1daff9053c8bbe82ad12a11",
         "taos_core/lessons.py": "5abcc2cafaa59ba67419dd919f69caff0b40ffa9eb5cc1e258f81d57f8f71a35",
         "taos_core/lifecycle.py": "152383dc772aef1453cfc5a157ca5f3cdbc714e3ca7c4f0da8eafffe7a4aa135",
@@ -57,7 +58,7 @@
         "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0",
         "taos_core/welcome.py": "121776e21d3f8a9fe678d672c787e20d5656cd5b3e71a2821e0f9e2df314dd63"
       },
-      "sha256": "6339fcc55d4638e0a6f1daeed773da4842cde60c2f0a8058b88ca7f9435e224c"
+      "sha256": "561229d956eb621c18b5efb5e456fefec70e8ce23aa2ef221ba62e1d96ec7a3a"
     },
     "patterns": [
       "evals/reuse_frontier.py",
@@ -188,30 +189,30 @@
       "clock": "time.perf_counter",
       "concurrent_machine_load": "uncontrolled",
       "network_and_workspace_closed": true,
-      "python": "3.13.5",
+      "python": "3.10.18",
       "release": "27.2.0",
       "system": "Darwin"
     },
-    "dataset_sha256": "f8baadfa99add1c9abe8e9ee8e9a7d519c9ce2873a4a0ea3e664d30d6d2b4f3c",
+    "dataset_sha256": "826b5b6173b30d4078020c57b27ba45a82e8aa0abf44ba07036320c9decfbb92",
     "isolating_one_execution": {
       "added_reference_ratio": {
         "coverage": 0.9711832803441212,
-        "high": 1.2450406379341226,
-        "low": 0.9904711762466769,
-        "median": 1.1156286001690452,
+        "high": 1.0244285385624234,
+        "low": 0.8641491108609884,
+        "median": 0.9379290709853144,
         "rank": 12
       },
-      "high_seconds": 0.014843207987723872,
-      "low_seconds": 0.011896500014699996,
-      "median_seconds": 0.013784687980660237,
+      "high_seconds": 0.012652375036850572,
+      "low_seconds": 0.010705166147090495,
+      "median_seconds": 0.011754625593312085,
       "network_and_workspace_closed": true,
       "pairs": 36
     },
     "large_to_small_time_ratio": {
       "coverage": 0.96142578125,
-      "high": 23.692821621274916,
-      "low": 16.802238248200112,
-      "median": 18.66507151920403,
+      "high": 17.262202442394674,
+      "low": 15.688096896510036,
+      "median": 16.727146777748068,
       "rank": 3
     },
     "observations": [
@@ -223,8 +224,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.34213408301002346,
-          "reference": 0.010963792010443285
+          "ask": 0.34575437498278916,
+          "reference": 0.01280999998562038
         },
         "study": "upkeep"
       },
@@ -236,8 +237,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.020250041998224333,
-          "reference": 0.013968791987281293
+          "ask": 0.01910775003489107,
+          "reference": 0.015417125076055527
         },
         "study": "upkeep"
       },
@@ -249,8 +250,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.0499795830110088,
-          "reference": 0.013550125004258007
+          "ask": 0.047881499980576336,
+          "reference": 0.014809916028752923
         },
         "study": "upkeep"
       },
@@ -262,8 +263,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.019363458006409928,
-          "reference": 0.013445165997836739
+          "ask": 0.01972954091615975,
+          "reference": 0.012641292065382004
         },
         "study": "upkeep"
       },
@@ -275,8 +276,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.04634387500118464,
-          "reference": 0.012166083004558459
+          "ask": 0.0434021248947829,
+          "reference": 0.013663875055499375
         },
         "study": "upkeep"
       },
@@ -288,8 +289,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.3432059170154389,
-          "reference": 0.013636666990350932
+          "ask": 0.30627933295909315,
+          "reference": 0.015015874989330769
         },
         "study": "upkeep"
       },
@@ -301,8 +302,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.3339721250231378,
-          "reference": 0.011644374986644834
+          "ask": 0.3159669580636546,
+          "reference": 0.011676124995574355
         },
         "study": "upkeep"
       },
@@ -314,8 +315,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.04808020801283419,
-          "reference": 0.011405665980419144
+          "ask": 0.04734783305320889,
+          "reference": 0.013936666888184845
         },
         "study": "upkeep"
       },
@@ -327,8 +328,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.0175224170088768,
-          "reference": 0.011255083023570478
+          "ask": 0.01844304194673896,
+          "reference": 0.013299542013555765
         },
         "study": "upkeep"
       },
@@ -340,8 +341,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.043807457986986265,
-          "reference": 0.010591416008537635
+          "ask": 0.04406791599467397,
+          "reference": 0.012736957985907793
         },
         "study": "upkeep"
       },
@@ -353,8 +354,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.40056466599344276,
-          "reference": 0.012901125010102987
+          "ask": 0.31651004194281995,
+          "reference": 0.014710207935422659
         },
         "study": "upkeep"
       },
@@ -366,8 +367,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.0188498749921564,
-          "reference": 0.012643207999644801
+          "ask": 0.018036416033282876,
+          "reference": 0.012107708025723696
         },
         "study": "upkeep"
       },
@@ -379,8 +380,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.018213082978036255,
-          "reference": 0.011971916974289343
+          "ask": 0.01791854202747345,
+          "reference": 0.012898041983135045
         },
         "study": "upkeep"
       },
@@ -392,8 +393,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.4909608330053743,
-          "reference": 0.013278375001391396
+          "ask": 0.3093134999508038,
+          "reference": 0.014827875071205199
         },
         "study": "upkeep"
       },
@@ -405,8 +406,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.051213833008660004,
-          "reference": 0.012153000017860904
+          "ask": 0.04324204195290804,
+          "reference": 0.013138542068190873
         },
         "study": "upkeep"
       },
@@ -418,8 +419,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.04790362500352785,
-          "reference": 0.01186954099102877
+          "ask": 0.04220441705547273,
+          "reference": 0.011588750057853758
         },
         "study": "upkeep"
       },
@@ -431,8 +432,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.02011204100563191,
-          "reference": 0.013271624979097396
+          "ask": 0.019400542019866407,
+          "reference": 0.012024583062157035
         },
         "study": "upkeep"
       },
@@ -444,8 +445,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.4765109999862034,
-          "reference": 0.013157624984160066
+          "ask": 0.30435758305247873,
+          "reference": 0.01174216705840081
         },
         "study": "upkeep"
       },
@@ -457,8 +458,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.5813757089781575,
-          "reference": 0.016854166984558105
+          "ask": 0.306300500058569,
+          "reference": 0.015174041967839003
         },
         "study": "upkeep"
       },
@@ -470,8 +471,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.09135558400885202,
-          "reference": 0.04292479099240154
+          "ask": 0.044413791969418526,
+          "reference": 0.015601999941281974
         },
         "study": "upkeep"
       },
@@ -483,8 +484,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.025782457989407703,
-          "reference": 0.01662575002410449
+          "ask": 0.01879716699477285,
+          "reference": 0.015118459006771445
         },
         "study": "upkeep"
       },
@@ -496,8 +497,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.06836720800492913,
-          "reference": 0.019256540981587023
+          "ask": 0.04586158390156925,
+          "reference": 0.01604720891918987
         },
         "study": "upkeep"
       },
@@ -509,8 +510,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.7349530420033261,
-          "reference": 0.014576874993508682
+          "ask": 0.30986637505702674,
+          "reference": 0.015333542018197477
         },
         "study": "upkeep"
       },
@@ -522,8 +523,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.02406629198230803,
-          "reference": 0.01626125001348555
+          "ask": 0.018774625030346215,
+          "reference": 0.012413542019203305
         },
         "study": "upkeep"
       },
@@ -535,8 +536,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.023313584009883925,
-          "reference": 0.016772583010606468
+          "ask": 0.018315916997380555,
+          "reference": 0.011820249957963824
         },
         "study": "upkeep"
       },
@@ -548,8 +549,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.05176075000781566,
-          "reference": 0.012712916999589652
+          "ask": 0.05093358305748552,
+          "reference": 0.013850499992258847
         },
         "study": "upkeep"
       },
@@ -561,8 +562,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.3450021249882411,
-          "reference": 0.013112165994243696
+          "ask": 0.31353187502827495,
+          "reference": 0.014818708994425833
         },
         "study": "upkeep"
       },
@@ -574,8 +575,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.048322832997655496,
-          "reference": 0.010704334010370076
+          "ask": 0.04454591707326472,
+          "reference": 0.012180375051684678
         },
         "study": "upkeep"
       },
@@ -587,8 +588,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.0209815829875879,
-          "reference": 0.012921874993480742
+          "ask": 0.020202499930746853,
+          "reference": 0.01264474994968623
         },
         "study": "upkeep"
       },
@@ -600,8 +601,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.34231466698111035,
-          "reference": 0.011546082998393103
+          "ask": 0.34242758306209,
+          "reference": 0.01175508403684944
         },
         "study": "upkeep"
       },
@@ -613,8 +614,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.019743875018320978,
-          "reference": 0.011346709012286738
+          "ask": 0.02167933399323374,
+          "reference": 0.013564250082708895
         },
         "study": "upkeep"
       },
@@ -626,8 +627,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.3317412920005154,
-          "reference": 0.010533207998378202
+          "ask": 0.31772450008429587,
+          "reference": 0.01298433297779411
         },
         "study": "upkeep"
       },
@@ -639,8 +640,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.04557225000462495,
-          "reference": 0.0121565000154078
+          "ask": 0.0486604580655694,
+          "reference": 0.01534887496381998
         },
         "study": "upkeep"
       },
@@ -652,8 +653,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.32418529101414606,
-          "reference": 0.011776750005083159
+          "ask": 0.30636070901528,
+          "reference": 0.014937374973669648
         },
         "study": "upkeep"
       },
@@ -665,8 +666,8 @@
           "ask"
         ],
         "seconds": {
-          "ask": 0.017743707983754575,
-          "reference": 0.011403166019590572
+          "ask": 0.018992125056684017,
+          "reference": 0.011954750050790608
         },
         "study": "upkeep"
       },
@@ -678,8 +679,8 @@
           "reference"
         ],
         "seconds": {
-          "ask": 0.04256720800185576,
-          "reference": 0.01237741598743014
+          "ask": 0.04517599998507649,
+          "reference": 0.013467167038470507
         },
         "study": "upkeep"
       },
@@ -695,9 +696,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.05611599999247119,
-          "open": 0.044563708011992276,
-          "reference": 0.011017416982213035
+          "isolated": 0.06144741689786315,
+          "open": 0.046606709016487,
+          "reference": 0.011453833081759512
         },
         "study": "isolation"
       },
@@ -713,9 +714,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.061335040983976796,
-          "open": 0.04389187501510605,
-          "reference": 0.011887375003425404
+          "isolated": 0.062181291985325515,
+          "open": 0.04843566589988768,
+          "reference": 0.012681124964728951
         },
         "study": "isolation"
       },
@@ -731,9 +732,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.05729587498353794,
-          "open": 0.04396800001268275,
-          "reference": 0.010226832993794233
+          "isolated": 0.06044629099778831,
+          "open": 0.04739429196342826,
+          "reference": 0.011847667046822608
         },
         "study": "isolation"
       },
@@ -749,9 +750,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.05713395797647536,
-          "open": 0.043969749996904284,
-          "reference": 0.012273583008209243
+          "isolated": 0.06113575003109872,
+          "open": 0.04673529102001339,
+          "reference": 0.01295562507584691
         },
         "study": "isolation"
       },
@@ -767,9 +768,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.05811225000070408,
-          "open": 0.05617720799637027,
-          "reference": 0.01393579100840725
+          "isolated": 0.06087050004862249,
+          "open": 0.049117415910586715,
+          "reference": 0.012908791075460613
         },
         "study": "isolation"
       },
@@ -785,9 +786,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.06179991699173115,
-          "open": 0.04781133300275542,
-          "reference": 0.01107125001726672
+          "isolated": 0.06020349997561425,
+          "open": 0.04719904204830527,
+          "reference": 0.012220208067446947
         },
         "study": "isolation"
       },
@@ -803,9 +804,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.059495291992789134,
-          "open": 0.0449265000061132,
-          "reference": 0.011701459006872028
+          "isolated": 0.05909104202874005,
+          "open": 0.04863062500953674,
+          "reference": 0.012104875058867037
         },
         "study": "isolation"
       },
@@ -821,9 +822,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.06256154100992717,
-          "open": 0.04830512500484474,
-          "reference": 0.011982165975496173
+          "isolated": 0.05737791606225073,
+          "open": 0.04833508294541389,
+          "reference": 0.012306542019359767
         },
         "study": "isolation"
       },
@@ -839,9 +840,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.06026762499823235,
-          "open": 0.04505429099663161,
-          "reference": 0.011959208000916988
+          "isolated": 0.057220084010623395,
+          "open": 0.04611216695047915,
+          "reference": 0.011716999928466976
         },
         "study": "isolation"
       },
@@ -857,9 +858,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.05997324999771081,
-          "open": 0.048076749983010814,
-          "reference": 0.011971708008786663
+          "isolated": 0.05710395809728652,
+          "open": 0.04665937495883554,
+          "reference": 0.012612125021405518
         },
         "study": "isolation"
       },
@@ -875,9 +876,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.05646770799648948,
-          "open": 0.04667787501239218,
-          "reference": 0.009965083008864895
+          "isolated": 0.05848887504544109,
+          "open": 0.0472058339510113,
+          "reference": 0.012374832993373275
         },
         "study": "isolation"
       },
@@ -893,9 +894,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.06026220798958093,
-          "open": 0.04541900000185706,
-          "reference": 0.012062499998137355
+          "isolated": 0.056837458978407085,
+          "open": 0.04582166706677526,
+          "reference": 0.012125540990382433
         },
         "study": "isolation"
       },
@@ -911,9 +912,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.05938070800038986,
-          "open": 0.049720666982466355,
-          "reference": 0.014559208997525275
+          "isolated": 0.05869516695383936,
+          "open": 0.04603191593196243,
+          "reference": 0.012171291979029775
         },
         "study": "isolation"
       },
@@ -929,9 +930,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.08380829100497067,
-          "open": 0.053098666976438835,
-          "reference": 0.012301874987315387
+          "isolated": 0.058508125017397106,
+          "open": 0.04607479099649936,
+          "reference": 0.0126772919902578
         },
         "study": "isolation"
       },
@@ -947,9 +948,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.06600795799749903,
-          "open": 0.047777208004845306,
-          "reference": 0.012044417002471164
+          "isolated": 0.05749041703529656,
+          "open": 0.04739137494470924,
+          "reference": 0.012196958065032959
         },
         "study": "isolation"
       },
@@ -965,9 +966,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.07000591701944359,
-          "open": 0.05029929199372418,
-          "reference": 0.012874750012997538
+          "isolated": 0.05856129201129079,
+          "open": 0.046061792061664164,
+          "reference": 0.012078874977305532
         },
         "study": "isolation"
       },
@@ -983,9 +984,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.06689424999058247,
-          "open": 0.04924674998619594,
-          "reference": 0.012483500002417713
+          "isolated": 0.05802691692952067,
+          "open": 0.045876250020228326,
+          "reference": 0.01190208294428885
         },
         "study": "isolation"
       },
@@ -1001,9 +1002,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.06325700000161305,
-          "open": 0.04908079199958593,
-          "reference": 0.012893624982098117
+          "isolated": 0.06023350008763373,
+          "open": 0.04656166711356491,
+          "reference": 0.011836750083602965
         },
         "study": "isolation"
       },
@@ -1019,9 +1020,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.06273170898202807,
-          "open": 0.049150917009683326,
-          "reference": 0.011583957995753735
+          "isolated": 0.057985000079497695,
+          "open": 0.04893287504091859,
+          "reference": 0.01214749994687736
         },
         "study": "isolation"
       },
@@ -1037,9 +1038,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.06386912500602193,
-          "open": 0.0457924579968676,
-          "reference": 0.010983624990331009
+          "isolated": 0.05815545795485377,
+          "open": 0.04803179204463959,
+          "reference": 0.011938083916902542
         },
         "study": "isolation"
       },
@@ -1055,9 +1056,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.0633581250149291,
-          "open": 0.048822333017596975,
-          "reference": 0.012060832988936454
+          "isolated": 0.05827708309516311,
+          "open": 0.04618641606066376,
+          "reference": 0.01228925003670156
         },
         "study": "isolation"
       },
@@ -1073,9 +1074,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.06159820797620341,
-          "open": 0.04598850000184029,
-          "reference": 0.011107792000984773
+          "isolated": 0.05997179192490876,
+          "open": 0.04922449996229261,
+          "reference": 0.012245833990164101
         },
         "study": "isolation"
       },
@@ -1091,9 +1092,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.06496954199974425,
-          "open": 0.04889104200992733,
-          "reference": 0.014566000027116388
+          "isolated": 0.058880291995592415,
+          "open": 0.046227916958741844,
+          "reference": 0.012331207981333137
         },
         "study": "isolation"
       },
@@ -1109,9 +1110,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.06747966600232758,
-          "open": 0.05420425001648255,
-          "reference": 0.012394124991260469
+          "isolated": 0.05965470790397376,
+          "open": 0.04773400002159178,
+          "reference": 0.012847792007960379
         },
         "study": "isolation"
       },
@@ -1127,9 +1128,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.06760829201084562,
-          "open": 0.055440208001527935,
-          "reference": 0.015208708005957305
+          "isolated": 0.058827165979892015,
+          "open": 0.048462790902704,
+          "reference": 0.012561375042423606
         },
         "study": "isolation"
       },
@@ -1145,9 +1146,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.06398525001714006,
-          "open": 0.05759383301483467,
-          "reference": 0.015453125000931323
+          "isolated": 0.060637832968495786,
+          "open": 0.047408875077962875,
+          "reference": 0.01291349995881319
         },
         "study": "isolation"
       },
@@ -1163,9 +1164,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.06200254199211486,
-          "open": 0.04868416700628586,
-          "reference": 0.015085708990227431
+          "isolated": 0.0605982500128448,
+          "open": 0.04784670902881771,
+          "reference": 0.01300775003619492
         },
         "study": "isolation"
       },
@@ -1181,9 +1182,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.0569542910088785,
-          "open": 0.046323209011461586,
-          "reference": 0.011797874991316348
+          "isolated": 0.05923879100009799,
+          "open": 0.04904687497764826,
+          "reference": 0.01257270888891071
         },
         "study": "isolation"
       },
@@ -1199,9 +1200,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.058781291998457164,
-          "open": 0.04869324999162927,
-          "reference": 0.010672957985661924
+          "isolated": 0.05890941701363772,
+          "open": 0.047153249965049326,
+          "reference": 0.011759250075556338
         },
         "study": "isolation"
       },
@@ -1217,9 +1218,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.059836250002263114,
-          "open": 0.05399654101347551,
-          "reference": 0.014919250010279939
+          "isolated": 0.05917554197367281,
+          "open": 0.049621958984062076,
+          "reference": 0.01338662498164922
         },
         "study": "isolation"
       },
@@ -1235,9 +1236,9 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.07111554199946113,
-          "open": 0.060264832980465144,
-          "reference": 0.017941416008397937
+          "isolated": 0.059691958012990654,
+          "open": 0.04646691703237593,
+          "reference": 0.012867957935668528
         },
         "study": "isolation"
       },
@@ -1253,9 +1254,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.06443612498696893,
-          "open": 0.052551915985532105,
-          "reference": 0.01199854098376818
+          "isolated": 0.0617509160656482,
+          "open": 0.046488999971188605,
+          "reference": 0.01400629198178649
         },
         "study": "isolation"
       },
@@ -1271,9 +1272,9 @@
           "reference"
         ],
         "seconds": {
-          "isolated": 0.06506408299901523,
-          "open": 0.04907004098640755,
-          "reference": 0.01418641599593684
+          "isolated": 0.06488954194355756,
+          "open": 0.054217959055677056,
+          "reference": 0.013952541048638523
         },
         "study": "isolation"
       },
@@ -1289,9 +1290,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.06639733299380168,
-          "open": 0.04752308301976882,
-          "reference": 0.012737124983686954
+          "isolated": 0.06728891702368855,
+          "open": 0.055583416018635035,
+          "reference": 0.013479415909387171
         },
         "study": "isolation"
       },
@@ -1307,9 +1308,9 @@
           "open"
         ],
         "seconds": {
-          "isolated": 0.06260725000174716,
-          "open": 0.05139791700639762,
-          "reference": 0.013373374997172505
+          "isolated": 0.06512820802163333,
+          "open": 0.056066707940772176,
+          "reference": 0.013195957988500595
         },
         "study": "isolation"
       },
@@ -1325,54 +1326,54 @@
           "isolated"
         ],
         "seconds": {
-          "isolated": 0.0648301659966819,
-          "open": 0.05004475000896491,
-          "reference": 0.012588624987984076
+          "isolated": 0.05997220810968429,
+          "open": 0.049267041962593794,
+          "reference": 0.012927790987305343
         },
         "study": "isolation"
       }
     ],
     "schema": "paired-reference-v1",
-    "seconds_per_execution": 0.012339645487372763,
+    "seconds_per_execution": 0.012709041475318372,
     "upkeep": [
       {
-        "break_even_check_seconds": 0.003985591602395288,
+        "break_even_check_seconds": 0.0037789292051456868,
         "files": 48,
         "input_bytes": 288,
         "reference_ratio": {
           "coverage": 0.96142578125,
-          "high": 1.5568447582466718,
-          "low": 1.44966307871591,
-          "median": 1.5183668979743554,
+          "high": 1.5976986505176534,
+          "low": 1.3867426357945711,
+          "median": 1.5309840691314371,
           "rank": 3
         },
-        "seconds": 0.019927958011976443
+        "seconds": 0.018894646025728434
       },
       {
-        "break_even_check_seconds": 0.009640304101048968,
+        "break_even_check_seconds": 0.008972191705834121,
         "files": 480,
         "input_bytes": 2880,
         "reference_ratio": {
           "coverage": 0.96142578125,
-          "high": 4.214089766591997,
-          "low": 3.550336899565784,
-          "median": 3.9225565658705976,
+          "high": 3.6418437575043368,
+          "low": 3.170294772761569,
+          "median": 3.322882384905358,
           "rank": 3
         },
-        "seconds": 0.048201520505244844
+        "seconds": 0.0448609585291706
       },
       {
-        "break_even_check_seconds": 0.068820804200368,
+        "break_even_check_seconds": 0.06233982500853017,
         "files": 4800,
         "input_bytes": 28800,
         "reference_ratio": {
           "coverage": 0.96142578125,
-          "high": 36.215578461907505,
-          "low": 27.527568376183503,
-          "median": 31.127316676124792,
+          "high": 26.99097387751047,
+          "low": 20.397035349369506,
+          "median": 21.337097057787282,
           "rank": 3
         },
-        "seconds": 0.34410402100184
+        "seconds": 0.31169912504265085
       }
     ],
     "workload": {

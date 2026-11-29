@@ -1,6 +1,18 @@
 /* Two small things. Without this file the page still says everything: every step is shown, one under the other. */
 (function () {
   "use strict";
+  const readingMenu = document.querySelector(".reading-menu");
+  if (readingMenu) {
+    document.addEventListener("click", event => {
+      if (readingMenu.open && (!readingMenu.contains(event.target) || event.target.closest("a"))) readingMenu.open = false;
+    });
+    readingMenu.addEventListener("keydown", event => {
+      if (event.key === "Escape" && readingMenu.open) {
+        readingMenu.open = false;
+        readingMenu.querySelector("summary").focus();
+      }
+    });
+  }
   var archivedRecord = document.querySelector("[data-record-archive]");
   if (archivedRecord) {
     function followRecordBookmark() {

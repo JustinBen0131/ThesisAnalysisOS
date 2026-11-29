@@ -19,7 +19,7 @@ BEACON_SCRIPT = "https://static.cloudflareinsights.com/beacon.min.js"
 GITHUB_TREE = "https://api.github.com/repos/JustinBen0131/ThesisAnalysisOS/git/trees/"
 READER_ENDPOINTS = ("https://whatstillholds-interactions.just0131.workers.dev/v1",
                     "https://cloudflareinsights.com/cdn-cgi/rum")
-HPC_SCRIPTS = {"assets/hpc.js", "assets/hpc-planner.js", "assets/hpc-review.js"}
+HPC_SCRIPTS = {"assets/hpc.js", "assets/hpc-pilot.js", "assets/hpc-planner.js", "assets/hpc-review.js"}
 LOCAL_SCRIPTS = HPC_SCRIPTS | {"assets/site.js", "assets/mind.js", "assets/reuse.js", "assets/interactions.js",
                  "assets/first-game.js", "assets/first-lesson.js", "assets/theme.js", "assets/review-practice.js",
                  "assets/living-brain.js", "assets/real-decisions.js", "assets/report-story.js"}

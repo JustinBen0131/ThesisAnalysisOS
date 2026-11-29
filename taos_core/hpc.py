@@ -400,6 +400,9 @@ def register(verbs):
     inspect.add_argument("--campaign", help="stable campaign name within the task (default: primary)")
     inspect.add_argument("--agent", help="project actor filing this review (default: human)")
     inspect.set_defaults(func=_command)
+    from . import hpc_pilot
+
+    hpc_pilot.register(sub)
 
 
 def _command(args, paths):

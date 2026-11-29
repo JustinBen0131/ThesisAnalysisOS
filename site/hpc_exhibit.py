@@ -5,6 +5,7 @@ from html import escape
 from pathlib import Path
 from typing import NamedTuple
 
+import hpc_pilot
 from hpc_planner import TEMPLATE_LINK, render_planner, worksheet
 
 
@@ -306,7 +307,22 @@ def _frame_html(stage):
 <div class="hpc-actions" hidden>{actions}</div></div></div></section>"""
 
 
-def render_hpc() -> str:
+PILOT_STUDY_FILE = "evals/results/hpc_pilot_simulation.json"
+PILOT_STUDY_RESULTS = "../source/raw/" + PILOT_STUDY_FILE
+PILOT_STUDY_METHOD = "../source/files/evals/hpc_pilot_simulation.py.html"
+PILOT_STUDY_COMMAND = "python3 evals/hpc_pilot_simulation.py --verify"
+
+
+def pilot_study_reading():
+    record = json.loads((Path(__file__).resolve().parents[1] / PILOT_STUDY_FILE).read_text(encoding="utf-8"))
+    policy = next(row for row in record["policies"] if row["policy"] == "taos")
+    return (f"Each of {record['cases']['accepted']:,} fictional cases had a hidden explanation before the planner "
+            f"saw the evidence. It reached the correct conclusion in {policy['right_conclusions']:,} cases, "
+            f"gave a wrong answer in {policy['wrong_conclusions']:,}, and left {policy['no_conclusion']:,} unresolved. "
+            "The hidden explanation was always among those listed. Compute costs were simulated.")
+
+
+def render_hpc(source=None) -> str:
     figure = "".join(f'<div><dt>{item}</dt><dd>{state}</dd></div>' for item, state in FIGURE_STEPS)
     stages = "".join(f'<li><p class="hpc-phase">{phase}</p><h3>{title}</h3><p>{text}</p></li>'
                      for phase, title, text in POLICY)
@@ -326,11 +342,16 @@ def render_hpc() -> str:
     )
     frames = "".join(_frame_html(stage) for stage in STAGES)
     return f"""<article class="hpc-policy" aria-labelledby="hpc-heading">
-<header class="hpc-hero wrap"><div class="hpc-intro"><p class="hpc-eyebrow">High-performance computing</p>
-<h1 id="hpc-heading">{TITLE}</h1><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
-<p class="hpc-references"><a href="#hpc-pilot">Review your own run</a></p></div>
+<header class="hpc-hero hpc-hero-case wrap"><div class="hpc-intro"><p class="hpc-eyebrow">High-performance computing</p>
+<h1 id="hpc-heading">{TITLE}</h1></div></header>
+{hpc_pilot.render(source)}
+<div class="hpc-hero hpc-why wrap"><div class="hpc-intro"><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
+<p class="hpc-references"><a href="#hpc-pilot">Review your own run</a></p>
+<details class="pilot-story"><summary>How the pilot rules were tested</summary><p>{pilot_study_reading()}</p>
+<p><a href="{PILOT_STUDY_RESULTS}">Read the results and model limits</a> · <a href="{PILOT_STUDY_METHOD}">Inspect the simulation</a></p>
+<p><code>{PILOT_STUDY_COMMAND}</code></p></details></div>
 <figure class="hpc-record"><figcaption>Worked example</figcaption><h2>{EXAMPLE}</h2>
-<dl class="hpc-figure-steps">{figure}</dl><p>{FIGURE_DECISION}</p></figure></header>
+<dl class="hpc-figure-steps">{figure}</dl><p>{FIGURE_DECISION}</p></figure></div>
 <section class="hpc-section wrap" aria-labelledby="hpc-policy"><h2 id="hpc-policy">{POLICY_TITLE}</h2>
 <ol class="hpc-stages">{stages}</ol><p class="hpc-scope"><strong>Who does what</strong> {SOFTWARE}</p></section>
 <section class="hpc-section wrap" aria-labelledby="hpc-environments"><h2 id="hpc-environments">{SITES_TITLE}</h2>
@@ -350,7 +371,10 @@ def render_hpc() -> str:
 
 
 def hpc_markdown() -> str:
-    lines = [f"# {TITLE}", "", OPENING, "", BENEFIT, "", "[Review your own run](./#hpc-pilot)", "",
+    lines = [f"# {TITLE}", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "", "[Review your own run](./#hpc-pilot)", "",
+             "## How the pilot rules were tested", "", pilot_study_reading(), "",
+             f"[Results and model limits]({PILOT_STUDY_RESULTS}) · [Simulation]({PILOT_STUDY_METHOD})",
+             "", f"`{PILOT_STUDY_COMMAND}`", "",
              f"## Worked example · {EXAMPLE}", ""]
     lines.extend(f"- {item} — {state}" for item, state in FIGURE_STEPS)
     lines.extend(["", FIGURE_DECISION, "", f"## {POLICY_TITLE}", ""])
