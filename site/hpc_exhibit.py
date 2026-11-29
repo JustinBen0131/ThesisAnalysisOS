@@ -328,7 +328,7 @@ def render_hpc(source=None) -> str:
     frames = "".join(_frame_html(stage) for stage in STAGES)
     return f"""<article class="hpc-policy" aria-labelledby="hpc-heading">
 <header class="hpc-hero hpc-hero-case wrap"><div class="hpc-intro"><p class="hpc-eyebrow">High-performance computing</p>
-<h1 id="hpc-heading">{TITLE}</h1><p class="hpc-lead">{hpc_pilot.LEAD}</p></div></header>
+<h1 id="hpc-heading">{TITLE}</h1></div></header>
 {hpc_pilot.render(source)}
 <div class="hpc-hero hpc-why wrap"><div class="hpc-intro"><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
 <p class="hpc-references"><a href="#hpc-pilot">Review your own run</a></p></div>
