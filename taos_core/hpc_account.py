@@ -209,6 +209,16 @@ def convert(source, text, listed=None, names=None):
     for row in rows:
         groups.setdefault(row["id"] if isinstance(row["id"], str) else None, []).append(row)
 
+    # What the rows for one job id disagree about, worked out once for each id so that reading stays proportional
+    # to the size of the export.
+    differs = {}
+    for ident, group in groups.items():
+        if len(group) > 1:
+            differ = [label for key, label in FIELDS if any(other.get(key) != group[0].get(key) for other in group[1:])]
+            if "final state" in differ and "reported state" in differ:
+                differ.remove("reported state")
+            differs[ident] = differ
+
     def leave(reason):
         left[reason] = left.get(reason, 0) + 1
 
@@ -220,9 +230,7 @@ def convert(source, text, listed=None, names=None):
             continue
         # The same row saved twice is one attempt. Rows that disagree are all left out, because nothing in the
         # export says which is right, and the order they were saved in must not decide a final state.
-        differ = [label for key, label in FIELDS if any(other.get(key) != row.get(key) for other in groups[ident])]
-        if "final state" in differ and "reported state" in differ:
-            differ.remove("reported state")
+        differ = differs.get(ident)
         if differ:
             leave("job id repeated with a different " + hpc._and(differ))
         elif groups[ident][0] is not row:
@@ -277,9 +285,13 @@ def command(args, paths):
     if not args.out:
         print(text, end="")
         return
-    if args.out.exists():
-        raise TaosError(f"{args.out} already exists. Choose a new file name.")
-    args.out.write_text(text, encoding="utf-8")
+    try:    # created only if it is not there, in one step, so a file another writer just made is never replaced
+        with open(args.out, "x", encoding="utf-8") as handle:
+            handle.write(text)
+    except FileExistsError:
+        raise TaosError(f"{args.out} already exists. Choose a new file name.") from None
+    except OSError as exc:
+        raise TaosError(f"Could not write {args.out}: {exc}") from exc
     outputs = len({attempt["output"] for attempt in record["attempts"]})
     print(f'Read {result["read"]:,} rows from the {SOURCES[args.source][0]} export. '
           f'Kept {len(record["attempts"]):,} attempts for {outputs:,} outputs.')
@@ -292,7 +304,8 @@ def command(args, paths):
         except ValueError:
             print("Move the record inside the packet folder before citing it.")
     print(f"Wrote {args.out}. Cite it in the packet:")
-    print(f'  "accounting": {{"file": "{cited.as_posix()}", "sha256": "{hashlib.sha256(text.encode("utf-8")).hexdigest()}"}}')
+    citation = {"file": cited.as_posix(), "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+    print('  "accounting": ' + json.dumps(citation, ensure_ascii=False))   # valid JSON whatever the file is called
 
 
 def _left(result):

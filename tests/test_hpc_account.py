@@ -20,6 +20,11 @@ def read(source, name, listed=LISTED, names=None):
     return hpc_account.convert(source, (GPU / "exports" / name).read_text(encoding="utf-8"), listed, names)
 
 
+def hpc_account_args(export, out):
+    import argparse
+    return argparse.Namespace(source="slurm", export=Path(export), packet=None, names=None, out=Path(out))
+
+
 def brief(result):
     return [(row["output"][-2:], row.get("state"), row["worker_seconds"], row.get("core_seconds"), row.get("gpu_seconds"))
             for row in result["record"]["attempts"]]
@@ -150,6 +155,50 @@ class AccountTests(unittest.TestCase):
         rows = hpc_account.convert("kubernetes", json.dumps(pods))["record"]["attempts"]
         self.assertEqual([(row["worker_seconds"], row.get("core_seconds"), row.get("gpu_seconds")) for row in rows],
                          [(100, 25, None), (100, None, None), (100, None, None)])
+
+    def test_the_citation_is_json_whatever_the_file_is_called_and_an_existing_file_is_never_replaced(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        record = root / 'the "first" run \\ copy.json'
+        argv = ["hpc", "account", "--from", "slurm", str(GPU / "exports/sacct.txt"), "--out", str(record)]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            cli.main(argv)
+        cited = json.loads("{" + out.getvalue().strip().splitlines()[-1] + "}")["accounting"]
+        self.assertEqual(cited, {"file": record.as_posix(), "sha256": hashlib.sha256(record.read_bytes()).hexdigest()})
+        other = root / "taken.json"
+        other.write_text("another writer's bytes", encoding="utf-8")
+        real = Path.exists
+        try:
+            Path.exists = lambda self: False      # the other writer arrived after any check a reader could make
+            with self.assertRaises(TaosError) as refused:
+                hpc_account.command(hpc_account_args(GPU / "exports/sacct.txt", other), None)
+        finally:
+            Path.exists = real
+        self.assertIn("already exists", str(refused.exception))
+        self.assertEqual(other.read_text(encoding="utf-8"), "another writer's bytes")
+
+    def test_many_repeats_of_one_job_are_read_in_time_proportional_to_the_export(self):
+        row = "8|run-b|COMPLETED|6|24|cpu=4,gres/gpu=1\n"
+        seen = []
+        real = dict.get
+
+        class Counted(dict):
+            def get(self, key, default=None):
+                seen.append(key)
+                return real(self, key, default)
+
+        rows = [Counted(id="8", name="run-b", state="finished", reported="COMPLETED", worker_seconds=6, core_seconds=24,
+                        gpu_seconds=6) for _ in range(400)]
+        original = hpc_account.READERS["slurm"]
+        hpc_account.READERS["slurm"] = lambda text: (rows, {})
+        try:
+            result = hpc_account.convert("slurm", row * 400)
+        finally:
+            hpc_account.READERS["slurm"] = original
+        self.assertEqual(len(result["record"]["attempts"]), 1)
+        self.assertEqual(result["left_out"], {"identical repeat of a row already read": 399})
+        self.assertLess(len(seen), 400 * 40)      # a few reads of each row; every row against every other is 1,920,000
 
     def test_the_command_writes_a_record_the_review_then_reads(self):
         root = Path(tempfile.mkdtemp())
