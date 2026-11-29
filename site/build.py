@@ -1198,7 +1198,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
                 + render_game("../../#run") + '<p><a href="../review/">Try a research decision</a></p></div></section>')
     write("workflows/everyday/index.html", shell(ctx, "../../", "Try a change · ThesisAnalysisOS", everyday, url, "workflows/everyday/"))
     write("workflows/everyday/index.md", game_markdown("../../#run"))
-    write("hpc/index.html", shell(ctx, "../", HPC_TITLE, render_hpc(), url, "hpc/"))
+    write("hpc/index.html", shell(ctx, "../", HPC_TITLE, render_hpc(f"../source/thesisanalysisos-{ctx['revision'][:12]}.zip" if release else None), url, "hpc/"))
     write("hpc/index.md", hpc_markdown())
     write("hpc/pilot-worksheet.md", pilot_worksheet())
     write("hpc/" + hpc_review.BRIEF_LINK, hpc_review.default_brief() + "\n")

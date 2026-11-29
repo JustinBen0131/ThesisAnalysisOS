@@ -1,10 +1,12 @@
 """The page and the command line must write the same plan and the same receipt bytes from one case file."""
 import copy
+from html import escape
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -161,6 +163,26 @@ class BrowserAndCommandLineAgree(unittest.TestCase):
         self.assertIn("Check case.a[1].b.", pilot.portable({"a": [1, {"b": 1.0}]}))
         with self.assertRaisesRegex(pilot.TaosError, "whole number.*case.metadata.previous"):
             pilot.plan(dict(pilot.read_json(CASES[0], "case"), metadata={"previous": 1.0}))
+
+
+class PageCarriesTheDecision(unittest.TestCase):
+    """The page reads before its script runs, and a finding names the exact source that reproduces it."""
+
+    def setUp(self):
+        sys.path.insert(0, str(REPO / "site"))
+        import hpc_pilot as page
+        self.page = page
+
+    def test_a_release_page_links_the_archive_of_its_own_commit(self):
+        html = self.page.render("../source/thesisanalysisos-0123456789ab.zip")
+        self.assertIn('<a href="../source/thesisanalysisos-0123456789ab.zip" data-pilot-source data-source-download download>', html)
+        self.assertNotIn("data-pilot-source", self.page.render())
+
+    def test_the_reading_without_scripts_is_what_the_command_prints(self):
+        html = self.page.render()
+        case = pilot.read_json(REPO / "examples/hpc/pilot/range-change.json", "case")
+        self.assertIn(escape(pilot.plan_text(case, pilot.plan(case))), html)
+        self.assertEqual(json.loads(html.split('id="hpc-pilot-cases">')[1].split("</script>")[0])[0], case)
 
 
 if __name__ == "__main__":

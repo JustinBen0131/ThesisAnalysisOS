@@ -412,8 +412,18 @@
     } catch (_) { return; }
     const app = host.querySelector("[data-pilot-app]"), fallback = host.querySelector("[data-pilot-static]");
     if (!app || !cases.length) return;
-    const repository = host.dataset.repository || "";
-    const fresh = () => ({item: cases[0].id, step: "first", first: null, pilot: null, world: null, evidence: null});
+    const repository = host.dataset.repository || "", pinned = host.querySelector("[data-pilot-source]");
+    /* The step is redrawn on every choice. The verifier is built once, so a reviewer who arrives with a
+       colleague's receipt can check it from the first screen without playing the case. */
+    const stage = el("div", {class: "pilot-stage"});
+    const verifier = el("details", {class: "pilot-verify"},
+      el("summary", {text: "Check a receipt someone sent you"}),
+      el("p", {text: "Choose the file. This page replays it against its own copy of the case. Nothing is sent."}),
+      el("label", {class: "pilot-import"}, el("span", {text: "Receipt file"}),
+        el("input", {type: "file", accept: "application/json,.json", "data-pilot-import": true})),
+      el("p", {class: "pilot-status", role: "status", "data-pilot-verdict": true}));
+    app.replaceChildren(stage, verifier);
+    const fresh =() => ({item: cases[0].id, step: "first", first: null, pilot: null, world: null, evidence: null});
     let state = fresh(), announced = "";
 
     const save = push => {
@@ -579,17 +589,15 @@
       const command = `./taos hpc pilot read examples/hpc/pilot/${item.id}.json --pilot ${pilot.id} --world ${state.world}`;
       block.append(el("div", {class: "pilot-receipt"},
         el("h4", {text: "Take this decision with you"}),
-        el("p", {text: "The receipt holds the case fingerprint, the sealed predictions, what came back and this reading. It stays on your device."}),
+        el("p", {text: "The receipt holds the case fingerprint, the sealed predictions, what came back and this reading. It stays on your device. A colleague can check it below, or with the command."}),
         el("div", {class: "pilot-receipt-actions"},
-          el("button", {type: "button", "data-pilot-export": true}, "Save the receipt"),
-          el("label", {class: "pilot-import"}, el("span", {text: "Check a colleague’s receipt"}),
-            el("input", {type: "file", accept: "application/json,.json", "data-pilot-import": true}))),
+          el("button", {type: "button", "data-pilot-export": true}, "Save the receipt")),
         el("p", {class: "pilot-status", role: "status", "data-pilot-status": true}),
-        el("details", {class: "pilot-replay"}, el("summary", {text: "Reproduce it in the repository"}),
-          el("p", {text: "In a fresh download of the project, with Python 3.9 or later and no network:"}),
+        el("details", {class: "pilot-replay"}, el("summary", {text: "Reproduce it on your computer"}),
+          el("p", {text: "In the downloaded project, with Python 3.9 or later and no network:"}),
           el("pre", {}, el("code", {text: command})),
           el("p", {}, "It prints this receipt fingerprint: ", el("code", {class: "pilot-sha", text: receipt.receipt_sha256})),
-          repository ? el("p", {}, el("a", {href: repository}, "Get the project")) : null)));
+          pinned ? el("p", {}, pinned.cloneNode(true)) : repository ? el("p", {}, el("a", {href: repository}, "Get the project")) : null)));
       block.dataset.receipt = receipt.receipt_sha256;
       return block;
     }
@@ -597,7 +605,7 @@
     function render(focus) {
       const item = cases.find(entry => entry.id === state.item), report = plan(item);
       const parts = state.step === "first" ? firstStep(item, report) : state.step === "pilot" ? pilotStep(item, report) : findingStep(item, report);
-      app.replaceChildren(...header(item).filter(Boolean), parts);
+      stage.replaceChildren(...header(item).filter(Boolean), parts);
       app.hidden = false;
       if (fallback) fallback.hidden = true;
       host.dataset.pilotCase = item.id;
@@ -650,8 +658,8 @@
     app.addEventListener("change", event => {
       const input = event.target.closest("[data-pilot-import]");
       if (!input || !input.files || !input.files[0]) return;
-      const file = input.files[0], status = app.querySelector("[data-pilot-status]");
-      const say = words => { status.textContent = words; input.value = ""; };
+      const file = input.files[0], status = app.querySelector("[data-pilot-verdict]");
+      const say = (words, verdict) => { status.textContent = words; status.dataset.verdict = verdict || "refused"; input.value = ""; };
       if (file.size > LIMIT) return say("Choose a receipt of at most 1 MiB.");
       file.text().then(content => {
         let receipt;
@@ -664,7 +672,7 @@
         const report = verify(receipt, item), heading = {reproduced: "Reproduced", changed: "The case changed", altered: "Altered", unreadable: "Unreadable"}[report.status];
         say(heading + ". " + report.message + (report.recorded.state ? " Recorded when written: " + STATE_WORDS[report.recorded.state]
           + (typeof report.recorded.hypothesis === "string" && item.hypotheses.some(entry => entry.id === report.recorded.hypothesis)
-            ? " (" + item.hypotheses.find(entry => entry.id === report.recorded.hypothesis).label + ")" : "") + "." : ""));
+            ? " (" + item.hypotheses.find(entry => entry.id === report.recorded.hypothesis).label + ")" : "") + "." : ""), report.status);
         if (report.status === "reproduced") milestone("replayed");
       }, () => say("The file could not be read."));
     });
