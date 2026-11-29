@@ -157,6 +157,13 @@ class NamedEvidence(unittest.TestCase):
             claims.HISTORY_LABEL: "0 task readings across 12 operations in 2 simulated histories",
             claims.OMITTED_HISTORY_LABEL: "7 task readings across 10 operations in 2 simulated histories"})
         self.assertEqual(claims.run_standing("standing_futures", record)["state"], "unknown")
+        record["regimes"]["returning"] = {"histories": 2, "steps": 9, "readings": {}}
+        quotes = claims.audit_quotes("standing_futures", record)
+        self.assertEqual(quotes[claims.RETURNING_HISTORY_LABEL], "0 task readings across 9 operations in 2 simulated histories")
+        record["regimes_tested"] = {"careful": {}, "loose": {}}
+        with self.assertRaisesRegex(ValueError, "conditions tested"):
+            claims.audit_quotes("standing_futures", record)
+        record["regimes_tested"]["returning"] = {}
         recurring["times_it_began"] = 8
         with self.assertRaisesRegex(ValueError, "repeated disagreements"):
             claims.audit_quotes("standing_futures", record)

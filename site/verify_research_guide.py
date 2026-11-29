@@ -319,7 +319,9 @@ def expected_observations(stem, raw):
                    f"{right:,} correct, {wrong:,} incorrect, {unresolved:,} unresolved. "
                    f"{spent:,} worker-minutes, {over:,} cases over budget.")
     elif stem == "standing_futures":
-        require(set(raw["regimes"]) == {"careful", "loose"}, "Missing comparison of input declarations")
+        groups = set(raw["regimes"])
+        require(groups in ({"careful", "loose"}, {"careful", "loose", "returning"})
+                and groups == set(raw["regimes_tested"]), "History counts differ from the conditions tested")
         for name, group in raw["regimes"].items():
             trials, steps = group["histories"], group["steps"]
             require(type(trials) is int and trials == raw["parameters"]["histories"] and trials > 0

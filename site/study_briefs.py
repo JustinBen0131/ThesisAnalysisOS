@@ -205,7 +205,10 @@ def _pilot(record):
 def _histories(record):
     rows = []
     counts = {}
-    for key, label in (("careful", "All inputs declared"), ("loose", "Incomplete inputs and build records")):
+    for key, label in (("careful", "All inputs declared"), ("loose", "Incomplete inputs and build records"),
+                       ("returning", "Earlier versions of the files restored")):
+        if key not in record["regimes"]:
+            continue
         group = record["regimes"][key]
         counts[key] = sum(row["task_steps"] for row in group["readings"].values())
         prefix = "/regimes/" + key
@@ -224,6 +227,8 @@ def _histories(record):
             path + "/steps", path + "/history", path + "/sighting"))
     finding = (f"The histories with declared inputs produced {counts['careful']:,} disagreements. "
                f"The histories with incomplete declarations and less reliable build records produced {counts['loose']:,}.")
+    if "returning" in counts:
+        finding += f" Restoring earlier versions of the files produced {counts['returning']:,} disagreements."
     return finding, rows
 
 

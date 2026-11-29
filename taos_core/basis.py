@@ -279,7 +279,7 @@ def compare(recorded: Dict[str, str], current: Dict[str, Any], *, listed: Option
         # An empty domain has a known listing even when the snapshot omitted its empty bucket.
         # A nonempty digest without a retained listing cannot tell us which file changed.
         before = {"files": {}} if recorded.get(name) == EMPTY_DOMAIN_SHA256 else kept.get(name)
-        after = {"files": {}} if now.get(name) == EMPTY_DOMAIN_SHA256 else current["domains"].get(name)
+        after = {"files": {}} if now.get(name) == EMPTY_DOMAIN_SHA256 else (current.get("domains") or {}).get(name)
         named = _named(differences(before, after))
         if name == UNDECLARED:
             unknown.append("a file outside every declared domain changed{0}".format(named))

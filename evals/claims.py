@@ -204,6 +204,7 @@ PILOT_LABEL = "Wrong definite calls in the seeded pilot simulation"
 PILOT_CASES_LABEL = "One planning decision per simulated case"
 HISTORY_LABEL = "Disagreements with all inputs declared"
 OMITTED_HISTORY_LABEL = "Disagreements with incomplete inputs and build records"
+RETURNING_HISTORY_LABEL = "Disagreements after restoring an earlier set of files"
 
 
 def audit_quotes(name, run):
@@ -250,9 +251,15 @@ def audit_quotes(name, run):
         return {MODEL_LABEL: ", ".join(parts), MODEL_CHECKS_LABEL: summary}
     if name == "standing_futures":
         readings = {}
-        if set(run["regimes"]) != {"careful", "loose"}:
-            raise ValueError("the history study needs both sets of projects")
-        for key, label in (("careful", HISTORY_LABEL), ("loose", OMITTED_HISTORY_LABEL)):
+        groups = set(run["regimes"])
+        if groups not in ({"careful", "loose"}, {"careful", "loose", "returning"}):
+            raise ValueError("the history study is missing a comparison or has an unrecognized condition")
+        if "regimes_tested" in run and set(run["regimes_tested"]) != groups:
+            raise ValueError("the history counts differ from the conditions tested")
+        for key, label in (("careful", HISTORY_LABEL), ("loose", OMITTED_HISTORY_LABEL),
+                           ("returning", RETURNING_HISTORY_LABEL)):
+            if key not in groups:
+                continue
             group = run["regimes"][key]
             histories, steps = group["histories"], group["steps"]
             if (type(histories) is not int or histories != run["parameters"]["histories"]

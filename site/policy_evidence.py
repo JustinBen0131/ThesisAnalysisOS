@@ -230,7 +230,10 @@ def _measured(src):
     for group, label, condition in (
         ("careful", register.HISTORY_LABEL, "With the reads and sources declared"),
         ("loose", register.OMITTED_HISTORY_LABEL, "With missing inputs and less reliable build records"),
+        ("returning", register.RETURNING_HISTORY_LABEL, "After earlier versions of the files were restored"),
     ):
+        if group not in history["regimes"]:
+            continue
         histories[label] = _example("measured",
             f"{condition}, disagreements accounted for {history_counts[label]}. One disagreement can recur over several operations.",
             src.link(histories_path, f'"{group}": {{', "Read the operations and task readings", groups),

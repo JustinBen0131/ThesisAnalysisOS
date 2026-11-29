@@ -91,9 +91,9 @@ EXPERIMENTS = (
     ),
     Experiment(
         "standing_futures", "Which earlier results still hold after a project changes many times?",
-        "Replay {histories} seeded project histories in each of two conditions. After each change, compare what TAOS "
-        "reports with what a separate model can infer from the records and what rebuilding from current sources produces.",
-        "The second condition also records fewer rebuilds, omits the source list and permits a claim about a "
+        "Replay {histories} seeded project histories in each condition. Compare what TAOS reports with what a "
+        "separate model infers from the records and what rebuilding from current sources produces.{restore}",
+        "The incomplete-record condition also records fewer rebuilds, omits the source list and permits a claim about a "
         "rebuild that never ran. Several conditions change together. These are simulated projects. "
         "The tool and its comparison model share an author.",
         ("Operations in each history set", "Task readings that failed a study check",
@@ -120,7 +120,9 @@ def _study_sizes(stem: str, raw: dict) -> dict:
     if stem == "session_footprint":
         return {"surfaces": len(raw["surfaces"])}
     if stem == "standing_futures":
-        return {"histories": raw["parameters"]["histories"]}
+        restore = (" In the restoration histories, the files can return to an earlier version while the project "
+                   "keeps its later records.") if "returning" in raw["regimes"] else ""
+        return {"histories": raw["parameters"]["histories"], "restore": restore}
     if stem == "hpc_pilot_simulation":
         return {"cases": raw["cases"]["accepted"]}
     observations = raw["observations"]
