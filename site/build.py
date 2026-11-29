@@ -1275,12 +1275,17 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     agent_guide.write_decision_reading(out, ctx["decisions"])
     write("claims.json", json.dumps({"repository": NAME, "revision": ctx["revision"], "built": ctx["built"],
                                      "check": "python3 evals/claims.py --json", "rows": ctx["rows"]}, indent=2, sort_keys=True) + "\n")
+    method_record = demo_walkthrough.capture(REPO, scene="method")
     write("records/demo.json", json.dumps(ctx["demo_record"], ensure_ascii=False, indent=2) + "\n")
+    write("records/method.json", json.dumps(method_record, ensure_ascii=False, indent=2) + "\n")
     write("records/pendulum-capsule.txt", ctx["successor_capsule"])
-    # Both text views use the same run as the JSON. Mark UTF-8 for hosts that omit a charset.
-    for name, full in (("demo.txt", False), ("demo-transcript.txt", True)):
+    # Each text view uses its published JSON run. Mark UTF-8 for hosts that omit a charset.
+    for name, record, full in (("demo.txt", ctx["demo_record"], False),
+                               ("demo-transcript.txt", ctx["demo_record"], True),
+                               ("method-transcript.txt", method_record, True)):
         terminal_view = io.StringIO()
-        write_terminal_demo(ctx["demo_record"], terminal_view, full=full, width=None if full else 80, color=False)
+        write_terminal_demo(record, terminal_view, full=full, width=None if full else 80, color=False,
+                            replay=record.get("scene", "record") == "record")
         write("records/" + name, "\ufeff" + terminal_view.getvalue())
     write("standing.json", json.dumps({"repository": NAME, "branch": "main", "revision": ctx["revision"], "built": ctx["built"],
                                        "stands_on": ctx["stands_on"]}, indent=2, sort_keys=True) + "\n")

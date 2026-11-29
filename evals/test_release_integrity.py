@@ -50,6 +50,23 @@ class TestPilotStudyPublication(unittest.TestCase):
                 verify_observations(stem, selected, raw)
 
 
+class TestDownloadedMethod(unittest.TestCase):
+    def test_only_the_execution_clocks_may_differ_in_a_new_cluster_handoff(self):
+        from verify_demo_download import method_readback
+
+        old_line = "holds    check finished: passed 2026-01-01T01:02:03Z; nothing it tested has changed"
+        record = {"moments": [{"steps": [
+            {"id": "closed", "printed": [old_line]},
+            {"id": "evidence", "printed": ["the observation was taken on 2026-01-01; value 82"]},
+        ]}]}
+        later = copy.deepcopy(record)
+        steps = later["moments"][0]["steps"]
+        steps[0]["printed"][0] = old_line.replace("2026-01-01T01:02:03Z", "2026-01-02T04:05:06Z")
+        self.assertEqual(method_readback(record), method_readback(later))
+        steps[1]["printed"][0] = steps[1]["printed"][0].replace("2026-01-01", "2026-01-02")
+        self.assertNotEqual(method_readback(record), method_readback(later))
+
+
 class TestBrowserPolicy(unittest.TestCase):
     def test_only_approved_homepage_inline_code_gets_a_hash(self):
         sample = "/* trusted project template */"

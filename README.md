@@ -38,7 +38,7 @@ Follow the finding into the next research session. The job check passes, the
 reference file reveals the old settings, and a simulated reviewer accepts the
 finding. When another explanation is added, both the finding and that approval
 become stale. The revised case calls for a 15-worker-minute test. All costs in
-this example are simulated. [Six-job dataset and its check](examples/hpc/batch/README.md)
+this example are simulated. [Read the command transcript](https://whatstillholds.com/records/method-transcript.txt) · [Six-job dataset and its check](examples/hpc/batch/README.md)
 
 To inspect the original plan and its finding separately, run
 

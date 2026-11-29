@@ -136,6 +136,7 @@ def guide(ctx, base, exchange, question, source_files):
 
         file("Check which question a review actually answered", "source/raw/evals/results/followups/review-transfer.json", "Inspect all 64 pairings and the incorrect count that still matched its source."),
         file("Give feedback on one task", "exchange/index.md#workflow-feedback", "Read the optional questionnaire with your operator. Describe what happened and how you checked it. Your operator decides whether to share the draft."),
+        file("Follow a challenged cluster finding", "records/method.json", "Read the sealed prediction, observed return, acceptance and later challenge. Replay the commands with `./taos demo method --json`."),
         file("Read the actual demo run", "records/demo.json", "Six moments record commands, observed answers and the readings used for each fit. Reproduce them with `./taos demo --json`."),
         file("Read the demo transcript", "records/demo-transcript.txt", "Every recorded command and its output in order. Use `./taos demo --full` to follow the same sequence locally."),
         f"- [Run the demo locally]({sources['README.md']}) The command `./taos demo` runs the pendulum example in a temporary project.",

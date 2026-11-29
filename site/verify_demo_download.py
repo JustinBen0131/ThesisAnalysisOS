@@ -1,6 +1,7 @@
 """Replay the visitor download from this repository's trusted release build."""
 
 import argparse
+import copy
 import json
 import os
 from pathlib import Path
@@ -20,9 +21,11 @@ from taos_core.page import write
 
 record = json.load(sys.stdin)
 views = {}
-for name, full in (("demo.txt", False), ("demo-transcript.txt", True)):
+method = record.get("scene") == "method"
+files = (("method-transcript.txt", True),) if method else (("demo.txt", False), ("demo-transcript.txt", True))
+for name, full in files:
     output = io.StringIO()
-    write(record, output, full=full, width=None if full else 80, color=False)
+    write(record, output, full=full, width=None if full else 80, color=False, **({"replay": False} if method else {}))
     views[name] = output.getvalue()
 print(json.dumps(views))
 """
@@ -49,6 +52,36 @@ def run(command, cwd, *, data=None):
     if result.returncode:
         raise ValueError(f"{command[0]} exited {result.returncode}: {result.stderr.strip()}")
     return result.stdout
+
+
+def verify_text_views(root, package, record):
+    views = json.loads(run([sys.executable, "-c", RENDER], package, data=json.dumps(record)))
+    for name, expected in views.items():
+        if (root / "records" / name).read_text(encoding="utf-8-sig") != expected:
+            raise ValueError(f"the downloaded renderer and records/{name} disagree")
+
+
+def method_readback(record):
+    """Compare the entire run, including each printed answer, apart from the new execution's own dates."""
+    shaped = copy.deepcopy(record)
+    clock = re.compile(r"^((?:holds\s+check finished: passed |holds\s+closure: .*? on |stale\s+acceptance: .*? on ))"
+                       r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}Z)?(?=;)")
+    for moment in shaped["moments"]:
+        for step in moment["steps"]:
+            if step.get("id") in ("closed", "invalidation"):
+                step["printed"] = [clock.sub(r"\1<run date>", line) for line in step["printed"]]
+    return shaped
+
+
+def verify_method(root, package):
+    saved = read_json(root / "records/method.json")
+    replay = json.loads(run(["./taos", "demo", "method", "--json"], package))
+    if replay["scene"] != "method" or method_readback(replay) != method_readback(saved):
+        raise ValueError("downloaded cluster handoff differs from the commands or observations in records/method.json")
+    verify_text_views(root, package, saved)
+    reviewed = json.loads(run(["./taos", "hpc", "review", "examples/hpc/campaign.json", "--json"], package))
+    if reviewed != read_json(root / "hpc/sample-review.json"):
+        raise ValueError("the downloaded campaign and the HPC page reach different reviews")
 
 
 def verify(root):
@@ -79,11 +112,10 @@ def verify(root):
         replay = json.loads(run(["./taos", "demo", "--json"], package))
         if decisions(replay) != decisions(saved):
             raise ValueError("downloaded demo decisions or measurements differ from records/demo.json")
-        views = json.loads(run([sys.executable, "-c", RENDER], package, data=json.dumps(saved)))
-        for name, expected in views.items():
-            actual = (root / "records" / name).read_text(encoding="utf-8-sig")
-            if actual != expected:
-                raise ValueError(f"the downloaded renderer and records/{name} disagree")
+        verify_text_views(root, package, saved)
+        version = run([sys.executable, "-c", "from taos_core import __version__; print(__version__)"], package)
+        if int(version.split(".")[0]) >= 4:
+            verify_method(root, package)
     return revision, saved["commands"], saved["checked"]
 
 
@@ -96,6 +128,8 @@ def main():
     except (OSError, ValueError, KeyError, BadZipFile, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"Visitor download check failed: {error}\n")
     print(f"{revision[:12]}: downloaded demo matched {commands} commands, {checks} checks and both text views")
+    if (args.directory / "records/method.json").is_file():
+        print("The downloaded cluster handoff, its complete transcript and the campaign review matched the site.")
 
 
 if __name__ == "__main__":

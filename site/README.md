@@ -26,6 +26,8 @@ follows corrected scores into the separate and pooled fault counts. A seven-requ
 handoff audit shows when another task can reuse an earlier pendulum fit.
 The source index provides line links and a downloadable snapshot of clean builds.
 
+The six-job handoff has a [full CLI transcript](https://whatstillholds.com/records/method-transcript.txt) and a [structured run](https://whatstillholds.com/records/method.json). Build verification replays the case from the downloaded ZIP, checks the printed observations, and compares the finished campaign review with the page's JSON.
+
 The HPC page links its case to [the pilot study](https://whatstillholds.com/studies/hpc-pilot-simulation/).
 The study compares four ways of spending a simulated compute budget. Its reading
 shows correct calls, wrong calls, open questions and spend for each rule. Each

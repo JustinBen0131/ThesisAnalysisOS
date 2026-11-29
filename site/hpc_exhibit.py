@@ -350,6 +350,7 @@ def render_hpc(source=None) -> str:
 {hpc_pilot.render(source)}
 <div class="hpc-hero hpc-why wrap"><div class="hpc-intro"><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
 
+<p class="hpc-references"><a href="../records/method-transcript.txt">Read the six-job handoff and the colleague’s challenge</a></p>
 <details class="pilot-story"><summary>How the pilot rules were tested</summary><p>{pilot_study_reading()}</p>
 <p><a href="{PILOT_STUDY_PAGE}">Compare the four decision rules</a> · <a href="{PILOT_STUDY_RESULTS}">Read the raw results</a> · <a href="{PILOT_STUDY_METHOD}">Inspect the simulation</a></p>
 <p><code>{PILOT_STUDY_COMMAND}</code></p></details></div>
@@ -375,6 +376,8 @@ def render_hpc(source=None) -> str:
 
 def hpc_markdown() -> str:
     lines = [f"# {TITLE}", "", "[Review a finished batch](./#hpc-pilot)", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "",
+             "[Read the six-job handoff](../records/method-transcript.txt) · [Commands and observations (JSON)](../records/method.json)", "",
+             "Replay the handoff locally with `./taos demo method`.", "",
              "## How the pilot rules were tested", "", pilot_study_reading(), "",
              f"[Compare the four decision rules]({PILOT_STUDY_PAGE}) · [Raw results]({PILOT_STUDY_RESULTS}) · [Simulation]({PILOT_STUDY_METHOD})",
              "", f"`{PILOT_STUDY_COMMAND}`", "",
