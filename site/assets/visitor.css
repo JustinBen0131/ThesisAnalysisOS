@@ -6,7 +6,7 @@
 /* The page and the evidence card share one palette as the record changes. */
 :root{--serif:"Iowan Old Style",Georgia,serif;
 --bg:#f5f2ea;--ink:#15171b;--mute:#666b73;--line:#d9d3c5;--card:#fffdf7;--sel:#ece7da;
---wrong:#c4372a;--stale:#a8650d;--holds:#1b8a56;--built:#3b4048;--dark:0}
+--wrong:#c4372a;--stale:#925509;--holds:#176d46;--built:#3b4048;--dark:0}
 :root:not([data-reader-theme])[data-mood="2"]{--bg:#e3ded2;--card:#f4f0e6;--line:#cdc6b6}
 :root:not([data-reader-theme])[data-mood="3"]{--bg:#1c1f25;--ink:#ece9e2;--mute:#9aa0a8;--line:#353b46;--card:#242830;--sel:#2c313a;
 --wrong:#e5484d;--stale:#e0a84b;--holds:#4cc38a;--built:#c9ccd1;--dark:1}
@@ -20,8 +20,8 @@
 @property --card{syntax:"<color>";inherits:true;initial-value:#fffdf7}
 @property --sel{syntax:"<color>";inherits:true;initial-value:#ece7da}
 @property --wrong{syntax:"<color>";inherits:true;initial-value:#c4372a}
-@property --stale{syntax:"<color>";inherits:true;initial-value:#a8650d}
-@property --holds{syntax:"<color>";inherits:true;initial-value:#1b8a56}
+@property --stale{syntax:"<color>";inherits:true;initial-value:#925509}
+@property --holds{syntax:"<color>";inherits:true;initial-value:#176d46}
 @property --dark{syntax:"<number>";inherits:true;initial-value:0}
 @property --built{syntax:"<color>";inherits:true;initial-value:#3b4048}
 :root{transition:--bg .8s ease,--ink .8s ease,--mute .8s ease,--line .8s ease,--card .8s ease,--sel .8s ease,
