@@ -2,8 +2,10 @@
 import copy
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 
 from taos_core import hpc_pilot as pilot
@@ -98,6 +100,28 @@ class BrowserAndCommandLineAgree(unittest.TestCase):
                                "process.stdout.write(e.digest(JSON.parse(require('fs').readFileSync(0,'utf8'))))",
                                str(REPO / "site/assets/hpc-pilot.js")], input=json.dumps(value), capture_output=True, text=True)
         self.assertEqual(done.stdout, pilot.digest(value), done.stderr)
+
+    def test_a_number_written_another_way_is_refused_by_both(self):
+        """Found by an independent check: 8.0 and 8 hashed differently in Python and the browser."""
+        text = CASES[0].read_text(encoding="utf-8")
+        variants = [re.sub(r'"budget": \d+', '"budget": ' + odd, text) for odd in ("60.0", "6e1", "-60", "9007199254740993")]
+        variants.append(text.replace('"units"', '"metadata": {"previous": 1.0}, "units"'))
+        self.assertEqual(len({text, *variants}), 6)
+        script = ("const e=require(process.argv[1]);const out=JSON.parse(require('fs').readFileSync(0,'utf8')).map(t=>{"
+                  "try{e.plan(e.parse(t));return 'accepted'}catch(x){if(x instanceof e.PilotError)return 'refused';throw x}});"
+                  "process.stdout.write(JSON.stringify(out))")
+        done = subprocess.run(["node", "-e", script, str(REPO / "site/assets/hpc-pilot.js")],
+                              input=json.dumps([text] + variants), capture_output=True, text=True)
+        self.assertEqual(json.loads(done.stdout), ["accepted"] + ["refused"] * len(variants), done.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "case.json"
+            for variant in variants:
+                path.write_text(variant, encoding="utf-8")
+                with self.assertRaisesRegex(pilot.TaosError, "whole number"):
+                    pilot.plan(pilot.read_json(path, "case"))
+        self.assertEqual(pilot.stray({"a": [1, {"b": 1.0}]}), "case.a[1].b")
+        with self.assertRaisesRegex(pilot.TaosError, "whole number.*case.metadata.previous"):
+            pilot.plan(dict(pilot.read_json(CASES[0], "case"), metadata={"previous": 1.0}))
 
 
 if __name__ == "__main__":

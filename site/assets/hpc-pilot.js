@@ -24,6 +24,30 @@
   const count = value => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
   const quote = value => JSON.stringify(value).replace(/^"|"$/g, "'");
 
+  const NUMBERS = "Write every number as a whole number from 0 up, without a decimal point, exponent or sign.";
+  function stray(value, path) {
+    const rows = Array.isArray(value) ? value.map((item, i) => [`${path}[${i}]`, item])
+      : isObject(value) ? Object.keys(value).map(key => [`${path}.${key}`, value[key]]) : null;
+    if (!rows) return value === null || typeof value === "string" || typeof value === "boolean" || count(value) ? null : path;
+    for (const [where, item] of rows) { const found = stray(item, where); if (found) return found; }
+    return null;
+  }
+  function whole(value) { return stray(value, "case") === null; }
+  /* JSON.parse reads 8.0 as 8, so the text is checked before it is parsed: Python refuses the same bytes. */
+  function parse(source) {
+    for (let i = 0; i < source.length; i++) {
+      if (source[i] === '"') { for (i++; i < source.length && source[i] !== '"'; i++) if (source[i] === "\\") i++; continue; }
+      if (source[i] === "-" || (source[i] >= "0" && source[i] <= "9")) {
+        let end = i;
+        while (end < source.length && /[-+0-9.eE]/.test(source[end])) end++;
+        const token = source.slice(i, end);
+        if (!/^(0|[1-9][0-9]*)$/.test(token) || !Number.isSafeInteger(Number(token))) fail(`${NUMBERS} Found ${token}.`);
+        i = end - 1;
+      }
+    }
+    return JSON.parse(source);
+  }
+
   function canonical(value) {
     if (value === null || typeof value !== "object") return JSON.stringify(value);
     if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
@@ -88,6 +112,7 @@
 
   function checkCase(item) {
     if (!isObject(item) || item.format !== CASE) fail(`Expected a ${CASE} case.`);
+    if (!whole(item)) fail(`${NUMBERS} Check ${stray(item, "case")}.`);
     for (const key of ["id", "revision", "title", "question", "units"]) if (!text(item[key])) fail(`The case needs a ${key}.`);
     if (!name(item.id)) fail("The case id must be short: letters, digits, dots and hyphens.");
     if (!count(item.budget)) fail("The case needs a whole-number budget in its declared units.");
@@ -293,6 +318,7 @@
     if (receipt.engine !== ENGINE)
       return result("unreadable", `This receipt was written by ${quote(receipt.engine === undefined ? null : receipt.engine)}. `
         + `This copy reads ${ENGINE}. Use the release that wrote it, or read the pilot again here.`);
+    if (!whole(receipt)) return result("unreadable", NUMBERS + " Ask for the original file.");
     if (typeof receipt.pilot !== "string" || !isObject(receipt.observations))
       return result("unreadable", "The receipt must name its pilot as text and list its observations by probe id. Ask for the original file.");
     const body = {};
@@ -587,7 +613,10 @@
       if (file.size > LIMIT) return say("Choose a receipt of at most 1 MiB.");
       file.text().then(content => {
         let receipt;
-        try { receipt = JSON.parse(content); } catch (_) { return say("That file is not JSON. Choose a receipt saved from this page or printed by the command."); }
+        try { receipt = parse(content); } catch (error) {
+          return say(error instanceof PilotError ? error.message + " Ask for the original file."
+            : "That file is not JSON. Choose a receipt saved from this page or printed by the command.");
+        }
         const item = cases.find(entry => isObject(receipt) && isObject(receipt.case) && entry.id === receipt.case.id);
         if (!item) return say("This page carries " + cases.map(entry => entry.id).join(", ") + ". For another case, run ./taos hpc pilot verify in the project.");
         const report = verify(receipt, item), heading = {reproduced: "Reproduced", changed: "The case changed", altered: "Altered", unreadable: "Unreadable"}[report.status];
@@ -612,5 +641,5 @@
     render(null);
   }
 
-  return {CASE, PLAN, RECEIPT, ENGINE, canonical, sha256, digest, checkCase, plan, read, verify, exclusive, fits, seal, mount, PilotError};
+  return {CASE, PLAN, RECEIPT, ENGINE, canonical, sha256, digest, parse, whole, checkCase, plan, read, verify, exclusive, fits, seal, mount, PilotError};
 });

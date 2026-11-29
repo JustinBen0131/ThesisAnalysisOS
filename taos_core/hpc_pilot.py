@@ -76,10 +76,31 @@ def _readings(values, probes, where):
     return values
 
 
+def stray(value, path="case"):
+    """Where the first number sits that is not a whole number from 0 to 2**53 - 1, or None. Python and a browser
+    read 8.0 and 8 as one value and fingerprint them as two, so every number in a case or receipt is whole."""
+    if isinstance(value, dict):
+        rows = [(f"{path}.{key}", item) for key, item in value.items()]
+    elif isinstance(value, list):
+        rows = [(f"{path}[{index}]", item) for index, item in enumerate(value)]
+    else:
+        return None if value is None or isinstance(value, (str, bool)) or _count(value) else path
+    return next((found for found in (stray(item, where) for where, item in rows) if found), None)
+
+
+def whole(value):
+    return stray(value) is None
+
+
+NUMBERS = "Write every number as a whole number from 0 up, without a decimal point, exponent or sign."
+
+
 def check_case(case):
     """Refuse a case the rules cannot read exactly. Return it indexed by id."""
     if not isinstance(case, dict) or case.get("format") != CASE:
         raise TaosError(f"Expected a {CASE} case.")
+    if not whole(case):
+        raise TaosError(f"{NUMBERS} Check {stray(case)}.")
     for key in ("id", "revision", "title", "question", "units"):
         if not _text(case.get(key)):
             raise TaosError(f"The case needs a {key}.")
@@ -316,6 +337,8 @@ def verify(receipt, case):
     if receipt.get("engine") != ENGINE:
         return result("unreadable", f"This receipt was written by {receipt.get('engine')!r}. This copy reads {ENGINE}. "
                                     "Use the release that wrote it, or read the pilot again here.")
+    if not whole(receipt):
+        return result("unreadable", NUMBERS + " Ask for the original file.")
     if not isinstance(receipt.get("pilot"), str) or not isinstance(receipt.get("observations"), dict):
         return result("unreadable", "The receipt must name its pilot as text and list its observations by probe id. "
                                     "Ask for the original file.")
@@ -351,12 +374,18 @@ def read_json(path, what):
         return fields
 
     def invalid(value):
-        raise TaosError(f"Expected a finite JSON value, received {value}.")
+        raise TaosError(f"{NUMBERS} Found {value}.")
+
+    def integer(value):
+        if value.startswith("-") or int(value) > MAX_COUNT:
+            invalid(value)
+        return int(value)
 
     try:
         if not path.is_file() or path.stat().st_size > LIMIT:
             raise TaosError(f"Give the path of a saved {what} file of at most 1 MiB. {str(path)[:80]!r} is not one.")
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique, parse_constant=invalid)
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique, parse_constant=invalid,
+                          parse_float=invalid, parse_int=integer)
     except (OSError, ValueError, RecursionError) as exc:
         raise TaosError(f"Could not read the {what}: {exc}") from exc
 

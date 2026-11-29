@@ -339,12 +339,14 @@ class Rules(unittest.TestCase):
     def test_a_case_the_rules_cannot_read_exactly_is_refused_with_the_missing_piece(self):
         for edit, message in ((lambda c: c["probes"][2].pop("reference"), "Record that value"),
                               (lambda c: c["probes"][2]["predict"].pop("null"), "one prediction for each explanation"),
-                              (lambda c: c["pilots"][0].update(cost=1.5), "whole-number cost"),
+                              (lambda c: c["pilots"][0].update(cost=1.5), r"whole number.*pilots\[0\]\.cost"),
+                              (lambda c: c["pilots"][0].pop("cost"), "whole-number cost"),
                               (lambda c: c["pilots"][0].update(probes=["missing"]), "distinct known probes"),
                               (lambda c: c["pilots"][0].update(probes=[["control"]]), "named by its id as text"),
                               (lambda c: c["probes"][3].update(region=["low"]), "id of one changed region"),
                               (lambda c: c["prior_results"][0].update(holds_under=[["null"]]), "still holds"),
-                              (lambda c: c.update(budget=-1), "whole-number budget"),
+                              (lambda c: c.update(budget=-1), r"whole number.*case\.budget"),
+                              (lambda c: c.pop("budget"), "whole-number budget"),
                               (lambda c: c["hypotheses"].pop(), "one prediction for each explanation"),
                               (lambda c: c["worlds"]["stale"]["observations"].update(control=-3), "whole number")):
             case = load("range-change")
