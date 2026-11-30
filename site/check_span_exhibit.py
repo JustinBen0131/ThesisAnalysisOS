@@ -6,7 +6,7 @@ import json
 
 DIRECTORY = "examples/check_span/"
 ROUTE = "evidence/check-span/"
-TITLE = "Can two passing instruments tell you the signal?"
+TITLE = "Two readings, one signal?"
 SOURCES = tuple(DIRECTORY + name for name in (
     "README.md", "check_span.py", "model.json", "demonstrate.py", "study/reproduce.py",
     "study/observed.json", "study/histories.json", "study/PREDICTIONS_HISTORIES.md",
@@ -26,16 +26,16 @@ def pages(repo):
     pair = case["worlds"]
     summary = histories["summary"]
     if (not case["correct"] or len(pair) != 2 or pair[0]["channels"] != pair[1]["channels"]
+            or len(pair[0]["channels"]) != 2 or pair[0]["channels"][0] != pair[0]["channels"][1]
             or pair[0]["signal"] == pair[1]["signal"] or case["before"]["status"] != "underdetermined"
             or case["resolved"]["status"] != "identified"
             or case["reference_revised"]["expired"] != ["offset_reference"]
             or case["after_remeasure"]["follow_up"]["status"] != "no resolving batch"):
         raise ValueError("The observations no longer establish the published calibration comparison.")
     readings = pair[0]["channels"]
-    lead = (f"Channel A reads {readings[0]}. Channel B reads {readings[1]}. "
-            "Both instruments measure the signal plus the same unknown offset. "
-            "Which part of either reading came from the signal?")
-    column_names = ("Signal", "Shared offset", "Channel A", "Channel B")
+    lead = (f"Both instruments read {readings[0]}. Each measures signal plus a shared offset. "
+            "Both rows fit.")
+    column_names = ("Signal", "Offset", "Reading A", "Reading B")
     rows = [(row["signal"], row["offset"], *row["channels"]) for row in pair]
     first = next(row for row in pair if str(row["signal"]) == case["resolved"]["value"])
     reference = (f"An independent reference measures only the offset. It reads {first['reference']}. "
@@ -64,19 +64,18 @@ def pages(repo):
                 ("When the model is wrong", (limit,)))
     raw = "../../source/raw/" + DIRECTORY
     source = "../../source/files/" + DIRECTORY
-    links = (("Read the assumptions", source + "README.md.html"),
+    links = (("See what each instrument measures", source + "model.json.html"),
+             ("Read the assumptions", source + "README.md.html"),
              ("Inspect the calibration results", raw + "study/observed.json"),
              ("Inspect all paired histories", raw + "study/histories.json"),
              ("Read the predictions made before testing", source + "study/PREDICTIONS_HISTORIES.md.html"))
-    body = (f'<section class="hero slim"><div class="wrap"><p class="kicker">Measurement and calibration</p>'
-            f'<h1>{TITLE}</h1><p class="lead">{escape(lead)}</p></div></section>'
-            '<section><div class="wrap prose"><h2>Two explanations fit the readings</h2>'
-            '<table class="claims"><thead><tr>'
+    body = (f'<section class="hero slim"><div class="wrap"><h1>{TITLE}</h1><p class="lead">{escape(lead)}</p>'
+            '<table class="claims" aria-label="Two explanations for the same readings"><thead><tr>'
             + "".join(f'<th scope="col">{column}</th>' for column in column_names)
             + '</tr></thead><tbody>'
             + "".join('<tr>' + ''.join(f'<td>{escape(str(value))}</td>' for value in row) + '</tr>' for row in rows)
-            + '</tbody></table>')
-    markdown = ["# " + TITLE, "", lead, "", "## Two explanations fit the readings", "",
+            + '</tbody></table></div></section><section><div class="wrap prose">')
+    markdown = ["# " + TITLE, "", lead, "",
                 "| " + " | ".join(column_names) + " |", "| --- | --- | --- | --- |",
                 *["| " + " | ".join(map(str, row)) + " |" for row in rows], ""]
     for heading, paragraphs in sections:

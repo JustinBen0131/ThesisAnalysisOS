@@ -57,6 +57,13 @@ with different targets, or a combination showing that the readings contradict
 each other. Withdrawing one calibration can invalidate a particular proof
 while other current observations still establish the answer.
 
+For a fixed nonzero linear target, the question of which available readings
+suffice is a monotone span program over the rationals. Each available check
+contributes its response row. The checks suffice when their rows span the
+target. The example uses this established criterion with the measured values,
+tests their consistency, and tracks the calibration files that justify each row.
+[Karchmer and Wigderson, *On Span Programs* (1993)](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/KW93/proc.pdf)
+
 [Run the calibration change and inspect the assumptions](../examples/check_span/README.md)
 
 ## 4. Consequences, each with its check
