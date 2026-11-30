@@ -89,7 +89,7 @@
       <div id="rows"></div>
       <div id="act"></div>
     </div>
-    <details id="printed" hidden><summary>What the check printed</summary><div id="tails"></div></details>
+    <details id="printed" hidden><summary>Latest check output</summary><div id="tails"></div></details>
     <hr id="rule">
     <div id="next"></div>
     <details id="more"><summary>Add a check</summary>
@@ -138,6 +138,7 @@ const recall = () => { try { return JSON.parse(localStorage.getItem("taos.welcom
 const remember = () => { try { localStorage.setItem("taos.welcome", JSON.stringify({ who: $("who").value })); } catch (e) {} };
 const button = (text, cls, does) => { const b = el("button", text, cls); b.type = "button"; b.onclick = () => does(b); return b; };
 let names = [], elsewhere = "", asked = 0, watching = null, drawn = "", offered = [], wait, pace = 3000, due;
+let lastAttemptUnanswered = false;
 const soon = fn => { clearTimeout(wait); wait = setTimeout(fn, 220); };
 if (recall().who) $("who").value = recall().who;
 
@@ -225,13 +226,23 @@ function step(s) {
 }
 function steps(next) { $("next").replaceChildren(...(next || []).map(step)); $("rule").hidden = !(next || []).length; }
 function tails(results) {
-  const shown = results.filter(r => r.tail), failed = results.some(r => r.exit !== 0);
-  $("printed").hidden = !shown.length; $("printed").open = failed;
-  $("tails").replaceChildren(...shown.map(r => el("pre", r.tail)));
+  lastAttemptUnanswered = results.some(r => r.no_outcome);
+  const shown = results.filter(r => r.no_outcome || r.tail);
+  $("printed").hidden = !shown.length;
+  $("printed").open = lastAttemptUnanswered || results.some(r => r.exit !== 0);
+  $("tails").replaceChildren(...shown.map(r => {
+    const entry = el("div");
+    if (r.no_outcome) {
+      entry.append(el("strong", "No new result for " + r.name),
+        el("p", r.no_outcome[0].toUpperCase() + r.no_outcome.slice(1)));
+    }
+    if (r.tail) entry.append(el("pre", r.tail));
+    return entry;
+  }));
 }
 const ASK = "Look at this folder and write one small command that passes only when my main result is right. Then tell me the command.";
 const MEANS = { holds: "Still stands. Change any file in the folder and watch this word.", stale: "Something it rested on changed.",
-                fails: "The check does not pass.", unknown: "Not checked yet." };
+                fails: "The check does not pass.", unknown: "No check has established an answer for these inputs." };
 function draw(parts) {
   const worst = ["fails", "stale", "unknown", "holds"].find(w => parts.some(p => p.state === w)) || "unknown";
   const big = $("big"), rows = $("rows"), act = $("act");
@@ -246,7 +257,7 @@ function draw(parts) {
   }
   parts.forEach(p => { const row = el("p", null, "why"); if (parts.length > 1) row.append(el("span", p.state, "word " + p.state), " ");
     row.append(p.name + ": " + (p.reason || "").split(today() + " ").join("today ")); rows.append(row); });
-  if (worst !== "holds") act.append(button("Run the check again", "main", rerun));
+  if (worst !== "holds" || lastAttemptUnanswered) act.append(button("Run the check again", "main", rerun));
 }
 function today() { const d = new Date(), two = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
 function later() { clearTimeout(due); due = setTimeout(standing, pace); }
@@ -271,7 +282,7 @@ function show(got) {
   $("done-title").textContent = got.project;
   $("folder").value = got.folder_short;
   offered = got.suggested_checks || [];
-  if (got.checks) tails(got.checks.results || []);
+  tails(got.ran || []);
   steps(got.next);
   const wrote = Object.entries(got.written || {});
   $("written").replaceChildren(...(wrote.length ? wrote : [["AGENTS.md", ""], ["CLAUDE.md", ""], [".taos-link.json", ""]]).map(([name, what]) => { const li = el("li"); li.append(el("code", name), what ? " " + what : ""); return li; }));

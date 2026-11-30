@@ -13,6 +13,7 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 from helpers import REPO, cleanup, make_home
 from taos_core import welcome
@@ -179,6 +180,21 @@ class WelcomePage(unittest.TestCase):
         self.assertEqual([(result["name"], result["exit"]) for result in ran["ran"]], [(offered["name"], 0)])
         self.assertEqual(words(), {offered["name"]: "holds"}, "run again on the changed files, it holds again")
         self.assertEqual(self.ask("/api/check", {"task": first["task"]}, key="wrong")[0], 403)
+
+    def test_a_stopped_attempt_is_distinct_from_a_completed_exit_on_the_setup_page(self) -> None:
+        gates = welcome.gates_mod
+        with mock.patch.object(gates, "_execute", return_value=(124, gates._Stopped("time limit reached"))):
+            first = json.loads(self.ask("/api/start", {"folder": str(self.work), "check": "measure: echo wait"})[1])
+            again = json.loads(self.ask("/api/check", {"task": first["task"]})[1])
+        self.assertEqual(first["ran"], again["ran"])
+        attempt, = again["ran"]
+        self.assertEqual((attempt["name"], attempt["exit"]), ("measure", 124))
+        self.assertIn("before it finished", attempt["no_outcome"])
+        self.assertEqual(next(p["state"] for p in again["parts"] if p["kind"] == "check"), "unknown")
+        with mock.patch.object(gates, "_execute", return_value=(124, "time limit reached")):
+            answered = json.loads(self.ask("/api/check", {"task": first["task"]})[1])
+        self.assertEqual(answered["ran"], [{"name": "measure", "exit": 124, "tail": "time limit reached"}])
+        self.assertEqual(next(p["state"] for p in answered["parts"] if p["kind"] == "check"), "fails")
 
     def test_a_check_of_your_own_is_a_plain_command(self) -> None:
         got = json.loads(self.ask("/api/start", {"folder": str(self.work), "check": "python3 analysis/check.py",

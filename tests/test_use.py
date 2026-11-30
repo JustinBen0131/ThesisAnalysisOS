@@ -337,6 +337,30 @@ class TestUse(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("There is no check named nope. The checks: check", err)
 
+    def test_setup_keeps_an_interrupted_check_and_only_offers_to_drop_a_completed_failure(self) -> None:
+        with mock.patch.object(gates, "_execute", return_value=(124, gates._Stopped("time limit reached"))):
+            started = use.use(self.paths, self.work, ["slow: echo waiting"])
+        said = "\n".join(use.lines(started))
+        self.assertFalse(started["checks"]["ok"])
+        self.assertRegex(said, r"unknown\s+slow")
+        self.assertIn("No new result for slow", said)
+        self.assertIn("--timeout <seconds>", said)
+        self.assertNotIn("did not pass", said)
+        self.assertNotIn("--drop ", said)
+
+        def exits(command, cwd, timeout):
+            if command == "echo waiting":
+                return 124, gates._Stopped("time limit reached")
+            return 124, "time limit reached"  # Same words and number, but the program returned them.
+
+        with mock.patch.object(gates, "_execute", side_effect=exits):
+            mixed = use.use(self.paths, self.work, ["finished: echo rejected"])
+        said = "\n".join(use.lines(mixed))
+        self.assertIn("No new result for slow", said)
+        self.assertIn("1 of 2 checks did not pass", said)
+        self.assertIn("--drop finished", said)
+        self.assertNotIn("--drop slow", said)
+
     def test_code_in_quotes_is_never_a_check_s_name(self) -> None:
         self.assertEqual([check["name"] for check in use.checks(["python3 -c 'import sys; sys.exit(0)'", "sh -c \"exit 0\"",
                                                                  "no-such-program --flag"])],
