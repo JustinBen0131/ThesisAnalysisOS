@@ -179,6 +179,8 @@
   const CAMPAIGN_SOURCE_AVAILABLE=262144, CAMPAIGN_SOURCE=524288;
   const PRACTICE_VISIBLE=2**20, PRACTICE_CHANGE=2**21, PRACTICE_CHECK=2**22;
   const PRACTICE_REPAIR_OFFER=2**23, PRACTICE_REPAIR=2**24;
+  // Positions 20 and 21 are interpreted separately on the HPC and home surfaces.
+  const BATCH_PACKET_HELP=2**20, BATCH_REVIEW_OPENED=2**21;
   let version = v4 ? 4 : extended ? 3 : 2;
   let flags = 0, milestones = 0, observeOutcome, observeAfterEntry;
   function mark(bits, step = 0) {
@@ -420,6 +422,12 @@
   const campaignTarget = campaignExample + " [data-campaign-target]";
   const campaignSource = campaignExample + ' a[href*="/examples/hpc/gpu/"]';
   if (v4Hpc) {
+    // The file reader emits these stages only after a trusted selection.
+    document.addEventListener("wsh:hpc-batch", event => {
+      if (event.target !== document) return;
+      if (event.detail === "packet-help") mark(0, BATCH_PACKET_HELP);
+      if (event.detail === "review-opened") mark(0, BATCH_REVIEW_OPENED);
+    });
     const target = batchEntry && document.getElementById(batchEntry.hash.slice(1));
     const heading = target?.matches("h1,h2,h3,h4") ? target : target?.querySelector("h2,h3,h4");
     if (heading) {
