@@ -36,3 +36,12 @@ Run `python3 evals/model_evaluation.py --verify` from the repository root to rep
 The standalone verifier independently computes the counts from the original IDs, scores and labels. Run `python3 evals/review_model_evaluation.py --self-test` to check the counts and confirm that it rejects an altered count, swapped instrument states and a changed observation. [Verifier](../evals/review_model_evaluation.py)
 
 The scores and reference labels were chosen to test aggregate cancellation and input tracking. They describe 16 invented instrument readings. This experiment provides an exact counterexample to relying on a pooled result alone. It does not estimate how often this disagreement occurs in a population, quantify deployed model performance or establish independence between subgroups. Population p-values would not answer the question tested here.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Standing over simulated futures](STANDING_FUTURES.md)
+
+<sub>Page 5 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

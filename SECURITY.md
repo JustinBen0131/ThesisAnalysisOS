@@ -42,3 +42,12 @@ Filing the review with `--task` writes a compact event to the local project. It 
 ```sh
 ./taos usage progress --packet examples/hpc/campaign.json
 ```
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Documentation map](docs/README.md)
+
+<sub>Page 4 of 4 in [Work with AI agents](docs/README.md#work-with-ai-agents) · [Front page](README.md)</sub>
+<!-- /trail -->

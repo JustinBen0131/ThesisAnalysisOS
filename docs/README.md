@@ -68,3 +68,10 @@ invented example. [How to contribute a correction](../CONTRIBUTING.md)
 When asked to inspect TAOS itself, start with the repository instructions and
 use the temporary demo. For an explicit request to set up a private project,
 follow the bootstrap interview. [Repository instructions](../AGENTS.md) · [Claude Code notes](../CLAUDE.md) · [Setup interview](../BOOTSTRAP.md) · [Machine-readable site guide](https://whatstillholds.com/llms.txt)
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+<sub>Every page of this repository closes with the page that follows it. The order is in [`docs/trail.json`](trail.json), and the [self-test suite](../tests/test_docs.py) fails when a page cites a file, a heading or a command that is not there. [Front page](../README.md)</sub>
+<!-- /trail -->

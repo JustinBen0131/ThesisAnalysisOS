@@ -372,3 +372,12 @@ they make an agent system *measurable*, so you can tell when a change helped,
 when a lesson failed to hold and when an instruction has quietly outlived its
 terms. The bank writes prompts and
 scores answers; who or what answers is up to you.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Architecture](ARCHITECTURE.md)
+
+<sub>Page 2 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

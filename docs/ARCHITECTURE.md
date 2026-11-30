@@ -37,7 +37,7 @@ On a cluster, a successful job can still have run the old recipe. The HPC exampl
 
 The historical replay requires a Git checkout containing the revisions named by the study. The local CLI and saved-evidence checks also work in the source ZIP.
 
-```bash
+```sh
 ./taos demo                      # the idea working on a small measurement, in a throwaway folder
 ./taos selftest                  # the whole suite, about a minute
 python3 evals/claims.py          # every claim in docs/CLAIMS.md against the code as it is
@@ -65,7 +65,7 @@ for the repository's own claims.
 
 ## The moving parts
 
-```
+```text
  human ──── taos panel on ───► http://127.0.0.1:4331  (projection)
    │                                   ▲
    │  taos brief / status / doctor     │ reads
@@ -181,3 +181,12 @@ groups the commands in its help output.
 - Panel writes without the token are 403; path traversal on handoffs is 404.
 - Construct is idempotent and never truncates a workspace's existing docs.
 - A burn restores byte for byte before it deletes.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The engine](../taos_core/README.md)
+
+<sub>Page 3 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

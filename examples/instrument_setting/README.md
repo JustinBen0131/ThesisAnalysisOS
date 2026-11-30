@@ -17,6 +17,15 @@ when the setting changes after the check has passed. The saved answers are in
 `evals/results/followups/setting-change.json`, and the homepage decision shows
 them under "Inspect the saved record".
 
-```bash
+```sh
 python3 evals/replay_setting_change.py --verify
 ```
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The manual](../../MANUAL.md)
+
+<sub>Page 6 of 7 in [Start](../../docs/README.md#start) · [Documentation map](../../docs/README.md) · [Front page](../../README.md)</sub>
+<!-- /trail -->

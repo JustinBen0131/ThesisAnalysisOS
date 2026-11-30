@@ -122,3 +122,12 @@ without a native adapter. The historical `provider` field on a task session
 records the declared session lane. Token usage requires a supported source.
 `./taos start --help` shows the names accepted in the current home. Use
 `--home PATH` before the verb to select another.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Bring another assistant into a research task](AGENT_INTERFACES.md)
+
+<sub>Page 1 of 4 in [Work with AI agents](README.md#work-with-ai-agents) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

@@ -82,3 +82,12 @@ The two optional plot generators read those retained machine-readable observatio
 python3 examples/check_span/study/span_figure.py examples/check_span/study/observed.json shared_offset
 python3 examples/check_span/study/history_figure.py examples/check_span/study/histories.json history_outcomes
 ```
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [A small measurement](../measurement/README.md)
+
+<sub>Page 4 of 7 in [Start](../../docs/README.md#start) · [Documentation map](../../docs/README.md) · [Front page](../../README.md)</sub>
+<!-- /trail -->

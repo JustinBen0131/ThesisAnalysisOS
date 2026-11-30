@@ -59,3 +59,12 @@ agents.
 The [independent verifier](../evals/review_handoff_audit.py) reconstructs all seven requests from the original readings, checks each file digest and recomputes the fit. The last task reused a pass on the CSV containing `2.190`. An older pass on `2.19` printed the same gravity estimate and had the same exit status. Substituting that older citation left every headline count intact. The verifier rejected it because the input bytes belonged to a different run.
 
 Run `python3 evals/review_handoff_audit.py --self-test` from the repository root to repeat this check. Two additional controls change a reading and change a printed result while preserving the failing exit status.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Can an unchanged pooled score hide an instrument-specific failure?](MODEL_EVALUATION.md)
+
+<sub>Page 4 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

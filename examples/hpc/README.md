@@ -86,3 +86,12 @@ The converted Slurm record is the one the GPU example cites, in
 
 [Decide what needs to run](../../policies/HPC.md) is the full guide. It says
 how to write a case and a packet for your own campaign.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [A batch that finished cleanly](batch/README.md)
+
+<sub>Page 2 of 7 in [Start](../../docs/README.md#start) · [Documentation map](../../docs/README.md) · [Front page](../../README.md)</sub>
+<!-- /trail -->

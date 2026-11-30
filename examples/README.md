@@ -14,3 +14,12 @@ files. The last opens the page that walks through them.
 | [`transit/`](transit/) | What carries over when a second session continues a morning service report? | [The transit study](../docs/TRANSIT_WORKFLOW.md), in `docs/` |
 
 The [documentation map](../docs/README.md) starts from the same questions.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [A compute campaign](hpc/README.md)
+
+<sub>Page 1 of 7 in [Start](../docs/README.md#start) · [Documentation map](../docs/README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

@@ -13,7 +13,7 @@ line disappears, or a link to a local page or download has no target.
 
 Build from a Git checkout. The source browser uses the repository's tracked files and revision history. Run these commands from its root.
 
-```bash
+```sh
 python3 site/build.py                # writes ./_site
 python3 -m http.server --directory _site 8000
 ```
@@ -106,7 +106,7 @@ commit and source ZIP SHA-256 to [published-archives.tsv](published-archives.tsv
 Each release rebuilds these exact archives and verifies their previously published
 hashes so a reader can keep using a link saved with an earlier result.
 
-### Publish a reviewed Pages bundle
+## Publish a reviewed Pages bundle
 
 The review and the Pages build use the same source commit, UTC source date and
 recorded example sessions. The sessions preserve the human-readable output,
@@ -120,3 +120,12 @@ own line in the merge commit's final paragraph. Pages verifies that the merge
 tree matches the reviewed second parent, builds that parent and checks every
 file against the approved fingerprint before uploading the artifact. A source
 conflict or a byte difference stops publication. [Release verification](release_integrity.py)
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Lineage](../docs/LINEAGE.md)
+
+<sub>Page 8 of 9 in [Understand or change the system](../docs/README.md#understand-or-change-the-system) · [Documentation map](../docs/README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

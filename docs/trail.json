@@ -1,0 +1,73 @@
+{
+  "about": "The order in which a reader meets the pages of this repository. docs/trail.py closes each page with the page that follows it, and the self-test suite fails when a page and this file disagree. To add a page, put its path in a section and run: python3 docs/trail.py --write",
+  "front": "README.md",
+  "map": "docs/README.md",
+  "sections": [
+    {
+      "name": "Start",
+      "pages": [
+        "examples/README.md",
+        "examples/hpc/README.md",
+        "examples/hpc/batch/README.md",
+        "examples/check_span/README.md",
+        "examples/measurement/README.md",
+        "examples/instrument_setting/README.md",
+        "MANUAL.md"
+      ]
+    },
+    {
+      "name": "Check the evidence",
+      "pages": [
+        "docs/CLAIMS.md",
+        "evals/README.md",
+        "docs/MEASUREMENT_AUDIT.md",
+        "docs/HANDOFF_AUDIT.md",
+        "docs/MODEL_EVALUATION.md",
+        "docs/STANDING_FUTURES.md",
+        "docs/EXCHANGE_SIMULATION.md",
+        "evals/JOURNAL_HISTORY.md",
+        "docs/TRANSIT_WORKFLOW.md",
+        "exchange/README.md",
+        "CONTRIBUTING.md"
+      ]
+    },
+    {
+      "name": "Understand or change the system",
+      "pages": [
+        "docs/FOUNDATION.md",
+        "docs/METHOD.md",
+        "docs/ARCHITECTURE.md",
+        "taos_core/README.md",
+        "docs/SPEC.md",
+        "docs/INTERFACE.md",
+        "tests/README.md",
+        "site/README.md",
+        "docs/LINEAGE.md"
+      ]
+    },
+    {
+      "name": "Work with AI agents",
+      "pages": [
+        "docs/AGENT_ROLES.md",
+        "docs/AGENT_INTERFACES.md",
+        "docs/MCP.md",
+        "SECURITY.md"
+      ]
+    }
+  ],
+  "left_as_written": {
+    "AGENTS.md": "the contract an assistant reads at the start of a session",
+    "CLAUDE.md": "what is specific to one assistant runtime",
+    "BOOTSTRAP.md": "the setup interview an assistant follows",
+    "bootstrap/": "what the setup interview asks and reads",
+    "kernels/": "what an assistant reads first",
+    "policies/": "the operating policies, listed in the documentation map",
+    ".agents/": "skills an assistant loads",
+    ".claude/": "skills an assistant loads",
+    "site/decision.md": "a page of the public site, kept as it is published",
+    "examples/check_span/study/": "predictions frozen before their experiment ran"
+  },
+  "links_point_elsewhere": {
+    "site/decision.md": "its links are addresses on the public site, not paths in this repository"
+  }
+}

@@ -2,7 +2,7 @@
 
 From a checkout with Python 3 and a local POSIX filesystem, run the following commands. The experiment and tests use temporary directories.
 
-```bash
+```sh
 python3 evals/journal_history.py --repo . --seed 746 --rows 256 4096 65552
 python3 -m unittest discover -s tests -p test_journal_history.py
 python3 -I tests/score_recovery_probe.py .
@@ -46,3 +46,12 @@ The direct score binds the full receipt fingerprint and the sealed prediction to
 The small-state experiment varies the supplied measurement, receipt values and multiplicity, the control, external attribution, and a late receipt independently. This establishes storage fidelity and source attribution. Whether an upstream dataset or scientific model remains adequate requires its own dependency evidence.
 
 Scoring saves the frozen grade as a pending intent under the workspace lock. It then appends the audit event and counts the verdict only after both writes succeed. If the process stops, retry the same change, grader, values, source and note. Recovery recognizes the grade fingerprint in the audit and completes it once. A different grade cannot replace an outstanding intent. A receipt arriving before recovery can make the original grade stale. The generic journal append has no logical operation ID. These retry guarantees apply to change scores on a cooperating local filesystem.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Continuing a morning service report](../docs/TRANSIT_WORKFLOW.md)
+
+<sub>Page 8 of 11 in [Check the evidence](../docs/README.md#check-the-evidence) · [Documentation map](../docs/README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

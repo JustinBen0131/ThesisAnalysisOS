@@ -53,7 +53,7 @@ The setup output includes the command to unlink that folder. [Workspace boundari
 Make a private copy from the template. Change the example GitHub owner and
 repository name in the first two lines.
 
-```bash
+```sh
 taos_owner="YOUR_GITHUB_USERNAME"
 taos_repo="my-private-taos"
 gh repo create "$taos_owner/$taos_repo" --private --clone --template JustinBen0131/ThesisAnalysisOS &&
@@ -71,7 +71,7 @@ ways, if you prefer them:
 
 First message to the agent:
 
-```
+```text
 Read BOOTSTRAP.md in this repo and follow it exactly. Ask me the ten bootstrap questions in one message, then construct the OS from my answers. Do not touch anything outside this directory until I have answered.
 ```
 
@@ -103,7 +103,7 @@ See [The repo split](policies/REPO_SPLIT.md).
 
 After successful construction, check the setup and list your task IDs:
 
-```bash
+```sh
 ./taos doctor
 ./taos status --compact
 ./taos task list
@@ -143,7 +143,7 @@ Review the task list and the results that need attention.
 
 For the daily brief, run the following command.
 
-```bash
+```sh
 ./taos brief --print
 ```
 
@@ -151,7 +151,7 @@ Read the top line. If it says `N item(s) need you.`, the items are listed
 right under it: decisions to answer, stale claims to release, blocked work.
 Answer decisions in the panel (Decisions tab) or:
 
-```bash
+```sh
 ./taos decide answer dec_xxxx --choice yes --note "..."
 ```
 
@@ -193,7 +193,7 @@ next command.
 
 To move work yourself:
 
-```bash
+```sh
 ./taos claim status
 ./taos claim release --agent human --id clm_xxxx --force
 ./taos task transition <ID> --agent human --to next --reason "reassigning"
@@ -281,7 +281,7 @@ checkable rule (a regex over a file, a file that must exist, or a `taos`
 command that must exit zero) and queues it. You see it under Atlas in the
 panel, or:
 
-```bash
+```sh
 ./taos proposals list
 ./taos proposals decide prop_xxxx --status accepted
 ./taos atoms promote prop_xxxx --by human
@@ -327,7 +327,7 @@ Every element is a row in `.taos/`. There are no scores, streaks, or badges.
 
 ## 10. Weekly
 
-```bash
+```sh
 ./taos retro             # what went stale, which corrections repeated, suggestions
 ./taos kernel freshness  # which distilled context has rotted
 ./taos burn plan         # working files past their TTL
@@ -425,3 +425,12 @@ Review the upstream changes you want to adopt and preserve any local configurati
 you customized. Your working records are in the Git-ignored `.taos/` directory.
 
 **Where is the specification?** Start with the design laws and CLI grammar. [Build specification](docs/SPEC.md) · [Documentation map](docs/README.md)
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Claims](docs/CLAIMS.md)
+
+<sub>Page 7 of 7 in [Start](docs/README.md#start) · [Documentation map](docs/README.md) · [Front page](README.md)</sub>
+<!-- /trail -->

@@ -127,3 +127,12 @@ them as the reasons the mechanisms exist, not as results you can check.
   outside the workspace can be read by its absolute path anywhere.
 - That anything outside the workspace is seen: the network, the clock, the
   environment, another machine.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The experiments behind the claims](../evals/README.md)
+
+<sub>Page 1 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

@@ -154,7 +154,7 @@ and 7 and the exhaustive check exist.
 
 ## Running it
 
-```
+```sh
 python3 evals/standing_futures.py              # about six minutes; prints the counts and the shortest histories
 python3 evals/standing_futures.py --verify     # recompute and require the stored result
 python3 evals/standing_futures.py --write      # store the result; needed after any change to taos_core
@@ -165,3 +165,12 @@ python3 evals/history_returns.py <repository>  # how often a real repository goe
 ```
 
 `tests/test_standing_futures.py` fails when `taos_core` has changed since the stored result was written.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [What happens when assistants pass results to each other?](EXCHANGE_SIMULATION.md)
+
+<sub>Page 6 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

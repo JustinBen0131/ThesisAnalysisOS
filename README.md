@@ -420,3 +420,12 @@ release has its own citation. [Citation metadata](CITATION.cff)
 You can use, modify and redistribute this software, including commercially,
 under the Apache License 2.0. Redistributors must include the license, retain
 applicable notices and mark files they change. [License](LICENSE) · [Attribution notice](NOTICE)
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Worked examples](examples/README.md)
+
+<sub>[Documentation map](docs/README.md)</sub>
+<!-- /trail -->

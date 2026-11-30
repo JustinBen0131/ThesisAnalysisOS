@@ -81,3 +81,12 @@ one. Asked nothing, `taos` says who it is and where to start.
 | One run, three readers | `taos_core/demo.py` (`play` makes the record; `page.write` and `--json` read it) |
 | Plain words, a way forward | `taos_core/cli.py` (`START`, `FRESH`, `GROUPS`, `LAYERS`, the answer to a mistyped command), `taos_core/page.py` (`launcher`, `commands`), `tests/test_first_minute.py` |
 | The picture cannot drift | `docs/opener.py --verify`, run by every check job |
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The self-test suite](../tests/README.md)
+
+<sub>Page 6 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

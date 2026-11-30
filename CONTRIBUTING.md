@@ -21,6 +21,18 @@ From the checkout, run the focused test you changed and `./taos selftest`.
 For a change to a published result, also check its recorded evidence below.
 Contributed code is licensed under the Apache License, Version 2.0. [Project license](LICENSE)
 
+## Documentation
+
+Every page closes with the page that follows it, and one file holds the order.
+To add a page, put its path in a section of that file and write the closing
+lines again. The check follows each link to its file and heading, and each
+command to the verb or file it names. [Reading order](docs/trail.json) · [What the check reads](docs/trail.py)
+
+```sh
+python3 docs/trail.py --write
+python3 docs/trail.py --check
+```
+
 ## Maintaining saved evidence
 
 From a checkout, check which records still match their declared inputs. The check also recomputes the reported timing statistics from the saved observations.
@@ -73,3 +85,12 @@ One example started with a reader reporting that the research exchange's source 
 
 For the software citation, see [CITATION.cff](CITATION.cff). The attribution
 notice is in [NOTICE](NOTICE).
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Foundation: what it means for a result to still hold](docs/FOUNDATION.md)
+
+<sub>Page 11 of 11 in [Check the evidence](docs/README.md#check-the-evidence) · [Documentation map](docs/README.md) · [Front page](README.md)</sub>
+<!-- /trail -->

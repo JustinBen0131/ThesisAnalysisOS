@@ -16,3 +16,12 @@ Three files carry the idea:
 
 [Architecture](../docs/ARCHITECTURE.md) maps each question to its module and
 its tests. [The specification](../docs/SPEC.md) is binding.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [ThesisAnalysisOS — Build Specification](../docs/SPEC.md)
+
+<sub>Page 4 of 9 in [Understand or change the system](../docs/README.md#understand-or-change-the-system) · [Documentation map](../docs/README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

@@ -146,7 +146,7 @@ language.
 
 ## Repeat it
 
-```
+```sh
 python3 evals/exchange_simulation.py            # print the table
 python3 evals/exchange_simulation.py --verify   # recompute and compare with the stored result
 python3 -m unittest evals.test_exchange_simulation
@@ -158,3 +158,12 @@ and `reruns` counts all computations, including initial ones. The
 `fingerprint_checks` field counts comparisons, and `needless_reruns` counts
 refreshes that found no change. In the saved record, a label such as
 `75% of inputs declared` means a 75% declaration chance per input.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Can a fresh reader recover a scientific record?](../evals/JOURNAL_HISTORY.md)
+
+<sub>Page 7 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

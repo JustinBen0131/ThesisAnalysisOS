@@ -255,3 +255,12 @@ What this project adds is a combination: one small record format with no depende
 tests with fixed predictions, compute time and a named person's acceptance to what they rested on, and reports the
 standing of each in the same four words. Whether that combination changes how research with AI agents is done is
 an empirical question. This page does not answer it.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The method: running agents the way you run an experiment](METHOD.md)
+
+<sub>Page 1 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

@@ -13,3 +13,12 @@ Whether those zeros are a result is a question no file here answers.
 then stale, using the case in
 [`../pilot/range-change.json`](../pilot/range-change.json). The data are
 synthetic.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Can these measurements determine the signal?](../../check_span/README.md)
+
+<sub>Page 3 of 7 in [Start](../../../docs/README.md#start) · [Documentation map](../../../docs/README.md) · [Front page](../../../README.md)</sub>
+<!-- /trail -->

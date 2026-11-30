@@ -68,7 +68,7 @@ uninstall.
 
 ## 2. Repository layout
 
-```
+```text
 ThesisAnalysisOS/                # the OS home (this clone)
   taos                           # launcher: #!/usr/bin/env python3 -> taos_core.cli.main
   taos_core/                     # the runtime (stdlib only)
@@ -113,7 +113,7 @@ ThesisAnalysisOS/                # the OS home (this clone)
 
 `.taos/` layout (all created lazily; all JSON pretty-printed, sorted keys):
 
-```
+```text
 .taos/config.json                # from bootstrap answers (schema below)
 .taos/tasks.json                 # {"schema":"TAOS_TASKS_V1","tasks":{id:Task}}
 .taos/allocator.json             # {"schema":"TAOS_ALLOCATOR_V1","prefix":"AZ","next":1}
@@ -547,7 +547,7 @@ task/claim commands; not required by read-only commands). Exit codes: 0 ok,
 
 ## 6. CLI grammar (exact)
 
-```
+```text
 taos status [--compact] [--json]
 taos doctor [--json]
 taos selftest                                # python -m unittest discover -s tests
@@ -617,7 +617,7 @@ taos bootstrap status
 
 `taos status --compact` output (used by SessionStart hooks), max 25 lines:
 
-```
+```text
 TAOS <project> | <today UTC> | constructed <date>
 Hot: AZ-7 P1 active codex "title" next: …
      AZ-9 P0 blocked - "title" blocked_by: AZ-4
@@ -1028,3 +1028,12 @@ modules are present; run `python3 -m py_compile` on every file you write and
 run your own tests before returning (a test that fails only because another
 lane's module is not yet present is reported, not hidden). The integrator
 runs the full suite and fixes cross-lane seams.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The interface, in six rules](INTERFACE.md)
+
+<sub>Page 5 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->
