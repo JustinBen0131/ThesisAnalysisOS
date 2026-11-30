@@ -32,7 +32,8 @@ import measured  # noqa: E402
 
 SKIP = shutil.ignore_patterns(".git", ".taos", "__pycache__", "results")
 RECORD = REPO / "evals" / "results" / "mutations.json"
-STANDS_ON = ["taos_core/*.py", "tests/*.py", "evals/mutations.py"]
+STANDS_ON = ["taos_core/*.py", "tests/*.py", "evals/mutations.py",
+             "examples/check_span/*.py", "examples/check_span/*.json", "examples/check_span/*.txt"]
 
 # (name, file, the protection, what replaces it, the test module that must fail)
 FAULTS: List[Tuple[str, str, str, str, str]] = [
@@ -44,6 +45,8 @@ FAULTS: List[Tuple[str, str, str, str, str]] = [
      'counted != 1 or value != observed', 'counted != 1', "test_journal_history"),
     ("measurement: a late identical receipt still counts as the original sample", "taos_core/changes.py",
      '"holds" if counts[key] == 1 and digest ==', '"holds" if digest ==', "test_journal_history"),
+    ("calibration: ambiguous readings are accepted as identifying the signal", "examples/check_span/taos_gate.py",
+     'if out["status"] != "identified":', 'if out["status"] == "inconsistent":', "test_check_span_gate"),
     ("dates: an instruction governs on every day", "taos_core/rules.py",
      '    return basis.within(rule["said_on"], rule.get("expires"), on)', "    return True", "test_counterexamples"),
     ("scope: a replacement applies outside its own scope", "taos_core/rules.py",
