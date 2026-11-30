@@ -157,7 +157,7 @@ LINEAGE = [
 LIMITS = [
     "These tests measure software behavior. The effect on research quality was outside their scope.",
     "The reuse experiment used one synthetic workload on one laptop. The time saved depends on how much each skipped check costs.",
-    "A check with access to the workspace can read inputs its author forgot to list. Restricting it to the listed inputs exposes omissions and takes time on each run.",
+    "A check can depend on an input its author forgot to list. In isolation, a check that needs the missing file can fail. One that substitutes a default can pass with the wrong value.",
     "On macOS, isolation also blocks the network and the rest of the workspace. On other platforms the run record reports those restrictions as open.",
 ]
 
