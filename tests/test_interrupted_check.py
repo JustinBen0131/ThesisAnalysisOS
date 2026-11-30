@@ -1,22 +1,31 @@
-"""A check the runner stopped at its time limit has no outcome: it reads unknown, never fails.
+"""A check the runner stopped at its time limit, or could not start, has no outcome: it reads unknown, never fails.
 
-The runner knows when its own timer ended a check, and the record says so. A command that finishes by itself with
-exit status 124 gave its answer, and that is a failure like any other. These tests ask the ordinary commands what
-they say in each case, for a check run in the open and for one run in isolation."""
+The runner knows when its own timer ended a check and when it never started one, and the record says so. A command
+that finishes by itself with exit status 124 or 125 gave its answer, and that is a failure like any other. These
+tests ask the ordinary commands what they say in each case, for a check run in the open and for one run in
+isolation."""
 
 from __future__ import annotations
 
+import argparse
+import contextlib
+import io
 import json
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from helpers import REPO, cleanup, construct_example, make_home  # noqa: E402
 
+from taos_core import gates  # noqa: E402
+
 SLOW = '"{0}" -c "import time; time.sleep(6)"'.format(sys.executable)
 OWN_124 = '"{0}" -c "import sys; print(\'timed out after 1s\'); sys.exit(124)"'.format(sys.executable)
+OWN_125 = '"{0}" -c "import sys; print(\'cannot isolate: so it says\'); sys.exit(125)"'.format(sys.executable)
 BRIEF = '"{0}" -c "import time; time.sleep(2)"'.format(sys.executable)
+QUICK = '"{0}" -c "print(1)"'.format(sys.executable)
 
 
 class Project(unittest.TestCase):
@@ -27,7 +36,7 @@ class Project(unittest.TestCase):
     def project(self, command, isolated=False):
         gate = {"name": "slow", "command": command, "depends_on": ["work"]}
         if isolated:
-            gate["isolated"] = True
+            gate["isolated"] = isolated
         construct_example(self.tmp, self.paths, gates=[gate])
         self.work = self.tmp / "ws"
         (self.work / "input.txt").write_text("one\n", encoding="utf-8")
@@ -59,6 +68,19 @@ class Project(unittest.TestCase):
     def receipt(self):
         newest = sorted((self.paths.state / "gates").glob(self.task + "_*.json"))[-1]
         return newest, json.loads(newest.read_text(encoding="utf-8"))
+
+    def as_written_before(self, mark):
+        """Take the mark out of the newest receipt and out of any stored copy, as the earlier runner wrote them."""
+        path, record = self.receipt()
+        del record["results"][0][mark]
+        path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+        known = self.paths.state / "gate_results.json"
+        stored = json.loads(known.read_text(encoding="utf-8"))
+        for entry in stored.values():
+            self.assertNotIn("tail", entry)             # a stored copy never kept what the run printed
+            entry.pop(mark, None)
+        known.write_text(json.dumps(stored, indent=2), encoding="utf-8")
+        return path, known, stored
 
 
 class StoppedAtTheTimeLimit(Project):
@@ -189,19 +211,6 @@ class WhatAnOlderRecordCannotSay(Project):
 
     UNTOLD = "which it was cannot be reconstructed, so it has no outcome; run it again"
 
-    def as_written_before(self, mark):
-        """Take the mark out of the newest receipt and out of any stored copy, as the earlier runner wrote them."""
-        path, record = self.receipt()
-        del record["results"][0][mark]
-        path.write_text(json.dumps(record, indent=2), encoding="utf-8")
-        known = self.paths.state / "gate_results.json"
-        stored = json.loads(known.read_text(encoding="utf-8"))
-        for entry in stored.values():
-            self.assertNotIn("tail", entry)             # a stored copy never kept what the run printed
-            entry.pop(mark, None)
-        known.write_text(json.dumps(stored, indent=2), encoding="utf-8")
-        return path, known, stored
-
     def test_an_older_receipt_reads_unknown_and_is_left_as_it_was_written(self):
         self.project(SLOW)
         self.run_gate(1)
@@ -256,6 +265,108 @@ class WhatAnOlderRecordCannotSay(Project):
         state, line = self.reading()
         self.assertEqual(state, "fails", line)
         self.assertIn("exit 124 on the files as they are now", line)
+
+
+class NeverStarted(Project):
+    """An isolated check the runner could not start tested nothing. The record keeps the number and gives the reason."""
+
+    def refused(self):
+        """Ask for a strictly isolated check as on a machine with no way to close the network: nothing is started."""
+        self.project(QUICK, isolated="strict")
+        said = io.StringIO()
+        asked = argparse.Namespace(task=self.task, agent="system", workspace=None, timeout=30, force=False)
+        with patch.object(gates, "closes", return_value=False), patch.object(gates, "_execute") as started, \
+                contextlib.redirect_stdout(said):
+            code = gates._cmd_run(asked, self.paths)
+        started.assert_not_called()
+        return code, said.getvalue()
+
+    def test_it_reads_unknown_with_the_reason_and_answers_for_nobody(self):
+        code, said = self.refused()
+        self.assertEqual(code, 1, said)                             # nothing passed, so the run is still not a pass
+        self.assertIn("not started: cannot isolate strictly: this machine has no way to close the network", said)
+        self.assertIn("1 of 1 checks could not be started: slow. That is not a failed test.", said)
+        self.assertNotIn("ran now and failed", said)
+        self.assertNotIn("did not pass", said)
+        _, record = self.receipt()
+        result = record["results"][0]
+        self.assertEqual(result["exit"], 125)                       # the number stays as the runner wrote it
+        self.assertEqual(result["not_started"], result["tail"])     # and the reason is beside it, in words
+        self.assertTrue(result["not_started"].startswith("cannot isolate strictly"), result["not_started"])
+        self.assertNotIn("finished", result)
+        self.assertFalse(record["ok"])
+        state, line = self.reading()
+        self.assertEqual(state, "unknown", line)
+        self.assertIn("its last run never started the command (cannot isolate strictly", line)
+        self.assertIn("so it has no outcome", line)
+        self.assertIn("never started the command", " ".join(self.cli("why", self.task).stdout.split()))
+        self.assertEqual(json.loads((self.paths.state / "gate_results.json").read_text(encoding="utf-8")), {})
+        state, line = self.reading(self.new_task("Ask the same check of the same files"))
+        self.assertEqual(state, "unknown", line)
+        self.assertIn("never run for this task", line)
+
+    def test_the_task_still_cannot_be_closed_on_it(self):
+        self.refused()
+        closed = self.cli("task", "transition", self.task, "--agent", "system", "--to", "done", "--reason", "measured")
+        self.assertEqual(closed.returncode, 1, closed.stdout + closed.stderr)
+        self.assertIn("cannot move to done: slow is unknown (its last run never started the command",
+                      closed.stdout + closed.stderr)
+
+    def test_a_pass_on_these_files_is_not_erased_by_a_rerun_that_could_not_start(self):
+        self.project(QUICK, isolated=True)
+        self.assertEqual(self.run_gate(30)[0], 0)
+        cause = gates._Refused("cannot isolate: an input changed while preparing the check: input.txt")
+        with patch.object(gates, "_isolated", return_value=(gates.REFUSED_EXIT, cause, [])):
+            record = gates.run(self.paths, task_id=self.task, agent="system", force=True)
+        self.assertFalse(record["ok"])
+        self.assertEqual(record["results"][0]["not_started"], str(cause))
+        state, line = self.reading()
+        self.assertEqual(state, "holds", line)
+        self.assertIn("nothing it tested has changed", line)
+
+
+class WhatStaysAFailureOf125(Project):
+    def own(self, isolated):
+        self.project(OWN_125, isolated=isolated)
+        code, said = self.run_gate(30)
+        self.assertEqual(code, 1, said)
+        self.assertIn("ran now and failed (exit 125)", said)
+        _, record = self.receipt()
+        result = record["results"][0]
+        self.assertIs(result.get("finished"), True)                 # the command's own answer, whatever it printed
+        self.assertNotIn("not_started", result)
+        state, line = self.reading()
+        self.assertEqual(state, "fails", line)
+        self.assertIn("exit 125 on the files as they are now", line)
+
+    def test_a_command_that_ends_with_125_by_itself_in_isolation_failed(self):
+        self.own(isolated=True)
+        state, line = self.reading(self.new_task("Ask the same check of the same files"))
+        self.assertEqual(state, "fails", line)
+
+    def test_a_command_that_ends_with_125_by_itself_in_the_open_failed(self):
+        self.own(isolated=False)
+
+    def test_an_older_isolated_125_cannot_say_which_it_was_and_reads_unknown(self):
+        self.own(isolated=True)
+        path, known, _ = self.as_written_before("finished")
+        before = path.read_bytes(), known.read_bytes()
+        told = ("recorded with exit status 125 before the runner said whether a check had finished or never been "
+                "started; which it was cannot be reconstructed, so it has no outcome; run it again")
+        state, line = self.reading()
+        self.assertEqual(state, "unknown", line)
+        self.assertIn(told, line)
+        state, line = self.reading(self.new_task("Ask the same check of the same files"))
+        self.assertEqual(state, "unknown", line)                    # it used to read: fails, for a task that ran nothing
+        self.assertIn(told, line)
+        self.assertEqual((path.read_bytes(), known.read_bytes()), before)
+
+    def test_an_older_125_from_a_check_run_in_the_open_still_failed(self):
+        self.own(isolated=False)
+        self.as_written_before("finished")          # the runner never wrote 125 for a check run in the open
+        state, line = self.reading()
+        self.assertEqual(state, "fails", line)
+        self.assertIn("exit 125 on the files as they are now", line)
 
 
 if __name__ == "__main__":

@@ -37,6 +37,11 @@ did finish, and that is a failure like any other. A record written before
 the runner said which of the two happened reads `unknown` until the gate is
 run again.
 
+The same holds for an isolated gate the runner could not start, such as a
+strict one on a machine that cannot close the network. The record gives the
+reason, the gate reads `unknown`, and nothing is kept for another task. Exit
+status 125 from the command itself is a failure.
+
 **Closure is enforced in one place.** A task moves to `review` or `done` only
 if every gate holds on the files as they are now. That is true for
 `taos finish`, for `taos task transition` and for the panel, because all
