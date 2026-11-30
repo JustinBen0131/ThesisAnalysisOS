@@ -3,7 +3,7 @@
   "faults": 40,
   "measured_on": {
     "files": {
-      "count": 113,
+      "count": 114,
       "files": {
         "evals/mutations.py": "e903da3cd9d9f9518053d07a017d0ae95931d84da11a3989e7bc795e4bf09809",
         "examples/check_span/README.md": "702eeb7a67b238559858d535e6d94b0fd52fa6dfd516a38dba5a80115d295cad",
@@ -40,9 +40,9 @@
         "taos_core/demo.py": "22a6acbfd8d193975ae9d3b85d05f3f896b16e7bac7093f7c2a4a8a4a6639595",
         "taos_core/doctor.py": "2810f93b2c5d984ffd24cf6132e126b445a1a7ee1ae3cf4c4afdfb071c64a625",
         "taos_core/events.py": "265914dfc7784e2c1c21b286d1da01976baa736ce438821f799b89df74afa0fb",
-        "taos_core/gates.py": "3b506042762c2be7dc00a98d5fe0b756e4961278582f664c42a50d886ad2cea2",
+        "taos_core/gates.py": "fcb9c1dd6720b5491b32d1c64cad18aed3b4e18f5918c2f83cd2db6e376ffdde",
         "taos_core/handoff.py": "79368dc51a82170a36e5511ec9a8686ac8c48b9f9cb6a2353048c1c5e4cfb5d5",
-        "taos_core/hpc.py": "e0fe6f31e324c3dac911a1034ea4e318d20f738511f9a785e1083756ea657b93",
+        "taos_core/hpc.py": "5a2eb08d6a0c0c1e7947cdf61e91e87fc79ad2c669a06446b3ec2d04f237e2e2",
         "taos_core/hpc_account.py": "34f6864e50a7798c248b4450619c5354525ae8fd845d67cd63d01d8da1580119",
         "taos_core/hpc_pilot.py": "a8a2513ab94d2c6109d1696681eb7f341842c51e28b7bda09c207b01ed6a4387",
         "taos_core/journal.py": "2ec47dce36fbbb99a8d946b307d41c724385903e8768ec488b472fc3c001a6ba",
@@ -67,9 +67,9 @@
         "taos_core/tasks.py": "1bb13d617b8296ca2fe36ad47a99726451ebb74850974c3f9641174c3fd060ed",
         "taos_core/telemetry.py": "4ee1e676c6c83f5f067bf490fa3ff846b16605deb0cce8b692fb80a0f645fa10",
         "taos_core/usage.py": "0297a322c09941ea76e6bd85d7ea6bb1aa146de60792ebf35f2f3365ff710774",
-        "taos_core/use.py": "7e4cac7bb7997bf1fc30fe56840ebfd3aabdac41b3dff245cb20a21fb45c5e7c",
+        "taos_core/use.py": "635fb204d7908dd28d31b8d7ac376df5cd93f541ae8cafd27428613f5e0bdc76",
         "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0",
-        "taos_core/welcome.py": "121776e21d3f8a9fe678d672c787e20d5656cd5b3e71a2821e0f9e2df314dd63",
+        "taos_core/welcome.py": "db389b766ae3a30adf885a7b90cf926c07dd61c57963c6bd23f1a11ca56e24de",
         "tests/helpers.py": "f601485fb48c21788c6bd9a47bb65588cea1abffa85ed4b46c8dd9c1ed711dd8",
         "tests/score_recovery_probe.py": "e1ba26834170e89b097e8ddfaddec825ba26bd6289bb3b7fa2930269d64f36ab",
         "tests/test_adaptation_approval.py": "a0a4755ee0fd020b62f9d27757261fb07e683eda844948495525859a6a2b189b",
@@ -86,7 +86,7 @@
         "tests/test_first_minute.py": "bfed7be4b4342d400ef8742421f1d91d873cc4253a0e95ddaf48b8d352729f8c",
         "tests/test_history_returns.py": "a40091a03750f64d0bdef290ab887a2bbc4b0839ee29273267bedd28ef9d1f2d",
         "tests/test_hooks.py": "39b71aa1449d53548f448204d01a1e939c3e01b29510213dfb1a7fac33f6ba3c",
-        "tests/test_hpc_account.py": "0fef9ad6124e8d53d64ef04d38f4ab207612445db7e24a09056055d2ff94e48b",
+        "tests/test_hpc_account.py": "5d35bd96da72cd281a58799f2d218f2b76768864e4e4d99df4dc2bb18b641e81",
         "tests/test_hpc_exhibit.py": "2a34fc0063fc612960a49376be043f53109482ddc3b91488eedb627ab20f9b6d",
         "tests/test_hpc_pilot.py": "049faddc7c527f1d64c060451970c3654edf014ab55a6d1beefc952b7cfd2357",
         "tests/test_hpc_pilot_browser.py": "73a2540de537fe944e277ee63ca675678db64a3397d171d9aa91eec67a9b58aa",
@@ -94,6 +94,7 @@
         "tests/test_hpc_record.py": "4c7f804fbd10368a7757b65d2492c65ffda348429bc06831a339590f6a38efac",
         "tests/test_hpc_review.py": "8414e5dccbed810157d64a4fb576689f41f44d2de1c7c51712feea2abdf2faa9",
         "tests/test_input_snapshots.py": "d6d57ec5b969b72b78c338d6c9b95d1ee9de25384feb5427d115d2934f92a967",
+        "tests/test_interrupted_check.py": "a67f57176460352ad482bd14030f23e0b919139420609938663bfb7d7e910067",
         "tests/test_journal_checkpoint.py": "f81a26d479fd710f9fec131cf11a16b9424f66032ba81485fcd6c770642c0bc2",
         "tests/test_journal_history.py": "1ea732025bed0239279815ba6a9c7828256f420d480388799bb86a79079553be",
         "tests/test_mcp_stdio.py": "f969df35e23922b9d0c7b4bddb68acb1d6cb3ddb10ff669a46edb1f2f86769ba",
@@ -116,10 +117,10 @@
         "tests/test_task_create_json.py": "b1ad504a2bba2fbfc56fa0b815bb49f58f8bea64c6aaef4e2779d29b40241c82",
         "tests/test_transit_workflow.py": "2f7a7360baf8c044e661f69a1c851752371e8427733e72d67fefdc15f14e152e",
         "tests/test_usage.py": "bab326ea67dec7634e8df638b0c263e10922de49fab487dc1b443909e656021f",
-        "tests/test_use.py": "9e0954110511d578802d0d51b0fc83c21dcc0bf1b635628ad93cd44b865d774b",
-        "tests/test_welcome.py": "f30f65ccbea66cb1e0690629d7710f644d69d999316e2a2c29ba4bcd86e9c3fd"
+        "tests/test_use.py": "bcc5b6e2aa2c5bfe9a49c8e2cf6861dedf36bd8b9b0cc8dafed465e7cd4bc0cc",
+        "tests/test_welcome.py": "ffb3e283a27b6f9c14dabcc4bf4b51805f552d5f2e8dfa2a498234faac0ddec2"
       },
-      "sha256": "606825f73616bd752dd663b0d894c403b80d280f4c4422435021355b8586b2a9"
+      "sha256": "763b4650d2491087cc07f0d5ce273d2ed02f6c3d47e6f6a27addac34757e708b"
     },
     "patterns": [
       "evals/mutations.py",

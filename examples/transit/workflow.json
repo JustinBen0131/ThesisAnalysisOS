@@ -431,7 +431,7 @@
       "scheduled_percent": null
     }
   },
-  "record_sha256": "957452a97240bde45543994c3653f0388d75120bec2a15cfa699c0f9eb096929",
+  "record_sha256": "fbc6ea75e515efbc6cdc21173dbbce2945162193db1554dd9b27cafe0d1dc438",
   "records": {
     "acceptance-receipt": {
       "command": "python3 -B -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).read_text(encoding='\"'\"'utf-8'\"'\"'), end='\"'\"''\"'\"')' <scratch>/os/.taos/acceptance/BUS-1_<run-time>.json",
@@ -867,9 +867,9 @@
     "taos_core/demo.py": "22a6acbfd8d193975ae9d3b85d05f3f896b16e7bac7093f7c2a4a8a4a6639595",
     "taos_core/doctor.py": "2810f93b2c5d984ffd24cf6132e126b445a1a7ee1ae3cf4c4afdfb071c64a625",
     "taos_core/events.py": "265914dfc7784e2c1c21b286d1da01976baa736ce438821f799b89df74afa0fb",
-    "taos_core/gates.py": "3b506042762c2be7dc00a98d5fe0b756e4961278582f664c42a50d886ad2cea2",
+    "taos_core/gates.py": "fcb9c1dd6720b5491b32d1c64cad18aed3b4e18f5918c2f83cd2db6e376ffdde",
     "taos_core/handoff.py": "79368dc51a82170a36e5511ec9a8686ac8c48b9f9cb6a2353048c1c5e4cfb5d5",
-    "taos_core/hpc.py": "e0fe6f31e324c3dac911a1034ea4e318d20f738511f9a785e1083756ea657b93",
+    "taos_core/hpc.py": "5a2eb08d6a0c0c1e7947cdf61e91e87fc79ad2c669a06446b3ec2d04f237e2e2",
     "taos_core/hpc_account.py": "34f6864e50a7798c248b4450619c5354525ae8fd845d67cd63d01d8da1580119",
     "taos_core/hpc_pilot.py": "a8a2513ab94d2c6109d1696681eb7f341842c51e28b7bda09c207b01ed6a4387",
     "taos_core/journal.py": "2ec47dce36fbbb99a8d946b307d41c724385903e8768ec488b472fc3c001a6ba",
@@ -894,8 +894,8 @@
     "taos_core/tasks.py": "1bb13d617b8296ca2fe36ad47a99726451ebb74850974c3f9641174c3fd060ed",
     "taos_core/telemetry.py": "4ee1e676c6c83f5f067bf490fa3ff846b16605deb0cce8b692fb80a0f645fa10",
     "taos_core/usage.py": "0297a322c09941ea76e6bd85d7ea6bb1aa146de60792ebf35f2f3365ff710774",
-    "taos_core/use.py": "7e4cac7bb7997bf1fc30fe56840ebfd3aabdac41b3dff245cb20a21fb45c5e7c",
+    "taos_core/use.py": "635fb204d7908dd28d31b8d7ac376df5cd93f541ae8cafd27428613f5e0bdc76",
     "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0",
-    "taos_core/welcome.py": "121776e21d3f8a9fe678d672c787e20d5656cd5b3e71a2821e0f9e2df314dd63"
+    "taos_core/welcome.py": "db389b766ae3a30adf885a7b90cf926c07dd61c57963c6bd23f1a11ca56e24de"
   }
 }

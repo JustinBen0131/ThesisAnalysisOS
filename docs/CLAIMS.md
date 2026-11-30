@@ -88,8 +88,8 @@ To inspect an experiment, open its protocol and saved observations.
 | Age limits trade reruns against stale reuse | 180, 90, 48 executions with 30, 83, 161 wrong | same | measured, one workload |
 | In the open, under-declared inputs are reused wrongly | 150 wrong in 360 when every check hid one folder | same | measured, one workload |
 | Isolated, a check that reads what it did not declare never passes, and correct declarations cost no extra executions. Predicted before the code was written | 0 of 366 runs passed when every check hid one folder and ran isolated; 60 executions, 0 wrong with everything declared | same | measured, one workload |
-| Cost of consulting six unchanged checks at three tree sizes | 48 files 1.5× (1.5 to 1.6), 480 files 3.6× (3.5 to 3.8), 4,800 files 27× (26 to 29) the uncached check time (paired medians and 95% intervals) | same | measured, one workload and machine |
-| Added cost of isolating one check after an edit | 0.96× (0.82 to 1.1) the uncached check time (isolated minus open, 36 paired edits, 95% interval) | same | measured, one workload and machine |
+| Cost of consulting six unchanged checks at three tree sizes | 48 files 1.5× (1.4 to 1.6), 480 files 3.4× (3.3 to 3.7), 4,800 files 25× (23 to 27) the uncached check time (paired medians and 95% intervals) | same | measured, one workload and machine |
+| Added cost of isolating one check after an edit | 0.93× (0.82 to 1) the uncached check time (isolated minus open, 36 paired edits, 95% interval) | same | measured, one workload and machine |
 | Reading one demo session | compact status 458 bytes / 8 lines, PEN-1 capsule 185 bytes / 4 lines, root AGENTS.md 7,944 bytes / 194 lines | `python3 evals/session_footprint.py` | measured, fresh pendulum demo, normalized UTF-8 |
 | Fit changes among the declared-input pendulum cases | 27 of 32 changed the fit. 27 earlier passes became stale. Fresh checks passed in 21 cases and failed in 6 | `python3 evals/measurement_audit.py --verify` | measured, one teaching dataset |
 | Pendulum controls and independent numerical comparison | 2 unclassified edits returned unknown. 2 omitted-input edits kept an obsolete pass. All 36 estimates and standard errors agreed within 1e-10 m/s² | `python3 evals/measurement_audit.py --verify` | measured, one teaching dataset |
@@ -101,7 +101,7 @@ To inspect an experiment, open its protocol and saved observations.
 | Disagreements with all inputs declared | 0 task readings across 5,044 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
 | Disagreements with incomplete inputs and build records | 853 task readings across 5,011 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
 | Disagreements after restoring an earlier set of files | 0 task readings across 4,946 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
-| Cases collected by the self-test suite | 542 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
+| Cases collected by the self-test suite | 565 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
 
 ## Reported, not reproducible here
 
