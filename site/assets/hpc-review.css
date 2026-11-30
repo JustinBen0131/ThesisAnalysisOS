@@ -28,7 +28,8 @@
 .compute-time th {font-weight:500;text-align:start;}
 .compute-time thead {color:var(--soft);font-size:.9em;}
 .compute-time th:last-child,.compute-time td {text-align:end;padding-inline-start:.75rem;}
-#campaign-review {scroll-margin-block-start:5rem;}
+#campaign-review,#gpu-outputs {scroll-margin-block-start:5rem;}
+#gpu-outputs li a {display:inline-flex;align-items:center;min-block-size:44px;}
 #gpu-campaign {scroll-margin-block-start:6.8rem;}
 @media (max-width:22rem) {
   #gpu-campaign {scroll-margin-block-start:8.5rem;}

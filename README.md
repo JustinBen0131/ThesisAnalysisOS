@@ -104,7 +104,7 @@ Four attempts finished in the six-stack GPU example. **Two of six outputs are re
 ./taos hpc review examples/hpc/gpu/campaign.json
 ```
 
-The saved Slurm export accounts for **4,150 GPU-seconds of allocation** across seven attempts. The report places 1,300 behind reusable outputs, 1,200 in failed attempts, 600 behind an older result and 1,050 against outputs whose status is still unknown. Each interval is counted once. A device utilization measurement requires separate telemetry. [Inspect the GPU campaign in the browser](https://whatstillholds.com/hpc/#gpu-campaign) · [Read the Slurm export](examples/hpc/gpu/exports/sacct.txt) · [Convert a saved Slurm, HTCondor, Kubernetes or AWS Batch export](policies/HPC.md#from-a-saved-scheduler-export)
+The saved Slurm export accounts for **4,150 GPU-seconds of allocation** across seven attempts. The report places 1,300 behind reusable outputs, 1,200 in failed attempts, 600 behind an older result and 1,050 against outputs whose status is still unknown. Each interval is counted once. A device utilization measurement requires separate telemetry. [Inspect the GPU campaign](https://whatstillholds.com/hpc/#gpu-campaign) · [Check the decision for each stack](https://whatstillholds.com/hpc/#gpu-outputs) · [Read the Slurm export](examples/hpc/gpu/exports/sacct.txt) · [Convert a saved scheduler export](policies/HPC.md#from-a-saved-scheduler-export)
 
 <details>
 <summary>Try a three-job campaign with an empty input</summary>

@@ -151,6 +151,17 @@ async function checkAccounting() {
     const gpuNode = await readReview(gpu);
     const values = node => Array.from(node.querySelectorAll(".compute-time tbody td"), cell => cell.textContent);
     const original = document.querySelector("[data-record-example]");
+    const perOutput = [...original.querySelectorAll("#gpu-outputs [data-output-id]")];
+    check("The batch names the two reusable stacks and gives a source for all six decisions",
+      original.querySelector(".compute-counts").textContent.includes("Reuse stack-01 and stack-02.") &&
+      perOutput.length === gpu.outputs.length && perOutput.every((node, i) =>
+        node.dataset.outputId === gpu.outputs[i].id && node.querySelector("p").textContent === gpu.outputs[i].reason &&
+        node.querySelector("a").pathname.includes("/source/files/examples/hpc/gpu/")));
+    check("The earlier check, failure note and two different Slurm rows remain distinguishable",
+      perOutput[2].querySelector("a").pathname.endsWith("/returns/stack-03.json.html") &&
+      perOutput[3].querySelector("a").pathname.endsWith("/returns/stack-04-memory.txt.html") &&
+      perOutput.slice(4).every(node => node.querySelector("a").pathname.endsWith("/exports/sacct.txt.html")) &&
+      new Set(perOutput.slice(4).map(node => node.querySelector("a").hash)).size === 2);
     check("The Slurm sample and the imported report show the same four GPU time buckets",
       JSON.stringify(values(original)) === JSON.stringify(["1,300", "1,200", "600", "1,050"]) &&
       JSON.stringify(values(gpuNode)) === JSON.stringify(values(original)));

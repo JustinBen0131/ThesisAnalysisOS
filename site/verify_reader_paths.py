@@ -88,9 +88,13 @@ async function checkHpc() {
   doc.addEventListener("wsh:hpc-pilot", event => events.push(event.detail));
   try {
     await waitFor(() => get('[data-hpc-pilot][data-pilot-step="first"]'));
+    await doc.fonts.ready;
+    await new Promise(resolve => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
     const choices = [...doc.querySelectorAll("[data-pilot-first]")].map(button => button.getBoundingClientRect());
-    check("All three HPC decisions fit on a 320 by 568 phone at entry",
-          choices.length === 3 && choices.every(box => box.top >= get("header.reading-header").getBoundingClientRect().bottom &&
+    const headerBottom = get("header.reading-header").getBoundingClientRect().bottom;
+    const positions = choices.map(box => [Math.round(box.top), Math.round(box.bottom)]);
+    check("All three HPC decisions fit on a 320 by 568 phone at entry " + JSON.stringify(positions),
+          choices.length === 3 && choices.every(box => box.top >= headerBottom &&
                                                      box.bottom <= view.innerHeight && box.height >= 44));
     const importer = get("[data-pilot-import]");
     check("A reviewer can reach the receipt verifier before playing the case", Boolean(importer));
@@ -125,10 +129,56 @@ async function checkHpc() {
     }
   } finally { frame.remove(); }
 }
+async function checkGpuSources() {
+  const frame = document.createElement("iframe");
+  frame.width = 375; frame.height = 667;
+  frame.setAttribute("sandbox", "allow-same-origin");
+  const ready = new Promise(resolve => { frame.onload = resolve; });
+  frame.src = "site/hpc/#gpu-outputs";
+  document.body.append(frame);
+  await ready;
+  try {
+    const doc = frame.contentDocument;
+    const rows = [...doc.querySelectorAll("#gpu-outputs [data-output-id]")];
+    check("The repository link resolves to six named output decisions", rows.length === 6);
+    // Fragment scrolling follows the native opening of the two disclosures.
+    const first = rows[0];
+    await waitFor(() => rows.every(row => row.getBoundingClientRect().height > 0) &&
+                        first.querySelector("a").getBoundingClientRect().bottom <= frame.contentWindow.innerHeight);
+    check("The first output, its reason and its evidence link fit on a phone with scripts disabled",
+          first.getBoundingClientRect().top >= doc.querySelector("header").getBoundingClientRect().bottom);
+    const report = await (await fetch("site/hpc/gpu-review.json")).json();
+    const packet = await (await fetch("site/source/raw/examples/hpc/gpu/campaign.json")).json();
+    for (const row of rows) {
+      const id = row.dataset.outputId;
+      const result = report.outputs.find(item => item.id === id);
+      const original = packet.returns.find(item => item.id === id);
+      const link = row.querySelector("a");
+      check(id + " has a finger-sized evidence link and the recorded reason", link.getBoundingClientRect().height >= 44 &&
+            row.querySelector("p").textContent === result.reason);
+      const response = await fetch(link.href);
+      check(id + " opens a saved source page", response.ok);
+      const source = new DOMParser().parseFromString(await response.text(), "text/html");
+      if (original.receipt || original.diagnosis) {
+        const raw = source.querySelector("a[data-raw-source]");
+        const bytes = await (await fetch(new URL(raw.getAttribute("href"), response.url))).arrayBuffer();
+        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        const hex = Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("");
+        check(id + " opens the actual checked file", hex === (original.receipt || original.diagnosis).sha256);
+      } else {
+        const line = source.getElementById(link.hash.slice(1))?.querySelector("code")?.textContent;
+        const state = original.state === "running" ? "RUNNING" : "COMPLETED";
+        check(id + " points at its own scheduler job and state",
+              Boolean(line && line.split("|")[1] === id && line.split("|")[2] === state));
+      }
+    }
+  } finally { frame.remove(); }
+}
 let failure = "";
 try {
   for (const size of [[1440,900],[390,844],[375,667],[320,568]]) await checkPage(...size);
   await checkHpc();
+  await checkGpuSources();
 } catch (error) { failure = String(error); }
 await fetch("/verdict", {method:"POST", headers:{"Content-Type":"application/json"},
   body:JSON.stringify({cases, failure})});
