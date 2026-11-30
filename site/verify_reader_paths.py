@@ -25,6 +25,16 @@ async function waitFor(test, message = "The decision did not reach its next step
     await new Promise(resolve => setTimeout(resolve, 25));
   }
 }
+function doubleText(doc) {
+  const view = doc.defaultView;
+  const rootSize = parseFloat(view.getComputedStyle(doc.documentElement).fontSize);
+  const nodes = [...doc.body.querySelectorAll("*")].filter(el => el instanceof view.HTMLElement &&
+    !["SCRIPT","STYLE","NOSCRIPT"].includes(el.tagName) &&
+    [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()));
+  const sizes = nodes.map(el => [el, parseFloat(view.getComputedStyle(el).fontSize)]);
+  doc.documentElement.style.setProperty("font-size", (rootSize * 2) + "px", "important");
+  sizes.forEach(([el, size]) => el.style.setProperty("font-size", size * 2 + "px", "important"));
+}
 async function checkPage(width, height) {
   const frame = document.createElement("iframe");
   frame.width = width; frame.height = height;
@@ -62,12 +72,7 @@ async function checkPage(width, height) {
     check(label + "first choice is fully opaque and enabled",
           view.getComputedStyle(get("#switch")).opacity === "1" && !get("#build").disabled && !get("#check").disabled);
     if (width === 375) {
-      // Double each original text size once, including the navigation and button labels.
-      const nodes = [...doc.body.querySelectorAll("*")].filter(el => el instanceof view.HTMLElement &&
-        !["SCRIPT","STYLE","NOSCRIPT"].includes(el.tagName) &&
-        [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()));
-      const sizes = nodes.map(el => [el, parseFloat(view.getComputedStyle(el).fontSize)]);
-      sizes.forEach(([el, size]) => el.style.setProperty("font-size", size * 2 + "px", "important"));
+      doubleText(doc);
       check(label + "double text reflows without horizontal page scrolling", doc.documentElement.scrollWidth <= width);
       get(".reading-menu summary").click();
       const github = get('.reading-menu a[href^="https://github.com/"]');
@@ -151,6 +156,28 @@ async function checkHpc() {
     }
   } finally { frame.remove(); }
 }
+async function checkLandscapeNavigation() {
+  const frame = document.createElement("iframe");
+  frame.width = 844; frame.height = 390;
+  const ready = new Promise(resolve => { frame.onload = resolve; });
+  frame.src = "site/index.html";
+  document.body.append(frame);
+  try {
+    await ready;
+    const arrived = new Promise(resolve => { frame.onload = resolve; });
+    frame.contentDocument.querySelector(".hpc-entry").click();
+    await arrived;
+    const doc = frame.contentDocument;
+    await doc.fonts.ready;
+    doubleText(doc);
+    const width = doc.documentElement.clientWidth;
+    const link = doc.querySelector(".rail a.gh");
+    const bounds = link.getBoundingClientRect();
+    check("From home to HPC in landscape, the GitHub control fits at double text size",
+          link.hostname === "github.com" && bounds.width > 0 && bounds.left >= 0 && bounds.right <= width &&
+          doc.documentElement.scrollWidth <= width);
+  } finally { frame.remove(); }
+}
 async function checkGpuSources() {
   const frame = document.createElement("iframe");
   frame.width = 375; frame.height = 667;
@@ -200,6 +227,7 @@ let failure = "";
 try {
   for (const size of [[1440,900],[390,844],[375,667],[320,568]]) await checkPage(...size);
   await checkHpc();
+  await checkLandscapeNavigation();
   await checkGpuSources();
 } catch (error) { failure = String(error); }
 await fetch("/verdict", {method:"POST", headers:{"Content-Type":"application/json"},
