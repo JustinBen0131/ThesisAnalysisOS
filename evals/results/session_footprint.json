@@ -13,7 +13,7 @@
         "bootstrap/answers.schema.json": "5d888f22174dab4f56eeecd12ddb6de2c2c72c44799bd09407e85c9ffb9c0ac2",
         "evals/measured.py": "7fb496a405c29068c118873d34546d98ede75732fc75dfed61485f3fbede8869",
         "evals/session_footprint.py": "14fd9614aa45f01999fdf01d47ca94a2883dc202d34b3aa7b5d3c0539ed11c2b",
-        "examples/measurement/README.md": "5336db4a944c08f505babc7d976e2337ac06739c19c5d7e48932f695498212a9",
+        "examples/measurement/README.md": "5be75998bce4906bf8ed151da7799065c43c807cd7df501c4a82c90782842e13",
         "examples/measurement/analysis/check.py": "353a5684357e6a43b37b667498a803257b54a85f350813bc0d8f653d68a9d06a",
         "examples/measurement/analysis/fit.py": "0b1d79c84520738eb6d608846f323f285c9a0abe71927f42039ac5be8ca87390",
         "examples/measurement/data/swings.csv": "3175e892360ebbbadf4fb8eab3c4bfc1c3b84e21b32de48d7c3e3c9f092e89eb",
@@ -33,7 +33,7 @@
         "policies/DECOMPOSITION.md": "1cf0491eb838cf09a3e65da346a61eec2960629ef5ef8c2fe28e5e608e7df658",
         "policies/DUPLICATE_WORK.md": "516068d6458e6eaf672a999f4a14149633a8db83bcefa8903a38b57b28712987",
         "policies/EVIDENCE.md": "86063a9d0618adb87e437bd4e6e60dffdd6907154300ec399a9a8db14b2a9f56",
-        "policies/GATES.md": "ac0aab325cc8f1dded865b2a0a1ede74f2f095e8f5f3a502f2b90962bbd2b749",
+        "policies/GATES.md": "19b909d7296cc8da591500a3b1f47e8afe99d6168d6cf182e10676081241d3f5",
         "policies/GIT.md": "a6da1bcf41687523beec1bcfa6e5e2bea604f9c0be1e0799bdae5c0725f01f1a",
         "policies/HANDOFFS.md": "c23f436058478529d48768e1e01104fb6a3a722b8406a41544ba92e6a6651666",
         "policies/HARD_STOPS.md": "262ddd86a81d1d94dd84dcdd0b1869dfa07ec36c41bc4f1bd59e92722b434e6b",
@@ -101,7 +101,7 @@
         "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0",
         "taos_core/welcome.py": "db389b766ae3a30adf885a7b90cf926c07dd61c57963c6bd23f1a11ca56e24de"
       },
-      "sha256": "0a946711ac3f6c2e90a3347118de6ff0672a44ddd68c54a3e0abdffa3bba4808"
+      "sha256": "848532a983963fe39c94b46bb8a39e7859bcc2802904ef1737ed0f07ee333952"
     },
     "patterns": [
       ".claude/settings.json",

@@ -3,10 +3,10 @@
   "faults": 40,
   "measured_on": {
     "files": {
-      "count": 115,
+      "count": 117,
       "files": {
         "evals/mutations.py": "e903da3cd9d9f9518053d07a017d0ae95931d84da11a3989e7bc795e4bf09809",
-        "examples/check_span/README.md": "702eeb7a67b238559858d535e6d94b0fd52fa6dfd516a38dba5a80115d295cad",
+        "examples/check_span/README.md": "34097aa08a101a3e9bad5ae761e9c6896a0da32e3a43b767b1e7790f6737ba32",
         "examples/check_span/calibration.txt": "f049c5624d4aa1b0c2377a03d2021819658835df5489a2f8bb50eed6b395cb8a",
         "examples/check_span/channels.json": "2480c0fe684d22a19eed5c964b1c9d0d1051a44092212d042346354ae0104ee1",
         "examples/check_span/check_span.py": "ed7c9bd09fbdb160a99a60b56d4661b49a8ac5cf8a6416147a2f09d0e89848ef",
@@ -80,6 +80,7 @@
         "tests/test_control.py": "f12461a59d092ebe1dab483815acf2a2e4f93e648a6b4d0826d4779f59f99ae9",
         "tests/test_counterexamples.py": "e6f35d8c643bf98bea33ef3e9e5826fca85c2ecf43788b6100f50123301520cc",
         "tests/test_demo.py": "455f0b9c1077b9a025414ca7cc572183bca1da8b67f8dc1ed550700653244172",
+        "tests/test_docs.py": "f7bc4125adf73451ea76ac279692ada4ddd4d96234d05efc97bdb7804d5f4efe",
         "tests/test_evals.py": "cb88f39616975858745f65a88f6d376d1560bab9ce18b19428c882506d80c4bc",
         "tests/test_first_game.py": "0075be3d8ae7b71581bba86267ad2f1d118581463bd9b770aaaea2e0ccc0d7d7",
         "tests/test_first_lesson.py": "61deb3d3af71be6bb5da58034adf55ad8da888444c443091cfc0281b307df39d",
@@ -113,7 +114,8 @@
         "tests/test_standing_futures.py": "d27adf6d4b3cb23064a371ddfb65bad96ec11b55c391ed0d30c1e70e86521f90",
         "tests/test_standing_laws.py": "88e3718e3f80b19ebc52c4cbf965b9e3d0c01b6deda492741be2360537785b74",
         "tests/test_stays_on_this_machine.py": "4924c7435fabdab421f23ef8de71521b65ed14573025b304d606f0d74e5f4617",
-        "tests/test_story_film.py": "4cbdeea85c4121c1c9246fcb25f11d11387a047d47c317343b7912be74cbd00e",
+        "tests/test_story_film.py": "09e61ed34c3e92b50b87e67d5afbd43ee3062a54490838d559992f4eca4bf4a4",
+        "tests/test_system_map.py": "127cdb52d103ba196f085e37d845f0bb8dff74269671db18b0009115e92fcf8d",
         "tests/test_taos.py": "79acd2b5b391b2aa6db08fc26d4dc193ef62329c6745371faa17cd2e285a57b0",
         "tests/test_task_create_json.py": "b1ad504a2bba2fbfc56fa0b815bb49f58f8bea64c6aaef4e2779d29b40241c82",
         "tests/test_transit_workflow.py": "2f7a7360baf8c044e661f69a1c851752371e8427733e72d67fefdc15f14e152e",
@@ -121,7 +123,7 @@
         "tests/test_use.py": "bcc5b6e2aa2c5bfe9a49c8e2cf6861dedf36bd8b9b0cc8dafed465e7cd4bc0cc",
         "tests/test_welcome.py": "ffb3e283a27b6f9c14dabcc4bf4b51805f552d5f2e8dfa2a498234faac0ddec2"
       },
-      "sha256": "0a82c6695c00ad41fbb12b7a5cd24f3d220e15e01eee82227be76c838e73c6cd"
+      "sha256": "532fc4f49bda4b4e9a224315b9bc35ea92e4782683a95722bbcbc859b25eae06"
     },
     "patterns": [
       "evals/mutations.py",
