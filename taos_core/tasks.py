@@ -14,7 +14,7 @@ from . import config as config_mod
 from . import events as events_mod
 from . import plain
 from .paths import Paths
-from .store import atomic_write_json, locked, read_json, utc_now
+from .store import atomic_write_json, locked, read_json, sha256_file, utc_now
 from .util import TaosError
 
 TASKS_SCHEMA = "TAOS_TASKS_V1"
@@ -38,6 +38,12 @@ RELATION_TYPES = ("blocks", "blockedBy", "relatedTo")
 INVERSE = {"blocks": "blockedBy", "blockedBy": "blocks", "relatedTo": "relatedTo"}
 MUTABLE_FIELDS = ("title", "goal", "next_action", "priority", "parent_id", "labels", "branch", "done_when", "verification")
 _PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
+DECISION_FIELDS = {"goal": "goal", "done_when": "completion condition", "verification": "verification method"}
+
+
+def decision_terms(task: Dict[str, Any]) -> Dict[str, str]:
+    """The declared terms a reviewer can read when deciding whether the work is finished."""
+    return {name: task.get(name, "") for name in DECISION_FIELDS}
 
 
 def _task_number(task_id: str) -> int:
@@ -317,7 +323,7 @@ class TaskStore(object):
                     {"ts": now, "by": actor, "to": to, "waived": waived, "rules": rules_mod.binding(self.paths, task),
                      # The checks it was closed under, each with the bytes it passed on. A check later removed
                      # or weakened cannot then drop out of what this closure rests on without being seen.
-                     "criteria": criteria}
+                     "criteria": criteria, "terms": decision_terms(task)}
                 )
             task["status"] = to
             task["updated_at"] = now
@@ -379,14 +385,19 @@ class TaskStore(object):
                 raise TaosError("cannot bind an acceptance: the test finding {0} cannot be read".format(", ".join(unread)))
             now = utc_now()
             bound = rules_mod.binding(self.paths, task)
-            # the receipt keeps the file listing, so a later reader is told which file changed
-            receipt = "{0}_{1}.json".format(task["id"], now.replace("-", "").replace(":", ""))
+            # The home lock serializes approvals. Preserve every receipt, including two within one clock tick.
             folder = self.paths.state / "acceptance"
-            folder.mkdir(parents=True, exist_ok=True)
-            atomic_write_json(folder / receipt, {"schema": "TAOS_ACCEPTANCE_V1", "task_id": task["id"], "by": by, "ts": now,
-                                                 "note": str(note or ""), "snapshot": snap, "rules": bound})
+            stem = "{0}_{1}".format(task["id"], now.replace("-", "").replace(":", ""))
+            receipt = folder / (stem + ".json")
+            serial = 1
+            while receipt.exists():
+                serial += 1
+                receipt = folder / f"{stem}_{serial}.json"
+            atomic_write_json(receipt, {"schema": "TAOS_ACCEPTANCE_V2", "task_id": task["id"], "by": by, "ts": now,
+                                        "note": str(note or ""), "snapshot": snap, "rules": bound,
+                                        "terms": decision_terms(task), "findings": marks})
             task["acceptance"] = {"ts": now, "by": by, "note": str(note or ""), "basis": basis_mod.digests(snap),
-                                  "rules": bound, "receipt": receipt}
+                                  "rules": bound, "receipt": receipt.name, "receipt_sha256": sha256_file(receipt)}
             if marks:
                 task["acceptance"]["findings"] = marks
             task["updated_at"] = now
@@ -838,7 +849,7 @@ def register(subparsers: Any) -> None:
     update.add_argument("task_id")
     update.add_argument("--agent", required=True, choices=subparsers.actors)
     update.add_argument("--set", action="append", required=True, metavar="key=value",
-                        help="keys: title goal next_action priority parent_id labels branch")
+                        help="fields: " + ", ".join(MUTABLE_FIELDS))
     update.set_defaults(func=_cmd_update)
 
     transition = sub.add_parser("transition", help="change status")

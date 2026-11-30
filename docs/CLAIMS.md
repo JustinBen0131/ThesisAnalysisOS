@@ -36,6 +36,7 @@ To inspect an experiment, open its protocol and saved observations.
 | A declared domain holds what its patterns match on disk, so an input git ignores is part of what a check stood on | `basis.on_disk`, `basis.snapshot` | `tests/test_counterexamples.py::TestTheBasisIsWhatWasRead::test_an_input_git_ignores_is_still_part_of_what_a_check_stood_on` | tested |
 | A check marked isolated receives verified copies of its selected inputs in a temporary folder. Changes through those copies stay in that folder | `gates._isolated` | `tests/test_counterexamples.py::TestTheBasisIsWhatWasRead::test_a_check_cannot_pass_on_a_file_it_did_not_declare`, `tests/test_standing.py::TestDomains::test_an_isolated_check_sees_only_what_it_declared_and_leaves_nothing_behind` | tested |
 | An acceptance records one version of the work. Editing a recorded file makes that acceptance stale even after the check passes again | `TaskStore.accept` | `tests/test_standing.py::TestWhy::test_acceptance_is_of_one_version_and_does_not_carry_over` | tested |
+| Changing the goal, completion condition or verification method makes the earlier closure and approval stale. An unchanged file check can still hold | `TaskStore.transition`, `TaskStore.accept`, `standing._review_terms` | `tests/test_standing.py::TestWhy::test_each_reviewed_term_changes_the_decision_without_retiring_an_unchanged_check`, `tests/test_standing.py::TestWhy::test_legacy_decisions_expose_unbound_terms_until_a_fresh_review` | tested |
 | A work product is current while its declared inputs are the same bytes; with none declared it is `unknown` | `add_evidence`, `standing._artifacts` | `tests/test_standing.py::TestWhy::test_a_work_product_is_current_while_its_declared_inputs_are_the_same_bytes` | tested |
 | A new or lapsed instruction makes work closed under the old ones `stale` | `rules.binding`, `rules.changes_since` | `tests/test_standing.py::TestWhy::test_a_new_instruction_makes_the_closure_stale_and_is_quoted` | tested |
 
@@ -99,7 +100,7 @@ To inspect an experiment, open its protocol and saved observations.
 | One planning decision per simulated case | 1,410 correct, 0 wrong and 1,590 unresolved in 3,000 cases | `python3 evals/hpc_pilot_simulation.py --verify` | measured, seeded simulation |
 | Disagreements with all inputs declared | 0 task readings across 5,044 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
 | Disagreements with incomplete inputs and build records | 853 task readings across 5,011 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
-| Cases collected by the self-test suite | 507 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
+| Cases collected by the self-test suite | 511 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
 
 ## Reported, not reproducible here
 

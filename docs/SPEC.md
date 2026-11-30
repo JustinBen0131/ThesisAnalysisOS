@@ -943,19 +943,23 @@ the worst of its parts (`basis.worst`).
 - **Closure.** `TaskStore.transition` is the only writer of a task's status.
   It refuses `review|done` unless every configured gate holds, or
   `waive="<reason>"` is given (CLI `--waive`, `finish --skip-gates`, panel
-  `waive`). Each closure appends `task.closures[] = {ts, by, to, waived,
-  rules}`, where `rules` is `{rule_id: sha256}` for the instructions that
-  governed the task that day.
-- **Acceptance.** `TaskStore.accept(task_id, by, note)` (CLI `taos task
-  accept`) is refused for agents. It binds `task.acceptance = {ts, by, note,
-  basis, rules, receipt}` and writes `.taos/acceptance/<ID>_<ts>.json` with
-  the snapshot.
+  `waive`). Each closure records `ts`, `by`, `to`, `waived`, applicable
+  rule digests, the configured check criteria and the task's decision terms.
+  The terms are the exact text of `goal`, `done_when` and `verification`.
+- **Acceptance.** `taos task accept` takes the `human` actor. The saved
+  `TAOS_ACCEPTANCE_V2` receipt contains the task, actor, timestamp, note,
+  workspace snapshot, applicable rules, cited findings and decision terms.
+  The task retains the receipt filename and its SHA-256 over the file bytes.
+  A second approval in the same second gets its own file. A change in a
+  recorded term makes the corresponding decision stale. A legacy decision
+  without bound terms has unknown standing for those terms. A missing or
+  altered receipt leaves the terms of the original approval unknown.
 - **Work products.** `add_evidence(..., depends_on=[paths])` stores
   `artifact.basis = {path: sha256|null}` and `artifact.root`. No declared
   inputs means `unknown`.
 - **Standing.** `standing.of_task(paths, task)` returns `{task, status,
   closed, accepted, state, parts[], next[], instructions[]}`; a part has
-  `kind` in `closure|check|artifact|acceptance|lease`.
+  `kind` in `closure|check|artifact|finding|acceptance|lease`.
   `standing.everything(paths)` covers every task in `review|done`, lapsed
   leases and kernels that are not fresh. CLI: `taos why [TASK] [--json]
   [--check]`; `--check` exits 1 when something does not hold.

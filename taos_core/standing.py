@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -33,7 +34,7 @@ from . import kernels as kernels_mod
 from . import rules as rules_mod
 from . import tasks as tasks_mod
 from .paths import Paths
-from .store import age_hours, parse_ts, read_json
+from .store import age_hours, parse_ts
 from .util import TaosError
 
 CLOSED = ("review", "done")
@@ -44,6 +45,25 @@ def _part(kind: str, name: Any, state: str, reason: str) -> Dict[str, Any]:
     return {"kind": kind, "name": str(name), "state": state, "reason": reason}
 
 
+def _review_terms(task: Dict[str, Any], saved: Any) -> Tuple[str, str]:
+    current = tasks_mod.decision_terms(task)
+    recorded = saved if isinstance(saved, dict) else {}
+    changes = []
+    missing = []
+    for field, label in tasks_mod.DECISION_FIELDS.items():
+        if not isinstance(recorded.get(field), str) or not isinstance(current[field], str):
+            missing.append(label)
+        elif current[field] != recorded[field]:
+            before = json.dumps(recorded[field], ensure_ascii=False)
+            after = json.dumps(current[field], ensure_ascii=False)
+            changes.append(f"the {label} changed from {before} to {after}")
+    if changes:
+        return basis.STALE, ". ".join(changes)
+    if missing:
+        return basis.UNKNOWN, "the recorded decision does not bind the " + ", ".join(missing)
+    return basis.HOLDS, ""
+
+
 def _closure(paths: Paths, task: Dict[str, Any], checks: List[Dict[str, Any]], snap: Dict[str, Any]) -> Dict[str, Any]:
     """The statement "this is finished": who made it, whether the instructions it was made under still govern,
     and whether the checks it was made under still cover it."""
@@ -52,6 +72,9 @@ def _closure(paths: Paths, task: Dict[str, Any], checks: List[Dict[str, Any]], s
         return _part("closure", task["status"], basis.UNKNOWN,
                      "it was closed before closures were recorded, so nothing says what it stood on")
     who = "{0} moved it to {1} on {2}".format(closure.get("by"), closure.get("to"), str(closure.get("ts"))[:10])
+    terms, why = _review_terms(task, closure.get("terms"))
+    if terms == basis.STALE:
+        return dict(_part("closure", closure.get("to"), terms, f"{who}. Since then {why}"), review_terms=True)
     waived = closure.get("waived")
     if waived and any(check["state"] != basis.HOLDS for check in checks):
         return _part("closure", closure.get("to"), basis.UNKNOWN,
@@ -63,6 +86,8 @@ def _closure(paths: Paths, task: Dict[str, Any], checks: List[Dict[str, Any]], s
         stale.append("the instructions have changed since: {0}".format("; ".join(changed)))
     if stale:
         return _part("closure", closure.get("to"), basis.STALE, "{0}; {1}".format(who, "; ".join(stale)))
+    if terms == basis.UNKNOWN:
+        return dict(_part("closure", closure.get("to"), terms, f"{who}. Today {why}"), review_terms=True)
     unknown = [why for state, why in dropped if state == basis.UNKNOWN]
     if unknown:
         return _part("closure", closure.get("to"), basis.UNKNOWN, "{0}; {1}".format(who, "; ".join(unknown)))
@@ -113,8 +138,23 @@ def _acceptance(paths: Paths, task: Dict[str, Any], snap: Dict[str, Any]) -> Opt
     if not isinstance(given, dict):
         return None
     who = "{0} accepted it on {1}".format(given.get("by"), str(given.get("ts"))[:10])
-    receipt = read_json(paths.state / "acceptance" / str(given["receipt"]), None) if given.get("receipt") else None
-    verdict = basis.compare(given.get("basis") or {}, snap, listed=(receipt or {}).get("snapshot"))
+    name = given.get("receipt")
+    receipt = {}
+    readable = False
+    if isinstance(name, str) and name and Path(name).name == name:
+        try:
+            raw = (paths.state / "acceptance" / name).read_bytes()
+            candidate = json.loads(raw)
+            digest = given.get("receipt_sha256")
+            readable = isinstance(candidate, dict) and (digest is None or hashlib.sha256(raw).hexdigest() == digest)
+            if readable:
+                receipt = candidate
+        except (OSError, ValueError):
+            pass
+    terms, why = _review_terms(task, receipt.get("terms") if given.get("receipt_sha256") else None)
+    if terms == basis.STALE:
+        return dict(_part("acceptance", given.get("by"), terms, f"{who}. Since then {why}"), review_terms=True)
+    verdict = basis.compare(given.get("basis") or {}, snap, listed=receipt.get("snapshot"))
     if verdict["state"] != basis.HOLDS:
         return _part("acceptance", given.get("by"), verdict["state"], "{0}; since then {1}".format(who, verdict["reason"]))
     moved = _moved_uses(given.get("findings") or {}, finding_marks(task))
@@ -125,6 +165,10 @@ def _acceptance(paths: Paths, task: Dict[str, Any], snap: Dict[str, Any]) -> Opt
     if changed:
         return _part("acceptance", given.get("by"), basis.STALE,
                      "{0}; the instructions have changed since: {1}".format(who, "; ".join(changed)))
+    if terms == basis.UNKNOWN:
+        if not readable:
+            why = "the original approval receipt is unavailable or its contents have changed"
+        return dict(_part("acceptance", given.get("by"), terms, f"{who}. Today {why}"), review_terms=True)
     return _part("acceptance", given.get("by"), basis.HOLDS, "{0}; nothing has changed since".format(who))
 
 
@@ -389,7 +433,9 @@ def _next(task_id: str, parts: List[Dict[str, Any]]) -> List[str]:
                         if part["kind"] == "finding" and part["state"] != basis.HOLDS})
         out += ["read the test again on the case as it is now: taos hpc pilot plan {0}, then pilot read".format(case)
                 for case in cases]
-    if "closure" in short and "check" not in short:
+    if any(part["kind"] == "closure" and part.get("review_terms") for part in parts):
+        out.append("review the evidence against the current goal, completion condition and verification method, then reopen and close the task under those terms")
+    elif "closure" in short and "check" not in short:
         if any(part["kind"] == "closure" and "no longer asked" in part["reason"] for part in parts):
             out.append("ask that check again, or reopen the task and close it under the checks asked today")
         else:

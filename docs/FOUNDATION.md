@@ -114,7 +114,11 @@ return and is read on its own. Checked on a reduced case and on seeded cases by 
 
 **C8. Acceptance binds what it rested on.** A person's acceptance of a task records each finding the task used.
 It reads stale when a case or receipt changes, when a use is cited later, or when a use is no longer cited.
-Checked in `tests/test_standing_findings.py`.
+Changing the recorded goal, completion condition or verification method also
+makes the earlier closure and acceptance stale. Returning to the same wording
+restores that part of their basis. A legacy decision with no record of its
+terms leaves that part unknown. Checked in `tests/test_standing_findings.py`
+and `tests/test_standing.py`.
 
 ## 5. What makes a test valid
 
