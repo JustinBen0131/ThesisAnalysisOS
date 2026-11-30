@@ -33,7 +33,7 @@
         "policies/DECOMPOSITION.md": "1cf0491eb838cf09a3e65da346a61eec2960629ef5ef8c2fe28e5e608e7df658",
         "policies/DUPLICATE_WORK.md": "516068d6458e6eaf672a999f4a14149633a8db83bcefa8903a38b57b28712987",
         "policies/EVIDENCE.md": "86063a9d0618adb87e437bd4e6e60dffdd6907154300ec399a9a8db14b2a9f56",
-        "policies/GATES.md": "8a1ca9f94734a4e4982593af0c7d3d10db41cca9fe185305dc193b8e05498405",
+        "policies/GATES.md": "ac0aab325cc8f1dded865b2a0a1ede74f2f095e8f5f3a502f2b90962bbd2b749",
         "policies/GIT.md": "a6da1bcf41687523beec1bcfa6e5e2bea604f9c0be1e0799bdae5c0725f01f1a",
         "policies/HANDOFFS.md": "c23f436058478529d48768e1e01104fb6a3a722b8406a41544ba92e6a6651666",
         "policies/HARD_STOPS.md": "262ddd86a81d1d94dd84dcdd0b1869dfa07ec36c41bc4f1bd59e92722b434e6b",
@@ -101,7 +101,7 @@
         "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0",
         "taos_core/welcome.py": "db389b766ae3a30adf885a7b90cf926c07dd61c57963c6bd23f1a11ca56e24de"
       },
-      "sha256": "6b35f9a21d14b9339697f98c00f1fe274f289916d8facae654c396027f998b9c"
+      "sha256": "0a946711ac3f6c2e90a3347118de6ff0672a44ddd68c54a3e0abdffa3bba4808"
     },
     "patterns": [
       ".claude/settings.json",
