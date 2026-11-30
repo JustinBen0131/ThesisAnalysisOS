@@ -20,6 +20,8 @@ From this directory, file one observation against the basis present when it was 
 python3 -B check_span.py bind model.json offset_reference 0
 ```
 
+For a negative fraction, separate the reading from command options. For example, `python3 -B check_span.py bind model.json offset_reference -- -7/2` records the exact value −7/2.
+
 Collect such records into a JSON array. Assess the contrast or re-evaluate a previously saved result.
 
 ```sh
@@ -28,7 +30,7 @@ python3 -B check_span.py assess model.json with_reference.json > point.json
 python3 -B check_span.py assess model.json with_reference.json --prior point.json
 ```
 
-An identified contrast comes with weights on the readings that establish the reported value. An underdetermined contrast comes with two compatible worlds and their different target values. A contradiction comes with coefficients combining the observations into an impossible equation. The prior-witness field refers to the specific saved proof. Other surviving readings can still establish the same answer when that proof expires.
+An identified contrast comes with weights on the readings that establish the reported value. An underdetermined contrast comes with two compatible worlds and their different target values. A contradiction comes with coefficients combining the observations into an impossible equation. Resolve that contradiction before requesting a point value or planning the next measurement. The expired list names checks whose saved readings no longer match the current basis. The prior-witness field refers to the specific saved proof. Other surviving readings can still establish the same answer when that proof expires.
 
 For a configured TAOS task, the last assessment can run as an ordinary gate by using `--require-identified`. In a project root containing this example, a gate command is
 

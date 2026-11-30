@@ -286,7 +286,7 @@ and independent count are linked from the study. [Instrument comparison](docs/MO
 | Experiment | Recorded result | Repeat |
 | --- | --- | --- |
 | Compare 22 historical counterexamples | 22 of 22 fail at `071a348`, 5 of 22 fail at `89f36ce`, 22 of 22 pass here | `python3 evals/at_revision.py` |
-| Remove 20 protections individually | 20 of 20 removals are caught by the tests | `python3 evals/mutations.py` |
+| Remove 39 protections individually | 39 of 39 removals are caught by the tests | `python3 evals/mutations.py` |
 | Request six results after each of 60 edits | With all inputs declared, 60 executions and 0 wrong reuses. Rerunning every check took 360 executions. | `python3 evals/reuse_frontier.py` |
 | Omit one input from each check | 150 wrong reuses in 360 requests in the open run. With inputs isolated, 0 of 366 runs passed, including the six initial runs. | Same reuse experiment |
 | Cases in the self-test suite | 528 tests. CI exercises Python 3.9 and 3.12 on Linux and macOS. | `./taos selftest` |

@@ -27,6 +27,11 @@
     }
    },
    "steps": 5011
+  },
+  "returning": {
+   "histories": 24,
+   "readings": {},
+   "steps": 4946
   }
  },
  "regimes_tested": {
@@ -43,16 +48,24 @@
    "sources": false,
    "undeclared_domain": 0.35,
    "undeclared_read": 0.35
+  },
+  "returning": {
+   "claims": false,
+   "record_after_build": 0.8,
+   "restore": 10,
+   "sources": true,
+   "undeclared_domain": 0.0,
+   "undeclared_read": 0.0
   }
  },
  "revision": {
-  "commit": "db4e8058796908afe968fedeca6aa4dc33dddf2b",
-  "lab_sha256": "4d7eca5166b691c6811bff0809f2f20e1c7d0b2ffb20352112992cc71a6aa29a",
-  "taos_core_sha256": "ef00ae798d4763396ff22a92331e68ca96e9f2dbcf0abc13a207e687960f508f",
-  "uncommitted_taos_core": true
+  "commit": "28dc19660b5be1ccb65ed139bdd4f94952253c76",
+  "lab_sha256": "39012067f6d32cd539b54fa7d3c0b0085efe7e0eae2e76f5f54296ea36b976ab",
+  "taos_core_sha256": "28ff23220a465fce073923c0860ce43213fd969d4ef4dbcae1391ad4d3380879",
+  "uncommitted_taos_core": false
  },
  "schema": "taos.lab.standing_futures.v1",
- "seconds": 324.2,
+ "seconds": 388.4,
  "shortest_histories": {
   "loose:false_holds/declaration/artifact": {
    "history": [
@@ -235,6 +248,8 @@
   "L1 reproducible: a derived file that reads holds is current (careful regime)": 0,
   "L2 criteria-bound: a closed task that reads holds truly stands (careful regime)": 0,
   "L3 stable: nothing reads worse than the reference while the truth holds, or moves on a regrouping (careful regime)": 0,
-  "no crash, no missing part, no false failure (both regimes)": 0
+  "L4 returning: a project that goes back to an earlier state reads as that state read (returning regime)": 0,
+  "L5 doubt binds: the tool never reads holds where the reference does not (every regime)": 0,
+  "no crash, no missing part, no false failure (every regime)": 0
  }
 }

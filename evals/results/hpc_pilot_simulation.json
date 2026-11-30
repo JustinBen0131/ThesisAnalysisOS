@@ -201,11 +201,11 @@
       "files": {
         "evals/hpc_pilot_simulation.py": "102b1c488f675929eb6c1743cf1992685da541fd8bbccb03171561f670603c8a",
         "evals/measured.py": "7fb496a405c29068c118873d34546d98ede75732fc75dfed61485f3fbede8869",
-        "taos_core/basis.py": "a7a9806b6f4a126bdbdd859cb344b2f6b5da32fa40283ed08ac77264be5774c3",
-        "taos_core/hpc_pilot.py": "f3efff02bd711cb3e9129c8ffd0f1569ba270f6c3c749b353272551daf629b93",
+        "taos_core/basis.py": "9914fc0d66504c72aca5ae78d06df15a5a355846b4a729b994abf10982d94e0b",
+        "taos_core/hpc_pilot.py": "a8a2513ab94d2c6109d1696681eb7f341842c51e28b7bda09c207b01ed6a4387",
         "taos_core/util.py": "e02eb73a86172fcf632efed3f27bf9d1d8253d54ba0f3bc788101672bae2dba0"
       },
-      "sha256": "58c971ba276f7550e2c2b783a857066a073422052e50dd96c6e6b947aef54b72"
+      "sha256": "2b2c07c7ebe13ce09b2d3754b8d44b045d1cc69f1a2fd1c255b5029ad3dca7e9"
     },
     "patterns": [
       "evals/hpc_pilot_simulation.py",
