@@ -118,7 +118,9 @@
 }
 @media (max-width:1000px){
   .visitor-story .visit-intro.has-board{max-width:640px}
-  .visitor-story .visit-intro.has-board h1{font-size:clamp(40px,8vw,64px);margin-bottom:16px}
+  /* 60px at most: at 64px "Something changed." missed this column by 5px and took a third line, which pushed the
+     first entrance under the fold on a phone held sideways. */
+  .visitor-story .visit-intro.has-board h1{font-size:clamp(40px,8vw,60px);margin-bottom:16px}
   .visitor-story .visit-intro.has-board .lede{margin-bottom:22px}
   .visitor-story .visit-intro.has-board .sb{max-width:none;margin:30px 0 8px}
   .sb-say{font-size:18px;min-height:5.2em}
