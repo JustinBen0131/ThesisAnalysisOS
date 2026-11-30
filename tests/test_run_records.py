@@ -4,7 +4,10 @@ from __future__ import annotations
 import json
 import shutil
 import tempfile
+import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -46,6 +49,36 @@ class RunRecords(unittest.TestCase):
         self.assertIsNotNone(newest)
         (self.work / "notes.txt").write_text("a file the checks have not seen\n")
         self.assertEqual(self.states(task), {"first": basis.STALE, "second": basis.STALE})
+
+    def test_two_agents_finishing_together_keep_both_receipts(self) -> None:
+        task = use.use(self.paths, self.work, ["check: " + COMMAND])["task"]
+        simultaneous = threading.Barrier(2)
+        execute = gates._execute
+        exists = Path.exists
+        first_name = f"{task}_20990101T000000Z.json"
+
+        def finish_together(*args, **kwargs):
+            result = execute(*args, **kwargs)
+            simultaneous.wait(timeout=10)
+            return result
+
+        def slow_receipt_lookup(path):
+            found = exists(path)
+            if path.name == first_name and not found:
+                time.sleep(0.15)  # allow the other writer to finish its filesystem lookup
+            return found
+
+        with mock.patch.object(gates, "utc_now", return_value="2099-01-01T00:00:00Z"), \
+                mock.patch.object(gates, "_execute", finish_together), mock.patch.object(Path, "exists", slow_receipt_lookup), \
+                ThreadPoolExecutor(max_workers=2) as pool:
+            calls = [pool.submit(gates.run, self.paths, task_id=task, agent=agent, force=True)
+                     for agent in ("codex", "claude")]
+            records = [call.result(timeout=15) for call in calls]
+        self.assertEqual(len({record["path"] for record in records}), 2)
+        for record in records:
+            saved = json.loads((self.paths.home / record["path"]).read_text())
+            self.assertEqual(saved["agent"], record["agent"])
+            self.assertTrue(saved["ok"])
 
     def test_the_latest_of_eleven_runs_in_one_second_is_the_eleventh(self) -> None:
         task = use.use(self.paths, self.work, ["check: " + COMMAND])["task"]

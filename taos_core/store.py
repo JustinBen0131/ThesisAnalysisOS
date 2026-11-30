@@ -91,6 +91,17 @@ def atomic_write_json(path: Path, value: Any, mode: int = 0o600) -> None:
     )
 
 
+def write_numbered_receipt(directory: Path, stem: str, value: Any) -> Path:
+    """Append a JSON receipt while the caller holds the record's writer lock."""
+    path = directory / (stem + ".json")
+    serial = 1
+    while path.exists():
+        serial += 1
+        path = directory / f"{stem}_{serial}.json"
+    atomic_write_json(path, value)
+    return path
+
+
 def atomic_write_text(path: Path, text: str, mode: int = 0o644) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

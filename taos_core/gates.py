@@ -42,7 +42,8 @@ from . import page, plain
 from . import tasks as tasks_mod
 from .paths import Paths
 from .plain import shell
-from .store import age_hours, atomic_write_json, canonical_json, locked, parse_ts, read_json, sha256_file, sha256_text, utc_now
+from .store import (age_hours, atomic_write_json, canonical_json, locked, parse_ts, read_json,
+                    sha256_file, sha256_text, utc_now, write_numbered_receipt)
 from .util import TaosError
 
 TAIL_LINES = 25
@@ -481,14 +482,9 @@ def run(paths: Paths, *, task_id: str, agent: str, workspace: Optional[str] = No
         "snapshot": before,
     }
     stamp = parse_ts(record["ran_at"]).strftime("%Y%m%dT%H%M%SZ")
-    path = _gates_dir(paths) / "{0}_{1}.json".format(task["id"], stamp)
-    serial = 1
-    while path.exists():   # two runs in one second must not overwrite each other
-        serial += 1
-        path = _gates_dir(paths) / "{0}_{1}_{2}.json".format(task["id"], stamp, serial)
-    atomic_write_json(path, record)
-    if ran and before.get("complete"):
-        with locked(paths):
+    with locked(paths):
+        path = write_numbered_receipt(_gates_dir(paths), f"{task['id']}_{stamp}", record)
+        if ran and before.get("complete"):
             known = _known(paths)
             for result in ran:
                 if not result.get("changed_during_run"):

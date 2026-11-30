@@ -14,7 +14,7 @@ from . import config as config_mod
 from . import events as events_mod
 from . import plain
 from .paths import Paths
-from .store import atomic_write_json, locked, read_json, sha256_file, utc_now
+from .store import atomic_write_json, locked, read_json, sha256_file, utc_now, write_numbered_receipt
 from .util import TaosError
 
 TASKS_SCHEMA = "TAOS_TASKS_V1"
@@ -385,17 +385,13 @@ class TaskStore(object):
                 raise TaosError("cannot bind an acceptance: the test finding {0} cannot be read".format(", ".join(unread)))
             now = utc_now()
             bound = rules_mod.binding(self.paths, task)
-            # The home lock serializes approvals. Preserve every receipt, including two within one clock tick.
             folder = self.paths.state / "acceptance"
             stem = "{0}_{1}".format(task["id"], now.replace("-", "").replace(":", ""))
-            receipt = folder / (stem + ".json")
-            serial = 1
-            while receipt.exists():
-                serial += 1
-                receipt = folder / f"{stem}_{serial}.json"
-            atomic_write_json(receipt, {"schema": "TAOS_ACCEPTANCE_V2", "task_id": task["id"], "by": by, "ts": now,
-                                        "note": str(note or ""), "snapshot": snap, "rules": bound,
-                                        "terms": decision_terms(task), "findings": marks})
+            receipt = write_numbered_receipt(folder, stem, {
+                "schema": "TAOS_ACCEPTANCE_V2", "task_id": task["id"], "by": by, "ts": now,
+                "note": str(note or ""), "snapshot": snap, "rules": bound,
+                "terms": decision_terms(task), "findings": marks,
+            })
             task["acceptance"] = {"ts": now, "by": by, "note": str(note or ""), "basis": basis_mod.digests(snap),
                                   "rules": bound, "receipt": receipt.name, "receipt_sha256": sha256_file(receipt)}
             if marks:
