@@ -1,15 +1,16 @@
 # Worked examples
 
-Small cases you can run offline with Python 3.9 or later. Each one asks a
-question a working scientist would ask.
+Small cases you can run offline with Python 3.9 or later. Each one starts
+from a question a working scientist would ask. The first column opens the
+files. The last opens the page that walks through them.
 
-| Folder | The question |
-| --- | --- |
-| [`measurement/`](measurement/README.md) | Which results survive an edit to a small measurement? |
-| [`instrument_setting/`](instrument_setting/README.md) | One setting and one check that depends on it. |
-| [`check_span/`](check_span/README.md) | Can these measurements determine the signal? |
-| [`hpc/`](../README.md#check-a-compute-campaign) | Does a cluster batch need to run again? |
-| [`model_evaluation/`](../docs/MODEL_EVALUATION.md) | Can an unchanged pooled score hide an instrument-specific failure? |
-| [`transit/`](../docs/TRANSIT_WORKFLOW.md) | Continuing a morning service report in a second session. |
+| Files | The question | Read first |
+| --- | --- | --- |
+| [`measurement/`](measurement/) | Which edits leave a passed check alone, and which do not? | [A small measurement](measurement/README.md) |
+| [`instrument_setting/`](instrument_setting/) | Can a passing check say which setting is right? | [One setting, one check](instrument_setting/README.md) |
+| [`check_span/`](check_span/) | Can these measurements determine the signal? | [The check-span example](check_span/README.md) |
+| [`hpc/`](hpc/) | What can I keep from a compute campaign, and what needs another run? | [A compute campaign](hpc/README.md) |
+| [`model_evaluation/`](model_evaluation/) | Can an unchanged pooled score hide an instrument-specific failure? | [The model evaluation study](../docs/MODEL_EVALUATION.md), in `docs/` |
+| [`transit/`](transit/) | What carries over when a second session continues a morning service report? | [The transit study](../docs/TRANSIT_WORKFLOW.md), in `docs/` |
 
 The [documentation map](../docs/README.md) starts from the same questions.

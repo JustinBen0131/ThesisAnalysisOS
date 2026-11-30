@@ -380,14 +380,17 @@ the temporary demo directly.
 | [`taos_core/`](taos_core/README.md) | The engine: Python 3.9 or later, standard library only. |
 | [`examples/`](examples/README.md) | Worked cases you can run offline. |
 | [`docs/`](docs/README.md) | The documentation map, the method, the specification and each study. |
-| [`evals/`](evals/README.md) | The experiments behind every claim, with their saved results. |
+| [`evals/`](evals/README.md) | The experiments you can run again, with their saved results. The [claim register](docs/CLAIMS.md) keeps them apart from the findings it marks [reported, not reproducible here](docs/CLAIMS.md#reported-not-reproducible-here). |
 | [`tests/`](tests/README.md) | The self-test suite. |
 | [`site/`](site/README.md) | The source of the public page. |
 | [`policies/`](policies/) | The rules an assistant works under, one topic per file. [`ROUTING.yaml`](policies/ROUTING.yaml) says which to read first. |
 | [`kernels/`](kernels/), [`atoms/`](atoms/) | What an assistant reads first, and the corrections it keeps, each with a check a machine can run. |
 | [`bootstrap/`](bootstrap/) | What [`BOOTSTRAP.md`](BOOTSTRAP.md) asks and reads when it sets up a private copy. |
 | [`exchange/`](exchange/README.md) | Research notes that cite each other by content address. |
-| `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/`, `.agents/`, `hooks/` | The contract and the guard a set-up copy gives its assistants. They are live in this checkout too. |
+| [`AGENTS.md`](AGENTS.md) | The one instruction every assistant reads: the contract a set-up copy gives it. |
+| [`CLAUDE.md`](CLAUDE.md) | Imports `AGENTS.md` for Claude Code and adds only what is specific to that runtime. |
+| [`.claude/`](.claude/), [`.codex/`](.codex/), [`.agents/`](.agents/), [`hooks/`](hooks/) | The settings, skills and guard those assistants run under. They are live in this checkout too. |
+| [`.github/`](.github/) | The checks run on every push and pull request, starting with the self-test suite and the claim check. Also the workflow that publishes the site and the feedback form. |
 
 ## Lineage
 

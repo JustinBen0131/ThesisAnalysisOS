@@ -1,4 +1,4 @@
-# Bring another agent into a project
+# Give each agent its own role in a project
 
 [Documentation](README.md#work-with-ai-agents) · [Coordinate a project](../MANUAL.md#5-working-with-multiple-ai-agents) · [Share a handoff](AGENT_INTERFACES.md)
 

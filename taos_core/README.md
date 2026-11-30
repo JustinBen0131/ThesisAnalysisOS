@@ -7,8 +7,9 @@ Three files carry the idea:
 
 - [`basis.py`](basis.py) compares what a result was filed under with the
   files as they are now.
-- [`gates.py`](gates.py) runs a check, files its result under the bytes it
-  read, and reuses it while they are the same.
+- [`gates.py`](gates.py) runs a check, files its result under the inputs
+  declared for it, and reuses it while those are the same. An open check is
+  trusted to read nothing else. An isolated one is given nothing else to read.
 - [`standing.py`](standing.py) answers `taos why`: what a task rests on and
   whether each part still holds.
 
