@@ -27,6 +27,16 @@ however recent it is. A gate that already passed on exactly these files is
 not run again, whichever task ran it; the record says it was reused, and
 `--force` runs it anyway.
 
+**A run that did not finish is not a failure.** A gate may run for
+`--timeout` seconds, 1800 unless you say otherwise. When the runner stops a
+gate at that limit, the record says so and the gate reads `unknown`, with the
+cause. It does not read `fails`, because no test was failed, and it answers
+for no other task. A pass or a failure already recorded on exactly these
+files keeps its reading. A command that ends by itself with exit status 124
+did finish, and that is a failure like any other. A record written before
+the runner said which of the two happened reads `unknown` until the gate is
+run again.
+
 **Closure is enforced in one place.** A task moves to `review` or `done` only
 if every gate holds on the files as they are now. That is true for
 `taos finish`, for `taos task transition` and for the panel, because all

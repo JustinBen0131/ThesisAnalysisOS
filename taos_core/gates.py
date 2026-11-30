@@ -129,6 +129,14 @@ def filing(depends: Optional[List[str]], snap: Dict[str, Any]) -> Dict[str, str]
     return basis.digests(snap, depends)
 
 
+STOPPED_EXIT = 124      # what the runner writes for a check it stops at the time limit
+
+
+class _Stopped(str):
+    """The tail of a run the runner ended itself. The words say why. The type says the command gave no exit status,
+    which the number 124 cannot say: a command may finish with 124 on its own, and that one did give its answer."""
+
+
 def _execute(command: str, cwd: Path, timeout: int, env: Optional[Dict[str, str]] = None,
              prefix: Optional[List[str]] = None) -> Tuple[int, str]:
     if env is None:      # an open run keeps the caller's environment, except the word that says a run was isolated
@@ -140,7 +148,7 @@ def _execute(command: str, cwd: Path, timeout: int, env: Optional[Dict[str, str]
         else:
             process = subprocess.run(command, shell=True, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        return 124, "timed out after {0}s".format(timeout)
+        return STOPPED_EXIT, _Stopped("timed out after {0}s".format(timeout))
     return process.returncode, "\n".join((process.stdout + process.stderr).splitlines()[-TAIL_LINES:])
 
 
@@ -269,6 +277,8 @@ def _isolated(cwd: Path, snap: Dict[str, Any], filed: Dict[str, str], command: s
         code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp, closed), prefix=prefix)
     finally:
         shutil.rmtree(str(root), ignore_errors=True)
+    if isinstance(tail, _Stopped):          # ended at the time limit: it found nothing missing, it did not finish
+        return code, tail, closed
     if code != 0:
         called = {basis.UNDECLARED: "the files no domain claims", basis.WORKSPACE: "the files git lists in the workspace"}
         there = [name for name in sorted(filed, key=lambda name: (name in called, name))
@@ -301,8 +311,30 @@ def _known(paths: Paths) -> Dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+UNFINISHED = "its last run was stopped at its {0} before it finished, so it has no outcome; run it again"
+UNTOLD = ("recorded with exit status {0} before the runner said whether a check had finished or been stopped at its "
+          "time limit; which it was cannot be reconstructed, so it has no outcome; run it again".format(STOPPED_EXIT))
+
+
+def _no_outcome(result: Dict[str, Any]) -> Optional[str]:
+    """Why a recorded run settled nothing, or None when the command ran to an exit status of its own.
+
+    One number stands for two things: the runner writes it for a check it stopped, and a command may end with it by
+    itself. A record made now says which: the cause when the check was stopped, a mark when the command finished. A
+    record made before either was written says neither. Reading that one as a failed test would assert something
+    nobody observed, so it reads as what it is, undetermined. The record itself is left as it was written."""
+    if result.get("unfinished"):
+        return UNFINISHED.format(result["unfinished"])
+    if result.get("exit") == STOPPED_EXIT and not result.get("finished"):
+        return UNTOLD
+    return None
+
+
 def _judge(gate: Dict[str, Any], result: Dict[str, Any], own: bool) -> Dict[str, Any]:
     """A result that ran on the files as they are now: is it a pass, and is it inside any limit the gate sets?"""
+    settled_nothing = _no_outcome(result)
+    if settled_nothing:
+        return basis.verdict(basis.UNKNOWN, settled_nothing)
     limit = gate.get("max_age_hours")
     if isinstance(limit, (int, float)) and age_hours(result["ran_at"]) > float(limit):
         return basis.verdict(basis.STALE, "older than its limit of {0:g} h".format(limit))
@@ -363,7 +395,10 @@ def standing(paths: Paths, task_id: str, snap: Optional[Dict[str, Any]] = None) 
         shared = next((known[key] for key in (_key(one, place) for place in places for one in mine) if key in known), None)
         # Two checks may share one command. A result answers for every check with that exact definition, under its
         # own name, so a run recorded under the other name is still this check's run.
-        result = shared or results.get(_name(gate)) or same.get(mine[0]) or same.get(mine[1])
+        own = results.get(_name(gate)) or same.get(mine[0]) or same.get(mine[1])
+        if shared is not None and own is not None and _no_outcome(shared):
+            shared = None       # a stored copy that settled nothing answers for nobody; the task's own run says more
+        result = shared or own
         undeclared = sorted(set(_depends(gate) or []) - set(settings.get("domains") or {}))
         if undeclared:
             verdict = basis.verdict(basis.UNKNOWN, "it depends on {0}, which basis.domains in the config does not declare".format(
@@ -378,6 +413,8 @@ def standing(paths: Paths, task_id: str, snap: Optional[Dict[str, Any]] = None) 
             verdict = basis.verdict(basis.UNKNOWN, "recorded before results were bound to what they tested; run it again")
         elif not kept.get("complete", True):
             verdict = basis.verdict(basis.UNKNOWN, kept.get("reason") or "the workspace could not be read when it ran")
+        elif _no_outcome(result):               # nothing to hold, fail or lapse: the run settled nothing
+            verdict = basis.verdict(basis.UNKNOWN, _no_outcome(result))
         elif result.get("definition") not in mine:
             verdict = basis.verdict(basis.STALE, "the check itself changed since it ran")
         elif result.get("changed_during_run"):
@@ -462,6 +499,10 @@ def run(paths: Paths, *, task_id: str, agent: str, workspace: Optional[str] = No
         if _isolation(gate):
             result["isolated"] = True
             result["closed"] = closed
+        if isinstance(tail, _Stopped):      # the runner ended it, so the command never gave an exit status
+            result["unfinished"] = "time limit of {0}s".format(timeout)
+        elif code == STOPPED_EXIT:          # the command's own answer, which the number alone would not show
+            result["finished"] = True
         results.append(result)
         ran.append(result)
 
@@ -494,14 +535,17 @@ def run(paths: Paths, *, task_id: str, agent: str, workspace: Optional[str] = No
         path = write_numbered_receipt(_gates_dir(paths), f"{task['id']}_{stamp}", record)
         if ran and before.get("complete"):
             known = _known(paths)
-            for result in ran:
-                if not result.get("changed_during_run"):
+            for result in ran:                  # a run that did not finish answers for nobody, so it is not kept as known
+                if not result.get("changed_during_run") and not result.get("unfinished"):
                     entry = {key: value for key, value in result.items() if key != "tail"}
                     entry.update(task=task["id"], receipt=paths.relative(path))
                     known[_key(result["definition"], filing(result.get("depends_on"), before))] = entry
             newest = sorted(known, key=lambda key: str(known[key].get("ran_at")))[-KEEP_KNOWN:]
             atomic_write_json(paths.state / KNOWN, {key: known[key] for key in newest})
-    note = "gates {0}".format("passed" if ok else "FAILED: " + ", ".join(r["name"] for r in results if r["exit"] != 0))
+    failed = ", ".join(r["name"] for r in results if r["exit"] != 0 and not r.get("unfinished"))
+    unfinished = ", ".join(r["name"] for r in results if r.get("unfinished"))
+    note = "gates {0}".format("passed" if ok else "; ".join(
+        part for part in ("FAILED: " + failed if failed else "", "DID NOT FINISH: " + unfinished if unfinished else "") if part))
     if reused:
         note += " (reused, unchanged: {0})".format(", ".join(reused))
     store.add_evidence(task["id"], paths.relative(path), agent, note=note)
@@ -541,6 +585,10 @@ def rows(record: Dict[str, Any]) -> List[str]:
             said.append(_row(basis.HOLDS, result["name"], "not run again: nothing it tested has changed since {0}".format(
                 result["reused_from"]), wide))
             continue
+        if result.get("unfinished"):
+            said.append(_row(basis.UNKNOWN, result["name"], "ran now and did not finish: stopped at its {0}".format(
+                result["unfinished"]), wide))
+            continue
         said.append(_row(basis.HOLDS if result["exit"] == 0 else basis.FAILS, result["name"],
                          "ran now and {0} (exit {1})".format("passed" if result["exit"] == 0 else "failed", result["exit"]), wide))
         if result["exit"] != 0 and result["tail"]:
@@ -564,11 +612,15 @@ def _cmd_run(args: argparse.Namespace, paths: Paths) -> int:
     for line in rows(record):
         _say(line)
     _say()
-    failed = [result for result in record["results"] if result["exit"] != 0]
+    failed = [result for result in record["results"] if result["exit"] != 0 and not result.get("unfinished")]
+    unfinished = [result for result in record["results"] if result.get("unfinished")]
+    if unfinished:
+        _say("{0} of {1} checks did not finish: {2}. That is not a failed test. Give it longer: {3} --timeout <seconds>".format(
+            len(unfinished), len(record["results"]), ", ".join(result["name"] for result in unfinished), _again(record["task_id"])))
     if failed:
         _say("{0} of {1} checks did not pass; the output above says why. When it is fixed: {2}".format(
             len(failed), len(record["results"]), _again(record["task_id"])))
-    else:
+    elif not unfinished:
         _say("Every check passes. What {0} rests on now: taos why {0}".format(shell(record["task_id"])))
     _say("Recorded in {0}".format(record["path"]))
     return 0 if record["ok"] else 1

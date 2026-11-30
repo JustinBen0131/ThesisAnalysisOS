@@ -940,6 +940,11 @@ the worst of its parts (`basis.worst`).
   by every task whose files are the same bytes. `gate run` reuses holding
   results unless `--force`. A gate naming an undeclared domain is `unknown`.
   A result whose inputs changed while it ran is `unknown` and is not filed.
+  A result the runner stopped at its time limit has `exit` 124 and carries
+  `unfinished`, the cause; it is `unknown` and is not filed. A command that
+  ends by itself with 124 carries `finished` and fails. Exit 124 with
+  neither, written before the two existed, is `unknown`; no old record is
+  rewritten. Results with any other exit status carry neither.
 - **Closure.** `TaskStore.transition` is the only writer of a task's status.
   It refuses `review|done` unless every configured gate holds, or
   `waive="<reason>"` is given (CLI `--waive`, `finish --skip-gates`, panel
