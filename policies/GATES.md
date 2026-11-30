@@ -16,10 +16,12 @@ taos why <ID>                                  # the same, with everything else 
 `gate run` executes each command in the task's worktree (or the workspace,
 if the worktree does not exist yet), captures the exit code and the last
 lines of output, writes `.taos/gates/<ID>_<ts>.json`, and attaches it to the
-task as evidence.
+task as evidence. A completed command can exit with an error because a required
+input is missing. Read the saved output to learn whether the program could
+evaluate the scientific condition.
 
-**A result belongs to the files it tested.** Each result is stored with a
-fingerprint of what the gate read. A pass holds while those files are the
+**A result belongs to its recorded inputs.** Each result is stored with a
+fingerprint of the files selected for the gate. A pass holds while those files are the
 same bytes, however old it is, and stops holding the moment one changes,
 however recent it is. A gate that already passed on exactly these files is
 not run again, whichever task ran it; the record says it was reused, and
@@ -32,9 +34,10 @@ three go through the same function.
 
 ## Saying what a gate reads
 
-With nothing declared, any change to the workspace makes every gate stale.
-That is safe and it reruns more than it needs to. To be more exact, name the
-domains in the config and say which a gate reads:
+By default, gates share a snapshot of the files TAOS can see in the workspace.
+An edit to one of those files retires a pass even when the check never read it.
+For a fit that uses data Git ignores, list the data explicitly. This example
+names two file groups and tells the fit which group it reads.
 
 ```json
 "basis": {"domains": {"analysis": ["src/*", "data/*"], "figures": ["figs/*"]}, "ignore": ["*.log"]},

@@ -235,8 +235,10 @@ reviewer label, input state, applicable instructions and the research terms
 you reviewed. If you change the goal, completion condition or verification
 method, `taos why <ID>` shows the old and new wording alongside the affected
 closure and approval. A check on the same inputs can still hold. Review the
-evidence under the revised terms before closing the task again. Decisions
-from older releases show unknown for terms they never recorded. [Gate policy](policies/GATES.md)
+evidence under the revised terms before closing the task again. Task acceptance also
+covers the recorded workspace. Editing a tracked lab note can require fresh
+approval even while the scientific check still holds. Decisions from older
+releases show unknown for terms they never recorded. [Gate policy](policies/GATES.md)
 
 Change the checks under `"gates"` in `.taos/config.json`. Record who reviewed
 the proposed definition and why. After changing a check, review the new
