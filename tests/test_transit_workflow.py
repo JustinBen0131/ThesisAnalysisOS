@@ -89,6 +89,13 @@ class TransitWorkflow(unittest.TestCase):
         row["records"]["human-accept"]["output"] = "different"
         with self.assertRaisesRegex(ValueError, "digest"):
             transit.validate(row)
+        row = copy.deepcopy(self.record)
+        task = transit.decoded(row["records"], "accepted-task")
+        row["records"]["accepted-task"]["output"] = row["records"]["accepted-task"]["output"].replace(
+            task["acceptance"]["receipt_sha256"], "0" * 64)
+        row["record_sha256"] = transit.record_digest(row)
+        with self.assertRaisesRegex(ValueError, "retained approval receipt"):
+            transit.validate(row)
 
     def test_cli_reproduces_in_a_fresh_home(self):
         with tempfile.TemporaryDirectory() as directory:
