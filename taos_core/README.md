@@ -1,0 +1,16 @@
+# The engine
+
+Everything `./taos` does is in this folder. It needs Python 3.9 or later and
+only the standard library.
+
+Three files carry the idea:
+
+- [`basis.py`](basis.py) compares what a result was filed under with the
+  files as they are now.
+- [`gates.py`](gates.py) runs a check, files its result under the bytes it
+  read, and reuses it while they are the same.
+- [`standing.py`](standing.py) answers `taos why`: what a task rests on and
+  whether each part still holds.
+
+[Architecture](../docs/ARCHITECTURE.md) maps each question to its module and
+its tests. [The specification](../docs/SPEC.md) is binding.

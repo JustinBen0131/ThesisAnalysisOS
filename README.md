@@ -372,6 +372,23 @@ the temporary demo directly.
 
 </details>
 
+## What is in this repository
+
+| Path | What it is |
+| --- | --- |
+| [`taos`](taos) | The command. Everything below is reached through it. |
+| [`taos_core/`](taos_core/README.md) | The engine: Python 3.9 or later, standard library only. |
+| [`examples/`](examples/README.md) | Worked cases you can run offline. |
+| [`docs/`](docs/README.md) | The documentation map, the method, the specification and each study. |
+| [`evals/`](evals/README.md) | The experiments behind every claim, with their saved results. |
+| [`tests/`](tests/README.md) | The self-test suite. |
+| [`site/`](site/README.md) | The source of the public page. |
+| [`policies/`](policies/) | The rules an assistant works under, one topic per file. [`ROUTING.yaml`](policies/ROUTING.yaml) says which to read first. |
+| [`kernels/`](kernels/), [`atoms/`](atoms/) | What an assistant reads first, and the corrections it keeps, each with a check a machine can run. |
+| [`bootstrap/`](bootstrap/) | What [`BOOTSTRAP.md`](BOOTSTRAP.md) asks and reads when it sets up a private copy. |
+| [`exchange/`](exchange/README.md) | Research notes that cite each other by content address. |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/`, `.agents/`, `hooks/` | The contract and the guard a set-up copy gives its assistants. They are live in this checkout too. |
+
 ## Lineage
 
 This independent research prototype grew out of work coordinating AI agents
