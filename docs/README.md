@@ -8,6 +8,7 @@ later and use its standard library.
 
 | I want to… | Start here |
 | --- | --- |
+| Decide if my measurements can identify a signal | [Work through two instruments with a shared offset](../examples/check_span/README.md). Examine the two possible explanations, the independent reference and the effect of changing its calibration. |
 | Decide whether to rerun a cluster batch | [Try the six-job decision](../README.md#check-a-compute-campaign). Use the reference file to distinguish a genuine zero from the old settings. Follow the finding through a new challenge with `./taos demo method`. [Run the same case offline](../README.md#run-the-same-case-offline). |
 | Review a batch that has already finished | [Trace the target and GPU time across seven attempts](../README.md#after-the-batch). Compare checked, failed, stale and unresolved outputs. [Use a saved scheduler export](../policies/HPC.md#from-a-saved-scheduler-export). |
 | See which results survive an edit | [Check a pendulum fit](../README.md#check-a-measurement-after-an-edit). Compare the failed check after a 5% correction with the passing check after a smaller correction. |

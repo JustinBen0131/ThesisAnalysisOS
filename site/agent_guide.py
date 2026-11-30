@@ -108,6 +108,8 @@ def guide(ctx, base, exchange, question, source_files):
         file("Review Tuesday’s report in another tool", "workflows/transit/transfer.txt", "A ready-to-paste question with the task’s recorded checks and evidence references. The walkthrough links the two source tables for independent review."), "",
         file("See an agent recommend a better handoff", "records/transit-adaptation.json", "Compare the handoffs that passed the proposed check with the missing trips in the dispatch log. The recorded changes show the operator’s decision and what the next agent received."), "",
         "## Find evidence", "",
+        file("Can the current measurements determine a signal?", "evidence/check-span/index.md",
+             "Compare two compatible explanations, test an independent reference and replay what survives recalibration."),
         *[file(question, landing(stem) + "index.md", findings[stem]) for stem, question in STUDIES], "",
         "## Pick up a research decision", "",
         file("Which version did the reviewer approve?", "studies/decisions/approval.json", "Read the complete approval function and version-change test."),

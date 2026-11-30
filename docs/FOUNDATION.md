@@ -46,6 +46,19 @@ way as an old pass: it says nothing about now unless it still applies.
 
 These are the three the project implements. It does not claim there are no others.
 
+### Can the measurements answer the question?
+
+Two current instruments each read 1. Both measure a signal plus a shared offset,
+so the evidence allows both a signal of 1 with zero offset and a signal of 0 with
+unit offset. An independent measurement of the offset distinguishes the two.
+Under a declared exact linear model, the worked example returns either a
+combination of readings that establishes the target, two compatible states
+with different targets, or a combination showing that the readings contradict
+each other. Withdrawing one calibration can invalidate a particular proof
+while other current observations still establish the answer.
+
+[Run the calibration change and inspect the assumptions](../examples/check_span/README.md)
+
 ## 4. Consequences, each with its check
 
 **C1. Carry-over.** If a record applies, the procedure returns the same outcome in every state that meets its

@@ -68,6 +68,7 @@ from exchange import exchange_html, write_exchange  # noqa: E402
 from exchange_result import write_followup  # noqa: E402
 from research_feed import write_feed  # noqa: E402
 import reading_navigation  # noqa: E402
+import check_span_exhibit  # noqa: E402
 from source_snapshot import retain_published_archives, write_source_snapshot  # noqa: E402
 from release_integrity import protect_pages, verify_homepage_film, write_manifest  # noqa: E402
 from verify_research_guide import verify as verify_research_guide  # noqa: E402
@@ -515,6 +516,7 @@ PAGE_DESCRIPTIONS = {
     "record.html": "Explore which files and checks support a project result and follow a rule back to its source.",
     "hpc/": HPC_DESCRIPTION,
     "evidence/": "Compare recorded experiments on stale results, independent checks and handoffs. Each study includes its data and method.",
+    check_span_exhibit.ROUTE: "Two instruments share an offset. Follow which independent measurement determines the signal and what happens after it is recalibrated.",
     "evidence/pendulum/": "Inspect the readings, fitted values and check output for each of 36 pendulum cases.",
     "evidence/model-evaluation/": "Trace how two score corrections moved detection between instruments while leaving the combined score unchanged.",
     "exchange/": "Follow research questions and replies to their data. Check each cited observation against a downloadable record.",
@@ -950,6 +952,7 @@ def evidence(ctx: Dict[str, Any]) -> str:
 <p class="lead">A researcher corrects two readings. The pooled score stays the same.
 One instrument now fails its check. Follow the sample IDs, then see what the next researcher can reuse.</p>
 <p><a href="#model-evaluation">Compare the two instruments</a> · <a href="#measurement-audit">Inspect the pendulum fit</a> ·
+<a href="check-span/">Can two passing instruments determine the signal?</a> ·
 <a href="#handoff-audit">Follow a handoff across three tasks</a> ·
 <a href="#reuse-full">Compare the cost of rerunning checks</a> · <a href="#checked-claims">Review the software claims</a></p>
 </div></section>
@@ -1101,6 +1104,7 @@ def evidence_markdown(ctx: Dict[str, Any]) -> str:
            "[Independent verifier](../records/review_measurement_audit.py)", ""]
     out += ["## Can the classifier pass overall while one instrument fails its check?", "",
             "[Compare corrected readings, subgroup counts, and four controlled edits](model-evaluation/index.md).", ""]
+    out += ["[Can two passing instruments determine the signal?](check-span/index.md)", ""]
     out += handoff_markdown(ctx["handoff"]) + [
            "A separate [reuse experiment](./#reuse-full) asks which checks need to run again after a file changes. "
            "[Download the recorded comparisons](../records/reuse_frontier.json).", "",
@@ -1179,6 +1183,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     (out / "evidence/pendulum").mkdir(parents=True)
     (out / "decision").mkdir()
     (out / "evidence/model-evaluation").mkdir()
+    (out / check_span_exhibit.ROUTE).mkdir()
     (out / "workflows/transit").mkdir(parents=True)
     (out / "workflows/review").mkdir(parents=True)
     (out / "workflows/everyday").mkdir(parents=True)
@@ -1253,6 +1258,10 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
           "The pendulum example links a [corrected measurement](evidence/pendulum/) to "
           "[the task that received it](evidence/#handoff-audit).\n")
     write("evidence/index.html", shell(ctx, "../", "Evidence: ThesisAnalysisOS", evidence(ctx), url, "evidence/"))
+    calibration_html, calibration_markdown = check_span_exhibit.pages(REPO)
+    write(check_span_exhibit.ROUTE + "index.html", shell(ctx, "../../", check_span_exhibit.TITLE, calibration_html,
+                                                       url, check_span_exhibit.ROUTE))
+    write(check_span_exhibit.ROUTE + "index.md", calibration_markdown)
     write("evidence/pendulum/index.html", shell(ctx, "../../", "Pendulum audit observations", audit_cases_page(ctx["audit"]),
                                               url, "evidence/pendulum/"))
     write("evidence/model-evaluation/index.html", shell(ctx, "../../", "Model evaluation by instrument",
@@ -1305,6 +1314,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     write("robots.txt", "User-agent: *\nAllow: /\n" + ("Sitemap: {0}sitemap.xml\n".format(url) if url else ""))
     if url:
         paths = ["", "decision/", "record.html", "hpc/", "workflows/review/", "workflows/transit/", "workflows/everyday/", "evidence/", "evidence/pendulum/", "evidence/model-evaluation/", "exchange/"]
+        paths.append(check_span_exhibit.ROUTE)
         paths.extend(agent_guide.landing(stem) for stem, _ in agent_guide.STUDIES)
         write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
               + "".join(f"<url><loc>{esc(url + path)}</loc></url>\n" for path in paths)
@@ -1317,6 +1327,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     evidence_files.update(agent_guide.GUIDE_SOURCES)
     evidence_files.update(hpc_review.SOURCES)
     evidence_files.update(hpc_pilot.SOURCES)
+    evidence_files.update(check_span_exhibit.SOURCES)
     # Keep source URLs cited by previously published research pages available to returning readers.
     evidence_files.update(("site/build.py", "taos_core/standing.py", "taos_core/handoff.py", "taos_core/lifecycle.py"))
     for _, packet in ctx["decisions"]:

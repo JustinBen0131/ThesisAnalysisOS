@@ -86,6 +86,22 @@ def verify_method(root, package):
             raise ValueError(f"the downloaded campaign and hpc/{report} reach different reviews")
 
 
+def verify_calibration(root, package):
+    path = Path("examples/check_span")
+    for name in ("observed.json", "histories.json"):
+        record = path / "study" / name
+        if (package / record).read_bytes() != (root / "source/raw" / record).read_bytes():
+            raise ValueError(f"the downloaded and published calibration records differ for {name}")
+    case = read_json(package / path / "study/observed.json")["calibration"]
+    steps = json.loads(run([sys.executable, "-B", str(path / "demonstrate.py"), "--json"], package))
+    expected = [case[key] for key in ("before", "resolved", "reference_revised", "after_remeasure")]
+    fields = ("status", "value", "expired", "target_values", "follow_up", "prior_point_witness")
+    if len(steps) != len(expected) or any(step.get(key) != saved.get(key)
+                                         for step, saved in zip(steps, expected) for key in fields):
+        raise ValueError("the downloaded calibration example disagrees with the published observations")
+    run([sys.executable, "-B", str(path / "study/reproduce.py")], package)
+
+
 def verify(root):
     root = root.resolve()
     revision = read_json(root / "release.json")["revision"]
@@ -118,6 +134,7 @@ def verify(root):
         version = run([sys.executable, "-c", "from taos_core import __version__; print(__version__)"], package)
         if int(version.split(".")[0]) >= 4:
             verify_method(root, package)
+            verify_calibration(root, package)
     return revision, saved["commands"], saved["checked"]
 
 
@@ -132,6 +149,7 @@ def main():
     print(f"{revision[:12]}: downloaded demo matched {commands} commands, {checks} checks and both text views")
     if (args.directory / "records/method.json").is_file():
         print("The downloaded cluster handoff, its complete transcript and both campaign reviews matched the site.")
+        print("The calibration example and both reproduced studies matched the published records.")
 
 
 if __name__ == "__main__":

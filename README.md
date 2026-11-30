@@ -224,6 +224,17 @@ a decision drawn from dated project notes. [Try the decision](https://whatstillh
 
 ## Reproduce or challenge a result
 
+**Can two passing instruments determine the signal?** Both read 1. They share an
+unknown offset, so either a signal of 1 or a signal of 0 fits the readings.
+Measure the offset independently and one explanation survives. Change what
+that reference measures and watch its earlier proof expire.
+
+```sh
+python3 -B examples/check_span/demonstrate.py
+```
+
+[Follow the calibration change](https://whatstillholds.com/evidence/check-span/) · [Inspect the model and replay all 64 histories](examples/check_span/README.md#reproduce-the-experiments)
+
 <a name="audit-a-measurement"></a>
 
 **When does a changed fit need another check?** In the pendulum audit, all 27
