@@ -51,16 +51,25 @@ def pages(repo):
     surviving = (f"In {summary['old_witness_gone_but_target_survives']} of the {summary['identified_after_withdrawal']} "
                  "that still determined the target, the original proof expired. Other readings already on file "
                  "established the same answer.")
-    comparison = (f"Across the {summary['comparable_histories']} achievable histories, remeasuring every stale "
-                  f"check cost {summary['rerun_all_cost_on_comparable']} simulated units. The checker and a "
-                  f"separate solver given the same information both found batches totaling "
-                  f"{summary['minimum_cost_on_comparable']} units.")
+    cases = histories["cases"]
+    repeated = sum(len(history["retired"]) for history in cases)
+    repeat_cost = sum(history["rerun_all_cost"] for history in cases)
+    selected = sum(len(history["after"].get("follow_up", {}).get("checks", [])) for history in cases)
+    comparison = (f"Across all {len(cases)} histories, both approaches could determine the signal in "
+                  f"{summary['comparable_histories']}. Repeating every stale measurement called for "
+                  f"{repeated} measurements at a simulated cost of {repeat_cost} units. Choosing new "
+                  f"measurements for the signal called for {selected} at a cost of "
+                  f"{summary['minimum_cost_on_comparable']} units. A separate solver with the same "
+                  "information found the same minimum cost.")
+    cost_scope = (f"Of the {repeat_cost} units, {summary['rerun_all_cost_on_comparable']} were spent on "
+                  f"the solvable histories. The rest repeated measurements in the "
+                  f"{summary['no_resolving_batch_even_with_all_rows']} cases that remained unresolved.")
     miss = case["out_of_model"]
     limit = (f"The model assumes exact linear responses to a single fixed state. In a control with an "
              f"unlisted instrument bias, the model determined a signal of {miss['declared_model_value']}. "
              f"The simulated signal was {miss['actual_signal']}. The person using the result still has to "
              "justify the model and the calibration.")
-    sections = (("Measure the offset", (reference, change)), ("After calibrations changed", (outcomes, surviving, comparison)),
+    sections = (("Measure the offset", (reference, change)), ("After calibrations changed", (outcomes, surviving, comparison, cost_scope)),
                 ("When the model is wrong", (limit,)))
     raw = "../../source/raw/" + DIRECTORY
     source = "../../source/files/" + DIRECTORY

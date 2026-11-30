@@ -245,7 +245,8 @@ by the reference check time. The median ratio and its interval are reported
 in [the claims table](CLAIMS.md).
 
 On a machine that enforces the restrictions, isolation limits the workspace
-files a check can read to its declared inputs. Each check in this experiment
+files a check can read to the input set recorded for its result. That set
+includes files in the named domains and files no domain claims. Each check in this experiment
 required its missing file and failed. Consider a calibration check that uses
 zero when its offset file is absent. It can pass in the isolated workspace
 even when it fails with the calibration present. Declaring the calibration

@@ -2,7 +2,7 @@
 
 Two instruments both read 1. Each measures the signal plus the same unknown offset. A signal of 1 and an offset of 0 fit both readings. So do a signal of 0 and an offset of 1. An independent offset measurement can distinguish them.
 
-From the repository root, replay the intervention with Python 3.8 or later.
+From the repository root, replay the intervention with Python 3.9 or later.
 
 ```sh
 python3 -B examples/check_span/demonstrate.py
@@ -53,6 +53,8 @@ The checker assumes exact readings from one fixed state and a correctly specifie
 
 The follow-up is a fixed batch guaranteed to identify the target if its future readings obey the model. Up to twelve parameters and twelve check identities are supported. The planner enumerates subsets of unmeasured checks, minimizes total declared acquisition cost, then breaks ties by number of checks and sorted IDs. These costs describe the fixture. Exhaustive search and basis-file reads also take computational work. No population or speed advantage is implied.
 
+The assessment prints the proposed measurements and their cost. To verify that no lower-cost batch works, replay the independent enumeration below. Measuring how many current readings can expire before the signal becomes ambiguous also requires a separate calculation.
+
 ## Reproduce the experiments
 
 From the repository root run
@@ -63,7 +65,9 @@ python3 -B examples/check_span/study/reproduce.py
 
 This runs every case, checks the three frozen protocols by digest, and compares every regenerated record with the included JSON. All 64 synthetic histories began with current, mutually consistent readings. Five already lacked enough information. After one or more calibration epochs changed, 40 still determined the target, 19 required additional readings and five exceeded the entire permitted menu. In 21 of the 40 surviving cases, the old linear combination expired and other existing observations sufficed. An independent conventional solver with the same information agreed on all 128 states and the lowest acquisition cost. Across the 59 achievable histories, rerunning every stale check proposed 404 declared cost units. Both fully informed methods proposed 42.
 
-The paired protocol is in `study/PREDICTIONS_HISTORIES.md`. Every measurement, hidden scoring state, action and outcome is in `study/histories.json`. Each seed contributes one paired history. The separate `study/observed.json` contains 48 other designs, four calibration chains, the central calibration intervention and negative controls. A hidden physical effect outside the model can still produce a wrong answer.
+Including the five histories where no allowed measurement could settle the question, repeating every stale measurement proposed 163 measurements at a cost of 430 units. Selecting measurements for the target proposed 22 at a cost of 42. Both policies could identify the same 59 targets. These costs are declared simulation units.
+
+The [paired protocol](study/PREDICTIONS_HISTORIES.md) names the predictions. The [history records](study/histories.json) contain every measurement, hidden scoring state, action and outcome. Each seed contributes one paired history. The [other study records](study/observed.json) contain 48 other designs, four calibration chains, the central calibration intervention and negative controls. A hidden physical effect outside the model can still produce a wrong answer.
 
 Run either underlying experiment directly for a fresh machine-readable record.
 
