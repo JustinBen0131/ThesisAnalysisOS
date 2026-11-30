@@ -253,7 +253,10 @@
     return part;
   }
   let request = 0;
-  fileInput.addEventListener("change", async () => {
+  function signalSelection(event, stage) {
+    if (event.isTrusted) document.dispatchEvent(new CustomEvent("wsh:hpc-batch", {detail:stage}));
+  }
+  fileInput.addEventListener("change", async event => {
     const turn = ++request;
     openedReport = null;
     result.replaceChildren();
@@ -264,10 +267,17 @@
       if (file.size > 16 * 1024 * 1024) throw new Error();
       const report = JSON.parse(await file.text());
       if (turn !== request) return;
+      if (report?.format === root.dataset.packetFormat) {
+        status.textContent = "You opened the campaign packet. Run the command below, then choose the resulting review.json.";
+        get("data-review-command").open = true;
+        signalSelection(event, "packet-help");
+        return;
+      }
       if (!validate(report)) throw new Error();
       result.append(readReport(report));
       openedReport = report;
       describeReport();
+      signalSelection(event, "review-opened");
     } catch {
       if (turn !== request) return;
       status.textContent = "This file could not be read as a consistent HPC review. Choose a JSON report from taos hpc review --json, up to 16 MiB.";

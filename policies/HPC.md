@@ -93,8 +93,7 @@ Supply paths to the saved export, the campaign packet and a new file in the pack
 ./taos hpc account --from slurm path/to/sacct.txt --packet path/to/campaign.json --out path/to/imported-accounting.json
 ```
 
-Paste the printed `accounting` entry into your packet, then run `./taos hpc review path/to/campaign.json`.
-The reviewer checks the cited bytes and compares each attempt with the expected outputs.
+Paste the printed `accounting` entry into your packet. Give the packet the same `setting` as the export option (`slurm`, `htcondor`, `kubernetes` or `aws`). Run `./taos hpc review path/to/campaign.json --json > review.json` to check the cited files and compare the attempts with the expected outputs. Open the resulting `review.json` in the [HPC batch reader](https://whatstillholds.com/hpc/#campaign-review).
 
 | Scheduler | Save this | One attempt is |
 |---|---|---|

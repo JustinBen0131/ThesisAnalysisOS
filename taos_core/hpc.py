@@ -15,14 +15,16 @@ BASIS = ("input", "recipe", "settings", "check")
 SETTINGS = {
     "htcondor": ("HTCondor", "Use the saved submit description, job history and output-transfer receipts."),
     "slurm": ("Slurm", "Use the saved job script, accounting record and output checks."),
+    "kubernetes": ("Kubernetes", "Match each saved pod to its Job and output check. Record its resource requests and observed start and finish times."),
     "aws": ("AWS Batch", "Use the saved job definition, attempt status, object checks and budget in one currency."),
     "local": ("Workstation", "Use the command record, worker exit status, peak usage and output checks."),
     "other": ("Other environment", "Name the execution record, the resource owner and the independent output check."),
 }
-BRIEF = """Research question
-{question}
+EXPORT_REVIEW = "./taos hpc review campaign.json --json > review.json"
+BRIEF = f"""Research question
+{{question}}
 
-Environment: {setting}. {guidance}
+Environment: {{setting}}. {{guidance}}
 
 Inspect the records already available to you. List the expected output IDs from the input manifest before looking at what returned. For each ID compare the input, recipe, settings and independent check with the recorded attempt. Record its backend state, expected and observed counts, and a small checked file or audit receipt with its recorded SHA-256. Preserve unknowns. If an attempt might still exist, reconcile its identity before suggesting another.
 
@@ -31,9 +33,9 @@ When saved accounting is available, include its local file and SHA-256. For each
 For a larger run, identify a checked pilot with the same workload profile, including unusually heavy inputs. Use measured wall time, memory, temporary and retained bytes, file counts and permitted concurrency. Include a spending limit and the cost per job for cloud work. Name who can authorize the proposed scope.
 
 Use examples/hpc/campaign.json in the downloaded project as the input format. Save the local evidence as campaign.json and run:
-./taos hpc review campaign.json --json
+{EXPORT_REVIEW}
 
-Return the JSON review and the references behind its first unresolved item. Use only local read access. Leave submission, retries, transfers, deletion and spending to the resource owner."""
+Return review.json and the references behind its first unresolved item. Read the saved records locally. Leave submission, retries, transfers, deletion and spending to the resource owner."""
 LIMIT = 16 * 1024 * 1024
 MAX_TOTAL = 64 * 1024 * 1024
 MAX_ROWS = 10000

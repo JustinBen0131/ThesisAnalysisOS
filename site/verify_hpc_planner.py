@@ -23,7 +23,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent
 sys.path.insert(0, str(SITE.parent))
 from hpc_planner import render_planner
-from hpc_review import gpu_review, sample_review
+from hpc_review import GPU_EXAMPLE, gpu_review, sample_review
 
 
 def resource_cases():
@@ -135,6 +135,21 @@ async function readReview(record) {
 }
 async function checkAccounting() {
   try {
+    const intake = document.querySelector("[data-compute-intake]");
+    const question = intake.querySelector('[name="question"]');
+    question.value = "Which outputs can we reuse?";
+    intake.querySelector('[name="platform"]').value = "kubernetes";
+    intake.querySelector("[data-make-brief]").click();
+    const brief = intake.querySelector("[data-brief-result]");
+    const command = intake.querySelector("[data-review-command]");
+    const instruction = command.querySelector("pre code").textContent;
+    check("A Kubernetes brief returns the file that the browser can open",
+      !brief.hidden && brief.textContent.includes("Match each saved pod") &&
+      brief.textContent.includes(instruction) && instruction.endsWith(" > review.json"));
+    const packet = JSON.parse(document.getElementById("packet-fixture").textContent);
+    check("Choosing a campaign packet reveals the exact local conversion command",
+      !(await readReview(packet)).textContent && command.open &&
+      intake.querySelector("[data-report-status]").textContent.includes("resulting review.json"));
     const current = JSON.parse(document.getElementById("review-fixture").textContent);
     const imported = await readReview(current);
     const workerEstimate = Array.from(imported.querySelectorAll("dt")).find(label => label.textContent === "Worker-seconds");
@@ -313,6 +328,7 @@ def main():
         (pages / "worksheet.html").write_text(f'<!doctype html><meta charset="utf-8">{render_planner()}'
                         f'<script id="cases" type="application/json">{json.dumps(cases)}</script>'
                         f'<script id="review-fixture" type="application/json">{json.dumps(sample_review())}</script>'
+                        f'<script id="packet-fixture" type="application/json">{json.dumps(json.loads(GPU_EXAMPLE.read_text(encoding="utf-8")))}</script>'
                         f'<script id="gpu-fixture" type="application/json">{json.dumps(gpu_review())}</script>'
                         f'<script src="hpc-planner.js"></script><script src="hpc-review.js"></script><script>{DRIVE}</script>', encoding="utf-8")
         try:

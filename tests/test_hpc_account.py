@@ -134,6 +134,27 @@ class AccountTests(unittest.TestCase):
                     self.assertEqual(result["record"]["attempts"], [])
                     self.assertEqual(result["left_out"], {"job id repeated with a different " + words: 2})
 
+    def test_every_supported_export_can_return_to_a_brief_and_review_in_its_own_setting(self):
+        samples = {"slurm":"sacct.txt", "htcondor":"condor-history.json", "kubernetes":"pods.json", "aws":"batch-jobs.json"}
+        self.assertEqual(set(samples), set(hpc_account.READERS))
+        question = "Can we use stack-01?"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for setting, filename in samples.items():
+                with self.subTest(setting=setting):
+                    record = read(setting, filename, {"stack-01"})["record"]
+                    evidence = root / "accounting.json"
+                    evidence.write_text(json.dumps(record), encoding="utf-8")
+                    packet = {"format":hpc.EVIDENCE, "question":question, "setting":setting,
+                              "manifest":{"reference":"One output on the observing list", "total":1},
+                              "expected":[{"id":"stack-01"}],
+                              "accounting":{"file":evidence.name, "sha256":hashlib.sha256(evidence.read_bytes()).hexdigest()}}
+                    self.assertIn(hpc.EXPORT_REVIEW, hpc.brief(question, setting))
+                    report = hpc.review(packet, root)
+                    self.assertEqual((report["question"], report["setting"]), (question, setting))
+                    self.assertEqual((report["accounting"]["attempts"], report["accounting"]["worker_seconds"]), (1,600))
+                    self.assertEqual(report["target"]["unknown"], 1)
+
     def test_each_record_says_where_its_core_and_gpu_time_come_from(self):
         said = {source: read(source, name)["record"]["resource_time"] for source, name in (
             ("slurm", "sacct.txt"), ("htcondor", "condor-history.json"), ("kubernetes", "pods.json"), ("aws", "batch-jobs.json"))}

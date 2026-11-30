@@ -33,7 +33,6 @@ def gpu_review(packet=None):
 
 GPU_OUTCOMES = (("holds", "Usable outputs"), ("fails", "Failed attempts"),
                 ("stale", "Earlier results"), ("unknown", "Unresolved attempts"))
-EXPORT_REVIEW = "./taos hpc review campaign.json --json > review.json"
 
 
 def gpu_table(buckets=()):
@@ -119,7 +118,7 @@ def reading():
     return (f"## Review your own run\n\nStart with your research question and the expected outputs. "
             f"[Download the inspection brief]({BRIEF_LINK}) and give it to your agent. "
             "It works from your local manifest, run records and output checks. "
-            f"Run `{EXPORT_REVIEW}` in the downloaded project and open `review.json` on the page. "
+            f"Run `{hpc.EXPORT_REVIEW}` in the downloaded project and open `review.json` on the page. "
             "For recorded worker time and output coverage, run `./taos usage progress --packet campaign.json`. "
             "[Inspect the decision and source for each image stack](./#gpu-outputs) or "
             f"[download the six-stack GPU review]({GPU_REPORT_LINK}). "
@@ -136,7 +135,7 @@ def render():
     example_rows = "".join(f'<li><strong>{escape(row["id"])} · {escape(hpc.LABELS[row["action"]])}</strong>'
                            f'<p>{escape(row["reason"])}</p><small>{escape(row["reference"])}</small></li>'
                            for row in report["outputs"])
-    return f"""<div class="compute-intake" data-compute-intake data-format="{hpc.REPORT}">
+    return f"""<div class="compute-intake" data-compute-intake data-format="{hpc.REPORT}" data-packet-format="{hpc.EVIDENCE}">
 <p class="hpc-section-intro">Which results can you keep? Give your agent a question and bring back a review of the files it found.</p>
 <fieldset class="pilot-form" data-question-panel aria-label="Prepare an agent brief" hidden>
 <label class="pilot-field"><span>Your research question</span><input name="question" maxlength="500" required placeholder="Which samples need another run after the transfer?"></label>
@@ -153,8 +152,11 @@ def render():
 <div class="pilot-form compute-read">
 <h3 id="campaign-review" tabindex="-1">Review a finished batch</h3><p>Try the six-stack example or open a review from your own project. Your file stays in this browser.</p>
 <template data-gpu-table>{gpu_table()}</template>
-<label class="pilot-field" data-import-label hidden><span>Review file</span><input type="file" data-review-file accept=".json,application/json"></label>
+<label class="pilot-field" data-import-label hidden><span>Open a review file (.json)</span><input type="file" data-review-file accept=".json,application/json"></label>
 <p role="status" data-report-status></p><div aria-live="polite" data-imported></div>
+<details class="compute-example" data-review-command data-reader-v4-cli><summary>Make a review from my campaign packet</summary>
+<p>In your TAOS folder, replace <code>campaign.json</code> with the path to your packet. Choose the resulting <code>review.json</code> above.</p>
+<pre><code>{escape(hpc.EXPORT_REVIEW)}</code></pre></details>
 <details class="compute-example" data-record-example><summary>Inspect the six-stack GPU campaign</summary>
 <p id="gpu-campaign">Seven attempts ran across six image stacks in this fictional Slurm batch.</p>
 {record_block(gpu, gpu_outputs(gpu_packet, gpu))}
@@ -164,9 +166,6 @@ def render():
 <p>{escape(hpc.accounting_line(report["accounting"], len(report["outputs"])))} <a href="../source/files/examples/hpc/returns/worker-accounting.json.html">See the three recorded run times</a>.</p>
 <p>{escape(report["next"])}</p>{record_block(report)}<ul class="compute-rows">{example_rows}</ul>
 <p><a href="{REPORT_LINK}" download>Download this review (JSON)</a></p></details>
-<details class="compute-example"><summary>Make a review file for this page</summary>
-<p>From your TAOS folder, run this with the path to your campaign packet. Open <code>review.json</code> above.</p>
-<pre><code>{escape(EXPORT_REVIEW)}</code></pre></details>
 <p>In your project, use <code>./taos hpc review campaign.json --task TASK-ID</code> to file your review. Open <code>./taos usage progress --task TASK-ID</code> to see it beside your checks and approvals.</p>
 <p class="pilot-local">A shared review includes your research question, output labels, evidence paths and check settings.</p>
 <noscript><p>Read the example here. For your own project, the command prints every finding in plain text.</p></noscript>
