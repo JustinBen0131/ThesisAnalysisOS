@@ -208,6 +208,17 @@
   .pilot-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pilot-probes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (orientation: landscape) and (max-height: 30rem) and (max-width: 60rem) {
+  .visitor-page .top.reading-header { height: auto; min-height: 52px; }
+  .visitor-page .top.reading-header .bt { display: none; }
+  .hpc-policy > .hpc-hero.hpc-hero-case { padding-block: .25rem .65rem; }
+  .hpc-hero-case .hpc-entry-line { margin-bottom: .4rem; }
+  .hpc-hero-case .hpc-eyebrow span { display: none; }
+  .hpc-hero-case .hpc-eyebrow abbr { display: inline; }
+  .hpc-hero.hpc-hero-case h1 { margin: 0; font-size: 1.7rem; line-height: 1.2; }
+  .hpc-pilot .pilot-app { padding: 0; border: 0; background: transparent; }
+  .pilot-app h2 { max-width: none; font-size: 1.45rem; }
+}
 @media print {
   .pilot-app button, .pilot-import { border-color: #999; background: #fff; color: #111; }
 }
