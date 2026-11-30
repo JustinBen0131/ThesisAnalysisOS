@@ -101,6 +101,12 @@ requires a downloadable ZIP whose files match that commit. A Pages deployment
 uses the artifact from that build. A template copy runs the tests and skips the
 project-specific site build and deployment.
 
+Link previews use a 1200 × 630 screenshot of the homepage. To update it, open a local build at
+that viewport and 1× scale in light mode with reduced motion. Wait for the opening board to show
+the code change and capture the viewport to `site/assets/social.png`. Compare the screenshot
+with the homepage at feed size and check the image description in `site/build.py`. After reviewing
+the image, update the fingerprint printed by the build. The image bytes determine its public URL.
+
 Before replacing a public release, read its `release.json` and add the outgoing
 commit and source ZIP SHA-256 to [published-archives.tsv](published-archives.tsv).
 Each release rebuilds these exact archives and verifies their previously published
