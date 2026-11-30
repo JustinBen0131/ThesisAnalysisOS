@@ -24,6 +24,7 @@ and each disagreement is counted under one of these names. The first three must 
   false_stands   a closed task reads holds as a whole; it does not truly stand            (law L2)
   false_fails    the tool says a check fails; rerun on these files, it passes
   needless       the tool says not-holds; the reference and the truth both say holds      (law L3)
+  lenient        the tool says holds; the reference, from the same records, does not      (law L5)
   moved          a reading changed at a step that only gave files some group already
                  claims one more name; counted for the tool and for the reference          (law L3)
 
@@ -85,6 +86,10 @@ REGIMES = {
     # loose: a share of recipes and checks leave one thing out, sources are not declared, rebuilds go unrecorded,
     # and now and then an agent records a derived file as built from the present inputs without rebuilding it
     "loose": {"undeclared_read": 0.35, "undeclared_domain": 0.35, "record_after_build": 0.7, "sources": False, "claims": True},
+    # returning: careful, and now and then every file goes back to what it was some steps ago, as when an earlier
+    # version of a project is checked out again. The records stay as they are.
+    "returning": {"undeclared_read": 0.0, "undeclared_domain": 0.0, "record_after_build": 0.8, "sources": True, "claims": False,
+                  "restore": 10},
 }
 SOURCES = ["data/*", "src/*", "notes/*"]
 DOMAINS = {"data": ["data/*"], "src": ["src/*"], "out": ["out/*"]}       # notes/* belongs to no domain
@@ -141,6 +146,8 @@ def project(seed: int, regime: str, steps: int) -> Dict[str, Any]:
     history += [{"op": "task", "name": name} for name in tasks]
     live_gates, extra = {item["name"]: item for item in gates}, 0
     kinds, weights = [name for name, _ in WEIGHTS], [weight for _, weight in WEIGHTS]
+    if rates.get("restore"):                                   # only this regime draws it, so the others replay as before
+        kinds, weights = kinds + ["restore"], weights + [rates["restore"]]
     body = {path: "{0} v0".format(path) for path in files}
     for step in range(1, steps + 1):
         kind, hours = rng.choices(kinds, weights)[0], rng.choice(HOURS)
@@ -156,10 +163,15 @@ def project(seed: int, regime: str, steps: int) -> Dict[str, Any]:
             product = rng.choice(products)
             add(op="build", product=product)
             if rng.random() < rates["record_after_build"]:        # recorded only if the build really wrote it
-                history.append({"op": "record", "task": rng.choice(tasks), "product": product, "honest": True})
+                # where files go back, each derived file has one task that records its rebuilds, so a task meets
+                # an earlier version of its own product again
+                owner = tasks[products.index(product) % len(tasks)] if rates.get("restore") else rng.choice(tasks)
+                history.append({"op": "record", "task": owner, "product": product, "honest": True})
         elif kind == "record":
             if rates["claims"]:                                # a claim nobody checked: recorded whatever is on disk
                 add(op="record", task=rng.choice(tasks), product=rng.choice(products), honest=False)
+        elif kind == "restore":
+            add(op="restore", back=rng.randint(1, 60))
         elif kind == "tamper":
             add(op="tamper", product=rng.choice(products), text="edited by hand at step {0}".format(step))
         elif kind == "invalidate":
@@ -321,6 +333,15 @@ def apply(op: Dict[str, Any], world: reference.World, subject: Subject) -> None:
         if text is not None:
             world.files[op["product"]] = text
             subject.put(op["product"], text)
+    elif kind == "restore":                                    # the files go back; nothing is rebuilt or recorded
+        then = world.earlier(op["back"])
+        for path in sorted(set(world.files) | set(then)) if then is not None else []:
+            if world.files.get(path) != then.get(path):
+                if path in then:
+                    world.files[path] = then[path]
+                else:
+                    del world.files[path]
+                subject.put(path, then.get(path))
     elif kind == "gate":
         if op["reads"] is None:
             world.gates.pop(op["name"], None)
@@ -375,6 +396,8 @@ def judge(world: reference.World, subject: Subject) -> List[Dict[str, Any]]:
                 row("false_fails", task, part, said, should, reason)
             elif said != reference.HOLDS and should == reference.HOLDS and real is True:
                 row("needless", task, part, said, should, reason)
+            elif said == reference.HOLDS and should != reference.HOLDS:
+                row("lenient", task, part, said, should, reason)
         if tool["closed"] and tool["state"] == reference.HOLDS and not truth["stands"]:
             row("false_stands", task, "task", tool["state"], ref["state"], "")
     return rows
@@ -428,6 +451,7 @@ def play(case: Dict[str, Any], history: Optional[List[Dict[str, Any]]] = None, o
                     read = not only_last or index == len(history) - 1
                     before_it = readings(world, subject) if read and regroups(op, world) else None
                     apply(op, world, subject)
+                    world.remember()
                     rows = judge(world, subject) if read else []
                     if before_it is not None:
                         rows += moved(before_it, readings(world, subject))
@@ -540,7 +564,11 @@ def build(parameters: Dict[str, Any], say: Any = None) -> Dict[str, Any]:
                 and not name.endswith("artifact")),
         "L3 stable: nothing reads worse than the reference while the truth holds, or moves on a regrouping (careful regime)":
             sum(row["task_steps"] for name, row in careful.items() if name.startswith(("needless", "moved"))),
-        "no crash, no missing part, no false failure (both regimes)":
+        "L4 returning: a project that goes back to an earlier state reads as that state read (returning regime)":
+            sum(row["task_steps"] for row in regimes["returning"]["readings"].values()),
+        "L5 doubt binds: the tool never reads holds where the reference does not (every regime)":
+            sum(row["task_steps"] for regime in regimes.values() for name, row in regime["readings"].items() if name.startswith("lenient")),
+        "no crash, no missing part, no false failure (every regime)":
             sum(row["task_steps"] for regime in regimes.values() for name, row in regime["readings"].items()
                 if name.startswith(("crash", "shape", "false_fails"))),
     }

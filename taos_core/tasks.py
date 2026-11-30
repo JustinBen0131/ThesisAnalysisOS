@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import config as config_mod
@@ -56,6 +57,14 @@ def _task_number(task_id: str) -> int:
 def no_task(task_id: Any, tasks: Any) -> str:
     """There is no such task: the nearest real id, and where to see them all."""
     return plain.missing("task", str(task_id), tasks, "taos task list")
+
+
+def doubted(rows: List[Dict[str, Any]], now: Optional[str]) -> Dict[str, Any]:
+    """The record a doubt lands on. `rows` are one task's records of one work product, oldest first, and `now` is
+    the fingerprint of the file as it is. A doubt is about a version of the file: the one the task's reading is
+    about. That is the version the file is now, when the task recorded it, and otherwise the one it recorded last."""
+    same = [row for row in rows if now is not None and row["artifact"].get("product") == now]
+    return (same or rows)[-1]
 
 
 class TaskStore(object):
@@ -495,12 +504,11 @@ class TaskStore(object):
             task = data["tasks"].get(str(task_id))
             if task is None:
                 raise TaosError(no_task(task_id, data["tasks"]))
-            hit = None
-            for row in task.get("evidence", []):
-                if row.get("ref") == str(ref) and isinstance(row.get("artifact"), dict):
-                    hit = row
-            if hit is None:
+            rows = [row for row in task.get("evidence", []) if row.get("ref") == str(ref) and isinstance(row.get("artifact"), dict)]
+            if not rows:
                 raise TaosError("no artifact evidence {0!r} on {1}".format(ref, task_id))
+            from . import basis as basis_mod
+            hit = doubted(rows, basis_mod.fingerprint(Path(str(rows[-1]["artifact"].get("root") or ".")), str(ref)))
             now = utc_now()
             hit["artifact"]["valid"] = False
             hit["artifact"]["invalidated"] = {"ts": now, "agent": agent, "reason": str(reason)}

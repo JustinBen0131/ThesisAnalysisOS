@@ -3,7 +3,9 @@
 The long run lives in `evals/standing_futures.py` and takes minutes. These are the parts quick enough to run every
 time: the stored result is for this exact kernel and reads zero, every shortest history the published kernel
 failed replays clean, the lab still notices when a rule is taken out, and the reference itself agrees with a
-definition written a third way.
+definition written a third way. Last, every short history of a very small project is read against laws that name
+no rule, by the reference and by the tool's own reading code, and each rule once got wrong is put back to show
+that those laws notice.
 """
 
 from __future__ import annotations
@@ -20,13 +22,16 @@ for entry in (str(REPO), str(REPO / "evals")):
     if entry not in sys.path:
         sys.path.insert(0, entry)
 
+import standing_exhaustive as exhaustive  # noqa: E402
 import standing_futures as lab  # noqa: E402
 import standing_reference as reference  # noqa: E402
 
 from taos_core import gates as gates_mod  # noqa: E402
 from taos_core import standing as standing_mod  # noqa: E402
+from taos_core import tasks as tasks_mod  # noqa: E402
 
 BEFORE = REPO / "evals" / "results" / "standing_futures_ac336d4.json"     # the published kernel, same lab, same seeds
+RETURNING = REPO / "evals" / "results" / "standing_futures_before_returning.json"   # before files that go back were read rightly
 
 
 def stored(path: Path) -> Dict[str, Any]:
@@ -49,6 +54,7 @@ class TestStoredResults(unittest.TestCase):
         self.assertEqual(result["parameters"], lab.PARAMETERS)
         self.assertEqual(set(result["violations"].values()), {0})
         self.assertEqual(result["regimes"]["careful"]["readings"], {})
+        self.assertEqual(result["regimes"]["returning"]["readings"], {})
         # Where declarations are left out, the only false readings left are ones no rule could avoid.
         self.assertTrue(all("/declaration/" in name for name in result["regimes"]["loose"]["readings"]))
 
@@ -72,6 +78,13 @@ class TestReplay(unittest.TestCase):
                 else:
                     self.assertEqual(found, [])
 
+    def test_the_history_in_which_the_files_went_back_now_replays_clean(self) -> None:
+        before = stored(RETURNING)
+        self.assertGreater([count for law, count in before["violations"].items() if law.startswith("L4")][0], 0)
+        for regime in ("careful", "loose"):                # the regimes that never go back read as they always did
+            self.assertEqual(before["regimes"][regime], stored(lab.RESULT)["regimes"][regime])
+        self.assertEqual(last_step(before["shortest_histories"]["returning:needless/artifact"]), [])
+
     def test_a_careful_history_shows_no_disagreement_at_any_step(self) -> None:
         case = lab.project(lab.PARAMETERS["seed"] + 3, "careful", 60)
         self.assertEqual([lab.name_of(row) for row in lab.play(case)], [])
@@ -88,6 +101,16 @@ class TestReplay(unittest.TestCase):
         with patch.object(gates_mod, "definitions", lambda gate, settings: (definition(gate, settings, True),) * 2), \
                 patch.object(gates_mod, "_definition", lambda gate, settings=None, legacy=False: definition(gate, settings or {}, True)):
             self.assertIn("moved/tool/check", last_step(histories["careful:moved/tool/check"]))
+
+        def latest_only(task: Dict[str, Any], products: Any) -> List[Dict[str, Any]]:
+            latest: Dict[str, Dict[str, Any]] = {}
+            for row in products.tasks.get(task.get("id"), task).get("evidence", []):
+                if isinstance(row.get("artifact"), dict):
+                    latest[str(row.get("ref"))] = row
+            return [standing_mod._part("artifact", name, *products.standing(row)) for name, row in latest.items()]
+
+        with patch.object(standing_mod, "_artifacts", latest_only):
+            self.assertIn("needless/artifact", last_step(stored(RETURNING)["shortest_histories"]["returning:needless/artifact"]))
 
 
 class TestReference(unittest.TestCase):
@@ -135,6 +158,59 @@ class TestReference(unittest.TestCase):
         self.assertFalse(world.current("plot"))
         world.files["plot"] = world.build("plot")
         self.assertTrue(world.current("plot"))
+
+
+class TestEveryShortHistory(unittest.TestCase):
+    """`evals/standing_exhaustive.py`: laws stated on what happened and on the truth, with no rule in them."""
+
+    def broken(self, depth: int = 3, honest: bool = True) -> List[str]:
+        return sorted(exhaustive.explore(depth, honest)["violations"])
+
+    def test_no_history_of_a_few_steps_breaks_a_law(self) -> None:
+        built, any_file = exhaustive.explore(4, True), exhaustive.explore(3, False)
+        self.assertEqual((built["violations"], any_file["violations"]), ({}, {}), exhaustive.text(built) + exhaustive.text(any_file))
+        self.assertEqual((built["histories"], any_file["histories"]), (9620, 1648))   # the search has not quietly shrunk
+
+    def test_the_laws_notice_each_rule_the_tool_once_had(self) -> None:
+        word = standing_mod.Products.word
+
+        def latest_only(task: Dict[str, Any], products: Any) -> List[Dict[str, Any]]:
+            latest: Dict[str, Dict[str, Any]] = {}
+            for row in products.tasks.get(task.get("id"), task).get("evidence", []):
+                latest[str(row.get("ref"))] = row
+            return [standing_mod._part("artifact", name, *products.standing(row)) for name, row in latest.items()]
+
+        with patch.object(standing_mod, "_artifacts", latest_only):                      # the published rule
+            self.assertEqual(self.broken(), ["tool: L4 returning", "tool: L5 doubt", "tool: exact"])
+        with patch.object(standing_mod.Products, "word", lambda self, mine, same: word(self, mine, same)[-1:]):
+            self.assertEqual(self.broken(), ["tool: L4 returning", "tool: exact"])
+        with patch.object(tasks_mod, "doubted", lambda rows, now: rows[-1]):
+            self.assertEqual(self.broken(), ["tool: L5 doubt", "tool: exact"])
+        with patch.object(standing_mod.Products, "word", lambda self, mine, same: word(self, mine, mine)):
+            self.assertEqual(self.broken(), ["tool: L5 doubt", "tool: exact"])
+
+    def test_the_laws_notice_the_same_rules_in_the_reference(self) -> None:
+        world, word = reference.World, reference.World.word
+
+        def latest(self: Any, task: str, ref: str) -> str:
+            return self.product([record for record in self.records if record["task"] == task and record["ref"] == ref][-1])
+
+        def doubt_latest(self: Any, task: str, product: str) -> None:
+            [record for record in self.records if record["task"] == task and record["ref"] == product][-1]["invalidated"] = self.tick
+
+        def own_doubts(self: Any, task: str, ref: str, text: Any) -> List[Dict[str, Any]]:
+            same = [record for record in self.records if record["task"] == task and record["ref"] == ref and record["product"] == text]
+            cut = max([record["invalidated"] for record in same if record["invalidated"] is not None] or [-1])
+            return [record for record in same if record["invalidated"] is None and record["at"] > cut]
+
+        with patch.object(world, "own", latest):
+            self.assertEqual(self.broken(), ["reference: L4 returning", "reference: L5 doubt", "reference: exact"])
+        with patch.object(world, "word", lambda self, task, ref, text: word(self, task, ref, text)[-1:]):
+            self.assertEqual(self.broken(), ["reference: L4 returning", "reference: exact"])
+        with patch.object(world, "log_invalidation", doubt_latest):
+            self.assertEqual(self.broken(), ["reference: L5 doubt", "reference: exact"])
+        with patch.object(world, "word", own_doubts):
+            self.assertEqual(self.broken(), ["reference: L5 doubt", "reference: exact"])
 
 
 if __name__ == "__main__":

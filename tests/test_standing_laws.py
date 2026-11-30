@@ -1,8 +1,10 @@
-"""Three laws of standing, each pinned to a short case the tool once got wrong.
+"""Five laws of standing, each pinned to a short case the tool once got wrong.
 
   Reproducible     a work product that reads holds is what rebuilding from the present sources would give
   Criteria-bound   a closed task that reads holds would still be closed by the checks it was closed under
   Stable           a change to nothing a record was filed under leaves its reading as it was
+  Returning        files that go back to a version a task recorded read as that record reads
+  Doubt binds      after a version of a file is doubted, nothing reads holds on a record of it made before the doubt
 
 `evals/standing_futures.py` looks for violations over long seeded histories. These are the shortest histories it
 found, written out by hand so that each failure has a name. A line marked "before" says what the tool used to print.
@@ -65,7 +67,7 @@ class Home(unittest.TestCase):
         return {verdict["gate"]: verdict["state"] for verdict in gates.standing(self.paths, task_id)}
 
 
-class TestReproducible(Home):
+class Chain(Home):
     """raw.csv is a source. One task builds fit.json from it. Another builds plot.png from fit.json."""
 
     def setUp(self) -> None:
@@ -86,6 +88,8 @@ class TestReproducible(Home):
     def product(self, name: str) -> Dict[str, Any]:
         return self.part("artifact", self.fit if name == "fit.json" else self.plot, name)
 
+
+class TestReproducible(Chain):
     def test_a_product_built_from_a_product_that_no_longer_stands_does_not_stand(self) -> None:
         self.record()
         self.assertEqual(self.product("plot.png")["state"], basis.HOLDS)
@@ -376,6 +380,135 @@ class TestGrounded(Home):
                                                                  for item in reads[key])
         self.assertEqual(queries, 2 * 8 * 128)             # each of the 8 records is present in half of the 256 sets
         self.assertGreater(circular, 0)                    # records met whose only support was each other
+
+
+class TestReturning(Chain):
+    """The fit and the plot are rebuilt from a new source and recorded again. Then the files go back to what they
+    were, as when an earlier version of a project is checked out. Nothing is rebuilt and nothing is recorded."""
+
+    def rebuilt(self) -> None:
+        self.record()
+        self.put("raw.csv", "x\n2\n")
+        self.put("fit.json", '{"slope": 2}')
+        self.record("fit")
+        self.put("plot.png", "a plot of slope 2")
+        self.record("plot")
+
+    def back(self) -> None:
+        self.put("raw.csv", "x\n1\n")
+        self.put("fit.json", '{"slope": 1}')
+        self.put("plot.png", "a plot of slope 1")
+
+    def test_files_that_go_back_to_a_recorded_version_read_as_that_record_reads(self) -> None:
+        self.rebuilt()
+        self.back()
+        fit, plot = self.product("fit.json"), self.product("plot.png")
+        self.assertEqual(fit["state"], basis.HOLDS)        # before: stale, "it has changed since it was recorded"
+        self.assertEqual(plot["state"], basis.HOLDS)
+        self.assertIn("an earlier record of this task", fit["reason"])
+        rows = [item["name"] for item in self.view(self.fit)["parts"] if item["kind"] == "artifact"]
+        self.assertEqual(rows, ["fit.json"])               # one file is still one line
+
+    def test_the_latest_record_still_speaks_while_the_file_is_what_it_recorded(self) -> None:
+        self.rebuilt()
+        found = self.product("fit.json")
+        self.assertEqual(found["state"], basis.HOLDS)
+        self.assertNotIn("an earlier record", found["reason"])
+
+    def test_the_earlier_record_is_judged_like_any_other(self) -> None:
+        self.rebuilt()
+        self.back()
+        self.put("raw.csv", "x\n3\n")                     # the earlier version's own input is now something else
+        found = self.product("fit.json")
+        self.assertEqual(found["state"], basis.STALE)
+        self.assertIn("raw.csv changed", found["reason"])
+        self.assertIn("an earlier record of this task", found["reason"])   # the reader is told which record this is
+
+    def test_a_version_the_task_never_recorded_still_reads_changed(self) -> None:
+        self.rebuilt()
+        self.put("fit.json", '{"slope": 7}')
+        found = self.product("fit.json")
+        self.assertEqual(found["state"], basis.STALE)
+        self.assertIn("changed since it was recorded", found["reason"])
+
+    def test_going_back_to_a_version_that_was_doubted_does_not_restore_it(self) -> None:
+        self.record("fit")
+        self.store.invalidate_artifact(self.fit, "fit.json", "the fit used the wrong column", "claude")
+        self.put("raw.csv", "x\n2\n")
+        self.put("fit.json", '{"slope": 2}')
+        self.record("fit")
+        self.assertEqual(self.product("fit.json")["state"], basis.HOLDS)
+        self.put("raw.csv", "x\n1\n")
+        self.put("fit.json", '{"slope": 1}')
+        found = self.product("fit.json")
+        self.assertEqual(found["state"], basis.STALE)
+        self.assertIn("invalidated it", found["reason"])
+
+    def test_two_records_of_the_same_bytes_from_different_inputs_are_both_witnesses(self) -> None:
+        self.record()
+        self.put("raw.csv", "x\n1\n# checked by hand\n")   # a note in the source; the fit comes out the same
+        self.record("fit")
+        self.assertEqual(self.product("fit.json")["state"], basis.HOLDS)
+        self.put("raw.csv", "x\n1\n")                     # the note is taken out again
+        found = self.product("fit.json")
+        self.assertEqual(found["state"], basis.HOLDS)      # before: stale, "raw.csv changed"
+        self.assertIn("an earlier record of this task", found["reason"])
+        self.assertEqual(self.product("plot.png")["state"], basis.HOLDS)   # and what was built on the fit stands with it
+
+
+class TestDoubtBinds(Chain):
+    """A doubt is about a version of a file. It reaches every record of that version made no later."""
+
+    def doubt(self, task_id: str, at: str = "2031-03-02T10:00:00Z") -> None:
+        with patch.object(tasks_mod, "utc_now", lambda: at):
+            self.store.invalidate_artifact(task_id, "fit.json", "the fit used the wrong column", "claude")
+
+    def test_a_doubt_raised_after_the_files_went_back_is_about_the_version_that_is_there(self) -> None:
+        self.record()
+        self.put("raw.csv", "x\n2\n")
+        self.put("fit.json", '{"slope": 2}')
+        self.record("fit")
+        self.put("raw.csv", "x\n1\n")                     # the files go back; the first record of the fit speaks again
+        self.put("fit.json", '{"slope": 1}')
+        self.assertEqual(self.product("fit.json")["state"], basis.HOLDS)
+        self.doubt(self.fit)
+        found = self.product("fit.json")
+        self.assertEqual(found["state"], basis.STALE)      # before: holds, because the doubt was put on the other version
+        self.assertIn("invalidated it", found["reason"])
+        self.assertEqual(self.product("plot.png")["state"], basis.STALE)
+        self.put("raw.csv", "x\n2\n")                     # the version nobody doubted is untouched by it
+        self.put("fit.json", '{"slope": 2}')
+        self.assertEqual(self.product("fit.json")["state"], basis.HOLDS)
+
+    def test_a_doubt_reaches_another_tasks_record_of_the_same_version(self) -> None:
+        second = self.store.create(title="the same fit, checked by someone else", actor="claude")["id"]
+        with patch.object(tasks_mod, "utc_now", lambda: "2031-03-01T10:00:00Z"):
+            self.record()
+            self.store.add_evidence(second, "fit.json", "claude", depends_on=["raw.csv"])
+        self.assertEqual(self.part("artifact", second, "fit.json")["state"], basis.HOLDS)
+        self.doubt(self.fit)
+        found = self.part("artifact", second, "fit.json")
+        self.assertEqual(found["state"], basis.STALE)      # before: holds, while everything built on the fit read stale
+        self.assertIn("another task's record of this version was invalidated", found["reason"])
+        with patch.object(tasks_mod, "utc_now", lambda: "2031-03-03T10:00:00Z"):
+            self.store.add_evidence(second, "fit.json", "claude", depends_on=["raw.csv"])   # looked at after the doubt
+        self.assertEqual(self.part("artifact", second, "fit.json")["state"], basis.HOLDS)
+        self.assertEqual(self.product("fit.json")["state"], basis.STALE)   # the task that was asked has not answered
+
+    def test_a_doubt_silences_the_tasks_earlier_records_of_the_same_version(self) -> None:
+        self.record("fit")
+        self.record("fit")                                 # the same bytes, recorded twice
+        self.doubt(self.fit)
+        self.assertEqual(self.product("fit.json")["state"], basis.STALE)   # the first record does not answer for the second
+
+    def test_recording_again_in_the_same_second_as_the_doubt_still_answers_it(self) -> None:
+        with patch.object(tasks_mod, "utc_now", lambda: "2031-03-02T10:00:00Z"):
+            self.record()
+            self.doubt(self.fit)
+            self.assertEqual(self.product("plot.png")["state"], basis.STALE)
+            self.record("fit")                             # later in the task's own list, whatever the clock says
+        self.assertEqual(self.product("fit.json")["state"], basis.HOLDS)
+        self.assertEqual(self.product("plot.png")["state"], basis.HOLDS)   # before: stale until a later second
 
 
 if __name__ == "__main__":

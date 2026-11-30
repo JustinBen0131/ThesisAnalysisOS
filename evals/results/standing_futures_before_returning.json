@@ -1,0 +1,563 @@
+{
+ "note": "A model, not a measurement: seeded synthetic histories against the real tool.",
+ "parameters": {
+  "histories": 24,
+  "seed": 20261129,
+  "shrink_plays": 160,
+  "steps": 160
+ },
+ "regimes": {
+  "careful": {
+   "histories": 24,
+   "readings": {},
+   "steps": 5044
+  },
+  "loose": {
+   "histories": 24,
+   "readings": {
+    "false_holds/declaration/artifact": {
+     "histories": 22,
+     "task_steps": 836,
+     "times_it_began": 87
+    },
+    "false_stands/declaration/task": {
+     "histories": 5,
+     "task_steps": 17,
+     "times_it_began": 9
+    }
+   },
+   "steps": 5011
+  },
+  "returning": {
+   "histories": 24,
+   "readings": {
+    "needless/artifact": {
+     "histories": 12,
+     "task_steps": 173,
+     "times_it_began": 31
+    }
+   },
+   "steps": 4946
+  }
+ },
+ "regimes_tested": {
+  "careful": {
+   "claims": false,
+   "record_after_build": 0.8,
+   "sources": true,
+   "undeclared_domain": 0.0,
+   "undeclared_read": 0.0
+  },
+  "loose": {
+   "claims": true,
+   "record_after_build": 0.7,
+   "sources": false,
+   "undeclared_domain": 0.35,
+   "undeclared_read": 0.35
+  },
+  "returning": {
+   "claims": false,
+   "record_after_build": 0.8,
+   "restore": 10,
+   "sources": true,
+   "undeclared_domain": 0.0,
+   "undeclared_read": 0.0
+  }
+ },
+ "revision": {
+  "commit": "f36fea89a10de61c1c8a166a170211f498b48ddb",
+  "lab_sha256": "bc6b7c1a333a103616b6be940e1a54928e7c928c8ac04b000eed004d7cad665e",
+  "taos_core_sha256": "280bed3c7db4ea0e45fb315617f08f522ddceec91b887212ccfd3a25d47c44d5",
+  "uncommitted_taos_core": false
+ },
+ "schema": "taos.lab.standing_futures.v1",
+ "seconds": 436.8,
+ "shortest_histories": {
+  "loose:false_holds/declaration/artifact": {
+   "history": [
+    {
+     "op": "write",
+     "path": "data/r0.txt",
+     "text": "data/r0.txt v0#c0"
+    },
+    {
+     "op": "write",
+     "path": "data/r1.txt",
+     "text": "data/r1.txt v0#c0"
+    },
+    {
+     "op": "write",
+     "path": "src/s0.txt",
+     "text": "src/s0.txt v0#c0"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "name": "T2",
+     "op": "task"
+    },
+    {
+     "op": "write",
+     "path": "data/r0.txt",
+     "text": "data/r0.txt v20#c20"
+    },
+    {
+     "op": "build",
+     "product": "out/p3.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p3.txt",
+     "task": "T2"
+    }
+   ],
+   "minimal": true,
+   "plays": 49,
+   "recipes": {
+    "out/p0.txt": {
+     "declared": [
+      "src/s0.txt",
+      "data/r1.txt"
+     ],
+     "parts": [
+      "all",
+      "all",
+      "body"
+     ],
+     "reads": [
+      "data/r0.txt",
+      "src/s0.txt",
+      "data/r1.txt"
+     ]
+    },
+    "out/p3.txt": {
+     "declared": [
+      "out/p0.txt",
+      "data/r0.txt"
+     ],
+     "parts": [
+      "body",
+      "body"
+     ],
+     "reads": [
+      "out/p0.txt",
+      "data/r0.txt"
+     ]
+    }
+   },
+   "regime": "loose",
+   "seed": 20261129,
+   "sighting": {
+    "cause": "declaration",
+    "kind": "false_holds",
+    "new": true,
+    "part": "artifact:out/p3.txt",
+    "reason": "its 2 declared input(s) are unchanged",
+    "reference": "holds",
+    "step": 7,
+    "task": "T2",
+    "tool": "holds"
+   },
+   "steps": 8
+  },
+  "loose:false_stands/declaration/task": {
+   "history": [
+    {
+     "op": "write",
+     "path": "data/r1.txt",
+     "text": "data/r1.txt v0#c0"
+    },
+    {
+     "op": "write",
+     "path": "src/s0.txt",
+     "text": "src/s0.txt v0#c0"
+    },
+    {
+     "name": "T3",
+     "op": "task"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "op": "write",
+     "path": "src/s0.txt",
+     "text": "src/s0.txt v24#c31"
+    },
+    {
+     "op": "build",
+     "product": "out/p1.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p1.txt",
+     "task": "T3"
+    },
+    {
+     "op": "close",
+     "task": "T3"
+    }
+   ],
+   "minimal": true,
+   "plays": 62,
+   "recipes": {
+    "out/p0.txt": {
+     "declared": [
+      "src/s0.txt"
+     ],
+     "parts": [
+      "body",
+      "all"
+     ],
+     "reads": [
+      "src/s0.txt",
+      "data/r1.txt"
+     ]
+    },
+    "out/p1.txt": {
+     "declared": [
+      "data/r1.txt",
+      "out/p0.txt"
+     ],
+     "parts": [
+      "body",
+      "body"
+     ],
+     "reads": [
+      "data/r1.txt",
+      "out/p0.txt"
+     ]
+    }
+   },
+   "regime": "loose",
+   "seed": 20261139,
+   "sighting": {
+    "cause": "declaration",
+    "kind": "false_stands",
+    "new": true,
+    "part": "task",
+    "reason": "",
+    "reference": "holds",
+    "step": 7,
+    "task": "T3",
+    "tool": "holds"
+   },
+   "steps": 8
+  },
+  "returning:needless/artifact": {
+   "history": [
+    {
+     "name": "T0",
+     "op": "task"
+    },
+    {
+     "op": "write",
+     "path": "src/s1.txt",
+     "text": "src/s1.txt v0#c17"
+    },
+    {
+     "op": "write",
+     "path": "data/r4.txt",
+     "text": "data/r4.txt v18#c18"
+    },
+    {
+     "op": "write",
+     "path": "src/s2.txt",
+     "text": "src/s2.txt v21#c21"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p0.txt",
+     "task": "T0"
+    },
+    {
+     "op": "write",
+     "path": "data/r3.txt",
+     "text": "data/r3.txt v45#c45"
+    },
+    {
+     "op": "build",
+     "product": "out/p1.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p1.txt",
+     "task": "T1"
+    },
+    {
+     "name": "extra2",
+     "op": "domain",
+     "patterns": [
+      "src/s0*"
+     ]
+    },
+    {
+     "name": "T4",
+     "op": "task"
+    },
+    {
+     "back": 2,
+     "op": "restore"
+    },
+    {
+     "op": "write",
+     "path": "data/r2.txt",
+     "text": "data/r2.txt v82#c82"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p0.txt",
+     "task": "T0"
+    },
+    {
+     "op": "write",
+     "path": "data/r4.txt",
+     "text": "data/r4.txt v84#c84"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p0.txt",
+     "task": "T0"
+    },
+    {
+     "op": "tamper",
+     "product": "out/p0.txt",
+     "text": "edited by hand at step 86"
+    },
+    {
+     "op": "write",
+     "path": "src/s1.txt",
+     "text": "src/s1.txt v87#c87"
+    },
+    {
+     "op": "build",
+     "product": "out/p2.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p2.txt",
+     "task": "T2"
+    },
+    {
+     "name": "extra5",
+     "op": "domain",
+     "patterns": [
+      "src/s0*"
+     ]
+    },
+    {
+     "op": "write",
+     "path": "data/r4.txt",
+     "text": "data/r4.txt v91 BAD#c91"
+    },
+    {
+     "op": "tamper",
+     "product": "out/p0.txt",
+     "text": "edited by hand at step 92"
+    },
+    {
+     "op": "build",
+     "product": "out/p3.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p3.txt",
+     "task": "T3"
+    },
+    {
+     "op": "write",
+     "path": "src/s2.txt",
+     "text": "src/s2.txt v95#c95"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p0.txt",
+     "task": "T0"
+    },
+    {
+     "op": "reopen",
+     "task": "T2"
+    },
+    {
+     "op": "write",
+     "path": "data/r3.txt",
+     "text": "data/r3.txt v98#c98"
+    },
+    {
+     "op": "run",
+     "task": "T0"
+    },
+    {
+     "op": "close",
+     "task": "T0"
+    },
+    {
+     "op": "write",
+     "path": "data/r0.txt",
+     "text": "data/r0.txt v100 BAD#c100"
+    },
+    {
+     "op": "write",
+     "path": "data/r0.txt",
+     "text": "data/r0.txt v102#c102"
+    },
+    {
+     "op": "build",
+     "product": "out/p2.txt"
+    },
+    {
+     "op": "build",
+     "product": "out/p2.txt"
+    },
+    {
+     "op": "write",
+     "path": "notes/n0.txt",
+     "text": "notes/n0.txt v105#c105"
+    },
+    {
+     "op": "write",
+     "path": "notes/n0.txt",
+     "text": "notes/n0.txt v106 BAD#c106"
+    },
+    {
+     "op": "run",
+     "task": "T0"
+    },
+    {
+     "op": "close",
+     "task": "T0"
+    },
+    {
+     "op": "build",
+     "product": "out/p0.txt"
+    },
+    {
+     "honest": true,
+     "op": "record",
+     "product": "out/p0.txt",
+     "task": "T0"
+    },
+    {
+     "op": "build",
+     "product": "out/p2.txt"
+    },
+    {
+     "back": 40,
+     "op": "restore"
+    }
+   ],
+   "minimal": false,
+   "plays": 160,
+   "recipes": {
+    "out/p0.txt": {
+     "declared": [
+      "src/s1.txt",
+      "data/r4.txt",
+      "src/s2.txt"
+     ],
+     "parts": [
+      "all",
+      "all",
+      "body"
+     ],
+     "reads": [
+      "src/s1.txt",
+      "data/r4.txt",
+      "src/s2.txt"
+     ]
+    },
+    "out/p1.txt": {
+     "declared": [
+      "out/p0.txt"
+     ],
+     "parts": [
+      "all"
+     ],
+     "reads": [
+      "out/p0.txt"
+     ]
+    },
+    "out/p2.txt": {
+     "declared": [
+      "out/p1.txt",
+      "data/r2.txt"
+     ],
+     "parts": [
+      "body",
+      "all"
+     ],
+     "reads": [
+      "out/p1.txt",
+      "data/r2.txt"
+     ]
+    },
+    "out/p3.txt": {
+     "declared": [
+      "out/p2.txt",
+      "out/p0.txt",
+      "out/p1.txt"
+     ],
+     "parts": [
+      "all",
+      "body",
+      "all"
+     ],
+     "reads": [
+      "out/p2.txt",
+      "out/p0.txt",
+      "out/p1.txt"
+     ]
+    }
+   },
+   "regime": "returning",
+   "seed": 20261129,
+   "sighting": {
+    "cause": "",
+    "kind": "needless",
+    "new": true,
+    "part": "artifact:out/p0.txt",
+    "reason": "it has changed since it was recorded, so it is no longer what was built",
+    "reference": "holds",
+    "step": 45,
+    "task": "T0",
+    "tool": "stale"
+   },
+   "steps": 46
+  }
+ },
+ "violations": {
+  "L1 reproducible: a derived file that reads holds is current (careful regime)": 0,
+  "L2 criteria-bound: a closed task that reads holds truly stands (careful regime)": 0,
+  "L3 stable: nothing reads worse than the reference while the truth holds, or moves on a regrouping (careful regime)": 0,
+  "L4 returning: a project that goes back to an earlier state reads as that state read (returning regime)": 173,
+  "no crash, no missing part, no false failure (every regime)": 0
+ }
+}

@@ -289,7 +289,7 @@ and independent count are linked from the study. [Instrument comparison](docs/MO
 | Remove 20 protections individually | 20 of 20 removals are caught by the tests | `python3 evals/mutations.py` |
 | Request six results after each of 60 edits | With all inputs declared, 60 executions and 0 wrong reuses. Rerunning every check took 360 executions. | `python3 evals/reuse_frontier.py` |
 | Omit one input from each check | 150 wrong reuses in 360 requests in the open run. With inputs isolated, 0 of 366 runs passed, including the six initial runs. | Same reuse experiment |
-| Cases in the self-test suite | 512 tests. CI exercises Python 3.9 and 3.12 on Linux and macOS. | `./taos selftest` |
+| Cases in the self-test suite | 528 tests. CI exercises Python 3.9 and 3.12 on Linux and macOS. | `./taos selftest` |
 
 Age limits on the same workload used 48–180 executions and relied on stale
 results 30–161 times. These counts describe the constructed workload. Timing

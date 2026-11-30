@@ -100,7 +100,7 @@ To inspect an experiment, open its protocol and saved observations.
 | One planning decision per simulated case | 1,410 correct, 0 wrong and 1,590 unresolved in 3,000 cases | `python3 evals/hpc_pilot_simulation.py --verify` | measured, seeded simulation |
 | Disagreements with all inputs declared | 0 task readings across 5,044 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
 | Disagreements with incomplete inputs and build records | 853 task readings across 5,011 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
-| Cases collected by the self-test suite | 512 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
+| Cases collected by the self-test suite | 528 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
 
 ## Reported, not reproducible here
 

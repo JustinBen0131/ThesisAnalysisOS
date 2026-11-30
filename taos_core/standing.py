@@ -193,6 +193,12 @@ def _after(row: Dict[str, Any], doubts: List[Optional[datetime]]) -> bool:
     return made is not None and all(doubt is not None and made > doubt for doubt in doubts)
 
 
+def _list(row: Dict[str, Any]) -> Any:
+    """What a record says its product was built from: the list of inputs, not their versions."""
+    recorded = row["artifact"].get("basis")
+    return bool(row["artifact"].get("dependencies_known")), sorted(recorded) if isinstance(recorded, dict) else None
+
+
 class Products:
     """Every record of a work product in the home, by the file it is a record of.
 
@@ -204,6 +210,9 @@ class Products:
     Support has to end somewhere. Two records that only vouch for each other have nothing under them, so a
     record met again while it is still being judged vouches for nothing on that path; another record of the same
     bytes that does reach the sources still can. What holds is exactly what has a finite derivation.
+
+    A doubt is about a version of a file, so it reaches every record of that version made no later, whichever
+    task made it. What a task has left is its word on the version: see `word`.
 
     A record made before records kept the product's own bytes cannot be matched to a file, so it is judged as it
     always was, by its declared inputs alone, and it vouches for nothing."""
@@ -227,6 +236,47 @@ class Products:
         if key not in self.hashes:
             self.hashes[key] = basis.fingerprint(Path(str(root or ".")), str(name))
         return self.hashes[key]
+
+    def word(self, mine: List[Dict[str, Any]], same: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """One task's word on one version of a file. `mine` is its records of those bytes, oldest first, and `same`
+        is every record of them, whichever task made it. A doubt reaches the doubted task's records up to the
+        doubted one, and any other task's record not timed after it. Of what is left, the latest says which
+        inputs the version was built from, and recording the same bytes with another list corrects the list. The
+        task's other records that name the same inputs are as good a witness as the latest."""
+        ours = {id(row) for row in mine}
+        doubts = [_when(row["artifact"]["invalidated"].get("ts")) for row in same
+                  if id(row) not in ours and row["artifact"].get("invalidated")]
+        last = max([index for index, row in enumerate(mine) if row["artifact"].get("invalidated")] or [-1])
+        live = [row for row in mine[last + 1:] if _after(row, doubts)]
+        return [row for row in live if _list(row) == _list(live[-1])]
+
+    def own(self, known: List[Dict[str, Any]]) -> Tuple[str, str]:
+        """What one task's records of one file say of the file as it is now. `known` is oldest first.
+
+        The task is read by its word on the version the file is now, so a file that goes back to a version the
+        task recorded reads as that record reads. When the task never recorded these bytes, its latest record
+        speaks, and it says the file has changed."""
+        latest = known[-1]
+        root, name = latest["artifact"].get("root") or ".", latest.get("ref")
+        now = self.fingerprint(root, name) if latest["artifact"].get("product") else None
+        mine = [row for row in known if now is not None and row["artifact"].get("product") == now
+                and _file(row["artifact"].get("root"), row.get("ref")) == _file(root, name)]
+        if not mine:
+            return self.standing(latest)
+        same = [row for row in self.records.get(_file(root, name), []) if row["artifact"].get("product") == now]
+        word = self.word(mine, same)
+        if word:
+            found = [self.standing(row) for row in word]
+            state = min((one for one, _ in found), key=basis.STATES.index)
+            speaks, reason = [(row, why) for row, (one, why) in zip(word, found) if one == state][-1]
+        elif mine[-1]["artifact"].get("invalidated"):
+            speaks, (state, reason) = mine[-1], self.standing(mine[-1])
+        else:
+            speaks, state = mine[-1], basis.STALE
+            reason = "another task's record of this version was invalidated, and this task has not recorded it again since"
+        if speaks is not latest:
+            reason += "; this is an earlier record of this task, of the version the file is now"
+        return state, reason
 
     def standing(self, row: Dict[str, Any], above: Tuple[int, ...] = ()) -> Tuple[str, str]:
         """One record against the present: the product's own bytes, each input it named, and what stands behind each."""
@@ -284,15 +334,14 @@ class Products:
         same = [row for row in known if row["artifact"].get("product") == text]
         if not same:
             return basis.UNKNOWN, "{0} is a work product, and the version this was built from was never recorded".format(item)
-        doubts = [_when(row["artifact"]["invalidated"].get("ts")) for row in same if row["artifact"].get("invalidated")]
-        live = [row for row in same if not row["artifact"].get("invalidated") and _after(row, doubts)]
-        if not live:
+        by: Dict[Any, List[Dict[str, Any]]] = {}
+        for row in same:
+            by.setdefault(row["artifact"].get("producer"), []).append(row)
+        words = [row for mine in by.values() for row in self.word(mine, same)]   # each task's word on these bytes
+        if not words:
             return basis.STALE, "{0}: this version of it was invalidated, and nobody has recorded it again since".format(item)
-        speaks: Dict[Any, Dict[str, Any]] = {}
-        for row in live:                    # a task that records the same bytes again corrects its earlier record
-            speaks[row["artifact"].get("producer")] = row
         found = []
-        for row in speaks.values():
+        for row in words:
             if id(row) in above:            # this record is being judged above, so it rests on itself here
                 self.loops += 1
                 found.append((basis.UNKNOWN, "a record of it rests on this one, so nothing under the two reaches a file nobody built"))
@@ -307,13 +356,13 @@ class Products:
 
 def _artifacts(task: Dict[str, Any], products: Products) -> List[Dict[str, Any]]:
     """A work product is current while it is the file that was recorded, the inputs it was built from are the
-    same bytes, and every input that is itself a recorded work product still stands. Only a task's latest record
-    of a file speaks for the task: recording a rebuilt file retires the record before it."""
-    latest: Dict[str, Dict[str, Any]] = {}
+    same bytes, and every input that is itself a recorded work product still stands. A task is read by its
+    records of the version the file is now: see `Products.own`."""
+    rows: Dict[str, List[Dict[str, Any]]] = {}
     for row in products.tasks.get(task.get("id"), task).get("evidence", []):   # the same rows the records were read from
         if isinstance(row.get("artifact"), dict):
-            latest[str(row.get("ref"))] = row
-    return [_part("artifact", name, *products.standing(row)) for name, row in latest.items()]
+            rows.setdefault(str(row.get("ref")), []).append(row)
+    return [_part("artifact", name, *products.own(known)) for name, known in rows.items()]
 
 
 FINDING_WORDS = {"reuse": basis.HOLDS, "rerun": basis.STALE, "check": basis.UNKNOWN}

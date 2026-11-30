@@ -21,7 +21,7 @@ REFERENCE, which a tool could know. It uses only what was declared and recorded:
 bytes kept with it, the checks in force when a task was closed. It is the best answer available without the hidden
 recipe, in the four words the tool prints: holds, unknown, stale, fails.
 
-Three laws tie the two together. Each is stated with the assumptions it needs, and `standing_futures.py` counts
+Five laws tie the two together. Each is stated with the assumptions it needs, and `standing_futures.py` counts
 violations of each on every step of every history.
 
   L1  Reproducible.   A derived file whose record reads holds is current.
@@ -38,6 +38,13 @@ violations of each on every step of every history.
                       its groups of files is filed under those files and under the files no group claims; a check
                       that names none is filed under every file. So giving files already claimed a second name
                       changes nothing, and claiming a file nobody claimed changes what the second set is.
+  L4  Returning.      When every file is again what it was at an earlier step, and nothing was doubted in between,
+                      every derived file that read holds then reads holds now. Records made in between take
+                      nothing away.
+  L5  Doubt binds.    After a version of a file is doubted, nothing reads holds on the strength of a record of
+                      that version made before the doubt: not the task that was asked, not another task that
+                      recorded the same bytes, not a file built from them. Each task's reading comes back when
+                      that task records the version again.
 
 The rules the reference applies, each one sentence:
 
@@ -50,10 +57,17 @@ The rules the reference applies, each one sentence:
   vouching   Any standing record of the same bytes vouches, so an input changed and changed back needs no rebuild,
              and a rebuild that produces the same bytes restores everything built on them. A record made no later
              than an invalidation of those bytes does not vouch. A derived file whose consumed bytes nobody
-             recorded is a gap: unknown. So is an input of no recorded origin, once sources are declared. Of one
-             task's records of the same bytes only the latest vouches: recording them again corrects the record.
+             recorded is a gap: unknown. So is an input of no recorded origin, once sources are declared.
              Support must end at a source: records that only vouch for each other vouch for nothing (unknown).
-  latest     Only a task's latest record of a file speaks for the task. Recording a rebuilt file retires the old.
+  word       A task's word on a version of a file is its records of those bytes that no doubt reaches. The latest
+             of them says which inputs the version was built from; recording the same bytes with another list
+             corrects the list. Its other records that name the same inputs are as good a witness, so the
+             version stands for the task when any one of them stands. A task reads a file by its word on the
+             version the file is now, so a file that goes back to a version the task recorded reads as that
+             record reads. A version the task never recorded reads stale: the file has changed.
+  doubt      A doubt is about a version of a file: the one the task's reading is about, which is the version the
+             file is now when the task recorded it, and otherwise the version of its latest record. It reaches
+             every record of that version made no later, whichever task made it.
   closure    A closed task was closed under particular checks. A check still configured answers for itself. A
              check since removed or changed still covers the closure while the bytes it passed on are the same;
              once they move, the closure is stale (a file it declared) or unknown (a file nobody declared).
@@ -114,6 +128,7 @@ class World:
         self.records: List[Dict[str, Any]] = []   # every record of a derived file, oldest first
         self.tick = 0
         self.batch = 0
+        self.past: List[Dict[str, str]] = []      # the files as they stood after each step, oldest first
 
     # -- what happened -------------------------------------------------------------------------------------
 
@@ -122,6 +137,13 @@ class World:
 
     def task(self, name: str) -> None:
         self.tasks[name] = {"closure": None, "accepted": None}
+
+    def remember(self) -> None:
+        self.past.append(dict(self.files))
+
+    def earlier(self, back: int) -> Optional[Dict[str, str]]:
+        """The files as they stood `back` steps before the last one remembered. The records are not part of it."""
+        return dict(self.past[max(0, len(self.past) - 1 - back)]) if self.past else None
 
     def build(self, product: str) -> Optional[str]:
         """The text a real rebuild writes now, from the files as they are (not from clean sources)."""
@@ -140,7 +162,9 @@ class World:
                              "inputs": {path: self.files.get(path) for path in declared}, "invalidated": None})
 
     def log_invalidation(self, task: str, product: str) -> None:
-        self.latest(task, product)["invalidated"] = self.tick
+        mine = [record for record in self.records if record["task"] == task and record["ref"] == product]
+        same = [record for record in mine if record["product"] == self.files.get(product)]
+        (same or mine)[-1]["invalidated"] = self.tick
 
     def log_closure(self, task: str) -> None:
         self.tasks[task]["closure"] = {"at": self.tick, "criteria": {
@@ -227,8 +251,22 @@ class World:
                 seen.append(record["ref"])
         return seen
 
-    def latest(self, task: str, ref: str) -> Dict[str, Any]:
-        return [record for record in self.records if record["task"] == task and record["ref"] == ref][-1]
+    def word(self, task: str, ref: str, text: Optional[str]) -> List[Dict[str, Any]]:
+        """One task's word on one version of a file: its records of those bytes that no doubt reaches and that name
+        the same inputs as the latest of them."""
+        same = [record for record in self.records if record["ref"] == ref and record["product"] == text]
+        cut = max([record["invalidated"] for record in same if record["invalidated"] is not None] or [-1])
+        live = [record for record in same if record["task"] == task and record["invalidated"] is None and record["at"] > cut]
+        return [record for record in live if sorted(record["inputs"]) == sorted(live[-1]["inputs"])]
+
+    def own(self, task: str, ref: str) -> str:
+        """What a task's records say of a file as it is now."""
+        now = self.files.get(ref)
+        if now is None or not any(record["task"] == task and record["ref"] == ref and record["product"] == now
+                                  for record in self.records):
+            return STALE                                           # gone, or a version this task never recorded
+        word = self.word(task, ref, now)
+        return best(self.product(record) for record in word) if word else STALE   # in doubt, and not recorded since
 
     def product(self, record: Dict[str, Any], above: Tuple[int, ...] = ()) -> str:
         if record["invalidated"] is not None:
@@ -253,13 +291,11 @@ class World:
         same = [record for record in known if record["product"] == text]
         if not same:
             return UNKNOWN                                         # a derived file, and these bytes were never recorded
-        cut = max([record["invalidated"] for record in same if record["invalidated"] is not None] or [-1])
-        live = [record for record in same if record["invalidated"] is None and record["at"] > cut]
-        if not live:
-            return STALE
-        speaks = {record["task"]: record for record in live}       # a task's later record of the same bytes corrects its earlier
+        words = [record for task in sorted({record["task"] for record in same}) for record in self.word(task, path, text)]
+        if not words:
+            return STALE                                           # this version is in doubt, and nobody recorded it since
         # A record met again while it is being judged rests on itself: it vouches for nothing on this path.
-        return best(UNKNOWN if id(record) in above else self.product(record, above) for record in speaks.values())
+        return best(UNKNOWN if id(record) in above else self.product(record, above) for record in words)
 
     def closure(self, task: str) -> str:
         asked = {identity(gate) for gate in self.gates.values()}
@@ -271,7 +307,7 @@ class World:
         for name in self.gates:
             parts["check:" + name] = self.check(task, name)
         for ref in self.refs(task):
-            parts["artifact:" + ref] = self.product(self.latest(task, ref))
+            parts["artifact:" + ref] = self.own(task, ref)
         if mine["closure"]:
             parts["closure"] = self.closure(task)
             if mine["accepted"]:
