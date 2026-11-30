@@ -236,7 +236,7 @@ function tails(results) {
       entry.append(el("strong", "No new result for " + r.name),
         el("p", r.no_outcome[0].toUpperCase() + r.no_outcome.slice(1)));
     }
-    if (r.tail) entry.append(el("pre", r.tail));
+    if (r.tail && !(r.no_outcome || "").includes(r.tail)) entry.append(el("pre", r.tail));
     return entry;
   }));
 }
