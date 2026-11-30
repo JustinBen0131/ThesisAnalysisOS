@@ -64,8 +64,8 @@ stale, and an edit to a file no domain claims makes it `unknown`, because
 nobody said whether that file matters. Two limits to keep in mind:
 
 - In the open, the declaration is trusted. A gate that reads a folder it did
-  not name will be reused when that folder changes. When in doubt, declare
-  more, or isolate the gate (below).
+  not name can reuse its earlier pass after that folder changes. Declare
+  every input that gives the result its meaning.
 - A domain is what its patterns match on disk, tracked by git or not.
   Measured data that git ignores counts once a domain names it. With no
   domains declared, the workspace is what git lists, and an ignored file is
@@ -80,11 +80,15 @@ nobody said whether that file matters. Two limits to keep in mind:
 "gates": [{"name": "fit", "command": "python3 check.py", "depends_on": ["analysis"], "isolated": true}]
 ```
 
-An isolated gate runs in an empty folder that holds only the files its
-result is filed under: the domains it depends on, and any file no domain
-claims. A file it did not declare is not there to be read, so its result
-cannot be reused wrongly. A failure ends with a line saying what it could
-read.
+An isolated gate runs in a temporary folder containing the files in its
+declared domains and any workspace file no domain claims. Files belonging
+only to other domains are left out of that folder. A failure ends with a
+line saying what the command could read.
+
+Suppose a fit uses a calibration file when present and otherwise assumes a
+zero correction. If the calibration belongs to an omitted domain, the fit
+can pass in isolation using zero. Declare the calibration domain so the
+check sees the intended value and a later correction makes its pass stale.
 
 Files are one way to read something undeclared. Three more are closed where
 they can be, and each result records which were (`closed` in the record, and

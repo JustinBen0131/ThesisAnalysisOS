@@ -1,4 +1,4 @@
-# ThesisAnalysisOS — Build Specification (v1)
+# ThesisAnalysisOS — Build Specification
 
 [Documentation](README.md#understand-or-change-the-system) · [Implementation and tests](ARCHITECTURE.md#find-the-implementation) · [Contribute code](../CONTRIBUTING.md#code)
 
