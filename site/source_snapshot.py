@@ -40,8 +40,8 @@ LEGAL_TEXT = {"LICENSE", "NOTICE"}
 TERMINAL_IMAGE = "docs/opener.svg"
 # Only these reviewed illustrations are served as SVG alongside the raw README.
 README_ART_SHA256 = {
-    "docs/story-light.svg": "f4234530adb6fb4dc27fa51ac4abc86fd9a7640618cf22b17332877d37d794a3",
-    "docs/story-dark.svg": "de1c735a0259b12066d55d7d75031a4265a2ef5a4b564f70d64317b68500d486",
+    "docs/story-light.svg": "c76403e6d884192a4c6fc7a3cf5ce9871ac7ce3d6c5e9b1249e5c6197ec79cf0",
+    "docs/story-dark.svg": "793b91471164b060919ca30161f6f63112f688963662639269a39703a71f1809",
 }
 RAW_MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\[\]\r\n]*\]\(\s*(?:<([^>\r\n]+)>|([^\s)]+))")
 RAW_MARKDOWN_IMAGE = re.compile(r"!\[[^\]\r\n]*\]\(\s*(?:<([^>\r\n]+)>|([^\s)]+))")
