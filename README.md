@@ -30,7 +30,7 @@ zeros.
 
 Download and unzip the repository, or open an existing clone. From its top-level folder,
 run the example with Python 3.9 or later. It creates a temporary research project.
-[Download ZIP](https://github.com/JustinBen0131/ThesisAnalysisOS/archive/refs/heads/main.zip)
+[Download ZIP from GitHub](https://github.com/JustinBen0131/ThesisAnalysisOS/archive/refs/heads/main.zip) · [Get the exact source behind the live example](https://whatstillholds.com/source/)
 
 ```sh
 ./taos demo method

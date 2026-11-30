@@ -8,9 +8,9 @@ later and use its standard library.
 
 | I want to… | Start here |
 | --- | --- |
-| Decide if my measurements can identify a signal | [Work through two instruments with a shared offset](../examples/check_span/README.md). Examine the two possible explanations, the independent reference and the effect of changing its calibration. |
 | Decide whether to rerun a cluster batch | [Try the six-job decision](../README.md#check-a-compute-campaign). Use the reference file to distinguish a genuine zero from the old settings. Follow the finding through a new challenge with `./taos demo method`. [Run the same case offline](../README.md#run-the-same-case-offline). |
 | Review a batch that has already finished | [Trace the target and GPU time across seven attempts](../README.md#after-the-batch). Compare checked, failed, stale and unresolved outputs. [Use a saved scheduler export](../policies/HPC.md#from-a-saved-scheduler-export). |
+| Decide if my measurements can identify a signal | [Work through two instruments with a shared offset](../examples/check_span/README.md). Examine the two possible explanations, the independent reference and the effect of changing its calibration. |
 | See which results survive an edit | [Check a pendulum fit](../README.md#check-a-measurement-after-an-edit). Compare the failed check after a 5% correction with the passing check after a smaller correction. |
 | Record a check in my existing work | [Use one folder](../MANUAL.md#record-a-check-in-your-own-folder). Choose the command, identify its inputs and read its standing after an edit. |
 | Set up a long project with an agent | [Set up a private project](../MANUAL.md#2-set-up-a-private-project). The manual covers the workspace links, daily operation and how to remove them. |
