@@ -78,7 +78,7 @@ from handoff_exhibit import handoff_markdown, handoff_section, load_handoff  # n
 from setting_change_exhibit import SETTING_DOWNLOAD, SETTING_FIXTURE_FILES, SETTING_RECORD, SETTING_SOURCES  # noqa: E402
 from setting_change_exhibit import load_setting_change, next_agent_fields  # noqa: E402
 import standing_board  # noqa: E402
-from measurement_exhibit import audit_cases_page, audit_section, load_audit  # noqa: E402
+from measurement_exhibit import audit_cases_page, audit_section, load_audit, verify_boundary_replay  # noqa: E402
 
 from model_evaluation_exhibit import (  # noqa: E402
     MODEL_DOWNLOADS, load_instrument_paths, load_model_evaluation, model_evaluation_html, model_evaluation_markdown, reviewer_materials,
@@ -365,7 +365,7 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
                  "site/assets/living-brain.css", "site/assets/real-decisions.js", "site/assets/real-decisions.css",
                  "site/assets/journey.css", "site/assets/report-story.js", *SETTING_SOURCES,
                  "site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css",
-                 "site/recorded-sessions.json"):
+                 "site/recorded-sessions.json", "site/recorded-boundaries.json"):
         if path not in by_path:
             by_path[path] = len(nodes)
             nodes.append({"k": "f", "l": path, "g": "other"})
@@ -1248,7 +1248,9 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
         handoff_method = handoff_method.replace("../" + path, destination)
     write("records/handoff-method.md", handoff_method)
     # The boundary controls exercise the ordinary checker without altering the recorded 36-case study.
-    boundary = subprocess.check_output([sys.executable, str(REPO / BOUNDARY_CHECK), "--json"], cwd=REPO, text=True)
+    boundary = (HERE / "recorded-boundaries.json").read_text(encoding="utf-8")
+    replay = subprocess.check_output([sys.executable, str(REPO / BOUNDARY_CHECK), "--json"], cwd=REPO, text=True)
+    verify_boundary_replay(boundary, replay)
     ctx["boundary_controls"] = json.loads(boundary)
     write("records/pendulum-boundaries.json", boundary)
 
@@ -1338,7 +1340,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     evidence_files.update(hpc_pilot.SOURCES)
     evidence_files.update(check_span_exhibit.SOURCES)
     evidence_files.update(("site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css",
-                           "site/recorded-sessions.json"))
+                           "site/recorded-sessions.json", "site/recorded-boundaries.json"))
     # Keep source URLs cited by previously published research pages available to returning readers.
     evidence_files.update(("site/build.py", "taos_core/standing.py", "taos_core/handoff.py", "taos_core/lifecycle.py"))
     for _, packet in ctx["decisions"]:

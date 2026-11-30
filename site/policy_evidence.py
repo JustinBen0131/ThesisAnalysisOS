@@ -309,6 +309,12 @@ def _file_examples(src, claims, studies, threshold):
                                src.link(sessions, '"successor_capsule":', "Read the saved handoff"),
                                src.link("site/verify_demo_download.py", "if pendulum_readback(saved, brief)",
                                         "Inspect the replay comparison"))
+    boundaries = "site/recorded-boundaries.json"
+    files[boundaries] = _example("measured", "Two six-swing fits both display 9.60. The unrounded fit below "
+                                 "the lower limit fails and the one above passes.",
+                                 src.link(boundaries, '"fitted_exits_fail_then_pass":', "Inspect the recorded outcomes"),
+                                 src.link("evals/check_measurement_boundaries.py", "opposite_exits =",
+                                          "See the independent checks on the two exits"))
     files["examples/hpc/campaign.json"] = claims["The sensor review keeps"]
     files["examples/hpc/pilot/range-change.json"] = claims["In the range-change example"]
     files["examples/model_evaluation/policy.json"] = threshold

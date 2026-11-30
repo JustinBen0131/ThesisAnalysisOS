@@ -14,12 +14,38 @@ from release_integrity import PageScripts, version_assets
 from reading_navigation import THEME_INTEGRITY
 from release_integrity import browser_policy, script_hash, verify_homepage_film, verify_manifest, write_manifest
 from reviewed_release import release_source
+from measurement_exhibit import verify_boundary_replay
 from build import broken, GITHUB, REPO, load_audit
 import demo_walkthrough
 from agent_guide import STUDIES as GUIDE_STUDIES, write_reading
 from research_catalog import research_catalog
 from study_briefs import study_briefs
 from verify_research_guide import STUDIES as VERIFIED_STUDIES, verify_observations
+
+
+class TestBoundaryReplay(unittest.TestCase):
+    def test_roundoff_preserves_the_record_while_changes_to_inputs_or_decisions_are_detected(self):
+        original = (REPO / "site/recorded-boundaries.json").read_text(encoding="utf-8")
+        replay = json.loads(original)
+        row = replay["six_swing_fit_controls"][0]
+        row["measured_fit"]["g_m_s2"] += 2e-15
+        row["fit_process"]["stdout"] = json.dumps(row["measured_fit"]) + "\n"
+        verify_boundary_replay(original, json.dumps(replay))
+        for field, value in [("csv_sha256", "changed"), ("rounded_g_m_s2", "9.61")]:
+            different = copy.deepcopy(replay)
+            different["six_swing_fit_controls"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                verify_boundary_replay(original, json.dumps(different))
+        wrong_exit = copy.deepcopy(replay)
+        wrong_exit["injected_checker_controls"][0]["checker"]["exit"] = 0
+        with self.assertRaises(ValueError):
+            verify_boundary_replay(original, json.dumps(wrong_exit))
+        row["measured_fit"]["g_m_s2"] += 1e-5
+        with self.assertRaisesRegex(ValueError, "own process output"):
+            verify_boundary_replay(original, json.dumps(replay))
+        row["fit_process"]["stdout"] = json.dumps(row["measured_fit"])
+        with self.assertRaisesRegex(ValueError, "boundary fit changed"):
+            verify_boundary_replay(original, json.dumps(replay))
 
 
 class TestReviewedMerge(unittest.TestCase):

@@ -42,6 +42,10 @@ to the recorded steps, or run `python3 evals/standing_futures.py --verify` to re
 The evidence page also links to `records/pendulum-boundaries.json`.
 This check exercises the example's actual acceptance rule at its cutoffs.
 Reproduce it with `python3 evals/check_measurement_boundaries.py --json`.
+Each build checks the [retained full-precision run](recorded-boundaries.json)
+against a fresh run. Python versions can differ in the last decimals of a
+native fit. The inputs, source hashes, injected cutoff cases and actual
+checker outputs must match.
 The original 36-case audit and its numerical fits are recorded separately.
 
 Each page has a Markdown version. `claims.json` contains the software claim
