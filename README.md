@@ -3,7 +3,7 @@
 <a name="who-it-is-for"></a>
 <a name="the-idea"></a>
 
-When your data or code changes, which results can you still use? ThesisAnalysisOS (TAOS)
+**When your data or code changes, which results can you still use?** ThesisAnalysisOS (TAOS)
 keeps each result with the inputs and checks it depended on. You or your research agent can
 see what still holds, what went stale, what failed and where the evidence is missing.
 
@@ -19,6 +19,15 @@ see what still holds, what went stale, what failed and where the evidence is mis
 </p>
 
 <sub>The terminal lines in the film are what the engine printed in a [saved run](evals/results/followups/setting-change.json) of this story. [`docs/story.py`](docs/story.py) draws the film from that record, and the self-test suite fails if the two disagree.</sub>
+
+| I want to… | On this page |
+| --- | --- |
+| Decide whether to rerun a cluster batch | [Check a compute campaign](#check-a-compute-campaign) |
+| See which results survive an edit | [Check a measurement after an edit](#check-a-measurement-after-an-edit) |
+| Reproduce a published result, or challenge one | [Reproduce or challenge a result](#reproduce-or-challenge-a-result) |
+| Read the rule that decides, in the code | [Follow the record into the code](#follow-the-record-into-the-code) |
+| Record a check in my existing work | [Use TAOS on your project](#use-taos-on-your-project) |
+| Find my way around the files | [What is in this repository](#what-is-in-this-repository) |
 
 ## Check a compute campaign
 
@@ -384,6 +393,17 @@ the temporary demo directly.
 </details>
 
 ## What is in this repository
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/system-dark-still.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/system-light-still.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/system-dark.svg">
+    <img src="docs/system-light.svg" width="880" alt="How the parts connect. One rule for your results, the same rule for its own claims. A result in your project: you or your agent run taos, the command, which calls taos_core, the engine, which keeps the record in .taos, which answers holds, stale, fails or unknown. A claim in this repository: the public page built from site shows docs/CLAIMS.md, where every claim is one row. Each claim rests on an experiment and its saved run in evals, and tests fail when the two disagree. Around them: examples you can run offline, exchange notes cited by content address, the policies an assistant works under, and docs.">
+  </picture>
+</p>
+
+<sub>The claim check gives each row of the [claim register](docs/CLAIMS.md) a verdict in the words the engine uses for your results. [`docs/system.py`](docs/system.py) draws the picture, and the self-test suite fails if a part it names is not in the tree.</sub>
 
 | Path | What it is |
 | --- | --- |

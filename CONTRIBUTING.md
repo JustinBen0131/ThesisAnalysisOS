@@ -33,6 +33,16 @@ python3 docs/trail.py --write
 python3 docs/trail.py --check
 ```
 
+The film at the top of the README and the picture of how the parts connect
+are drawn by script, in dark and light, each with a still for a reader who
+asks for less motion. After changing a script, or the saved run the film
+reads, draw the pictures again. [The film](docs/story.py) · [The parts](docs/system.py)
+
+```sh
+python3 docs/story.py --write
+python3 docs/system.py --write
+```
+
 ## Maintaining saved evidence
 
 From a checkout, check which records still match their declared inputs. The check also recomputes the reported timing statistics from the saved observations.

@@ -1456,15 +1456,30 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
         verify_homepage_film(out)
     # These guides also live outside docs/ on the website. Keep their reading
     # paths inside this build while preserving the original files in the ZIP.
-    for route in ("exchange/simulation.md", "records/handoff-method.md",
+    for route in ("exchange/simulation.md", "records/handoff-method.md", "records/measurement-method.md",
                   MODEL_DOWNLOADS["docs/MODEL_EVALUATION.md"]):
         guide = out / route
         lines = guide.read_text(encoding="utf-8").splitlines(keepends=True)
-        prefix = os.path.relpath(out / "source/raw/docs", guide.parent).replace(os.sep, "/")
-        for i, line in enumerate(lines[:5]):
-            if line.startswith("<sub><b>") and "[All documents]" in line:
-                lines[i] = re.sub(r"\]\(([A-Z_]+\.md)\)", lambda m: f"]({prefix}/{m[1]})", line)
-                break
+        raw_docs = out / "source/raw/docs"
+        prefix = os.path.relpath(raw_docs, guide.parent).replace(os.sep, "/")
+
+        def navigation_link(match):
+            reference = urlsplit(match[1])
+            if reference.scheme or reference.netloc or not reference.path or reference.path.startswith("/"):
+                return match[0]
+            target = (raw_docs / unquote(reference.path)).resolve()
+            if not target.is_relative_to((out / "source/raw").resolve()) or not target.is_file():
+                raise ValueError(f"Missing documentation link {match[1]} in {route}")
+            return f"]({prefix}/{match[1]})"
+
+        in_trail = False
+        for i, line in enumerate(lines):
+            if line.startswith("<!-- trail:"):
+                in_trail = True
+            if in_trail or (line.startswith("<sub><b>") and "[All documents]" in line):
+                lines[i] = re.sub(r"\]\(([^()\s]+)\)", navigation_link, line)
+            if line.startswith("<!-- /trail -->"):
+                in_trail = False
         write(route, "".join(lines))
     agent_guide.study_versions(out, datasets, ctx["revision"])
     write("research-audit.json", json.dumps(verify_research_guide(out, writing_report=True), indent=2) + "\n")

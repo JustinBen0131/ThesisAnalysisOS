@@ -44,6 +44,10 @@ README_ART_SHA256 = {
     "docs/story-dark.svg": "793b91471164b060919ca30161f6f63112f688963662639269a39703a71f1809",
     "docs/story-light-still.svg": "9e9ed0673698c68c777ee2190990aff33b24840b3ef276076876d807b4240637",
     "docs/story-dark-still.svg": "2f72e08eda4161da47d35e1861491f36e95bdd56c169a4bc09fbf9b9cad370e0",
+    "docs/system-light.svg": "952f93dbe65701a4401cb80f92d458aabdc3ddca548f173a64d323ac2c2f4334",
+    "docs/system-dark.svg": "05eb320ed07dc243fc87289105746e10e3daedc8b061365122a9c48a581a9965",
+    "docs/system-light-still.svg": "c13e2ec1511b685d30a016016ddd6593f66a17920ba97640241913d7851a8f49",
+    "docs/system-dark-still.svg": "83494aad43ea6eef54ab9f8ce4e550cbe15c4995f3e4ad48c75b028eddebadd0",
 }
 RAW_MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\[\]\r\n]*\]\(\s*(?:<([^>\r\n]+)>|([^\s)]+))")
 RAW_MARKDOWN_IMAGE = re.compile(r"!\[[^\]\r\n]*\]\(\s*(?:<([^>\r\n]+)>|([^\s)]+))")
