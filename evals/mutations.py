@@ -33,7 +33,9 @@ import measured  # noqa: E402
 SKIP = shutil.ignore_patterns(".git", ".taos", "__pycache__", "results")
 RECORD = REPO / "evals" / "results" / "mutations.json"
 STANDS_ON = ["taos_core/*.py", "tests/*.py", "evals/mutations.py",
-             "examples/check_span/*.py", "examples/check_span/*.json", "examples/check_span/*.txt"]
+             "examples/check_span/*.py", "examples/check_span/*.json", "examples/check_span/*.txt",
+             "examples/check_span/README.md", "examples/check_span/study/observed.json",
+             "examples/check_span/study/histories.json"]
 
 # (name, file, the protection, what replaces it, the test module that must fail)
 FAULTS: List[Tuple[str, str, str, str, str]] = [
