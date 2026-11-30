@@ -2,6 +2,7 @@
 import copy
 import json
 from pathlib import Path
+import random
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,52 @@ CASES = REPO / "examples/hpc/pilot"
 
 def load(name):
     return pilot.read_json(CASES / f"{name}.json", "case")
+
+
+def overlapping():
+    """Two explanations whose predictions for the witness one value can meet: its earlier value is also more than zero."""
+    return {
+        "format": "taos.hpc.pilot.v1", "id": "overlapping-predictions", "revision": "1",
+        "title": "Two predictions one value can meet", "question": "Which explanation is true?",
+        "units": "worker-minutes", "budget": 50, "pilots": [],
+        "change": {"summary": "A synthetic change.", "regions": [{"id": "r1", "label": "Region one"}],
+                   "basis": {"recipe": "recipe-a", "settings": "settings-a", "check": "check-a"}},
+        "hypotheses": [{"id": "h0", "label": "Explanation A", "action": "Act on A."},
+                       {"id": "h1", "label": "Explanation B", "action": "Act on B."}],
+        "probes": [
+            {"id": "control", "label": "Control", "kind": "control", "cost": 1, "reference": 3,
+             "predict": {"h0": "same", "h1": "same"}},
+            {"id": "w", "label": "Witness", "kind": "witness", "cost": 1, "reference": 37, "region": "r1",
+             "source": "an independent log", "predict": {"h0": "positive", "h1": "same"}},
+            {"id": "o", "label": "Observation", "kind": "observation", "cost": 1,
+             "predict": {"h0": "zero", "h1": "positive"}}],
+        "prior_results": [{"id": "earlier", "label": "A result only B keeps", "holds_under": ["h1"]}],
+    }
+
+
+def seeded(rng):
+    """A small synthetic case with random predictions, so that overlapping predictions turn up often."""
+    names = ["h0", "h1", "h2"][:rng.choice((2, 2, 3))]
+    probes = [{"id": "control", "label": "Control", "kind": "control", "cost": 1, "reference": rng.choice((0, 3, 9)),
+               "predict": {name: "same" for name in names}}]
+    for number in range(rng.choice((2, 3, 4))):
+        probe = {"id": f"p{number}", "label": f"Probe {number}", "cost": rng.choice((1, 2, 3)),
+                 "kind": "witness" if number == 0 else rng.choice(("witness", "observation")),
+                 "reference": rng.choice((0, 4, 37)),
+                 "predict": {name: rng.choice(("same", "zero", "positive")) for name in names}}
+        if probe["kind"] == "witness":
+            probe.update(region="r1", source="an independent log")
+        probes.append(probe)
+    return dict(overlapping(), id="seeded", probes=probes,
+                hypotheses=[{"id": name, "label": "Explanation " + name, "action": "Act on " + name + "."} for name in names],
+                prior_results=[{"id": "earlier", "label": "An earlier result", "holds_under": [names[-1]]}])
+
+
+def a_return(probe, outcome, rng):
+    """One value the prediction allows. More than zero is sometimes the earlier value itself."""
+    if outcome == "same":
+        return probe["reference"]
+    return 0 if outcome == "zero" else rng.choice([1, 5] + ([probe["reference"]] if probe["reference"] else []))
 
 
 def world(case, name, chosen):
@@ -144,7 +191,20 @@ class LegitimateZero(unittest.TestCase):
         self.assertEqual(report["state"], "no_call")
         receipt = pilot.read(self.case, self.choice, world(self.case, "true-null", self.choice))
         self.assertEqual((receipt["state"], receipt["hypothesis"]), ("open", None))
-        self.assertTrue(all(row["action"] == "check" for row in receipt["reuse"]))
+        self.assertEqual(receipt["reuse"], report["ledger"])               # the test added nothing to what was known
+
+    def test_a_reversal_is_the_joint_return_and_one_changed_observation_alone_is_a_no_call(self):
+        stale = self.read("stale")
+        self.assertEqual({row["hypothesis"] for row in stale["reversal"]}, {"null"})
+        text = pilot.receipt_text(self.case, stale)
+        self.assertIn("All of these together would point to", text)
+        self.assertIn("One of them alone would not. A mixed return is read on its own.", text)
+        returns = {(37, 0): "no_call", (0, 41): "no_call", (37, 41): "decided", (0, 0): "decided"}
+        for (low, high), state in returns.items():
+            receipt = pilot.read(self.case, self.choice, {"control": 82, "witness-60-70": low, "witness-70-80": high})
+            self.assertEqual(((low, high), receipt["state"]), ((low, high), state))
+        both = pilot.read(self.case, self.choice, {"control": 82, "witness-60-70": 37, "witness-70-80": 41})
+        self.assertEqual(both["hypothesis"], "null")
 
     def test_a_moved_control_or_a_partial_effect_is_a_no_call(self):
         moved, half = self.read("control-moved"), self.read("half-widened")
@@ -366,6 +426,254 @@ class Rules(unittest.TestCase):
             edit(case)
             with self.assertRaisesRegex(TaosError, message):
                 pilot.plan(case)
+
+
+class ComposedTest(unittest.TestCase):
+    """A scientist lists what could be observed and what each costs. The tool composes the least expensive test."""
+
+    def setUp(self):
+        self.case = load("range-change")
+        self.case["pilots"] = []
+        self.plan = pilot.plan(self.case)
+
+    def test_the_least_expensive_settling_test_is_composed_without_any_offered_pilot(self):
+        made = self.plan["design"]
+        self.assertEqual((self.plan["state"], self.plan["choice"]), ("pilot", "designed"))
+        self.assertEqual((made["probes"], made["cost"]), (["control", "witness-60-70", "witness-70-80"], 14))
+        self.assertTrue(made["within_budget"])
+
+    def test_the_lower_bound_is_three_requirements_a_person_can_add_up(self):
+        made = self.plan["design"]
+        self.assertEqual([(row["kind"], row["least"]) for row in made["bound"]],
+                         [("region", 5), ("region", 5), ("control", 4)])
+        self.assertTrue(made["tight"])
+        self.assertEqual(made["bound_total"], made["cost"])
+        self.assertIn("Nothing under 14 worker-minutes can settle it.", made["proof"])
+
+    def test_every_cheaper_combination_was_checked_and_none_settles(self):
+        made = self.plan["design"]
+        index = pilot.check_case(self.case)
+        priced = [row for row in self.case["probes"] if row["id"] != "witness-other-build"]
+        self.assertEqual(made["checked"], 2 ** len(priced) - 1)
+        cheaper = 0
+        for mask in range(1, 2 ** len(priced)):
+            members = [row["id"] for place, row in enumerate(priced) if mask >> place & 1]
+            cost = sum(index["probes"][name]["cost"] for name in members)
+            row = pilot.assess(self.case, index, {"id": "x", "probes": members, "cost": cost}, self.plan["live"])
+            if cost < made["cost"]:
+                cheaper += 1
+                self.assertFalse(row["settles"], members)
+        self.assertEqual(cheaper, made["cheaper"])
+
+    def test_a_composed_test_reads_into_a_receipt_that_replays(self):
+        returned = {"control": 82, "witness-60-70": 0, "witness-70-80": 0}
+        receipt = pilot.read(self.case, "designed", returned, self.plan["seal"])
+        self.assertEqual((receipt["state"], receipt["hypothesis"], receipt["pilot"]), ("decided", "stale", "designed"))
+        self.assertEqual(pilot.verify(receipt, self.case)["status"], "reproduced")
+        self.assertIn("composed from", pilot.receipt_text(self.case, receipt))
+
+    def test_an_offered_pilot_that_costs_no_more_is_kept(self):
+        plan = pilot.plan(load("range-change"))
+        self.assertEqual(plan["choice"], "both-witnesses")
+        self.assertEqual(plan["design"]["cost"], 14)
+
+    def test_a_launch_cost_is_part_of_the_cost_and_of_the_bound(self):
+        self.case["launch"] = 3
+        made = pilot.plan(self.case)["design"]
+        self.assertEqual((made["cost"], made["bound_total"], made["tight"]), (17, 17, True))
+
+    def test_over_budget_the_exact_least_cost_is_stated_and_no_test_is_chosen(self):
+        self.case["budget"] = 13
+        plan = pilot.plan(self.case)
+        self.assertEqual((plan["state"], plan["choice"]), ("no_call", None))
+        self.assertIn("costs 14 worker-minutes. The budget is 13.", plan["reason"])
+
+    def test_the_pair_nothing_can_separate_is_named(self):
+        for row in self.case["probes"]:
+            if row["kind"] == "witness":
+                row["predict"]["null"] = "zero"
+        plan = pilot.plan(self.case)
+        self.assertEqual(plan["state"], "no_call")
+        self.assertEqual([row["kind"] for row in plan["design"]["missing"]], ["pair"])
+        self.assertIn("Nothing you can run tells", plan["reason"])
+
+    def test_an_observation_on_another_build_is_never_composed_in(self):
+        for row in self.case["probes"]:
+            if row["id"] == "witness-60-70":
+                row["cost"] = 500
+        made = pilot.plan(dict(self.case, budget=1000))["design"]
+        self.assertNotIn("witness-other-build", made["probes"])
+        self.assertIn("witness-60-70", made["probes"])
+
+    def test_when_the_bound_falls_short_the_search_says_so(self):
+        case = load("range-change")
+        case["pilots"], case["change"]["regions"] = [], case["change"]["regions"][:1]
+        case["hypotheses"].append({"id": "third", "label": "A third explanation", "action": "Look again."})
+        case["probes"] = [row for row in case["probes"] if row["id"] in ("control", "witness-60-70")]
+        for row in case["probes"]:
+            row["predict"]["third"] = "same"
+        for name, cost, predict in (("a", 3, {"effect": "zero", "stale": "zero", "null": "positive", "third": "positive"}),
+                                    ("b", 3, {"effect": "zero", "stale": "positive", "null": "zero", "third": "positive"}),
+                                    ("c", 3, {"effect": "zero", "stale": "positive", "null": "positive", "third": "zero"})):
+            case["probes"].append({"id": name, "label": "Extra " + name, "kind": "observation", "predict": predict, "cost": cost})
+        case["observed"], case["prior_results"], case["worlds"] = {}, [], {}
+        made = pilot.plan(case)["design"]
+        self.assertFalse(made["tight"])
+        self.assertLess(made["bound_total"], made["cost"])
+        self.assertIn(f"All {made['checked']} combinations were checked", made["proof"])
+
+    def test_a_reserved_id_and_a_bad_cost_are_refused(self):
+        for change, words in ((lambda case: case["pilots"].append({"id": "designed", "label": "x", "probes": ["control"], "cost": 1}),
+                               "is kept for the test composed"),
+                              (lambda case: case["probes"][0].update(cost=1.5), "whole number"),
+                              (lambda case: case.update(launch=-1), "whole number"),
+                              (lambda case: [case.update(pilots=[]), [row.pop("cost") for row in case["probes"]]],
+                               "List at least one pilot")):
+            case = load("range-change")
+            change(case)
+            with self.assertRaises(TaosError) as caught:
+                pilot.plan(case)
+            self.assertIn(words, str(caught.exception))
+
+
+class LedgerOverWhatStillStands(unittest.TestCase):
+    """An earlier result is judged over every explanation still standing, not only once one is left."""
+
+    def setUp(self):
+        self.case = load("range-change")
+
+    def test_before_any_test_a_result_every_explanation_keeps_already_holds(self):
+        ledger = {row["id"]: row["action"] for row in pilot.plan(self.case)["ledger"]}
+        self.assertEqual(ledger, {"original-range": "reuse", "added-range-zeros": "check"})
+        self.assertIn("Whichever of these is true", pilot.plan_text(self.case, pilot.plan(self.case)))
+
+    def test_a_result_no_standing_explanation_keeps_is_stale_while_the_question_is_open(self):
+        self.case["prior_results"].append({"id": "effect-only", "label": "A result only the effect keeps",
+                                           "holds_under": ["effect"]})
+        ledger = {row["id"]: row["action"] for row in pilot.plan(self.case)["ledger"]}
+        self.assertEqual(ledger["effect-only"], "rerun")
+
+    def test_a_test_that_cannot_settle_adds_nothing_and_takes_nothing_away(self):
+        before = pilot.plan(self.case)["ledger"]
+        for name, returned in (("no-control", {"witness-60-70": 0, "witness-70-80": 0}),         # inadmissible
+                               ("one-witness", {"control": 82, "witness-60-70": 0}),                # a range uncovered
+                               ("both-witnesses", {"control": 82}),                                 # half returned
+                               ("developer-build", {"control": 82, "witness-other-build": 37})):    # another recipe
+            receipt = pilot.read(self.case, name, returned)
+            self.assertEqual((name, receipt["state"], receipt["reuse"]), (name, "open", before))
+
+    def test_a_valid_test_can_only_narrow_what_the_plan_already_said(self):
+        order = {"check": 0, "reuse": 1, "rerun": 1}
+        before = {row["id"]: row["action"] for row in pilot.plan(self.case)["ledger"]}
+        for name in ("stale", "true-null"):
+            after = pilot.read(self.case, "both-witnesses", world(self.case, name, "both-witnesses"))
+            self.assertEqual(after["state"], "decided")
+            for row in after["reuse"]:
+                self.assertGreaterEqual(order[row["action"]], order[before[row["id"]]])
+                if before[row["id"]] != "check":
+                    self.assertEqual(row["action"], before[row["id"]])
+
+    def test_when_nothing_fits_nothing_is_said(self):
+        self.assertTrue(all(row["action"] == "check" for row in pilot.ledger(self.case, [])))
+
+    def test_a_receipt_names_the_explanations_its_earlier_results_were_judged_over(self):
+        live = pilot.plan(self.case)["live"]
+        half = pilot.read(self.case, "both-witnesses", {"control": 82, "witness-60-70": 37})
+        # The first witness alone already contradicts one explanation. The test is not whole, so nothing moves yet.
+        self.assertEqual((half["state"], half["judged_over"]), ("open", live))
+        self.assertEqual(len(half["standing"]), 1)
+        self.assertEqual(half["reuse"], pilot.ledger(self.case, live))
+        text = pilot.receipt_text(self.case, half)
+        self.assertIn("Judged as before this test, over", text)
+        self.assertIn("has fully returned", text)
+        whole = pilot.read(self.case, "both-witnesses", world(self.case, "stale", "both-witnesses"))
+        self.assertEqual((whole["state"], whole["judged_over"]), ("decided", whole["standing"]))
+        self.assertNotIn("Judged as before", pilot.receipt_text(self.case, whole))
+        moved = pilot.read(self.case, "both-witnesses", {"control": 81, "witness-60-70": 0, "witness-70-80": 0})
+        self.assertEqual((moved["state"], moved["judged_over"]), ("no_call", []))
+        self.assertIn("Nothing is said about them", pilot.receipt_text(self.case, moved))
+
+    def test_the_same_number_counts_as_an_earlier_reading_and_not_as_half_a_test(self):
+        """A reading listed in the case is part of the case, and the plan is made after it. The same number arriving
+        as part of an unfinished test changes nothing yet."""
+        half = pilot.read(self.case, "both-witnesses", {"control": 82, "witness-60-70": 37})
+        self.assertEqual({row["id"]: row["action"] for row in half["reuse"]}["added-range-zeros"], "check")
+        self.case["observed"] = dict(self.case.get("observed", {}), **{"witness-60-70": 37})
+        after = pilot.plan(self.case)
+        self.assertEqual(len(after["live"]), 1)
+        self.assertNotEqual({row["id"]: row["action"] for row in after["ledger"]}["added-range-zeros"], "check")
+        self.assertNotEqual(after["case"]["sha256"], half["case"]["sha256"])
+
+    def test_the_plan_says_when_no_earlier_result_depends_on_the_answer(self):
+        self.assertNotIn("No earlier result depends", pilot.plan_text(self.case, pilot.plan(self.case)))
+        self.case["prior_results"] = [row for row in self.case["prior_results"] if row["id"] == "original-range"]
+        report = pilot.plan(self.case)
+        self.assertGreater(len(report["live"]), 1)
+        self.assertIn("No earlier result depends on which of these is true", pilot.plan_text(self.case, report))
+
+
+class WhatWouldReverseIt(unittest.TestCase):
+    """The reversal toward another explanation is every returned value it does not predict, and nothing less."""
+
+    def setUp(self):
+        self.case = overlapping()
+
+    def test_an_observation_both_predictions_could_meet_is_listed_when_its_value_meets_only_one(self):
+        receipt = pilot.read(self.case, "designed", {"control": 3, "w": 1, "o": 0})
+        self.assertEqual((receipt["state"], receipt["hypothesis"]), ("decided", "h0"))
+        self.assertEqual({(row["probe"], row["outcome"], row["hypothesis"]) for row in receipt["reversal"]},
+                         {("w", "same", "h1"), ("o", "positive", "h1")})
+        text = pilot.receipt_text(self.case, receipt)
+        self.assertIn("All of these together would point to “Explanation B”", text)
+        self.assertIn("Witness returning 37, as before", text)
+
+    def test_the_listed_returns_together_reverse_it_and_one_of_them_alone_does_not(self):
+        both = pilot.read(self.case, "designed", {"control": 3, "w": 37, "o": 5})
+        self.assertEqual((both["state"], both["hypothesis"]), ("decided", "h1"))
+        for one in ({"control": 3, "w": 1, "o": 5}, {"control": 3, "w": 37, "o": 0}):
+            self.assertNotEqual(pilot.read(self.case, "designed", one)["hypothesis"], "h1")
+
+    def test_two_readings_of_one_observation_both_count(self):
+        self.case["pilots"] = [{"id": "all", "label": "All three", "probes": ["control", "w", "o"], "cost": 3}]
+        self.case["observed"] = {"w": 37}                 # both explanations allow the earlier reading
+        self.assertEqual(len(pilot.plan(self.case)["live"]), 2)
+        again = pilot.read(self.case, "all", {"control": 3, "w": 1, "o": 0})
+        self.assertEqual((again["state"], again["hypothesis"]), ("decided", "h0"))    # A allows 37 and 1, B only 37
+        self.case["observed"] = {"o": 0}                  # only A allows this one
+        clash = pilot.read(self.case, "all", {"control": 3, "w": 1, "o": 5})
+        self.assertEqual((clash["state"], clash["standing"]), ("no_call", []))         # nothing allows both 0 and 5
+
+    def test_on_seeded_cases_the_listed_returns_are_exactly_what_has_to_change(self):
+        rng, checked, overlapped = random.Random(744), 0, 0
+        for _ in range(600):
+            case = seeded(rng)
+            plan = pilot.plan(case)
+            if plan["choice"] != "designed":
+                continue
+            probes = pilot.check_case(case)["probes"]
+            for truth in plan["live"]:
+                returned = {name: a_return(probes[name], probes[name]["predict"][truth], rng) for name in plan["design"]["probes"]}
+                receipt = pilot.read(case, "designed", returned)
+                if receipt["state"] != "decided":
+                    continue
+                for other in plan["live"]:
+                    if other == receipt["hypothesis"]:
+                        continue
+                    rows = [row for row in receipt["reversal"] if row["hypothesis"] == other]
+                    self.assertTrue(rows, (case, returned))
+                    changed = dict(returned)
+                    for row in rows:
+                        changed[row["probe"]] = a_return(probes[row["probe"]], row["outcome"], rng)
+                    again = pilot.read(case, "designed", changed)
+                    self.assertEqual((again["state"], again["hypothesis"]), ("decided", other), (case, returned, changed))
+                    for row in rows:    # leave any one of them as it came back, and the other explanation does not fit
+                        partly = dict(changed, **{row["probe"]: returned[row["probe"]]})
+                        self.assertNotEqual(pilot.read(case, "designed", partly)["hypothesis"], other, (case, returned, partly))
+                    checked += 1
+                    overlapped += any(not pilot.exclusive(row["outcome"], probes[row["probe"]]["predict"][receipt["hypothesis"]],
+                                                          probes[row["probe"]].get("reference")) for row in rows)
+        self.assertGreater(checked, 200)
+        self.assertGreater(overlapped, 20)     # the kind of row the first rule left out
 
 
 if __name__ == "__main__":

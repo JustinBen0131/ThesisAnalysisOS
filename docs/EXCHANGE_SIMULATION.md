@@ -1,6 +1,6 @@
 # What happens when assistants pass results to each other?
 
-<sub><b>Check the evidence · 5 of 6</b> &nbsp;·&nbsp; [← Model evaluation](MODEL_EVALUATION.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Transit workflow →](TRANSIT_WORKFLOW.md)</sub>
+<sub><b>Research evidence</b> · [All documents](README.md) · [Handoff audit](HANDOFF_AUDIT.md) · [Agent roles](AGENT_ROLES.md)</sub>
 
 This simulation asks how a recipient checks whether a copied result still
 holds. Each copy records the versions of its declared input files. The
@@ -146,7 +146,7 @@ language.
 
 ## Repeat it
 
-```
+```sh
 python3 evals/exchange_simulation.py            # print the table
 python3 evals/exchange_simulation.py --verify   # recompute and compare with the stored result
 python3 -m unittest evals.test_exchange_simulation
@@ -158,3 +158,12 @@ and `reruns` counts all computations, including initial ones. The
 `fingerprint_checks` field counts comparisons, and `needless_reruns` counts
 refreshes that found no change. In the saved record, a label such as
 `75% of inputs declared` means a 75% declaration chance per input.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Can a fresh reader recover a scientific record?](../evals/JOURNAL_HISTORY.md)
+
+<sub>Page 7 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

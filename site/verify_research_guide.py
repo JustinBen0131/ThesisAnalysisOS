@@ -18,7 +18,8 @@ from zipfile import BadZipFile, ZipFile
 
 STUDIES = {
     "at_revision", "mutations", "reuse_frontier", "measurement_audit",
-    "model_evaluation", "handoff_audit", "session_footprint",
+    "model_evaluation", "handoff_audit", "session_footprint", "hpc_pilot_simulation",
+    "standing_futures",
 }
 DECISION_FIXTURES = {
     "approval": ("taos_core/tasks.py", ("TaskStore.accept",),
@@ -37,6 +38,8 @@ DETAIL_ROUTES = {
     "session_footprint": "evidence/#session-reading",
     "measurement_audit": "evidence/pendulum/",
     "model_evaluation": "evidence/model-evaluation/",
+    "hpc_pilot_simulation": "hpc/#hpc-case",
+    "standing_futures": "evidence/#standing-histories",
 }
 RAW_TEXT = {".md", ".markdown", ".py", ".txt", ".json", ".csv", ".tsv", ".yml", ".yaml", ".toml"}
 DIGEST = re.compile(r"[a-f0-9]{64}")
@@ -295,6 +298,49 @@ def expected_observations(stem, raw):
         row, address = locate(raw, "cases", "figure-caption")
         expect(fields(address, "id", "executed", "reused"),
                f"{len(row['executed'])} checks executed, {len(row['reused'])} reused")
+    elif stem == "hpc_pilot_simulation":
+        cases = raw["cases"]
+        accepted, rejected = cases["accepted"], cases["rejected"]
+        require(type(accepted) is int and type(rejected) is int and min(accepted, rejected) >= 0
+                and accepted + rejected == cases["generated"], "HPC case totals disagree")
+        expect(["/cases/accepted", "/cases/rejected"], f"{accepted:,} accepted, {rejected:,} rejected")
+        policies = {"taos", "accept", "rerun", "cheapest"}
+        require(len(raw["policies"]) == len(policies) and {row["policy"] for row in raw["policies"]} == policies
+                and raw["units"] == "worker-minutes", "Unexpected HPC policy set or cost unit")
+        for name in policies:
+            row, address = locate(raw, "policies", name, "policy")
+            keys = ("right_conclusions", "wrong_conclusions", "no_conclusion", "spend", "spend_over_budget")
+            require(all(type(row[key]) is int and row[key] >= 0 for key in keys),
+                    f"Invalid count or cost for {name}")
+            right, wrong, unresolved, spent, over = (row[key] for key in keys)
+            require(right + wrong + unresolved == accepted and over <= accepted,
+                    f"HPC outcomes do not account for the accepted cases for {name}")
+            expect(fields(address, "policy", *keys) + ["/units"],
+                   f"{right:,} correct, {wrong:,} incorrect, {unresolved:,} unresolved. "
+                   f"{spent:,} worker-minutes, {over:,} cases over budget.")
+    elif stem == "standing_futures":
+        groups = set(raw["regimes"])
+        require(groups in ({"careful", "loose"}, {"careful", "loose", "returning"})
+                and groups == set(raw["regimes_tested"]), "History counts differ from the conditions tested")
+        for name, group in raw["regimes"].items():
+            trials, steps = group["histories"], group["steps"]
+            require(type(trials) is int and trials == raw["parameters"]["histories"] and trials > 0
+                    and type(steps) is int and steps >= trials, "Invalid history counts")
+            counts = [row["task_steps"] for row in group["readings"].values()]
+            require(all(type(n) is int and n >= 0 for n in counts), "Invalid task-reading disagreement count")
+            expect(fields("/regimes/" + name, "histories", "steps", "readings"),
+                   f"{trials} histories, {steps:,} operations, {sum(counts):,} disagreements in task readings.")
+        example_key = "loose:false_holds/declaration/artifact"
+        if example_key in raw["shortest_histories"]:
+            example = raw["shortest_histories"][example_key]
+            event = example["sighting"]
+            require(example["steps"] == len(example["history"]) and event["kind"] == "false_holds"
+                    and event["cause"] == "declaration" and event["reference"] == event["tool"] == "holds"
+                    and event["part"].startswith("artifact:"), "Invalid omitted-input example")
+            product = event["part"][len("artifact:"):]
+            expect(fields("/shortest_histories/loose:false_holds~1declaration~1artifact", "steps", "history", "sighting"),
+                   f"After {len(example['history'])} operations, TAOS and the reference both read holds for {product}. "
+                   "Rebuilding from the current sources gave a different output.")
     elif stem == "session_footprint":
         require(raw["schema"] == "taos-session-footprint-v1", "Unknown session reading record")
         require(set(raw["surfaces"]) == {"compact_status", "task_capsule", "agents_md"}, "Unexpected session reading surfaces")

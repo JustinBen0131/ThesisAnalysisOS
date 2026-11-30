@@ -1,0 +1,160 @@
+/* The standing board: the opening's answer to its own question. Results are bricks, inputs are the stones under
+   them, and a brick lies on exactly the stones its result recorded: position is the only connector.
+   Four words, four marks, four colours. A word always carries its mark and its text, never colour alone.
+   Type: 11px labels, 14px names, 16px sentence, and the serif word. Motion: the stone answers on the press frame,
+   the amber rises from the seam in about a quarter second, the verdict follows it. Nothing else ever moves. */
+.sb,.sb-practice{--sb-holds:var(--holds-text,var(--holds));--sb-stale:var(--link,var(--stale));--sb-fails:var(--fails,var(--wrong));--sb-unknown:var(--unknown,var(--mute));
+  --sb-rise:cubic-bezier(0,0,.2,1);--sb-key:cubic-bezier(.3,1.4,.5,1);
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink)}
+@supports (transition-timing-function:linear(0,1)){.sb{--sb-key:linear(0,.42 9%,.86 19%,1.08 30%,1.12 38%,1.05 52%,.99 66%,1 100%)}}
+.sb{width:100%;max-width:520px;container-type:inline-size}
+.sb-lab{display:flex;align-items:center;gap:8px;min-height:20px;margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.sb-tag{margin-left:auto;letter-spacing:.08em;opacity:.85}
+.sb-wall+.sb-lab{margin:9px 0 0}
+/* A part not shown yet keeps its place, so nothing beside it moves when it arrives. */
+.sb .sb-reset[hidden]{display:inline-block!important;visibility:hidden}
+.sb-cue{color:var(--ink);font-weight:500}
+
+/* Two courses on seven units, bricks 2-2-3 over stones 3-2-2: the upper course is the lower one turned half round,
+   so no joint meets a joint and the wall closes into one rectangle. */
+.sb-results,.sb-inputs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:4px}
+.sb-inputs{margin-top:4px}
+.sb-result{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;min-height:132px;padding:13px 13px 11px;
+  border:1px solid color-mix(in srgb,var(--ink) 20%,var(--bg));border-radius:10px;background:var(--card);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 9%,transparent);
+  transition:border-color .2s var(--sb-rise) .18s,background-color .2s var(--sb-rise) .18s}
+.sb-result>b,.sb-result>.sb-word,.sb-result>.sb-act{position:relative;z-index:1}
+.sb-result b{max-width:100%;font-size:15px;font-weight:600;line-height:1.25;color:var(--ink);overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.sb-result:focus:not(:focus-visible){outline:none}
+.sb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The reason, drawn: amber rises only through the part of a brick that lies on a changed stone. */
+.sb-rises{position:absolute;inset:0;z-index:0;border-radius:9px;overflow:hidden;pointer-events:none}
+.sb-rise{position:absolute;bottom:0;height:100%;background:linear-gradient(to top,color-mix(in srgb,var(--sb-stale) 52%,transparent),color-mix(in srgb,var(--sb-stale) 20%,transparent) 46%,transparent 96%);
+  transform:scaleY(0);transform-origin:bottom;transition:transform .24s var(--sb-rise)}
+.sb-rise.lit{transform:scaleY(1)}
+/* The opening is watched, not caused: the amber climbs slowly enough to be followed. */
+.sb[data-opening] .sb-rise{transition-duration:.7s}
+/* Before any press: resting the pointer or the focus on a stone shows, at the seam, which bricks lie on it. */
+.sb-wall:has([data-input="data"]:is(:hover,:focus-visible)) .sb-rise[data-from="data"]:not(.lit){transform:scaleY(.06)}
+.sb-wall:has([data-input="code"]:is(:hover,:focus-visible)) .sb-rise[data-from="code"]:not(.lit){transform:scaleY(.06)}
+.sb-wall:has([data-input="setting"]:is(:hover,:focus-visible)) .sb-rise[data-from="setting"]:not(.lit){transform:scaleY(.06)}
+.sb-result[data-state="stale"]{border-color:var(--sb-stale)}
+.sb-result[data-state="fails"]{border-color:var(--sb-fails);background:color-mix(in srgb,var(--sb-fails) 6%,var(--card))}
+.sb-result[data-state="unknown"]{border-style:dashed;border-color:var(--sb-unknown)}
+
+.sb-word{display:inline-flex;align-items:baseline;gap:.28em;font:600 24px/1.15 var(--serif);white-space:nowrap}
+.sb-result .sb-word{flex-wrap:wrap;margin-right:-17px;font-size:20px;font-size:clamp(14px,5.4cqw,28px);white-space:normal;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+/* The longest word is sized to the narrowest brick, so it never runs into its neighbour. */
+.sb-result .sb-word[data-state="unknown"]{font-size:clamp(14px,4.3cqw,22px)}
+.sb-word i{font:700 .7em/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-style:normal}
+.sb-word[data-state="holds"],.sb-steps i[data-state="holds"]{color:var(--sb-holds)}
+.sb-word[data-state="stale"],.sb-steps i[data-state="stale"]{color:var(--sb-stale)}
+.sb-word[data-state="fails"],.sb-steps i[data-state="fails"]{color:var(--sb-fails)}
+.sb-word[data-state="unknown"]{color:var(--sb-unknown)}
+
+.sb-main{min-height:44px;margin-top:6px;padding:8px 14px;border:1px solid var(--ink);border-radius:9px;background:var(--ink);color:var(--bg);
+  font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+.sb-main:hover{background:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+/* The brick's own next step: quiet, in its reserved place, so its arrival moves nothing. The page keeps one filled button. */
+.sb-result>.sb-act{margin:auto 0 -1px -3px;min-height:30px;padding:4px 11px;border:1px solid var(--ink);border-radius:99px;background:var(--card);
+  color:var(--ink);font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+/* The button keeps its place in the brick while hidden, so enlarged text makes the brick taller and nothing overlaps. */
+.sb .sb-result>.sb-act[hidden]{display:block!important;visibility:hidden}
+.sb-result>.sb-act:not([hidden]){animation:sb-in .16s var(--sb-rise) both}
+.sb-act:before{content:"";position:absolute;inset:-7px -8px}
+.sb-act:hover{background:var(--ink);color:var(--bg)}
+@keyframes sb-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* A stone is a key, in the ink of the page's one filled button (dark means pressable): raised at rest, it gives when pressed and stays down while its file differs from the first one. */
+.sb-input{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:4px;border:1px solid var(--line);overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;
+  border-radius:10px;border-color:var(--ink);background:var(--ink);color:var(--bg);font:600 14px/1.15 inherit;font-family:inherit;cursor:pointer;
+  box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 55%,var(--bg)),0 4px 8px color-mix(in srgb,var(--ink) 14%,transparent);
+  transition:border-color .08s,background-color .08s,transform .32s var(--sb-key),box-shadow .12s}
+.sb-input:not(:disabled):active{transform:translateY(2px);box-shadow:0 0 0 var(--line);transition-duration:.05s}
+.sb-input small{display:block;margin-top:2px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.sb-input:disabled{cursor:default;color:color-mix(in srgb,var(--bg) 72%,var(--ink))}
+.sb-input:not(:disabled):hover{background:color-mix(in srgb,var(--ink) 86%,var(--bg))}
+.sb-input[aria-pressed="true"]{border-color:var(--sb-stale);color:var(--card);background:var(--sb-stale);transform:translateY(2px);box-shadow:0 0 0 var(--line)}
+/* The pointer is still on the stone at the moment of the press: the amber must show under it, at once. */
+.sb-input[aria-pressed="true"]:not(:disabled):hover{background:color-mix(in srgb,var(--sb-stale) 90%,var(--ink))}
+/* The file nobody listed lies apart: nothing stands on it, so no brick can answer for it. */
+.sb-aside{display:flex;align-items:center;gap:10px;margin-top:4px}
+.sb-unlisted{min-width:0;flex-direction:row;gap:.6em;height:auto;min-height:44px;padding:6px 14px;border-style:dashed;border-color:var(--mute);background:transparent;color:var(--ink);font-weight:500;box-shadow:none}
+.sb-unlisted:not(:disabled):hover{background:transparent;border-color:var(--ink)}
+/* The second lesson waits until the first is learned: this stone appears once a result has been checked. */
+.sb[data-live]:not([data-deeper]) .sb-unlisted{visibility:hidden}
+.sb-unlisted small{margin-top:0}
+.sb-unlisted[aria-pressed="true"],.sb-unlisted[aria-pressed="true"]:not(:disabled):hover{border-color:var(--sb-unknown);color:var(--ink);background:transparent;transform:none;box-shadow:none}
+/* Start over waits in its reserved place beside the second lesson. */
+.sb-reset{flex:none;margin-left:auto;min-height:44px;padding:8px 4px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap;cursor:pointer}
+.sb-reset:hover{color:var(--ink)}
+.sb :is(button,a):focus-visible,.sb-main:focus-visible,.sb-result:focus-visible{outline:2px solid var(--sb-stale);outline-offset:3px}
+
+/* The answer to the headline, set in the face of the headline. */
+.sb-say{min-height:3.9em;margin:16px 0 0;font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--ink);overflow-wrap:anywhere;text-wrap:pretty}
+.sb-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;max-width:440px;margin:18px 0 6px;
+  font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--sb-holds:var(--holds-text,var(--holds));--sb-stale:var(--link,var(--stale));--sb-fails:var(--fails,var(--wrong));--sb-unknown:var(--unknown,var(--mute))}
+.sb-legend div{min-width:0}
+.sb-legend dt{margin:0}
+.sb-legend .sb-word{font-size:19px}
+.sb-legend dd{margin:1px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}
+/* Said from the first moment: these are real answers, replayed. */
+.sb-say em{font-style:italic;color:inherit}
+.sb-note{min-height:2.8em;margin:10px 0 0;font-size:16px;line-height:1.4;color:var(--mute);text-wrap:pretty}
+.sb-note a{color:var(--ink);text-underline-offset:.2em;white-space:nowrap;transition:text-decoration-color .3s}
+/* One full turn earns the one next step. Weight and colour only: nothing on the board moves. */
+.sb[data-done] .sb-note a{font-weight:600;text-decoration-color:var(--sb-stale);text-decoration-thickness:2px}
+
+/* The opening: words on the left, the wall on the right. In the source the wall follows the words and the two
+   entrances, so on a small screen both entrances stay on the first screen and the wall comes straight after. */
+.visitor-story .visit-intro.has-board .intro-words{display:contents}
+@media (min-width:1001px){
+  .visitor-story .visit-intro.has-board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(350px,.85fr);grid-template-rows:1fr auto auto auto auto 1fr;
+    align-items:start;justify-items:start;column-gap:clamp(28px,4vw,56px);max-width:1272px;padding-block:28px}
+  .visitor-story .visit-intro.has-board h1{grid-area:2/1;font-size:clamp(46px,4.75vw,72px)}
+  .visitor-story .visit-intro.has-board .lede{grid-area:3/1;margin-bottom:32px}
+  .visitor-story .visit-intro.has-board .entry-actions{grid-area:4/1}
+  .visitor-story .visit-intro.has-board .cue{grid-area:5/1}
+  .visitor-story .visit-intro.has-board .sb{grid-area:1/2/-1/2;align-self:center;justify-self:end}
+}
+@media (max-width:1000px){
+  .visitor-story .visit-intro.has-board{max-width:640px}
+  /* 60px at most: at 64px "Something changed." missed this column by 5px and took a third line, which pushed the
+     first entrance under the fold on a phone held sideways. */
+  .visitor-story .visit-intro.has-board h1{font-size:clamp(40px,8vw,60px);margin-bottom:16px}
+  .visitor-story .visit-intro.has-board .lede{margin-bottom:22px}
+  .visitor-story .visit-intro.has-board .sb{max-width:none;margin:30px 0 8px}
+  .sb-say{font-size:18px;min-height:5.2em}
+}
+@media (max-width:420px){
+  .visitor-story .visit-intro.has-board h1{font-size:clamp(34px,10.5vw,42px);margin-bottom:12px}
+  .visitor-story .visit-intro.has-board .lede{font-size:17px;line-height:1.35;margin-bottom:16px}
+  .sb-results,.sb-inputs{column-gap:3px}
+  .sb-result{min-height:108px;padding:9px 8px 8px;border-radius:9px}
+  .sb-result>.sb-act{margin:auto 0 0 -1px;padding-inline:9px}
+  .sb-result .sb-word{margin-right:-11px}
+  .sb-input{min-height:50px;padding:2px}
+  .sb-unlisted{padding-inline:10px}
+  .sb-legend{grid-template-columns:1fr}
+}
+@media (max-width:350px){.sb-say{font-size:17px;min-height:6.5em}.sb-note{min-height:4.2em}.sb-result .sb-word{margin-right:-8px;font-size:14px}.sb-result{padding-inline:5px}.sb-result>.sb-act{padding-inline:7px}.sb-result b,.sb-input,.sb-result>.sb-act{font-size:13px}}
+
+/* The practice result, as the local page shows it on real files. */
+.sb-practice{max-width:560px;margin:0 0 16px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.sb-practice .sb-lab{text-align:left}
+.sb-claim{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sb-value{font:600 24px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;transition:opacity .3s}
+.sb-value[data-state="stale"]{opacity:.55}
+.sb-value[data-state="fails"]{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--sb-fails)}
+.sb-made{margin:6px 0 0;font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute)}
+.sb-made b{color:var(--ink)}
+.sb-means{min-height:1.5em;margin:8px 0 10px;font-size:16px}
+.sb-steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;
+  font-size:14px;color:var(--mute);counter-reset:sb-step}
+.sb-steps li{counter-increment:sb-step}
+.sb-steps li:before{content:counter(sb-step) ". "}
+.sb-steps b{color:var(--ink)}
+.sb-steps i{font:600 16px/1.2 var(--serif);font-style:normal;margin-left:4px}
+.sb-steps li.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em}
+
+@media (prefers-reduced-motion:reduce){.sb *,.sb-practice *,.sb *:before,.sb *:after{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.sb-result[data-state="stale"],.sb-result[data-state="fails"]{border-width:3px}}

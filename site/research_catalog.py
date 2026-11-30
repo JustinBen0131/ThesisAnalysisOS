@@ -79,6 +79,27 @@ EXPERIMENTS = (
          "Origin of the cited execution", "Check exit code"),
         "evidence/#handoff-audit",
     ),
+    Experiment(
+        "hpc_pilot_simulation", "When does a small cluster test settle what the batch results mean?",
+        "Give four decision rules the same {cases} accepted synthetic cases. Compare each conclusion with "
+        "the hidden explanation and each test cost with the budget.",
+        "These cases supply preset tests. The case frequencies and worker-minute costs are invented. The hidden explanation is always in the "
+        "supplied list. Actual queue times, hardware utilization and scientific outcomes need separate observations.",
+        ("Correct and incorrect conclusions", "Cases left unresolved", "Simulated worker-minutes",
+         "Cases over budget"),
+        "hpc/#hpc-case",
+    ),
+    Experiment(
+        "standing_futures", "Which earlier results still hold after a project changes many times?",
+        "Replay {histories} seeded project histories in each condition. Compare what TAOS reports with what a "
+        "separate model infers from the records and what rebuilding from current sources produces.{restore}",
+        "The incomplete-record condition also records fewer rebuilds, omits the source list and permits a claim about a "
+        "rebuild that never ran. Several conditions change together. These are simulated projects. "
+        "The tool and its comparison model share an author.",
+        ("Operations in each history set", "Task readings that failed a study check",
+         "Inputs declared to the check", "Reconstruction of an incorrect result"),
+        "evidence/#standing-histories",
+    ),
 )
 
 
@@ -98,6 +119,12 @@ def _study_sizes(stem: str, raw: dict) -> dict:
         return {"readings": sum(raw["baseline_counts"]["pooled"]), "cases": len(raw["cases"])}
     if stem == "session_footprint":
         return {"surfaces": len(raw["surfaces"])}
+    if stem == "standing_futures":
+        restore = (" In the restoration histories, the files can return to an earlier version while the project "
+                   "keeps its later records.") if "returning" in raw["regimes"] else ""
+        return {"histories": raw["parameters"]["histories"], "restore": restore}
+    if stem == "hpc_pilot_simulation":
+        return {"cases": raw["cases"]["accepted"]}
     observations = raw["observations"]
     return {"requests": len(observations), "tasks": len({row["task"] for row in observations})}
 

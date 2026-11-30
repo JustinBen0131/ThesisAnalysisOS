@@ -18,12 +18,22 @@ function check(name, ok) {
   if (!ok) throw new Error(name);
   cases.push(name);
 }
-async function waitFor(test) {
+async function waitFor(test, message = "The decision did not reach its next step.") {
   const limit = performance.now() + 3500;
   while (!test()) {
-    if (performance.now() > limit) throw new Error("The decision did not reach its next step.");
+    if (performance.now() > limit) throw new Error(message);
     await new Promise(resolve => setTimeout(resolve, 25));
   }
+}
+function doubleText(doc) {
+  const view = doc.defaultView;
+  const rootSize = parseFloat(view.getComputedStyle(doc.documentElement).fontSize);
+  const nodes = [...doc.body.querySelectorAll("*")].filter(el => el instanceof view.HTMLElement &&
+    !["SCRIPT","STYLE","NOSCRIPT"].includes(el.tagName) &&
+    [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()));
+  const sizes = nodes.map(el => [el, parseFloat(view.getComputedStyle(el).fontSize)]);
+  doc.documentElement.style.setProperty("font-size", (rootSize * 2) + "px", "important");
+  sizes.forEach(([el, size]) => el.style.setProperty("font-size", size * 2 + "px", "important"));
 }
 async function checkPage(width, height) {
   const frame = document.createElement("iframe");
@@ -38,8 +48,16 @@ async function checkPage(width, height) {
   const label = width + " pixels: ";
   try {
     await waitFor(() => get("#stage")?.dataset.live);
-    check(label + "decision and HPC entrances visible",
-          [".decision-entry", ".hpc-entry"].every(s => bounds(s).top >= 0 && bounds(s).bottom <= height));
+    await doc.fonts.ready;
+    const entries = [".decision-entry", ".hpc-entry"];
+    const entriesVisible = () => entries.every(selector => {
+      const rect = bounds(selector);
+      return rect.height >= 44 && rect.top >= 0 && rect.bottom <= height;
+    });
+    await waitFor(entriesVisible, label + "the two entrance links never fit on the first screen");
+    check(label + "decision and HPC entrances visible", entriesVisible());
+    if (width <= 640) check(label + "the homepage brand has a full touch target",
+                            bounds("header .brand").height >= 44);
     check(label + "HPC entrance resolves to the public case", get(".hpc-entry").pathname.endsWith("/hpc/"));
     get(".decision-entry").click();
     await waitFor(() => view.location.hash === "#try" && bounds("#try").top < 150);
@@ -56,12 +74,7 @@ async function checkPage(width, height) {
     check(label + "first choice is fully opaque and enabled",
           view.getComputedStyle(get("#switch")).opacity === "1" && !get("#build").disabled && !get("#check").disabled);
     if (width === 375) {
-      // Double each original text size once, including the navigation and button labels.
-      const nodes = [...doc.body.querySelectorAll("*")].filter(el => el instanceof view.HTMLElement &&
-        !["SCRIPT","STYLE","NOSCRIPT"].includes(el.tagName) &&
-        [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()));
-      const sizes = nodes.map(el => [el, parseFloat(view.getComputedStyle(el).fontSize)]);
-      sizes.forEach(([el, size]) => el.style.setProperty("font-size", size * 2 + "px", "important"));
+      doubleText(doc);
       check(label + "double text reflows without horizontal page scrolling", doc.documentElement.scrollWidth <= width);
       get(".reading-menu summary").click();
       const github = get('.reading-menu a[href^="https://github.com/"]');
@@ -72,6 +85,35 @@ async function checkPage(width, height) {
     get("#check").click();
     await waitFor(() => !get("#recap").hidden);
     check(label + "choice advances the real story", get("#switch").hidden && get("#recap").textContent.trim());
+    // The return journey: after a reload the answer and the card being read are still there.
+    const place = () => frame.contentDocument.querySelector("[data-decision-stop]");
+    await waitFor(() => place()?.dataset.decisionStop === "1");
+    // The browser's Back steps to the stop before, in place, and Forward returns.
+    const before = frame.contentWindow.scrollY;
+    frame.contentWindow.history.back();
+    await waitFor(() => place()?.dataset.decisionStop === "0");
+    check(label + "the browser's Back returns to the stop before, in place",
+          Math.abs(frame.contentWindow.scrollY - before) <= 2 && frame.contentWindow.location.pathname.endsWith("index.html"));
+    frame.contentWindow.history.forward();
+    await waitFor(() => place()?.dataset.decisionStop === "1");
+    // The source drawer, once opened, is part of the kept place.
+    const drawer = () => frame.contentDocument.querySelector("#try details.inspect");
+    drawer().open = true;
+    await waitFor(() => frame.contentWindow.history.state?.decision?.open === true);
+    const back = new Promise(resolve => { frame.onload = resolve; });
+    frame.contentWindow.location.reload();
+    await back;
+    await waitFor(() => place()?.dataset.decisionStop === "1");
+    check(label + "a reload keeps the answer and the card being read",
+          place().dataset.decisionRestored === "true" && frame.contentDocument.querySelector("#switch").hidden &&
+          Boolean(frame.contentDocument.querySelector("#recap").textContent.trim()));
+    // The rebuilt place takes no keyboard focus: the next Tab starts where a fresh page load starts.
+    // Focus is where a fresh load of the same address puts it: the page, or the part the address names.
+    const held = frame.contentDocument.activeElement, named = frame.contentWindow.location.hash.slice(1);
+    const untouched = held === frame.contentDocument.body || (Boolean(named) && held.id === named);
+    check(label + "a rebuilt place takes no keyboard focus" +
+          (untouched ? "" : " (focus is on " + held.tagName + "#" + held.id + ", address names #" + named + ")"), untouched);
+    check(label + "a reload keeps the source drawer open", drawer().open === true);
   } finally { frame.remove(); }
 }
 async function checkHpc() {
@@ -88,10 +130,16 @@ async function checkHpc() {
   doc.addEventListener("wsh:hpc-pilot", event => events.push(event.detail));
   try {
     await waitFor(() => get('[data-hpc-pilot][data-pilot-step="first"]'));
+    await doc.fonts.ready;
+    await new Promise(resolve => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
     const choices = [...doc.querySelectorAll("[data-pilot-first]")].map(button => button.getBoundingClientRect());
-    check("All three HPC decisions fit on a 320 by 568 phone at entry",
-          choices.length === 3 && choices.every(box => box.top >= get("header.reading-header").getBoundingClientRect().bottom &&
+    const headerBottom = get("header.reading-header").getBoundingClientRect().bottom;
+    const positions = choices.map(box => [Math.round(box.top), Math.round(box.bottom)]);
+    check("All three HPC decisions fit on a 320 by 568 phone at entry " + JSON.stringify(positions),
+          choices.length === 3 && choices.every(box => box.top >= headerBottom &&
                                                      box.bottom <= view.innerHeight && box.height >= 44));
+    check("The way back from HPC has a full touch target",
+          get(".story-return a").getBoundingClientRect().height >= 44);
     const importer = get("[data-pilot-import]");
     check("A reviewer can reach the receipt verifier before playing the case", Boolean(importer));
     const disclosure = importer.closest("details");
@@ -125,10 +173,79 @@ async function checkHpc() {
     }
   } finally { frame.remove(); }
 }
+async function checkLandscapeNavigation() {
+  const frame = document.createElement("iframe");
+  frame.width = 844; frame.height = 390;
+  const ready = new Promise(resolve => { frame.onload = resolve; });
+  frame.src = "site/index.html";
+  document.body.append(frame);
+  try {
+    await ready;
+    const arrived = new Promise(resolve => { frame.onload = resolve; });
+    frame.contentDocument.querySelector(".hpc-entry").click();
+    await arrived;
+    const doc = frame.contentDocument;
+    await doc.fonts.ready;
+    doubleText(doc);
+    const width = doc.documentElement.clientWidth;
+    const link = doc.querySelector(".rail a.gh");
+    const bounds = link.getBoundingClientRect();
+    check("From home to HPC in landscape, the GitHub control fits at double text size",
+          link.hostname === "github.com" && bounds.width > 0 && bounds.left >= 0 && bounds.right <= width &&
+          doc.documentElement.scrollWidth <= width);
+  } finally { frame.remove(); }
+}
+async function checkGpuSources() {
+  const frame = document.createElement("iframe");
+  frame.width = 375; frame.height = 667;
+  frame.setAttribute("sandbox", "allow-same-origin");
+  const ready = new Promise(resolve => { frame.onload = resolve; });
+  frame.src = "site/hpc/#gpu-outputs";
+  document.body.append(frame);
+  await ready;
+  try {
+    const doc = frame.contentDocument;
+    const rows = [...doc.querySelectorAll("#gpu-outputs [data-output-id]")];
+    check("The repository link resolves to six named output decisions", rows.length === 6);
+    // Fragment scrolling follows the native opening of the two disclosures.
+    const first = rows[0];
+    await waitFor(() => rows.every(row => row.getBoundingClientRect().height > 0) &&
+                        first.querySelector("a").getBoundingClientRect().bottom <= frame.contentWindow.innerHeight);
+    check("The first output, its reason and its evidence link fit on a phone with scripts disabled",
+          first.getBoundingClientRect().top >= doc.querySelector("header").getBoundingClientRect().bottom);
+    const report = await (await fetch("site/hpc/gpu-review.json")).json();
+    const packet = await (await fetch("site/source/raw/examples/hpc/gpu/campaign.json")).json();
+    for (const row of rows) {
+      const id = row.dataset.outputId;
+      const result = report.outputs.find(item => item.id === id);
+      const original = packet.returns.find(item => item.id === id);
+      const link = row.querySelector("a");
+      check(id + " has a finger-sized evidence link and the recorded reason", link.getBoundingClientRect().height >= 44 &&
+            row.querySelector("p").textContent === result.reason);
+      const response = await fetch(link.href);
+      check(id + " opens a saved source page", response.ok);
+      const source = new DOMParser().parseFromString(await response.text(), "text/html");
+      if (original.receipt || original.diagnosis) {
+        const raw = source.querySelector("a[data-raw-source]");
+        const bytes = await (await fetch(new URL(raw.getAttribute("href"), response.url))).arrayBuffer();
+        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        const hex = Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("");
+        check(id + " opens the actual checked file", hex === (original.receipt || original.diagnosis).sha256);
+      } else {
+        const line = source.getElementById(link.hash.slice(1))?.querySelector("code")?.textContent;
+        const state = original.state === "running" ? "RUNNING" : "COMPLETED";
+        check(id + " points at its own scheduler job and state",
+              Boolean(line && line.split("|")[1] === id && line.split("|")[2] === state));
+      }
+    }
+  } finally { frame.remove(); }
+}
 let failure = "";
 try {
   for (const size of [[1440,900],[390,844],[375,667],[320,568]]) await checkPage(...size);
   await checkHpc();
+  await checkLandscapeNavigation();
+  await checkGpuSources();
 } catch (error) { failure = String(error); }
 await fetch("/verdict", {method:"POST", headers:{"Content-Type":"application/json"},
   body:JSON.stringify({cases, failure})});

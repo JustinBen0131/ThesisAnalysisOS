@@ -11,8 +11,27 @@
 .compute-rows p {margin:.25rem 0;}
 .compute-rows small {color:var(--soft);}
 .compute-example {margin-top:.8rem;}
-.compute-example summary {cursor:pointer;color:var(--link);}
+.compute-example summary,.compute-transcript summary {cursor:pointer;color:var(--link);min-block-size:44px;align-content:center;}
 .compute-read input[type=file] {height:auto;padding:.45rem;}
 .compute-read .pilot-facts div {align-items:baseline;}
 .hpc-planner .compute-manual {margin-top:1.5rem;}
 .hpc-planner .compute-manual > summary {cursor:pointer;color:var(--link);font-weight:600;}
+.compute-record {margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-inline-start:3px solid var(--line);}
+.compute-record p {margin:.35rem 0;}
+.compute-decision {margin:1rem 0;}
+.compute-decision .compute-target {font:600 clamp(1.55rem,3vw,2.15rem)/1.12 var(--serif);color:var(--ink);margin:0;}
+.compute-decision .compute-counts {margin:.25rem 0 .9rem;color:var(--soft);}
+.compute-transcript {margin:.8rem 0;}
+.compute-time {width:100%;max-width:30rem;border-collapse:collapse;text-align:start;font-variant-numeric:tabular-nums;}
+.compute-time caption {caption-side:top;text-align:start;font-weight:650;padding:.4rem 0;}
+.compute-time th,.compute-time td {padding:.35rem .2rem .35rem 0;border-bottom:1px solid var(--line);vertical-align:baseline;overflow-wrap:anywhere;}
+.compute-time th {font-weight:500;text-align:start;}
+.compute-time thead {color:var(--soft);font-size:.9em;}
+.compute-time th:last-child,.compute-time td {text-align:end;padding-inline-start:.75rem;}
+#campaign-review,#gpu-outputs {scroll-margin-block-start:5rem;}
+#gpu-outputs li a {display:inline-flex;align-items:center;min-block-size:44px;}
+#gpu-campaign {scroll-margin-block-start:6.8rem;}
+@media (max-width:22rem) {
+  #gpu-campaign {scroll-margin-block-start:8.5rem;}
+}
+.compute-record .compute-bought {padding-inline-start:1rem;}

@@ -1,6 +1,6 @@
 # Bring another assistant into a research task
 
-<sub><b>Work with AI agents · 2 of 4</b> &nbsp;·&nbsp; [← Agent roles](AGENT_ROLES.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [MCP client →](MCP.md)</sub>
+[Documentation](README.md#work-with-ai-agents) · [Roles and attribution](AGENT_ROLES.md) · [Connect an MCP client](MCP.md)
 
 Start with one task ID, one question and the evidence the reviewer needs.
 Use the terminal for local inspection, opt into MCP for a client's read-only
@@ -133,3 +133,12 @@ identify the bytes you used. A reusable research deposit additionally needs
 appropriate access, metadata, methods, licensing and community standards.
 Scientific acceptance still depends on independent review and relevant evidence.
 [Original FAIR principles](https://www.nature.com/articles/sdata201618)
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Read a TAOS project from an MCP client](MCP.md)
+
+<sub>Page 2 of 4 in [Work with AI agents](README.md#work-with-ai-agents) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

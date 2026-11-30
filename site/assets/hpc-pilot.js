@@ -9,7 +9,10 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const CASE = "taos.hpc.pilot.v1", PLAN = "taos.hpc.pilot.plan.v1", RECEIPT = "taos.hpc.pilot.receipt.v1";
-  const ENGINE = "taos.hpc.pilot.engine.v1";
+  const ENGINE = "taos.hpc.pilot.engine.v2";
+  /* The test the tool composes from priced observations; never the id of an offered pilot. Every combination of
+     priced observations is checked, so their number is bounded and a subset fits in a 16-bit mask. */
+  const DESIGNED = "designed", MAX_PRICED = 16;
   const PREDICTIONS = ["same", "zero", "positive", "any"], KINDS = ["control", "witness", "observation"];
   const BASIS = ["recipe", "settings", "check"], MAX_ROWS = 64, LIMIT = 1024 * 1024;
   const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
@@ -163,7 +166,7 @@
     const hypotheses = rows(item, "hypotheses", 2);
     if (hypotheses.some(row => !text(row.action)))
       fail("Each explanation needs the action that follows if it is the one left standing.");
-    const names = hypotheses.map(row => row.id), regions = rows(change, "regions", 1), probes = {};
+    const names = hypotheses.map(row => row.id), regions = rows(change, "regions", 1), probes = {}, probeOrder = [];
     for (const row of rows(item, "probes", 1)) {
       const predict = row.predict;
       if (!KINDS.includes(row.kind) || !isObject(predict) || canonical(Object.keys(predict).sort(byCodePoint)) !== canonical([...names].sort(byCodePoint))
@@ -178,10 +181,22 @@
         fail(`Probe ${quote(row.id)} needs its region to be the id of one changed region, as text.`);
       if ("basis" in row && (!isObject(row.basis) || Object.entries(row.basis).some(([key, value]) => !BASIS.includes(key) || !text(value))))
         fail(`Probe ${quote(row.id)} has an unreadable recipe, settings or check.`);
+      if ("cost" in row && !count(row.cost))
+        fail(`Probe ${quote(row.id)} needs its cost as a whole number in the declared units.`);
       probes[row.id] = row;
+      probeOrder.push(row.id);
     }
-    const pilots = {};
-    for (const row of rows(item, "pilots", 1)) {
+    if ("launch" in item && !count(item.launch))
+      fail("The cost of launching one test must be a whole number in the declared units.");
+    const priced = probeOrder.filter(key => "cost" in probes[key]).length;
+    if (priced > MAX_PRICED)
+      fail(`At most ${MAX_PRICED} observations may carry a cost, because every combination is checked. This case prices ${priced}.`);
+    const pilots = {}, offered = rows(item, "pilots", 0);
+    if (!offered.length && !priced)
+      fail("List at least one pilot, or give observations a cost so a test can be composed from them.");
+    for (const row of offered) {
+      if (row.id === DESIGNED)
+        fail(`The id ${quote(DESIGNED)} is kept for the test composed from priced observations. Rename the pilot.`);
       const members = row.probes;
       if (!Array.isArray(members) || !members.length || new Set(members).size !== members.length
           || members.some(member => typeof member !== "string" || !Object.prototype.hasOwnProperty.call(probes, member)) || !count(row.cost))
@@ -200,7 +215,7 @@
       readings(world.observations, probes, `World ${quote(key)}`);
     }
     /* Listed order is kept in arrays: a JavaScript object would move digit-only ids to the front. */
-    const index = {hypotheses: {}, probes, pilots, regions, names, order: item.pilots.map(row => row.id)};
+    const index = {hypotheses: {}, probes, pilots, regions, names, probeOrder, order: offered.map(row => row.id)};
     for (const row of hypotheses) index.hypotheses[row.id] = row;
     return index;
   }
@@ -279,6 +294,123 @@
 
   const needs = item => text(item.needs) ? item.needs : "Name the missing reference or enlarge the budget.";
 
+  /* Every earlier result, judged over the explanations still standing: reuse it when all of them keep it, run it
+     again when none does, and hold it when they disagree or when nothing can be said. */
+  function ledger(item, live) {
+    return (item.prior_results || []).map(result => {
+      const keeps = live.filter(key => result.holds_under.includes(key)).length;
+      return {id: result.id, action: !live.length || (keeps > 0 && keeps < live.length) ? "check" : keeps ? "reuse" : "rerun"};
+    });
+  }
+
+  /* What a test must contain to be guaranteed to settle, and for each requirement the priced observations that meet it. */
+  function requirements(item, index, live) {
+    const priced = index.probeOrder.map(key => index.probes[key]).filter(probe => "cost" in probe
+      && !observationLimit(item, probe) && live.every(key => probe.predict[key] !== "any"));
+    const table = [{kind: "control", of: [], probes: priced.filter(probe => probe.kind === "control").map(probe => probe.id)}];
+    for (const region of index.regions)
+      table.push({kind: "region", of: [region.id], probes: priced.filter(probe => probe.kind === "witness"
+        && probe.region === region.id).map(probe => probe.id)});
+    live.forEach((a, i) => live.slice(i + 1).forEach(b => table.push({kind: "pair", of: [a, b],
+      probes: priced.filter(probe => exclusive(probe.predict[a], probe.predict[b], probe.reference)).map(probe => probe.id)})));
+    return [priced, table];
+  }
+
+  /* The least expensive set of priced observations guaranteed to settle the question, found by checking every
+     combination, with a lower bound a person can check by hand. Null when no observation carries a cost or fewer
+     than two explanations are standing. Masks hold at most 16 bits; costs are added, never combined bitwise. */
+  function design(item, index, live) {
+    if (live.length < 2 || !index.probeOrder.some(key => "cost" in index.probes[key])) return null;
+    const [priced, table] = requirements(item, index, live);
+    const launch = item.launch === undefined ? 0 : item.launch;
+    const report = {probes: [], cost: null, launch, within_budget: false, requirements: table,
+                    missing: table.filter(row => !row.probes.length), bound: [], bound_total: null, tight: false, checked: 0, cheaper: 0};
+    if (report.missing.length) return report;
+    const order = priced.map(probe => probe.id), costs = priced.map(probe => probe.cost);
+    const masks = table.map(row => row.probes.reduce((mask, key) => mask | (1 << order.indexOf(key)), 0));
+    const size = 1 << order.length, total = new Array(size).fill(launch);
+    for (let mask = 1; mask < size; mask++) {
+      const low = mask & -mask;
+      total[mask] = total[mask ^ low] + costs[31 - Math.clz32(low)];
+    }
+    /* The key is (cost, number of probes, positions in listed order), compared as Python compares tuples. */
+    const before = (cost, members) => {
+      if (cost !== best.cost) return cost < best.cost;
+      if (members.length !== best.members.length) return members.length < best.members.length;
+      for (let i = 0; i < members.length; i++) if (members[i] !== best.members[i]) return members[i] < best.members[i];
+      return false;
+    };
+    let best = null;
+    for (let mask = 1; mask < size; mask++) {
+      if (!masks.every(need => mask & need)) continue;
+      const members = [];
+      for (let place = 0; place < order.length; place++) if (mask >> place & 1) members.push(place);
+      if (best === null || before(total[mask], members)) best = {cost: total[mask], members};
+    }
+    /* A lower bound by hand: requirements that share no observation each cost at least their cheapest member. */
+    const smallest = [], seen = new Set();
+    table.forEach((row, i) => {
+      const mask = masks[i];
+      if (!seen.has(mask) && !masks.some(other => other !== mask && (other & mask) === other)) {
+        seen.add(mask);
+        smallest.push({row, mask, least: Math.min(...row.probes.map(key => costs[order.indexOf(key)]))});
+      }
+    });
+    let taken = 0;
+    const bound = [];
+    for (const entry of smallest.slice().sort((a, b) => b.least - a.least)) {
+      if (!(entry.mask & taken)) {
+        taken |= entry.mask;
+        bound.push({kind: entry.row.kind, of: entry.row.of, probes: entry.row.probes, least: entry.least});
+      }
+    }
+    const floor = launch + bound.reduce((sum, row) => sum + row.least, 0);
+    let cheaper = 0;
+    for (let mask = 1; mask < size; mask++) if (total[mask] < best.cost) cheaper++;
+    return Object.assign(report, {probes: best.members.map(place => order[place]), cost: best.cost,
+      within_budget: best.cost <= item.budget, bound, bound_total: floor, tight: floor === best.cost, checked: size - 1, cheaper});
+  }
+
+  const listed = names => names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+  const HELD = "A test changes an earlier result only when it is admissible, covers every changed region and has fully returned.";
+  const SETTLED = "No earlier result depends on which of these is true. A test would decide the next step only.";
+
+  /* Why the earlier results read as they do when the test could not narrow them. Nothing for a test that could. */
+  function judgedText(receipt, label) {
+    if (receipt.state === "no_call") return ["Nothing is said about them. No listed explanation fits, so the list itself is in doubt."];
+    if (receipt.admissible && !receipt.uncovered.length && !receipt.missing.length) return [];
+    const over = (receipt.judged_over || []).map(name => `“${label(name)}”`);
+    return ["Judged as before this test" + (over.length ? ", over " + listed(over) : "") + ".", HELD];
+  }
+  const composedLabel = (index, members) => "A test composed from " + listed(members.map(key => index.probes[key].label));
+
+  /* The designed test in the shape of an offered pilot, or null when none can be composed. */
+  function composed(item, index, live) {
+    const made = design(item, index, live);
+    if (!made || !made.probes.length) return null;
+    return {id: DESIGNED, label: composedLabel(index, made.probes), probes: made.probes, cost: made.cost};
+  }
+
+  function need(index, row) {
+    if (row.kind === "control") return "a control";
+    if (row.kind === "region") return "a witness for " + index.regions.find(region => region.id === row.of[0]).label;
+    return `an observation that separates “${index.hypotheses[row.of[0]].label}” from “${index.hypotheses[row.of[1]].label}”`;
+  }
+
+  /* Why nothing cheaper can settle the question, in words a person can check against the case. */
+  function designProof(item, index, made) {
+    const units = item.units;
+    if (made.missing.length)
+      return made.missing.map(row => row.kind === "pair"
+        ? `Nothing you can run tells “${index.hypotheses[row.of[0]].label}” from “${index.hypotheses[row.of[1]].label}”.`
+        : `No priced observation is ${need(index, row)}.`).join(" ");
+    const start = "Any test that settles this needs " + listed(made.bound.map(row => `${need(index, row)} (at least ${row.least})`))
+      + (made.launch ? `, and ${made.launch} to launch` : "");
+    if (made.tight) return `${start}. Nothing under ${made.cost} ${units} can settle it.`;
+    return `${start}, so at least ${made.bound_total} ${units}. All ${made.checked} combinations were checked: `
+      + `the ${made.cheaper} that cost less than ${made.cost} each leave a requirement unmet.`;
+  }
+
   function plan(item) {
     const index = checkCase(item), live = standing(item, index, item.observed || {});
     const table = index.order.map(key => assess(item, index, index.pilots[key], live));
@@ -286,7 +418,16 @@
     const settling = table.filter(row => row.settles).sort((a, b) => a.cost - b.cost
       || index.pilots[a.id].probes.length - index.pilots[b.id].probes.length || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const result = {format: PLAN, engine: ENGINE, case: identity(item), live,
-                    ruled_out: index.names.filter(key => !live.includes(key)), pilots: table, choice: null, seal: null};
+                    ruled_out: index.names.filter(key => !live.includes(key)), pilots: table, choice: null, seal: null,
+                    ledger: ledger(item, live)};
+    const made = design(item, index, live);
+    if (made !== null) result.design = Object.assign({}, made, {proof: designProof(item, index, made)});
+    let built = made && made.within_budget ? composed(item, index, live) : null;
+    if (built && settling.length) {
+      const cost = settling[0].cost, size = index.pilots[settling[0].id].probes.length;
+      /* An offered pilot that costs no more is the one a person already named. */
+      if (cost < built.cost || (cost === built.cost && size <= built.probes.length)) built = null;
+    }
     const limits = excludedEvidence(item, index, item.observed || {});
     if (Object.keys(limits).length) result.unused_evidence = limits;
     if (!live.length) {
@@ -295,13 +436,21 @@
     } else if (live.length === 1) {
       result.state = "single";
       result.reason = "One explanation fits what was already observed: “" + index.hypotheses[live[0]].label + "”.";
+    } else if (built) {
+      Object.assign(result, {state: "pilot", choice: DESIGNED, seal: seal(item, index, built),
+        reason: `${built.label} is the least expensive test that can settle the question, at ${built.cost} ${item.units}. `
+          + result.design.proof});
     } else if (settling.length) {
       const choice = index.pilots[settling[0].id];
       Object.assign(result, {state: "pilot", choice: choice.id, seal: seal(item, index, choice),
         reason: `${choice.label} is the least expensive pilot on offer that can settle the question, at ${choice.cost} ${item.units}.`});
     } else {
+      let why = "No pilot on offer can settle the question within the budget. ";
+      if (made !== null && made.probes.length)
+        why = `The least expensive test that can settle the question costs ${made.cost} ${item.units}. The budget is ${item.budget}. `;
+      else if (made !== null) why = "No test can be composed that settles the question. " + result.design.proof + " ";
       result.state = "no_call";
-      result.reason = "No pilot on offer can settle the question within the budget. " + needs(item);
+      result.reason = why + needs(item);
     }
     return result;
   }
@@ -310,22 +459,28 @@
     const remaining = Object.assign({}, item, {budget: Math.max(item.budget - used.cost, 0)});
     const table = index.order.map(key => assess(remaining, index, index.pilots[key], left))
       .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    for (const row of table)
-      if (row.settles && row.id !== used.id) return `${index.pilots[row.id].label} can settle it for ${row.cost} more ${item.units}.`;
+    const offered = table.find(row => row.settles && row.id !== used.id);
+    const built = used.id === DESIGNED ? null : composed(remaining, index, left);
+    if (built && built.cost <= remaining.budget && (!offered || built.cost < offered.cost))
+      return `${built.label} can settle it for ${built.cost} more ${item.units}.`;
+    if (offered) return `${index.pilots[offered.id].label} can settle it for ${offered.cost} more ${item.units}.`;
     return "No pilot on offer settles it within the remaining budget. " + needs(item);
   }
 
   function read(item, pilotId, observations, sealed) {
     const index = checkCase(item);
-    if (typeof pilotId !== "string" || !Object.prototype.hasOwnProperty.call(index.pilots, pilotId))
-      fail(`Unknown pilot: ${quote(pilotId)}. The case offers ${index.order.join(", ")}.`);
-    const pilot = index.pilots[pilotId], members = {};
+    const known = item.observed || {}, live = standing(item, index, known);
+    let pilot = pilotId === DESIGNED ? composed(item, index, live) : null;
+    if (pilot === null && (typeof pilotId !== "string" || !Object.prototype.hasOwnProperty.call(index.pilots, pilotId)))
+      fail(`Unknown pilot: ${quote(pilotId)}. The case offers ${index.order.join(", ") || "no pilots"}`
+        + (pilotId === DESIGNED ? ", and no test can be composed from it." : "."));
+    pilot = pilot || index.pilots[pilotId];
+    const members = {};
     for (const key of pilot.probes) members[key] = 1;
     readings(observations, members, "The observations");
     const fingerprint = seal(item, index, pilot);
     if (sealed !== undefined && sealed !== null && sealed !== fingerprint)
       fail("The predictions differ from the ones sealed before the run. Keep the sealed plan, and read these observations as a new case.");
-    const known = item.observed || {}, live = standing(item, index, known);
     let left = standing(item, index, observations, live);
     const row = assess(item, index, pilot, live), label = key => index.hypotheses[key].label;
     const missing = pilot.probes.filter(key => !Object.prototype.hasOwnProperty.call(observations, key));
@@ -356,19 +511,32 @@
       hypothesis = left[0];
       reason = "Every observation fits “" + label(hypothesis) + "” and no other listed explanation.";
       step = index.hypotheses[hypothesis].action;
+      /* What would have reversed it: for each other explanation, every observation whose returned value that
+         explanation does not predict. All of them have to change, and nothing else does: this test separates the other
+         explanation from each remaining one on some observation, whatever value it takes there. Comparing the two
+         predictions alone is not enough. "The earlier value" and "more than zero" can both be met, so an observation
+         that returned some other positive number would be left out. */
       for (const key of pilot.probes) {
-        if (observationLimit(item, index.probes[key])) continue;
-        const predict = index.probes[key].predict, reference = index.probes[key].reference;
+        const probe = index.probes[key];
+        if (observationLimit(item, probe)) continue;
         for (const other of live)
-          if (other !== hypothesis && exclusive(predict[other], predict[hypothesis], reference))
-            reversal.push({probe: key, outcome: predict[other], hypothesis: other});
+          if (other !== hypothesis && !fits(probe.predict[other], observations[key], probe.reference))
+            reversal.push({probe: key, outcome: probe.predict[other], hypothesis: other});
       }
     }
-    const reuse = (item.prior_results || []).map(result => ({id: result.id,
-      action: hypothesis === null ? "check" : result.holds_under.includes(hypothesis) ? "reuse" : "rerun"}));
+    /* An earlier result is judged over every explanation still standing. A test narrows that set only when it is valid
+       and has fully returned: admissible, a witness in every changed region, nothing missing. Any other test adds nothing
+       and takes nothing away, so the set is the one the plan stood on. Returns that no listed explanation fits withdraw
+       every word: the list itself is in doubt. */
+    const trusted = row.admissible && !row.uncovered.length && !missing.length ? left : live;
+    /* The receipt names the explanations its earlier results were judged over. "standing" is what fits the returns so
+       far; the two differ exactly when the test may not narrow anything yet. */
+    const judged = state === "no_call" ? [] : trusted;
+    const reuse = ledger(item, judged);
     const body = {format: RECEIPT, engine: ENGINE, case: identity(item), pilot: pilotId, seal: fingerprint,
                   known: Object.assign({}, known), observations: Object.assign({}, observations), state, hypothesis,
-                  standing: left, missing, uncovered: row.uncovered, admissible: row.admissible, reason, next: step, reuse, reversal};
+                  standing: left, missing, uncovered: row.uncovered, admissible: row.admissible, reason, next: step, reuse,
+                  judged_over: judged, reversal};
     const limits = excludedEvidence(item, index, {...known, ...observations});
     if (Object.keys(limits).length) {
       body.unused_evidence = limits;
@@ -462,7 +630,7 @@
       if (!item || !["first", "pilot", "finding"].includes(candidate.step)) return null;
       const next = Object.assign(fresh(), {item: item.id, step: candidate.step});
       if (["accept", "rerun", "test"].includes(candidate.first)) next.first = candidate.first;
-      if (typeof candidate.pilot === "string" && item.pilots.some(pilot => pilot.id === candidate.pilot)) next.pilot = candidate.pilot;
+      if (typeof candidate.pilot === "string" && offer(item, plan(item), candidate.pilot)) next.pilot = candidate.pilot;
       if (typeof candidate.world === "string" && Object.prototype.hasOwnProperty.call(item.worlds || {}, candidate.world)) next.world = candidate.world;
       if (typeof candidate.evidence === "string" && item.probes.some(probe => probe.id === candidate.evidence)) next.evidence = candidate.evidence;
       if (next.step === "finding" && (!next.pilot || !next.world)) next.step = next.pilot ? "pilot" : "first";
@@ -480,10 +648,33 @@
       render(focus === undefined ? "heading" : focus);
     }
 
+    /* The tests a reader can pick: the pilots the case offers, then the composed test when the plan chose it, or when
+       the reader's saved choice is it. An offered pilot that costs no more is kept, so nothing is shown twice.
+       The composed test has no entry in item.pilots, so its label, probes and cost come from plan.design. */
+    function offers(item, report) {
+      const list = (item.pilots || []).slice();
+      if (report.design && report.design.probes.length && (report.choice === DESIGNED || state.pilot === DESIGNED || !list.length)) {
+        const index = checkCase(item);
+        list.push({id: DESIGNED, label: composedLabel(index, report.design.probes), probes: report.design.probes, cost: report.design.cost});
+      }
+      return list;
+    }
+    function offer(item, report, pilotId) {
+      const pilot = offers(item, report).find(entry => entry.id === pilotId);
+      if (!pilot) return null;
+      let row = report.pilots.find(entry => entry.id === pilotId);
+      if (!row) {
+        const index = checkCase(item);
+        row = assess(item, index, pilot, report.live);
+        row.gap = gap(item, index, row);
+      }
+      return {pilot, row};
+    }
+
     function receiptFor(item, pilotId, worldName) {
-      const members = item.pilots.find(pilot => pilot.id === pilotId).probes, observed = {};
-      for (const [key, value] of Object.entries(item.worlds[worldName].observations)) if (members.includes(key)) observed[key] = value;
-      return read(item, pilotId, observed, seal(item, checkCase(item), item.pilots.find(pilot => pilot.id === pilotId)));
+      const pilot = offer(item, plan(item), pilotId).pilot, observed = {};
+      for (const [key, value] of Object.entries(item.worlds[worldName].observations)) if (pilot.probes.includes(key)) observed[key] = value;
+      return read(item, pilotId, observed, seal(item, checkCase(item), pilot));
     }
 
     function fields(item) {
@@ -507,7 +698,7 @@
 
     function firstStep(item, report) {
       const index = checkCase(item), label = key => index.hypotheses[key].label;
-      const repeat = item.pilots.find(pilot => pilot.probes.every(key => Object.prototype.hasOwnProperty.call(item.observed || {}, key)));
+      const repeat = (item.pilots || []).find(pilot => pilot.probes.every(key => Object.prototype.hasOwnProperty.call(item.observed || {}, key)));
       const options = [["accept", "Accept the zeros"], ["rerun", "Run the whole batch again"], ["test", "Run one small test first"]];
       const block = el("section", {class: "pilot-step", "data-pilot-step": "first", "aria-labelledby": "pilot-first-heading"},
         el("h3", {id: "pilot-first-heading", tabindex: "-1", text: "What would you do first?"}),
@@ -521,8 +712,19 @@
             ? (repeat ? `${repeat.label} costs ${repeat.cost} ${item.units} against a budget of ${item.budget}. ` : "")
               + "Both explanations predict the same zeros again, so the result would look exactly like the one you have."
             : "A small test can settle it, if it is the right one. It has to return something different under each explanation.";
+        const results = {};
+        for (const row of item.prior_results || []) results[row.id] = row.label;
+        const known = report.live.length > 1 && (report.ledger || []).length
+          ? [el("p", {class: "pilot-kicker", text: "Whichever of these is true"}),
+             el("ul", {class: "pilot-reuse pilot-known"}, report.ledger.map(row =>
+               el("li", {"data-reuse": row.action}, el("strong", {text: REUSE[row.action][0]}),
+                 el("span", {text: results[row.id] + (row.action === "check" ? ": they disagree about it" : "")}))))]
+            .concat(report.ledger.every(row => row.action !== "check")
+              ? [el("p", {class: "pilot-note", "data-settled": true, text: SETTLED})] : [])
+          : [];
         block.append(el("div", {class: "pilot-feedback", role: "status"},
           el("p", {class: "pilot-kicker", text: report.live.length + " explanations still fit what came back"}), standingList, el("p", {text: words}),
+          known,
           el("button", {type: "button", class: "pilot-go", "data-pilot-continue": true},
             state.first === "test" ? "Choose the test" : "See which small test can settle it")));
       }
@@ -554,18 +756,38 @@
         el("button", {type: "button", class: "pilot-back", "data-pilot-restart": true}, "← Back to the first decision"),
         el("h3", {id: "pilot-pick-heading", tabindex: "-1", text: "Which test can tell them apart?"}),
         el("p", {class: "pilot-budget", text: `Budget: ${item.budget} ${item.units}. Pick one to see what each explanation predicts for it.`}));
-      block.append(el("div", {class: "pilot-options", role: "group", "aria-label": "Pilots on offer"}, item.pilots.map(pilot => {
-        const row = report.pilots.find(entry => entry.id === pilot.id);
+      block.append(el("div", {class: "pilot-options", role: "group", "aria-label": "Pilots on offer"}, offers(item, report).map(pilot => {
+        const row = offer(item, report, pilot.id).row;
         return el("button", {type: "button", "data-pilot-option": pilot.id, "aria-pressed": String(state.pilot === pilot.id)},
           el("span", {class: "pilot-option-name", text: pilot.label}),
           el("span", {class: "pilot-option-cost", text: `${pilot.cost} ${item.units}`}),
           el("span", {class: "pilot-option-verdict", "data-verdict": row.settles ? "settles" : "gap"},
             state.pilot === pilot.id ? (row.settles ? "Can settle it" : "Cannot settle it") : ""));
       })));
+      const made = report.design;
+      if (made && made.probes.length) {
+        const priced = item.probes.filter(probe => count(probe.cost) && !observationLimit(item, probe));
+        block.append(el("details", {class: "pilot-story pilot-least"},
+          el("summary", {text: `Why nothing under ${made.cost} ${item.units} can settle it`}),
+          el("p", {text: made.proof}),
+          el("div", {class: "pilot-matrix", role: "table", "aria-label": "What each explanation predicts for every priced observation"},
+            el("div", {role: "row", class: "pilot-matrix-head"}, el("span", {role: "columnheader", text: "Observation"}),
+              report.live.map(name => el("span", {role: "columnheader", text: index.hypotheses[name].label}))),
+            priced.map(probe => {
+              const same = report.live.every(name => !report.live.some(other => other !== name
+                && exclusive(probe.predict[name], probe.predict[other], probe.reference)));
+              return el("div", {role: "row", "data-in-test": String(made.probes.includes(probe.id)), "data-tells": String(!same)},
+                el("span", {role: "rowheader"}, el("b", {text: probe.label.replace(/^(Control|Witness): /, "").replace(/^./, first => first.toUpperCase())}),
+                  el("small", {text: `${KIND_WORDS[probe.kind]} · ${probe.cost} ${item.units}` + (made.probes.includes(probe.id) ? " · in the least test" : "")})),
+                report.live.map(name => el("span", {role: "cell", text: said(probe, probe.predict[name])})));
+            }))));
+      }
       if (state.pilot) {
-        const pilot = index.pilots[state.pilot], row = report.pilots.find(entry => entry.id === state.pilot);
+        const {pilot, row} = offer(item, report, state.pilot);
         const verdict = row.settles
-          ? (report.choice === pilot.id ? "This is the least expensive pilot on offer that can settle the question."
+          ? (report.choice === pilot.id ? (pilot.id === DESIGNED
+              ? "No pilot on offer settles the question for this little. This one is composed from the observations the case prices."
+              : "This is the least expensive pilot on offer that can settle the question.")
                                          : "This can settle the question. A cheaper pilot on offer can too.")
           : row.gap;
         block.append(el("div", {class: "pilot-verdict", role: "status", "data-verdict": row.settles ? "settles" : "gap"},
@@ -592,7 +814,7 @@
     }
 
     function findingStep(item, report) {
-      const index = checkCase(item), receipt = receiptFor(item, state.pilot, state.world), pilot = index.pilots[state.pilot];
+      const index = checkCase(item), receipt = receiptFor(item, state.pilot, state.world), pilot = offer(item, report, state.pilot).pilot;
       const label = key => index.hypotheses[key].label;
       const block = el("section", {class: "pilot-step", "data-pilot-step": "finding", "data-pilot-outcome": receipt.state,
                                    "aria-labelledby": "pilot-finding-heading"},
@@ -611,8 +833,20 @@
         el("li", {"data-reuse": row.action}, el("strong", {text: REUSE[row.action][0]}),
           el("span", {text: item.prior_results.find(entry => entry.id === row.id).label}),
           REUSE[row.action][1] ? el("small", {text: REUSE[row.action][1]}) : null))));
+      const judged = judgedText(receipt, label);
+      if (receipt.reuse.length && judged.length)
+        block.append(el("p", {class: "pilot-note", "data-judged": true, text: judged.join(" ")}));
+      /* A reversal is the whole return another explanation predicts. One changed observation alone is a mixed return. */
       if (receipt.reversal.length) block.append(el("h4", {text: "What would have reversed this"}), el("ul", {class: "pilot-reversal"},
-        receipt.reversal.map(row => el("li", {text: `${index.probes[row.probe].label} returning ${said(index.probes[row.probe], row.outcome)} would point to “${label(row.hypothesis)}”.`}))));
+        Array.from(new Set(receipt.reversal.map(row => row.hypothesis))).map(name => {
+          const told = receipt.reversal.filter(row => row.hypothesis === name)
+            .map(row => `${index.probes[row.probe].label} returning ${said(index.probes[row.probe], row.outcome)}`);
+          return told.length === 1
+            ? el("li", {text: `${told[0]} would point to “${label(name)}”.`})
+            : el("li", {}, el("span", {text: `All of these together would point to “${label(name)}”:`}),
+                el("ul", {}, told.map(words => el("li", {text: words}))),
+                el("small", {text: "One of them alone would not. A mixed return is read on its own."}));
+        })));
       if (receipt.uncovered.length) block.append(el("p", {class: "pilot-limit", text: "Where the evidence runs out: no witness covers "
         + receipt.uncovered.map(key => index.regions.find(region => region.id === key).label).join(", ") + "."}));
       const others = Object.keys(item.worlds).filter(key => key !== state.world);
@@ -725,5 +959,6 @@
     render(null);
   }
 
-  return {CASE, PLAN, RECEIPT, ENGINE, canonical, sha256, digest, parse, portable, checkCase, plan, read, verify, exclusive, fits, seal, mount, PilotError};
+  return {CASE, PLAN, RECEIPT, ENGINE, DESIGNED, canonical, sha256, digest, parse, portable, checkCase, plan, read, verify,
+          exclusive, fits, seal, ledger, requirements, design, designProof, composed, mount, PilotError};
 });

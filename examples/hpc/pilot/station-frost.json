@@ -15,7 +15,10 @@
       "check": "count-hours-per-band-v1"
     },
     "regions": [
-      {"id": "below-freezing", "label": "Hours below 0 °C"}
+      {
+        "id": "below-freezing",
+        "label": "Hours below 0 °C"
+      }
     ]
   },
   "hypotheses": [
@@ -43,7 +46,12 @@
       "input": "The four station files",
       "detail": "The same 2,784 hours the earlier release reported. Every explanation expects this.",
       "reference": 2784,
-      "predict": {"effect": "same", "stale": "same", "null": "same"}
+      "predict": {
+        "effect": "same",
+        "stale": "same",
+        "null": "same"
+      },
+      "cost": 30
     },
     {
       "id": "batch-frost",
@@ -51,7 +59,12 @@
       "kind": "observation",
       "input": "The four station files",
       "detail": "Zero under the earlier calibration. Zero in a month without frost.",
-      "predict": {"effect": "positive", "stale": "zero", "null": "zero"}
+      "predict": {
+        "effect": "positive",
+        "stale": "zero",
+        "null": "zero"
+      },
+      "cost": 10
     },
     {
       "id": "control",
@@ -60,7 +73,12 @@
       "input": "Station 1",
       "detail": "Station 1 reported 696 hours above freezing before the change.",
       "reference": 696,
-      "predict": {"effect": "same", "stale": "same", "null": "same"}
+      "predict": {
+        "effect": "same",
+        "stale": "same",
+        "null": "same"
+      },
+      "cost": 2
     },
     {
       "id": "witness-frost",
@@ -71,22 +89,36 @@
       "source": "Observer's paper log for station M: 12 hours below 0 °C in the same month.",
       "detail": "A station whose paper log records 12 frost hours. The extended calibration returns 12. The earlier calibration returns 0.",
       "reference": 12,
-      "predict": {"effect": "same", "stale": "zero", "null": "same"}
+      "predict": {
+        "effect": "same",
+        "stale": "zero",
+        "null": "same"
+      },
+      "cost": 4
     }
   ],
-  "observed": {"batch-above": 2784, "batch-frost": 0},
+  "observed": {
+    "batch-above": 2784,
+    "batch-frost": 0
+  },
   "pilots": [
     {
       "id": "reprocess-four",
       "label": "Reprocess all four stations",
-      "probes": ["batch-above", "batch-frost"],
+      "probes": [
+        "batch-above",
+        "batch-frost"
+      ],
       "cost": 40,
       "note": "Repeats the observation both explanations already predict."
     },
     {
       "id": "mountain-station",
       "label": "Station 1 and the mountain station",
-      "probes": ["control", "witness-frost"],
+      "probes": [
+        "control",
+        "witness-frost"
+      ],
       "cost": 6,
       "note": "A control and a station with frost on paper."
     }
@@ -95,23 +127,39 @@
     {
       "id": "above-freezing",
       "label": "Hours above freezing at the four stations (2,784)",
-      "holds_under": ["effect", "stale", "null"]
+      "holds_under": [
+        "effect",
+        "stale",
+        "null"
+      ]
     },
     {
       "id": "frost-zeros",
       "label": "Zero frost hours at the four stations",
-      "holds_under": ["null"]
+      "holds_under": [
+        "null"
+      ]
     }
   ],
   "needs": "Find a station with an independent record of frost in the same month.",
   "worlds": {
     "stale": {
       "label": "The mountain station also returns zero",
-      "observations": {"control": 696, "witness-frost": 0, "batch-above": 2784, "batch-frost": 0}
+      "observations": {
+        "control": 696,
+        "witness-frost": 0,
+        "batch-above": 2784,
+        "batch-frost": 0
+      }
     },
     "true-null": {
       "label": "The mountain station returns its 12 hours",
-      "observations": {"control": 696, "witness-frost": 12, "batch-above": 2784, "batch-frost": 0}
+      "observations": {
+        "control": 696,
+        "witness-frost": 12,
+        "batch-above": 2784,
+        "batch-frost": 0
+      }
     }
   }
 }

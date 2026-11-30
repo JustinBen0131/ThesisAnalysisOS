@@ -1,0 +1,17 @@
+[
+  {
+    "check": "channel_A",
+    "basis": "417e673d73a557151b151ab50bbee1aed7ff5968f24fc41e86e5907042ed24d3",
+    "value": "1"
+  },
+  {
+    "check": "channel_B",
+    "basis": "69876912fdcaefd94d0a0980debd6c1b6589867e30fde78b2a3b17c76bd6aae1",
+    "value": "1"
+  },
+  {
+    "check": "offset_reference",
+    "basis": "c76106815a047f26af11e14b613ad677f89a35823ea226c88ccfa7bed2655b6b",
+    "value": "0"
+  }
+]

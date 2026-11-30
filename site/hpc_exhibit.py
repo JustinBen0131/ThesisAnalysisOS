@@ -307,6 +307,7 @@ def _frame_html(stage):
 <div class="hpc-actions" hidden>{actions}</div></div></div></section>"""
 
 
+PILOT_STUDY_PAGE = "../studies/hpc-pilot-simulation/"
 PILOT_STUDY_FILE = "evals/results/hpc_pilot_simulation.json"
 PILOT_STUDY_RESULTS = "../source/raw/" + PILOT_STUDY_FILE
 PILOT_STUDY_METHOD = "../source/files/evals/hpc_pilot_simulation.py.html"
@@ -342,13 +343,17 @@ def render_hpc(source=None) -> str:
     )
     frames = "".join(_frame_html(stage) for stage in STAGES)
     return f"""<article class="hpc-policy" aria-labelledby="hpc-heading">
-<header class="hpc-hero hpc-hero-case wrap"><div class="hpc-intro"><p class="hpc-eyebrow">High-performance computing</p>
+<header class="hpc-hero hpc-hero-case wrap"><div class="hpc-intro">
+<div class="hpc-entry-line"><p class="hpc-eyebrow"><span>High-performance computing</span><abbr title="High-performance computing">HPC</abbr></p>
+<a href="#campaign-review">Review a finished batch <span aria-hidden="true">↓</span></a></div>
 <h1 id="hpc-heading">{TITLE}</h1></div></header>
 {hpc_pilot.render(source)}
 <div class="hpc-hero hpc-why wrap"><div class="hpc-intro"><p class="hpc-lead">{OPENING}</p><p class="hpc-benefit">{BENEFIT}</p>
-<p class="hpc-references"><a href="#hpc-pilot">Review your own run</a></p>
+
+<p class="hpc-references"><a href="../records/method-transcript.txt">Read the six-job handoff and the colleague’s challenge</a> ·
+<a href="../evidence/check-span/">See why an independent reference matters</a></p>
 <details class="pilot-story"><summary>How the pilot rules were tested</summary><p>{pilot_study_reading()}</p>
-<p><a href="{PILOT_STUDY_RESULTS}">Read the results and model limits</a> · <a href="{PILOT_STUDY_METHOD}">Inspect the simulation</a></p>
+<p><a href="{PILOT_STUDY_PAGE}">Compare the four decision rules</a> · <a href="{PILOT_STUDY_RESULTS}">Read the raw results</a> · <a href="{PILOT_STUDY_METHOD}">Inspect the simulation</a></p>
 <p><code>{PILOT_STUDY_COMMAND}</code></p></details></div>
 <figure class="hpc-record"><figcaption>Worked example</figcaption><h2>{EXAMPLE}</h2>
 <dl class="hpc-figure-steps">{figure}</dl><p>{FIGURE_DECISION}</p></figure></div>
@@ -371,9 +376,12 @@ def render_hpc(source=None) -> str:
 
 
 def hpc_markdown() -> str:
-    lines = [f"# {TITLE}", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "", "[Review your own run](./#hpc-pilot)", "",
+    lines = [f"# {TITLE}", "", "[Review a finished batch](./#campaign-review)", "", hpc_pilot.markdown(), OPENING, "", BENEFIT, "",
+             "[Read the six-job handoff](../records/method-transcript.txt) · [Commands and observations (JSON)](../records/method.json)", "",
+             "Replay the handoff locally with `./taos demo method`.", "",
+             "[See why an independent reference matters](../evidence/check-span/index.md).", "",
              "## How the pilot rules were tested", "", pilot_study_reading(), "",
-             f"[Results and model limits]({PILOT_STUDY_RESULTS}) · [Simulation]({PILOT_STUDY_METHOD})",
+             f"[Compare the four decision rules]({PILOT_STUDY_PAGE}) · [Raw results]({PILOT_STUDY_RESULTS}) · [Simulation]({PILOT_STUDY_METHOD})",
              "", f"`{PILOT_STUDY_COMMAND}`", "",
              f"## Worked example · {EXAMPLE}", ""]
     lines.extend(f"- {item} — {state}" for item, state in FIGURE_STEPS)

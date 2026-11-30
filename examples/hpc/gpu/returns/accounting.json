@@ -1,0 +1,71 @@
+{
+  "format": "taos.hpc.accounting.v1",
+  "source": "Slurm export read by taos hpc account",
+  "export_sha256": "c449998d1a184f821bdffdf37a1cf233e864852d7128e676385055c273e6ffb0",
+  "resource_time": "Core and GPU seconds are cores and GPUs allocated by the scheduler, times elapsed seconds. They are not a measure of use.",
+  "attempts": [
+    {
+      "id": "4101",
+      "output": "stack-01",
+      "state": "finished",
+      "reported": "COMPLETED",
+      "worker_seconds": 600,
+      "core_seconds": 2400,
+      "gpu_seconds": 600
+    },
+    {
+      "id": "4102",
+      "output": "stack-02",
+      "state": "timed_out",
+      "reported": "TIMEOUT",
+      "worker_seconds": 900,
+      "core_seconds": 3600,
+      "gpu_seconds": 900
+    },
+    {
+      "id": "4103",
+      "output": "stack-02",
+      "state": "finished",
+      "reported": "COMPLETED",
+      "worker_seconds": 700,
+      "core_seconds": 2800,
+      "gpu_seconds": 700
+    },
+    {
+      "id": "4104",
+      "output": "stack-03",
+      "state": "finished",
+      "reported": "COMPLETED",
+      "worker_seconds": 600,
+      "core_seconds": 2400,
+      "gpu_seconds": 600
+    },
+    {
+      "id": "4105",
+      "output": "stack-04",
+      "state": "out_of_memory",
+      "reported": "OUT_OF_MEMORY",
+      "worker_seconds": 300,
+      "core_seconds": 1200,
+      "gpu_seconds": 300
+    },
+    {
+      "id": "4106",
+      "output": "stack-05",
+      "state": "running",
+      "reported": "RUNNING",
+      "worker_seconds": 400,
+      "core_seconds": 1600,
+      "gpu_seconds": 400
+    },
+    {
+      "id": "4107",
+      "output": "stack-06",
+      "state": "finished",
+      "reported": "COMPLETED",
+      "worker_seconds": 650,
+      "core_seconds": 2600,
+      "gpu_seconds": 650
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "absolute_fit_target_tolerance_m_s2": 5e-12,
+  "both_check_outputs_display_9_60": true,
+  "fitted_exits_fail_then_pass": true,
+  "injected_checker_controls": [
+    {
+      "checker": {
+        "exit": 1,
+        "stderr": "",
+        "stdout": "g = 9.60 is outside 9.6 to 10.0\n"
+      },
+      "expected_exit": 1,
+      "expected_stdout_contains": "is outside 9.6 to 10.0",
+      "id": "g-below-lower",
+      "injected_fit": {
+        "g_float_hex": "0x1.3333333333332p+3",
+        "g_m_s2": 9.599999999999998,
+        "standard_error_float_hex": "0x1.999999999999ap-4",
+        "standard_error_m_s2": 0.1,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 1,
+        "stderr": "",
+        "stdout": "g = 9.60 is outside 9.6 to 10.0\n"
+      },
+      "expected_exit": 1,
+      "expected_stdout_contains": "is outside 9.6 to 10.0",
+      "id": "g-at-lower",
+      "injected_fit": {
+        "g_float_hex": "0x1.3333333333333p+3",
+        "g_m_s2": 9.6,
+        "standard_error_float_hex": "0x1.999999999999ap-4",
+        "standard_error_m_s2": 0.1,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "g = 9.60 +/- 0.10 m/s^2\n"
+      },
+      "expected_exit": 0,
+      "expected_stdout_contains": " +/- ",
+      "id": "g-above-lower",
+      "injected_fit": {
+        "g_float_hex": "0x1.3333333333334p+3",
+        "g_m_s2": 9.600000000000001,
+        "standard_error_float_hex": "0x1.999999999999ap-4",
+        "standard_error_m_s2": 0.1,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "g = 10.00 +/- 0.10 m/s^2\n"
+      },
+      "expected_exit": 0,
+      "expected_stdout_contains": " +/- ",
+      "id": "g-below-upper",
+      "injected_fit": {
+        "g_float_hex": "0x1.3ffffffffffffp+3",
+        "g_m_s2": 9.999999999999998,
+        "standard_error_float_hex": "0x1.999999999999ap-4",
+        "standard_error_m_s2": 0.1,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 1,
+        "stderr": "",
+        "stdout": "g = 10.00 is outside 9.6 to 10.0\n"
+      },
+      "expected_exit": 1,
+      "expected_stdout_contains": "is outside 9.6 to 10.0",
+      "id": "g-at-upper",
+      "injected_fit": {
+        "g_float_hex": "0x1.4000000000000p+3",
+        "g_m_s2": 10.0,
+        "standard_error_float_hex": "0x1.999999999999ap-4",
+        "standard_error_m_s2": 0.1,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 1,
+        "stderr": "",
+        "stdout": "g = 10.00 is outside 9.6 to 10.0\n"
+      },
+      "expected_exit": 1,
+      "expected_stdout_contains": "is outside 9.6 to 10.0",
+      "id": "g-above-upper",
+      "injected_fit": {
+        "g_float_hex": "0x1.4000000000001p+3",
+        "g_m_s2": 10.000000000000002,
+        "standard_error_float_hex": "0x1.999999999999ap-4",
+        "standard_error_m_s2": 0.1,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "g = 9.80 +/- 0.20 m/s^2\n"
+      },
+      "expected_exit": 0,
+      "expected_stdout_contains": " +/- ",
+      "id": "se-below-limit",
+      "injected_fit": {
+        "g_float_hex": "0x1.399999999999ap+3",
+        "g_m_s2": 9.8,
+        "standard_error_float_hex": "0x1.9999999999999p-3",
+        "standard_error_m_s2": 0.19999999999999998,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "g = 9.80 +/- 0.20 m/s^2\n"
+      },
+      "expected_exit": 0,
+      "expected_stdout_contains": " +/- ",
+      "id": "se-at-limit",
+      "injected_fit": {
+        "g_float_hex": "0x1.399999999999ap+3",
+        "g_m_s2": 9.8,
+        "standard_error_float_hex": "0x1.999999999999ap-3",
+        "standard_error_m_s2": 0.2,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 1,
+        "stderr": "",
+        "stdout": "the uncertainty 0.20 is above 0.2\n"
+      },
+      "expected_exit": 1,
+      "expected_stdout_contains": "is above 0.2",
+      "id": "se-above-limit",
+      "injected_fit": {
+        "g_float_hex": "0x1.399999999999ap+3",
+        "g_m_s2": 9.8,
+        "standard_error_float_hex": "0x1.999999999999bp-3",
+        "standard_error_m_s2": 0.20000000000000004,
+        "swings": 6
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 1,
+        "stderr": "",
+        "stdout": "fewer than 5 swings\n"
+      },
+      "expected_exit": 1,
+      "expected_stdout_contains": "fewer than 5 swings",
+      "id": "four-swings",
+      "injected_fit": {
+        "g_float_hex": "0x1.399999999999ap+3",
+        "g_m_s2": 9.8,
+        "standard_error_float_hex": "0x1.999999999999ap-4",
+        "standard_error_m_s2": 0.1,
+        "swings": 4
+      },
+      "matches": true
+    },
+    {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "g = 9.80 +/- 0.10 m/s^2\n"
+      },
+      "expected_exit": 0,
+      "expected_stdout_contains": " +/- ",
+      "id": "five-swings",
+      "injected_fit": {
+        "g_float_hex": "0x1.399999999999ap+3",
+        "g_m_s2": 9.8,
+        "standard_error_float_hex": "0x1.999999999999ap-4",
+        "standard_error_m_s2": 0.1,
+        "swings": 5
+      },
+      "matches": true
+    }
+  ],
+  "passed": true,
+  "schema": "pendulum-check-boundaries/1",
+  "six_swing_fit_controls": [
+    {
+      "checker": {
+        "exit": 1,
+        "stderr": "",
+        "stdout": "g = 9.60 is outside 9.6 to 10.0\n"
+      },
+      "csv_sha256": "6dce36f6132b1c1397803ffc7efd6a797f8b8526d20826ca969133c2567ca630",
+      "expected_exit": 1,
+      "fit_process": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "{\"swings\": 6, \"g_m_s2\": 9.599, \"standard_error_m_s2\": 0.02442850860190834}\n"
+      },
+      "id": "below-lower-fit",
+      "matches": true,
+      "measured_fit": {
+        "g_m_s2": 9.599,
+        "standard_error_m_s2": 0.02442850860190834,
+        "swings": 6
+      },
+      "period_scale": "1.01135861215506487432685109794237056595311106412",
+      "rounded_g_m_s2": "9.60",
+      "scaled_csv": "length_m,period_s\n0.20,0.910222750939558386894165988148133509357799957708\n0.40,1.28442543743693239039510089438681061876045105143\n0.60,1.56760584884035055520661920181067437722732214939\n0.80,1.82044550187911677378833197629626701871559991542\n1.00,2.03283081043168039739697070686416483756575323888\n1.20,2.21487536061959207477580390449379153943731323042\n",
+      "target_g_m_s2": "9.599"
+    },
+    {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "g = 9.60 +/- 0.02 m/s^2\n"
+      },
+      "csv_sha256": "9eadc9a60bf5f24a620a81093160564dff066b8041f1aece16c40786cfecb557",
+      "expected_exit": 0,
+      "fit_process": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "{\"swings\": 6, \"g_m_s2\": 9.600999999999999, \"standard_error_m_s2\": 0.02443359840472212}\n"
+      },
+      "id": "above-lower-fit",
+      "matches": true,
+      "measured_fit": {
+        "g_m_s2": 9.600999999999999,
+        "standard_error_m_s2": 0.02443359840472212,
+        "swings": 6
+      },
+      "period_scale": "1.01125326778603217729801630146231444629464324603",
+      "rounded_g_m_s2": "9.60",
+      "scaled_csv": "length_m,period_s\n0.20,0.910127941007428959568214671316083001665178921427\n0.40,1.28429165008826086516848070285713934679419692246\n0.60,1.56744256506834987481192526726658739175669703135\n0.80,1.82025588201485791913642934263216600333035784285\n1.00,2.03261906824992467636901276593925203705223292452\n1.20,2.21464465645141046828265570020246863738526870881\n",
+      "target_g_m_s2": "9.601"
+    }
+  ],
+  "source_sha256": {
+    "evals/check_measurement_boundaries.py": "aed9aba58f459d35fa2f513d42c02a8b34d9f6b5a5c45db142d72a5bb715010c",
+    "examples/measurement/analysis/check.py": "353a5684357e6a43b37b667498a803257b54a85f350813bc0d8f653d68a9d06a",
+    "examples/measurement/analysis/fit.py": "0b1d79c84520738eb6d608846f323f285c9a0abe71927f42039ac5be8ca87390",
+    "examples/measurement/data/swings.csv": "3175e892360ebbbadf4fb8eab3c4bfc1c3b84e21b32de48d7c3e3c9f092e89eb"
+  }
+}

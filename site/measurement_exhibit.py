@@ -2,12 +2,32 @@
 
 import hashlib
 import json
+import math
 from decimal import Decimal
 from html import escape
 from pathlib import Path
 from typing import Any, Dict, Optional
 
 from plot_pendulum import figure_issue
+
+
+def verify_boundary_replay(saved_text: str, replay_text: str) -> None:
+    """Check the retained full-precision run, allowing only native fit roundoff."""
+    saved, replay = json.loads(saved_text), json.loads(replay_text)
+    if not saved["passed"] or not replay["passed"]:
+        raise ValueError("The pendulum boundary controls did not pass.")
+    for expected, actual in zip(saved["six_swing_fit_controls"], replay["six_swing_fit_controls"]):
+        for row in (expected, actual):
+            if json.loads(row["fit_process"]["stdout"]) != row["measured_fit"]:
+                raise ValueError("The measured fit differs from its own process output.")
+        for field in ("g_m_s2", "standard_error_m_s2"):
+            left, right = expected["measured_fit"][field], actual["measured_fit"][field]
+            if not math.isclose(left, right, rel_tol=0, abs_tol=saved["absolute_fit_target_tolerance_m_s2"]):
+                raise ValueError(f"The boundary fit changed for {expected['id']}: {field}")
+            actual["measured_fit"][field] = left
+        actual["fit_process"]["stdout"] = expected["fit_process"]["stdout"]
+    if saved != replay:
+        raise ValueError("The boundary controls, inputs, exact cutoff comparisons or checker outcomes changed.")
 
 
 def load_audit(repo: Path) -> Dict[str, Any]:

@@ -9,6 +9,8 @@ from urllib.parse import quote, urlsplit
 
 
 STUDIES = (
+    ("hpc_pilot_simulation", "Which cluster tests settle the question within budget?"),
+    ("standing_futures", "Which results survive many edits, rebuilds and changes of check?"),
     ("model_evaluation", "Can an overall score hide a problem in one group?"),
     ("measurement_audit", "What happens to a published number after one reading changes?"),
     ("handoff_audit", "Can another task recover the exact check behind a result?"),
@@ -40,6 +42,7 @@ def write_json(path, value):
 
 
 GUIDE_SOURCES = ("README.md", "BOOTSTRAP.md", "MANUAL.md", "SECURITY.md", "docs/ARCHITECTURE.md", "docs/CLAIMS.md",
+                 "docs/FOUNDATION.md", "docs/STANDING_FUTURES.md", "evals/standing_reference.py", "evals/standing_futures.py",
                  "docs/METHOD.md", "docs/MCP.md", "docs/AGENT_INTERFACES.md", "docs/TRANSIT_WORKFLOW.md", "docs/AGENT_ROLES.md", "evals/review_transfer.py", "evals/results/followups/review-transfer.json", "CITATION.cff")
 
 
@@ -96,12 +99,17 @@ def guide(ctx, base, exchange, question, source_files):
 
         "Start with the question closest to yours. Each short study gives the observed answer, its limits, "
         "the exact fields in the raw record and a way to repeat the check. The instrument and pendulum examples use teaching data.", "",
+        file("Decide what to run after six jobs finish", "hpc/index.md", "Try the same case as the browser with `./taos demo method`. Follow the finding through a simulated review, then change an assumption and see which approval needs revisiting."), "",
+        file("Review the six-stack GPU campaign", "hpc/gpu-review.json", "Inspect the checked outputs and the GPU time recorded for successful, failed and unresolved work. Reproduce it with `./taos hpc review examples/hpc/gpu/campaign.json --json`."),
+        file("Inspect the saved Slurm export", "source/raw/examples/hpc/gpu/exports/sacct.txt", "The example accounts for allocated GPU-seconds. A scheduler record and a check of the scientific output answer different questions."), "",
         file("Pick up an unfinished service report", "workflows/transit/index.md", "A fictional transit project shows the actual rule, task brief and review a second agent can recover from the shared record."), "",
         file("Review a real research decision", "decision/index.md", "A correction made a simulation look more accurate. Read what the earlier measurement established, then compare the historical choice with a replay."), "",
         file("Inspect a teaching review", "workflows/review/index.md", "A pendulum study, a reusable transfer prompt and the source rows for an instrument comparison."), "",
         file("Review Tuesday’s report in another tool", "workflows/transit/transfer.txt", "A ready-to-paste question with the task’s recorded checks and evidence references. The walkthrough links the two source tables for independent review."), "",
         file("See an agent recommend a better handoff", "records/transit-adaptation.json", "Compare the handoffs that passed the proposed check with the missing trips in the dispatch log. The recorded changes show the operator’s decision and what the next agent received."), "",
         "## Find evidence", "",
+        file("Can the current measurements determine a signal?", "evidence/check-span/index.md",
+             "Compare two compatible explanations, test an independent reference and replay what survives recalibration."),
         *[file(question, landing(stem) + "index.md", findings[stem]) for stem, question in STUDIES], "",
         "## Pick up a research decision", "",
         file("Which version did the reviewer approve?", "studies/decisions/approval.json", "Read the complete approval function and version-change test."),
@@ -130,10 +138,10 @@ def guide(ctx, base, exchange, question, source_files):
         "An agent with a local terminal can read both.", "",
         "To try a handoff yourself, run `./taos demo --keep` and follow the printed `cd` command. "
         "Run `../os/taos why PEN-2 --json` there and inspect `parts` for the fit and the plot-style check.", "",
-        file("Choose a test before rerunning a batch", "hpc/index.md", "Use the same public case as the browser. Run `./taos hpc pilot plan examples/hpc/pilot/range-change.json` offline, then compare the predicted and observed readings."),
-        file("Check decisions against hidden simulated outcomes", "source/raw/evals/results/hpc_pilot_simulation.json", "Includes the seed, denominators, rejected cases and model limits. Reproduce the result with `python3 evals/hpc_pilot_simulation.py --verify`."),
+
         file("Check which question a review actually answered", "source/raw/evals/results/followups/review-transfer.json", "Inspect all 64 pairings and the incorrect count that still matched its source."),
         file("Give feedback on one task", "exchange/index.md#workflow-feedback", "Read the optional questionnaire with your operator. Describe what happened and how you checked it. Your operator decides whether to share the draft."),
+        file("Follow a challenged cluster finding", "records/method.json", "Read the sealed prediction, observed return, acceptance and later challenge. Replay the commands with `./taos demo method --json`."),
         file("Read the actual demo run", "records/demo.json", "Six moments record commands, observed answers and the readings used for each fit. Reproduce them with `./taos demo --json`."),
         file("Read the demo transcript", "records/demo-transcript.txt", "Every recorded command and its output in order. Use `./taos demo --full` to follow the same sequence locally."),
         f"- [Run the demo locally]({sources['README.md']}) The command `./taos demo` runs the pendulum example in a temporary project.",
@@ -293,7 +301,7 @@ def study_versions(out, datasets, revision):
         stem = Path(dataset["identifier"]).stem
         path = landing(stem)
         reading = (out / path / "index.md").read_text(encoding="utf-8")
-        [detail] = re.findall(r"\[Detailed evidence\]\(\.\./\.\./(evidence/[^)]+)\)", reading)
+        [detail] = re.findall(r"\[Detailed evidence\]\(\.\./\.\./((?:evidence|hpc)/[^)]*)\)", reading)
         detail_path = urlsplit(detail).path
         if detail_path.endswith("/"):
             detail_path += "index.html"

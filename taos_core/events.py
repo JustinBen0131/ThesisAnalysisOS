@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import deque
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .paths import Paths
-from .store import append_jsonl, canonical_json, parse_ts, read_jsonl, sha256_text, utc_now
+from .journal import _checked_read
+from .store import append_jsonl, canonical_json, iter_jsonl, parse_ts, sha256_text, utc_now
 
 AGENTS = ("codex", "claude", "human", "system")
 
@@ -28,17 +31,24 @@ def read(
     since: Optional[str] = None,
     types: Optional[List[str]] = None,
     limit: Optional[int] = None,
+    checkpoint: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
-    rows = read_jsonl(paths.events_file)
-    if since:
-        boundary = parse_ts(since)
-        rows = [row for row in rows if "ts" in row and parse_ts(row["ts"]) >= boundary]
-    if types:
-        wanted = set(types)
-        rows = [row for row in rows if row.get("type") in wanted]
-    if limit:
-        rows = rows[-int(limit) :]
-    return rows
+    def select(rows):
+        if since:
+            boundary = parse_ts(since)
+            rows = (row for row in rows if "ts" in row and parse_ts(row["ts"]) >= boundary)
+        if types:
+            wanted = set(types)
+            rows = (row for row in rows if row.get("type") in wanted)
+        if limit and int(limit) > 0:
+            return list(deque(rows, maxlen=int(limit)))
+        result = list(rows)
+        return result[-int(limit):] if limit else result
+
+    if checkpoint is None:
+        return select(iter_jsonl(paths.events_file))
+    selected, _ = _checked_read(paths.events_file, checkpoint, select)
+    return selected
 
 
 # --------------------------------------------------------------------------
@@ -47,7 +57,7 @@ def read(
 
 
 def _cmd_events(args: argparse.Namespace, paths: Paths) -> int:
-    rows = read(paths, since=args.since, types=args.type or None, limit=args.limit)
+    rows = read(paths, since=args.since, types=args.type or None, limit=args.limit, checkpoint=args.checkpoint)
     if args.json:
         print(json.dumps(rows, indent=2, sort_keys=True))
         return 0
@@ -73,6 +83,7 @@ def register(subparsers: Any) -> None:
     events.add_argument("--type", action="append", help="filter by event type (repeatable)")
     events.add_argument("--limit", type=int, help="show only the last N events")
     events.add_argument("--json", action="store_true")
+    events.add_argument("--checkpoint", type=Path, help="require this trusted journal prefix before returning events")
     events.set_defaults(func=_cmd_events)
 
     event = subparsers.add_parser("event", help="add a short note to the log")

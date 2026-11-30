@@ -28,6 +28,7 @@ from . import events as events_mod
 from . import gates as gates_mod
 from . import handoff as handoff_mod
 from . import hpc as hpc_mod
+from . import journal as journal_mod
 from . import kernels as kernels_mod
 from . import lessons as lessons_mod
 from . import lifecycle as lifecycle_mod
@@ -63,6 +64,7 @@ MODULES = (
     proposals_mod,
     telemetry_mod,
     events_mod,
+    journal_mod,
     brief_mod,
     kernels_mod,
     mcp_stdio_mod,
@@ -102,7 +104,7 @@ GROUPS = (("The core", "demo use welcome task gate why status"),
           ("A person's words, kept as said", "rule lesson decide"),
           ("What agents read", "kernel policy control atoms mcp"),
           ("Evidence before a change", "anchor change replay bank hpc"),
-          ("Looking back", "brief retro events event panel usage label"),
+          ("Looking back", "brief retro events event journal panel usage label"),
           ("Upkeep of the system itself", "doctor selftest version bootstrap propose proposals burn"))
 LAYERS = "Everything below is optional: a layer to add when the work calls for it."
 

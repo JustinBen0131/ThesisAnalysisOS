@@ -24,7 +24,7 @@ with one setup interview, then hand control back.
 
 ## Before anything: load the reference frame
 
-Read `bootstrap/REFERENCE.md` in full, then `policies/OBJECTIVE.md`, then
+Read [setup reference](bootstrap/REFERENCE.md) in full, then `policies/OBJECTIVE.md`, then
 `policies/CONTROL.md`. They are for you, never for the human. You are about to
 build an operating system for someone who has never run one, and you have
 never seen one run; those three files are the missing experience: what the
@@ -65,7 +65,7 @@ pointer, plus hooks or merge snippets if requested. See
 
    If `./taos` is not executable, use `python3 taos` everywhere below.
 
-2. Open `bootstrap/QUESTIONS.md` and send the block between the `ASK` markers
+2. Open [bootstrap questions](bootstrap/QUESTIONS.md) and send the block between the `ASK` markers
    **verbatim**, as one message. Do not paraphrase it, do not reorder it, do
    not drip the questions one at a time, do not add questions of your own,
    and do not show them anything else from that file. The only substitutions
@@ -170,7 +170,7 @@ pointer, plus hooks or merge snippets if requested. See
 7. Briefly report the config, tasks, linked workspaces, and kernels you
    created or updated. If a first task has no completion
    criterion, propose one based on what you read. Then send the block in
-   `bootstrap/TIPS.md` verbatim. It is written in your voice on purpose: it
+   [first-session tips](bootstrap/TIPS.md) verbatim. It is written in your voice on purpose: it
    is the first time the system speaks for itself, and it tells them how to
    let you grow.
 

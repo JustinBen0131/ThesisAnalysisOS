@@ -28,3 +28,12 @@ In the initial run, removing the CSV from every domain produced an unknown verdi
 A stale receipt can accompany an unchanged numerical result, as with a comment. A changed estimate can still pass the check. A retained pass followed by a failed fresh check is an obsolete decision. Each raw row includes the exact inputs, standing, fresh check output, fitted quantities, independent comparison and hashes. The omitted-input controls test whether this experiment can expose an obsolete decision. They are counted separately from the ordinarily configured system.
 
 The edits reuse one small teaching dataset. Their frequencies describe this fixed grid. They do not estimate a population failure probability or establish the accuracy of a physical measurement of gravity. This audit provides a second implementation and reproducible records. External replication by another research group is a separate undertaking.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Which pendulum result can the next task inherit?](HANDOFF_AUDIT.md)
+
+<sub>Page 3 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

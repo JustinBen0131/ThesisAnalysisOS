@@ -22,7 +22,8 @@ READER_ENDPOINTS = ("https://whatstillholds-interactions.just0131.workers.dev/v1
 HPC_SCRIPTS = {"assets/hpc.js", "assets/hpc-pilot.js", "assets/hpc-planner.js", "assets/hpc-review.js"}
 LOCAL_SCRIPTS = HPC_SCRIPTS | {"assets/site.js", "assets/mind.js", "assets/reuse.js", "assets/interactions.js",
                  "assets/first-game.js", "assets/first-lesson.js", "assets/theme.js", "assets/review-practice.js",
-                 "assets/living-brain.js", "assets/real-decisions.js", "assets/report-story.js"}
+                 "assets/living-brain.js", "assets/real-decisions.js", "assets/report-story.js",
+                 "assets/standing-board.js"}
 DATA_TYPES = {"application/json", "application/ld+json"}
 CHARSET = '<meta charset="utf-8">'
 MANIFEST = "release.json"

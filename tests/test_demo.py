@@ -213,5 +213,87 @@ class TestDemo(unittest.TestCase):
         self.assertIn("PEN-1 does not stand as recorded", said[4])
 
 
+PARTS = ["question", "contract", "evidence", "verification", "acceptance", "invalidation", "continuity"]
+
+
+class TestMethodScene(unittest.TestCase):
+    """The second scene: one question about a finished batch, from open to tested, accepted and stale."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.record = json.loads(played(as_json=True, scene="method"))
+        cls.runs = [step for moment in cls.record["moments"] for step in moment["steps"] if step["kind"] == "run"]
+        cls.named = {step["id"]: step for step in cls.runs if "id" in step}
+
+    def test_one_question_goes_from_open_to_tested_accepted_and_stale(self) -> None:
+        self.assertEqual((self.record["schema"], self.record["scene"]), ("TAOS_DEMO_V1", "method"))
+        self.assertEqual([moment["id"] for moment in self.record["moments"]], ["open", "sealed", "receipt", "changed"])
+        answers = {name: step.get("answer", "") for name, step in self.named.items()}
+        self.assertEqual(answers, {
+            "finished": "holds",                    # every job finished and the check passes
+            "question": "unknown",                  # and that does not say whether the zeros are a result
+            "contract": "",                         # a test is chosen and sealed: nothing is answered yet
+            "evidence": "stale",                    # it runs: the zeros are not a result
+            "verification": "",                     # another reader reaches the same reading
+            "closed": "holds",                      # the task closes on the finding
+            "acceptance": "",                       # a person accepts it
+            "invalidation": "stale",                # the question changes: finding and acceptance were of the earlier one
+            "continuity": "",                       # a new agent is pointed at what no longer stands
+            "next-test": "unknown",                 # and the question is open again, with its next test composed
+        })
+        for step in self.runs:                                                  # nothing is expected that was not printed
+            for words in step["expected"]:
+                self.assertIn(words, "\n".join(step["printed"]))
+
+    def test_every_part_of_the_method_is_a_row_that_names_it(self) -> None:
+        briefs = {name: step.get("brief", "") for name, step in self.named.items()}
+        for part in PARTS:
+            self.assertIn(part, briefs[part].split(":")[0], part)
+        self.assertTrue(briefs["question"].startswith("question and hypotheses:"))
+        self.assertTrue(briefs["evidence"].startswith("execution and evidence:"))
+        self.assertTrue(briefs["invalidation"].startswith("challenge and invalidation:"))
+
+    def test_the_finding_and_the_acceptance_go_stale_together_and_each_says_why(self) -> None:
+        printed = "\n".join(self.named["invalidation"]["printed"])
+        self.assertIn("stale    finding cases/receipt.json: The case changed after this receipt was written", printed)
+        self.assertIn("stale    acceptance: human accepted it on", printed)
+        self.assertIn("cases changed: cases/range-change.json", printed)
+        self.assertIn("next: read the test again on the case as it is now: taos hpc pilot plan cases/range-change.json", printed)
+
+    def test_the_next_test_is_composed_because_none_on_offer_can_settle_the_amended_case(self) -> None:
+        printed = "\n".join(self.named["next-test"]["printed"])
+        self.assertIn("A test composed from", printed)
+        self.assertIn("handed straight to a worker", printed)                   # the observation the reviewer named
+        self.assertIn("Nothing under 15 worker-minutes can settle it.", printed)
+        before = "\n".join(self.named["contract"]["printed"])
+        self.assertIn("Nothing under 14 worker-minutes can settle it.", before)
+        self.assertNotEqual(before.split("Seal SHA-256: ")[1][:64], printed.split("Seal SHA-256: ")[1][:64])
+
+    def test_it_fits_one_screen_and_a_narrow_window(self) -> None:
+        lines = played(full=False, scene="method").splitlines()
+        self.assertLessEqual(len(lines), 36)                                    # it fits a 40-row window
+        self.assertLessEqual(max(len(line) for line in lines), 80)
+        self.assertIn("Each row is a real command and its answer: ./taos demo method --full", lines)
+        narrow = played(full=False, width=60, scene="method").splitlines()
+        self.assertLessEqual(max(len(line) for line in narrow), 60)
+        full = played(full=True, scene="method")
+        self.assertEqual([line[:2] for line in full.splitlines() if re.match(r"\d\. ", line)], ["1.", "2.", "3.", "4."])
+
+    def test_the_first_scene_is_the_default_and_says_nothing_of_the_second(self) -> None:
+        record = json.loads(played(as_json=True))
+        self.assertNotIn("scene", record)
+        self.assertEqual([moment["id"] for moment in record["moments"]], IDEAS)
+
+    def test_kept_it_leaves_the_case_the_returns_and_the_receipt(self) -> None:
+        text = played(full=False, keep=True, scene="method")
+        folder = Path(shlex.split(next(line for line in text.splitlines() if line.startswith("  cd ")))[1])
+        try:
+            self.assertEqual(sorted(path.name for path in (folder / "cases").iterdir()),
+                             ["range-change.json", "receipt.json", "returned.json"])
+            self.assertIn("  ../os/taos why SUR-1", text.splitlines())
+        finally:
+            shutil.rmtree(str(folder.parent), ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

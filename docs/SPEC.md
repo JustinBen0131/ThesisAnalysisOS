@@ -1,6 +1,6 @@
-# ThesisAnalysisOS — Build Specification (v1)
+# ThesisAnalysisOS — Build Specification
 
-<sub><b>Understand or change the system · 3 of 4</b> &nbsp;·&nbsp; [← The method](METHOD.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Lineage →](LINEAGE.md)</sub>
+[Documentation](README.md#understand-or-change-the-system) · [Implementation and tests](ARCHITECTURE.md#find-the-implementation) · [Contribute code](../CONTRIBUTING.md#code)
 
 This is the binding contract for every file in this repository. Builders,
 reviewers, and future agents modifying the OS read this first. Where prose
@@ -68,7 +68,7 @@ uninstall.
 
 ## 2. Repository layout
 
-```
+```text
 ThesisAnalysisOS/                # the OS home (this clone)
   taos                           # launcher: #!/usr/bin/env python3 -> taos_core.cli.main
   taos_core/                     # the runtime (stdlib only)
@@ -113,7 +113,7 @@ ThesisAnalysisOS/                # the OS home (this clone)
 
 `.taos/` layout (all created lazily; all JSON pretty-printed, sorted keys):
 
-```
+```text
 .taos/config.json                # from bootstrap answers (schema below)
 .taos/tasks.json                 # {"schema":"TAOS_TASKS_V1","tasks":{id:Task}}
 .taos/allocator.json             # {"schema":"TAOS_ALLOCATOR_V1","prefix":"AZ","next":1}
@@ -547,7 +547,7 @@ task/claim commands; not required by read-only commands). Exit codes: 0 ok,
 
 ## 6. CLI grammar (exact)
 
-```
+```text
 taos status [--compact] [--json]
 taos doctor [--json]
 taos selftest                                # python -m unittest discover -s tests
@@ -617,7 +617,7 @@ taos bootstrap status
 
 `taos status --compact` output (used by SessionStart hooks), max 25 lines:
 
-```
+```text
 TAOS <project> | <today UTC> | constructed <date>
 Hot: AZ-7 P1 active codex "title" next: …
      AZ-9 P0 blocked - "title" blocked_by: AZ-4
@@ -928,10 +928,12 @@ the worst of its parts (`basis.worst`).
   whose pattern names it. Above 20,000 files or 512 MB
   the snapshot is incomplete and everything that needs it is `unknown`.
 - **Gates.** `config.gates[]` may carry `depends_on: [domain]`,
-  `max_age_hours` and `isolated: true|false`. An isolated gate runs in an
-  empty folder holding only the files of its result's basis, placed by hard
-  link or by copy; what it writes is discarded; its result carries
-  `isolated`, and the flag is part of `definition`. A receipt is `TAOS_GATE_RUN_V2`: each result carries
+  `max_age_hours` and `isolated` (`false`, `true` or `"strict"`). An isolated
+  gate runs in a temporary folder. The runner copies the files in the
+  result's basis and verifies each copy against its input fingerprint.
+  Changes to the copies stay in that folder. The result records
+  `isolated: true` and lists the enforced restrictions in `closed`.
+  The gate definition includes the requested mode. A receipt is `TAOS_GATE_RUN_V2`: each result carries
   `basis` (domain digests), `definition` (hash of the command, `depends_on`
   and the basis settings), `ran_at`, and where they apply `reused_from` and
   `changed_during_run`; the record carries the `snapshot`.
@@ -940,22 +942,33 @@ the worst of its parts (`basis.worst`).
   by every task whose files are the same bytes. `gate run` reuses holding
   results unless `--force`. A gate naming an undeclared domain is `unknown`.
   A result whose inputs changed while it ran is `unknown` and is not filed.
+  A result the runner stopped at its time limit has `exit` 124 and carries
+  `unfinished`, the cause. An isolated result the runner could not start has
+  `exit` 125 and carries `not_started`, the reason. Both are `unknown` and
+  are not filed. A command that ends by itself with 124 or 125 carries
+  `finished` and fails. Exit 124, or 125 on an isolated result, with none of
+  the three, written before they existed, is `unknown`; no old record is
+  rewritten. Results with any other exit status carry none of them.
 - **Closure.** `TaskStore.transition` is the only writer of a task's status.
   It refuses `review|done` unless every configured gate holds, or
   `waive="<reason>"` is given (CLI `--waive`, `finish --skip-gates`, panel
-  `waive`). Each closure appends `task.closures[] = {ts, by, to, waived,
-  rules}`, where `rules` is `{rule_id: sha256}` for the instructions that
-  governed the task that day.
-- **Acceptance.** `TaskStore.accept(task_id, by, note)` (CLI `taos task
-  accept`) is refused for agents. It binds `task.acceptance = {ts, by, note,
-  basis, rules, receipt}` and writes `.taos/acceptance/<ID>_<ts>.json` with
-  the snapshot.
+  `waive`). Each closure records `ts`, `by`, `to`, `waived`, applicable
+  rule digests, the configured check criteria and the task's decision terms.
+  The terms are the exact text of `goal`, `done_when` and `verification`.
+- **Acceptance.** `taos task accept` takes the `human` actor. The saved
+  `TAOS_ACCEPTANCE_V2` receipt contains the task, actor, timestamp, note,
+  workspace snapshot, applicable rules, cited findings and decision terms.
+  The task retains the receipt filename and its SHA-256 over the file bytes.
+  A second approval in the same second gets its own file. A change in a
+  recorded term makes the corresponding decision stale. A legacy decision
+  without bound terms has unknown standing for those terms. A missing or
+  altered receipt leaves the terms of the original approval unknown.
 - **Work products.** `add_evidence(..., depends_on=[paths])` stores
   `artifact.basis = {path: sha256|null}` and `artifact.root`. No declared
   inputs means `unknown`.
 - **Standing.** `standing.of_task(paths, task)` returns `{task, status,
   closed, accepted, state, parts[], next[], instructions[]}`; a part has
-  `kind` in `closure|check|artifact|acceptance|lease`.
+  `kind` in `closure|check|artifact|finding|acceptance|lease`.
   `standing.everything(paths)` covers every task in `review|done`, lapsed
   leases and kernels that are not fresh. CLI: `taos why [TASK] [--json]
   [--check]`; `--check` exits 1 when something does not hold.
@@ -993,7 +1006,7 @@ the worst of its parts (`basis.worst`).
   `--write`, each stores its numbers in `evals/results/<name>.json` with
   `measured_on`, the bytes of the code it measured (`evals/measured.py`).
   `evals/claims.py [--strict] [--json]` answers every tested or measured row
-  of `docs/CLAIMS.md` and every number `README.md` repeats; CI runs it with
+  of `docs/CLAIMS.md` and selected measured phrases in `README.md`. CI runs it with
   `--strict`. `tests/test_evals.py` runs a small case of each.
 
 ## 12. Builder ownership (parallel build)
@@ -1015,3 +1028,12 @@ modules are present; run `python3 -m py_compile` on every file you write and
 run your own tests before returning (a test that fails only because another
 lane's module is not yet present is reported, not hidden). The integrator
 runs the full suite and fixes cross-lane seams.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The interface, in six rules](INTERFACE.md)
+
+<sub>Page 5 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

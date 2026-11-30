@@ -4,9 +4,11 @@ import sys
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "site"))
 import hpc_exhibit
+import hpc_pilot as pilot_page
 
 
 class TransferText(HTMLParser):
@@ -29,6 +31,30 @@ class TransferText(HTMLParser):
 
 
 class PilotBoardTest(unittest.TestCase):
+    def test_composed_and_unaffordable_tests_reach_the_static_and_agent_readings(self):
+        case = pilot_page.cases()[0]
+        del case["pilots"]
+        with patch.object(pilot_page, "cases", return_value=[case]):
+            for budget, expected_returns in ((60, 2), (0, 0)):
+                with self.subTest(budget=budget):
+                    case["budget"] = budget
+                    reading = pilot_page.readings(case)
+                    self.assertEqual(len(reading), 1 + expected_returns)
+                    self.assertIn("14 worker-minutes", reading[0][1])
+                    html, markdown = pilot_page.render(), pilot_page.markdown()
+                    for name in ("stale", "true-null"):
+                        heading = case["worlds"][name]["label"]
+                        self.assertEqual(f"**{heading}**" in markdown, bool(expected_returns))
+                        self.assertEqual(f"<h3>{heading}</h3>" in html, bool(expected_returns))
+                    self.assertIn("14 worker-minutes", html)
+                    if expected_returns:
+                        self.assertIn("A test composed from", reading[1][1])
+                        self.assertIn("Decided", markdown)
+                    else:
+                        self.assertIn("The budget is 0", reading[0][1])
+            case["budget"] = 60
+            del case["worlds"]
+            self.assertEqual(len(pilot_page.readings(case)), 1)
     def test_deliveries_preserve_the_failed_attempt_across_all_three_readings(self):
         trace = hpc_exhibit.run_trace()
         self.assertEqual(trace["first_attempt_inputs"]["C"], [])

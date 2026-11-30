@@ -1,0 +1,2 @@
+Synthetic run 1. The signal and the offset are unrestricted rational numbers in instrument units.
+Both channels read signal plus the same offset exactly. The state is fixed throughout this run.

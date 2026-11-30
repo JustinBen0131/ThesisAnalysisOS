@@ -263,6 +263,18 @@ def _files(reason: str) -> str:
     return "changed since it passed: " + ", ".join(told)
 
 
+def _attempts(record: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Describe the latest attempts independently of any earlier result that still stands."""
+    attempts = []
+    for result in record.get("results", []):
+        attempt = {"name": result.get("name"), "exit": result.get("exit"), "tail": result.get("tail", "")}
+        reason = gates_mod._no_outcome(result)
+        if reason:
+            attempt["no_outcome"] = reason
+        attempts.append(attempt)
+    return attempts
+
+
 def again(paths: Paths, task: Any) -> Dict[str, Any]:
     """Run the task's checks again, as `taos gate run` does, then say where it stands and what each check printed."""
     try:
@@ -270,8 +282,7 @@ def again(paths: Paths, task: Any) -> Dict[str, Any]:
     except TaosError as refused:
         return {"refused": str(refused)}
     got = live(paths, task)
-    got["ran"] = [{"name": result.get("name"), "exit": result.get("exit"), "tail": result.get("tail", "")}
-                  for result in record.get("results", [])]
+    got["ran"] = _attempts(record)
     return got
 
 
@@ -303,7 +314,7 @@ def prompt_for(result: Dict[str, Any], taos: str = "taos") -> str:
     return ("I work on the project \"{0}\" in the folder {1}. Its record is kept by TAOS; the first task is {2}.\n"
             "Before you call any result of mine current, ask me to run `{3} why` and paste what it prints. It answers in "
             "four words: holds (still stands), stale (something it rested on changed), fails (a check does not pass), "
-            "unknown (never checked). Treat anything that is not `holds` as not established, and say so."
+            "unknown (no check has established an answer). Treat anything that is not `holds` as not established, and say so."
             ).format(result.get("project", ""), _short(Path(result.get("folder", ""))), result.get("task", ""), taos)
 
 
@@ -327,6 +338,8 @@ def _told(paths: Paths, result: Dict[str, Any], typed: Any) -> Dict[str, Any]:
     result["undo"] = taos + " bootstrap unlink-workspace " + _typed(result.get("folder", ""))
     result["assistants"] = helpers
     result["next"] = next_steps(result, helpers, taos)
+    if result.get("checks"):
+        result["ran"] = _attempts(result["checks"])
     return result
 
 

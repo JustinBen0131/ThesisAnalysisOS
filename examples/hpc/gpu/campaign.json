@@ -1,0 +1,158 @@
+{
+  "format": "taos.hpc.evidence.v1",
+  "question": "Which denoised image stacks can we keep?",
+  "setting": "slurm",
+  "expected": [
+    {
+      "id": "stack-01",
+      "basis": {
+        "input": "fictional-frames-01-v1",
+        "recipe": "denoise-v1",
+        "settings": "one-gpu-v1",
+        "check": "frame-count-and-noise-floor-v1"
+      },
+      "profile": "usual frames",
+      "count": 4
+    },
+    {
+      "id": "stack-02",
+      "basis": {
+        "input": "fictional-frames-02-v1",
+        "recipe": "denoise-v1",
+        "settings": "one-gpu-v1",
+        "check": "frame-count-and-noise-floor-v1"
+      },
+      "profile": "usual frames",
+      "count": 4
+    },
+    {
+      "id": "stack-03",
+      "basis": {
+        "input": "fictional-frames-03-v2",
+        "recipe": "denoise-v1",
+        "settings": "one-gpu-v1",
+        "check": "frame-count-and-noise-floor-v1"
+      },
+      "profile": "usual frames",
+      "count": 4
+    },
+    {
+      "id": "stack-04",
+      "basis": {
+        "input": "fictional-frames-04-v1",
+        "recipe": "denoise-v1",
+        "settings": "one-gpu-v1",
+        "check": "frame-count-and-noise-floor-v1"
+      },
+      "profile": "wide frames",
+      "count": 4
+    },
+    {
+      "id": "stack-05",
+      "basis": {
+        "input": "fictional-frames-05-v1",
+        "recipe": "denoise-v1",
+        "settings": "one-gpu-v1",
+        "check": "frame-count-and-noise-floor-v1"
+      },
+      "profile": "usual frames",
+      "count": 4
+    },
+    {
+      "id": "stack-06",
+      "basis": {
+        "input": "fictional-frames-06-v1",
+        "recipe": "denoise-v1",
+        "settings": "one-gpu-v1",
+        "check": "frame-count-and-noise-floor-v1"
+      },
+      "profile": "usual frames",
+      "count": 4
+    }
+  ],
+  "returns": [
+    {
+      "id": "stack-01",
+      "state": "finished",
+      "attempt": "4101",
+      "source": "fictional scheduler record, job 4101",
+      "receipt": {
+        "basis": {
+          "input": "fictional-frames-01-v1",
+          "recipe": "denoise-v1",
+          "settings": "one-gpu-v1",
+          "check": "frame-count-and-noise-floor-v1"
+        },
+        "count": 4,
+        "passed": true,
+        "file": "returns/stack-01.json",
+        "sha256": "c8de449fcc2d92d3cd2cf49344c429ea946332b62791e3e94d8da06a31fe106d"
+      }
+    },
+    {
+      "id": "stack-02",
+      "state": "finished",
+      "attempt": "4103",
+      "source": "fictional scheduler record, job 4103",
+      "receipt": {
+        "basis": {
+          "input": "fictional-frames-02-v1",
+          "recipe": "denoise-v1",
+          "settings": "one-gpu-v1",
+          "check": "frame-count-and-noise-floor-v1"
+        },
+        "count": 4,
+        "passed": true,
+        "file": "returns/stack-02.json",
+        "sha256": "92003ba4d9478ce43d78892266dd1d8de4f7ed014d6559256e3d1f2a4e51da97"
+      }
+    },
+    {
+      "id": "stack-03",
+      "state": "finished",
+      "attempt": "4104",
+      "source": "fictional scheduler record, job 4104",
+      "receipt": {
+        "basis": {
+          "input": "fictional-frames-03-v1",
+          "recipe": "denoise-v1",
+          "settings": "one-gpu-v1",
+          "check": "frame-count-and-noise-floor-v1"
+        },
+        "count": 4,
+        "passed": true,
+        "file": "returns/stack-03.json",
+        "sha256": "463a2afa787d8bb23037b17d8d45ed052991e3a0e502449537ff9be73d53b513"
+      }
+    },
+    {
+      "id": "stack-04",
+      "state": "failed",
+      "source": "fictional scheduler record, job 4105",
+      "diagnosis": {
+        "cause": "The job passed its memory request on frames twice the usual width.",
+        "reference": "returns/stack-04-memory.txt",
+        "sha256": "58a7e935ed8c2ee783cefa96940f70bec49ce88af03637770528ee8fa9074f25"
+      }
+    },
+    {
+      "id": "stack-05",
+      "state": "running",
+      "source": "fictional scheduler record, job 4106"
+    },
+    {
+      "id": "stack-06",
+      "state": "finished",
+      "attempt": "4107",
+      "source": "fictional scheduler record, job 4107"
+    }
+  ],
+  "manifest": {
+    "reference": "Fictional acquisition list, revision 2",
+    "total": 6
+  },
+  "accounting": {
+    "file": "returns/accounting.json",
+    "sha256": "402410c2c64f7b0f491a030448ae5977b060d646c064ece70040819b46926ae4"
+  }
+}

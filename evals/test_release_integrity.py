@@ -3,6 +3,7 @@
 import copy
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,8 +13,115 @@ from film_player import PUBLIC_MEDIA_DIR, film_files, opening_link, render_playe
 from release_integrity import PageScripts, version_assets
 from reading_navigation import THEME_INTEGRITY
 from release_integrity import browser_policy, script_hash, verify_homepage_film, verify_manifest, write_manifest
+from reviewed_release import release_source
+from measurement_exhibit import verify_boundary_replay
 from build import broken, GITHUB, REPO, load_audit
 import demo_walkthrough
+from agent_guide import STUDIES as GUIDE_STUDIES, write_reading
+from research_catalog import research_catalog
+from study_briefs import study_briefs
+from verify_research_guide import STUDIES as VERIFIED_STUDIES, verify_observations
+
+
+class TestBoundaryReplay(unittest.TestCase):
+    def test_roundoff_preserves_the_record_while_changes_to_inputs_or_decisions_are_detected(self):
+        original = (REPO / "site/recorded-boundaries.json").read_text(encoding="utf-8")
+        replay = json.loads(original)
+        row = replay["six_swing_fit_controls"][0]
+        row["measured_fit"]["g_m_s2"] += 2e-15
+        row["fit_process"]["stdout"] = json.dumps(row["measured_fit"]) + "\n"
+        verify_boundary_replay(original, json.dumps(replay))
+        for field, value in [("csv_sha256", "changed"), ("rounded_g_m_s2", "9.61")]:
+            different = copy.deepcopy(replay)
+            different["six_swing_fit_controls"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                verify_boundary_replay(original, json.dumps(different))
+        wrong_exit = copy.deepcopy(replay)
+        wrong_exit["injected_checker_controls"][0]["checker"]["exit"] = 0
+        with self.assertRaises(ValueError):
+            verify_boundary_replay(original, json.dumps(wrong_exit))
+        row["measured_fit"]["g_m_s2"] += 1e-5
+        with self.assertRaisesRegex(ValueError, "own process output"):
+            verify_boundary_replay(original, json.dumps(replay))
+        row["fit_process"]["stdout"] = json.dumps(row["measured_fit"])
+        with self.assertRaisesRegex(ValueError, "boundary fit changed"):
+            verify_boundary_replay(original, json.dumps(replay))
+
+
+class TestReviewedMerge(unittest.TestCase):
+    def test_fingerprinted_merge_uses_the_reviewed_parent_and_exact_tree(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def git(*args, data=None):
+                return subprocess.check_output(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.org",
+                                                *args], cwd=folder, input=data, text=True).strip()
+
+            git("init", "--quiet")
+            tree = git("mktree", data="")
+            base = git("commit-tree", tree, data="Published")
+            blob = git("hash-object", "-w", "--stdin", data="Reviewed")
+            edited = git("mktree", data="100644 blob " + blob + "\tREADME.md\n")
+            tip = git("commit-tree", edited, "-p", base, data="Proposed")
+            fingerprint = "a" * 64
+            note = "Release\n\nReviewed-Site-SHA256: " + fingerprint + "\n"
+            merge = git("commit-tree", edited, "-p", base, "-p", tip, data=note)
+            self.assertEqual(release_source(folder, tip), (tip, None))
+            self.assertEqual(release_source(folder, merge), (tip, fingerprint))
+            changed = git("commit-tree", tree, "-p", base, "-p", tip, data=note)
+            with self.assertRaisesRegex(ValueError, "changed the reviewed source tree"):
+                release_source(folder, changed)
+            ambiguous = git("commit-tree", edited, "-p", base, "-p", tip, data=note + "Reviewed-Site-SHA256: bad\n")
+            with self.assertRaisesRegex(ValueError, "one complete"):
+                release_source(folder, ambiguous)
+            empty = git("commit-tree", edited, "-p", base, "-p", tip, data="Release\n\nReviewed-Site-SHA256:\n")
+            with self.assertRaisesRegex(ValueError, "one complete"):
+                release_source(folder, empty)
+
+
+class TestPilotStudyPublication(unittest.TestCase):
+    def test_pilot_reading_uses_all_four_rules_and_the_exact_observation_fields(self):
+        stem = "hpc_pilot_simulation"
+        records = REPO / "evals/results"
+        catalog = research_catalog(records, "")
+        datasets = {Path(item["identifier"]).stem: item for item in catalog["dataset"]}
+        self.assertEqual(set(datasets), {key for key, _ in GUIDE_STUDIES})
+        self.assertEqual(set(datasets), VERIFIED_STUDIES)
+        brief = study_briefs(records, datasets)[stem]
+        self.assertEqual(brief["test_command"], "python3 evals/hpc_pilot_simulation.py --verify")
+        raw_bytes = (records / (stem + ".json")).read_bytes()
+        raw = json.loads(raw_bytes)
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder)
+            (output / "records").mkdir()
+            (output / "records" / (stem + ".json")).write_bytes(raw_bytes)
+            rows = write_reading(output, stem, datasets[stem], brief)
+            selected = {"observations": rows}
+            self.assertEqual(verify_observations(stem, selected, raw), (5, 30))
+            self.assertIn("[Detailed evidence](../../hpc/#hpc-case)",
+                          (output / "studies/hpc-pilot-simulation/index.md").read_text())
+            wrong_policy = copy.deepcopy(selected)
+            wrong_policy["observations"][1]["sources"][0]["row"] = {"policy": "rerun"}
+            with self.assertRaisesRegex(ValueError, "row identity"):
+                verify_observations(stem, wrong_policy, raw)
+            raw["policies"][0]["wrong_conclusions"] += 1
+            with self.assertRaisesRegex(ValueError, "account for the accepted cases"):
+                verify_observations(stem, selected, raw)
+
+
+class TestDownloadedMethod(unittest.TestCase):
+    def test_only_the_execution_clocks_may_differ_in_a_new_cluster_handoff(self):
+        from verify_demo_download import method_readback
+
+        old_line = "holds    check finished: passed 2026-01-01T01:02:03Z; nothing it tested has changed"
+        record = {"moments": [{"steps": [
+            {"id": "closed", "printed": [old_line]},
+            {"id": "evidence", "printed": ["the observation was taken on 2026-01-01; value 82"]},
+        ]}]}
+        later = copy.deepcopy(record)
+        steps = later["moments"][0]["steps"]
+        steps[0]["printed"][0] = old_line.replace("2026-01-01T01:02:03Z", "2026-01-02T04:05:06Z")
+        self.assertEqual(method_readback(record), method_readback(later))
+        steps[1]["printed"][0] = steps[1]["printed"][0].replace("2026-01-01", "2026-01-02")
+        self.assertNotEqual(method_readback(record), method_readback(later))
 
 
 class TestBrowserPolicy(unittest.TestCase):

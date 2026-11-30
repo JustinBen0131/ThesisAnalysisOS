@@ -161,8 +161,9 @@ class Page(object):
             self.out.write(("" if first else back) + "\n".join(still) + "\n\x1b[?25h")
             self.out.flush()
 
-    def opener(self) -> None:
-        """The name in a box: the mark, the version and where it lives, and the promise with its four answers."""
+    def opener(self, replay: bool = True) -> None:
+        """The name in a box: the mark, the version and where it lives, and the promise with its four answers.
+        At a terminal it arrives as the recorded pendulum check, unless the page is about something else."""
         drawn = self.draws()
         if (self.width or WIDTH) < WIDTH:                   # a narrow window: the mark without its box, the words under it
             beside = ["", self.ink(BOLD, NAME) + " " + self.ink(DIM, __version__), self.home()]
@@ -178,7 +179,7 @@ class Page(object):
             self.prose(PROMISE[1], states=True)
             return
         still = self.boxed(drawn)
-        if drawn and self.live and moves(self.out):
+        if replay and drawn and self.live and moves(self.out):
             try:
                 "⠿◆●·→±²".encode(getattr(self.out, "encoding", None) or "utf-8")
             except (UnicodeError, LookupError):
@@ -233,17 +234,18 @@ class Arriving(object):
     when its commands have answered; until then the command now running is shown on the line below. The wait becomes
     something to watch, and what is left on the screen is, line for line, the page a pipe gets."""
 
-    def __init__(self, page: Page, example: str):
+    def __init__(self, page: Page, example: str, replay: bool = True):
         self.page, self.waiting = page, False
-        page.opener()
+        page.opener(replay)
         page.prose(example)
         page.out.flush()
 
     @classmethod
-    def at(cls, out: Any, example: str, width: Optional[int] = None, color: Optional[bool] = None) -> Optional["Arriving"]:
+    def at(cls, out: Any, example: str, width: Optional[int] = None, color: Optional[bool] = None,
+           replay: bool = True) -> Optional["Arriving"]:
         """The page as it happens for a person at a terminal with room for it, and None for every other reader."""
         page = Page.to(out, width, color)
-        return cls(page, example) if page.live and moves(out) else None
+        return cls(page, example, replay) if page.live and moves(out) else None
 
     def running(self, command: str) -> None:
         """Show the command now running, on the line the next idea will start from."""
@@ -346,10 +348,10 @@ def greet(out: Any, start: Sequence[Tuple[str, str]], me: Optional[str] = None) 
 
 
 def write(record: Dict[str, Any], out: Any, *, full: bool = True, width: Optional[int] = None, color: Optional[bool] = None,
-          closing: Tuple[str, ...] = ()) -> None:
+          closing: Tuple[str, ...] = (), replay: bool = True) -> None:
     """The run as a page for a person: the opener, the short page or the transcript, and how it ended."""
     page = Page.to(out, width, color, whole=full)
-    page.opener()
+    page.opener(replay)
     page.prose(record["example"])
     (transcript if full else short)(page, record)
     ending(page, closing)

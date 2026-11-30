@@ -12,9 +12,9 @@ result and answers one question about it later, in one vocabulary:
 
 Unknown is a value. It is never rounded to holds, to fails or to zero.
 
-The idea is old. A build system calls it a verifying trace; a truth
-maintenance system calls it a justification. This module is the one place
-TAOS implements it. Gates, artifacts, closures and acceptance all ask here.
+This module compares file fingerprints and supplies the shared status words.
+Gates also check their definition and age. Instructions and their scope are
+evaluated by the rules module.
 """
 
 from __future__ import annotations
@@ -33,6 +33,7 @@ HOLDS, FAILS, STALE, UNKNOWN = "holds", "fails", "stale", "unknown"
 STATES = (HOLDS, UNKNOWN, STALE, FAILS)   # mildest first
 WORKSPACE = "workspace"                   # the only domain when none are declared
 UNDECLARED = "(undeclared)"               # files no declared domain claims
+EMPTY_DOMAIN_SHA256 = sha256_text("")
 TRANSIENT = (".git", ".taos", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".DS_Store")
 MAX_FILES = 20000
 MAX_BYTES = 512 * 1024 * 1024
@@ -48,9 +49,8 @@ def verdict(state: str, reason: str, **extra: Any) -> Dict[str, Any]:
 
 
 def worst(states: Iterable[str]) -> str:
-    """The state of a whole is the worst state of its parts. Nothing to rely on holds."""
-    rank = max([STATES.index(state) for state in states] or [0])
-    return STATES[rank]
+    """Report the part that needs most attention. With no records the answer is unknown."""
+    return max(states, key=STATES.index, default=UNKNOWN)
 
 
 # --------------------------------------------------------------------------
@@ -205,8 +205,7 @@ def digests(snap: Dict[str, Any], domains: Optional[List[str]] = None) -> Dict[s
     if domains is None:
         return {name: entry["sha256"] for name, entry in have.items()}
     wanted = list(domains) + [UNDECLARED]
-    empty = sha256_text("")
-    return {name: (have[name]["sha256"] if name in have else empty) for name in wanted}
+    return {name: (have[name]["sha256"] if name in have else EMPTY_DOMAIN_SHA256) for name in wanted}
 
 
 def differences(before: Optional[Dict[str, Any]], after: Optional[Dict[str, Any]]) -> List[str]:
@@ -217,6 +216,37 @@ def differences(before: Optional[Dict[str, Any]], after: Optional[Dict[str, Any]
         return []
     names = [name for name in sorted(set(old) | set(new)) if old.get(name) != new.get(name)]
     return [("+" if name not in old else "-" if name not in new else "") + name for name in names]
+
+
+def files(snap: Optional[Dict[str, Any]]) -> Optional[Dict[str, str]]:
+    """Every file in a snapshot with its digest, whichever domains claim it. None when a listing was too long to keep."""
+    if not isinstance(snap, dict) or not snap.get("complete"):
+        return None
+    out: Dict[str, str] = {}
+    for entry in (snap.get("domains") or {}).values():
+        if not isinstance(entry, dict) or entry.get("files") is None:
+            return None
+        out.update(entry["files"])
+    return out
+
+
+def whole(snap: Optional[Dict[str, Any]]) -> Optional[str]:
+    """One digest of every file in a snapshot, the same however the files are grouped into domains.
+
+    With no domains declared it is the digest of the one domain there is, so nothing filed before changes its name."""
+    listed = files(snap)
+    if listed is None:
+        return None
+    return sha256_text("\n".join("{0}\0{1}".format(name, listed[name]) for name in sorted(listed)))
+
+
+def same_files(then: Optional[Dict[str, Any]], now: Optional[Dict[str, Any]]) -> bool:
+    """Do two snapshots hold the same files with the same bytes, however the files are grouped into domains?
+
+    A version is a set of files. Redrawing the domains changes the digests kept per domain and changes no byte,
+    so it is not a change to anything a result stood on. False when either listing was too long to keep."""
+    before = files(then)
+    return before is not None and before == files(now)
 
 
 def _named(names: List[str]) -> str:
@@ -238,13 +268,19 @@ def compare(recorded: Dict[str, str], current: Dict[str, Any], *, listed: Option
         return verdict(UNKNOWN, current.get("reason") or "the workspace could not be read")
     if not recorded and not declared:
         return verdict(UNKNOWN, "the earlier result recorded no workspace inputs; check again with named inputs")
+    if not declared and same_files(listed, current):
+        return verdict(HOLDS, "nothing it stood on has changed")   # it stood on every file, and they are the same files
     now = digests(current, [name for name in recorded if name != UNDECLARED] if declared else None)
     kept = (listed or {}).get("domains") or {}
     stale, unknown = [], []
     for name in sorted(set(recorded) | (set(now) if not declared else set())):
         if recorded.get(name) == now.get(name):
             continue
-        named = _named(differences(kept.get(name), (current.get("domains") or {}).get(name)))
+        # An empty domain has a known listing even when the snapshot omitted its empty bucket.
+        # A nonempty digest without a retained listing cannot tell us which file changed.
+        before = {"files": {}} if recorded.get(name) == EMPTY_DOMAIN_SHA256 else kept.get(name)
+        after = {"files": {}} if now.get(name) == EMPTY_DOMAIN_SHA256 else (current.get("domains") or {}).get(name)
+        named = _named(differences(before, after))
         if name == UNDECLARED:
             unknown.append("a file outside every declared domain changed{0}".format(named))
         elif name not in recorded:

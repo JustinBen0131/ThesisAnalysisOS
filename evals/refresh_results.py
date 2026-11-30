@@ -24,7 +24,10 @@ OPENER = Path("docs/opener.svg")
 MEASUREMENT = RESULTS / "measurement_audit.json"
 MODEL = RESULTS / "model_evaluation.json"
 REUSE = RESULTS / "reuse_frontier.json"
+MUTATIONS = RESULTS / "mutations.json"
 SESSION = RESULTS / "session_footprint.json"
+PILOT = RESULTS / "hpc_pilot_simulation.json"
+HISTORIES = RESULTS / "standing_futures.json"
 
 
 @dataclass
@@ -57,6 +60,20 @@ def measured_reason(path, study, verify=None):
         return verdict["reason"]
     if verify:
         verify(data)
+    return None
+
+
+def history_record_reason(data):
+    import standing_futures as lab
+    if data["schema"] != lab.SCHEMA or data["parameters"] != lab.PARAMETERS or data["regimes_tested"] != lab.REGIMES:
+        return "the recorded histories differ from the study design"
+    saved = data.get("revision")
+    if not isinstance(saved, dict):
+        return "missing history study source fingerprints"
+    current = lab.revision()
+    for key in ("taos_core_sha256", "lab_sha256"):
+        if saved.get(key) != current[key]:
+            return "the history study's recorded source changed: " + key
     return None
 
 
@@ -163,13 +180,39 @@ def suite_count_row(text, label):
 
 
 def readme_rows():
-    return suite_count_row(README.read_text(encoding="utf-8"), "Cases in the self-test suite")
+    text = suite_count_row(README.read_text(encoding="utf-8"), "Cases in the self-test suite")
+    return mutation_row(text, readme=True)
+
+
+def mutation_row(text, *, readme):
+    data = record(MUTATIONS)
+    caught, total = data["caught"], data["faults"]
+    if type(caught) is not int or type(total) is not int or not 0 <= caught <= total:
+        raise ValueError("invalid measured mutation counts")
+    lines = text.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(lines) if line.startswith("|") and "`python3 evals/mutations.py`" in line]
+    if len(matches) != 1:
+        raise ValueError("expected one mutation study table row")
+    index = matches[0]
+    cells = lines[index].split("|")
+    if len(cells) != (5 if readme else 6):
+        raise ValueError("unexpected mutation study table columns")
+    if readme:
+        cells[1:3] = [f" Remove {total} protections individually ", f" {caught} of {total} removals are caught by the tests "]
+    else:
+        cells[2] = f" {caught} of {total} seeded faults caught "
+    lines[index] = "|".join(cells)
+    return "".join(lines)
 
 
 def measurement_rows():
+    from claims import audit_quotes
     from session_footprint import LABEL, quote
-    timed = replace_rows(timing_text(), {LABEL: quote(record(SESSION))}, {})
-    return suite_count_row(timed, "Cases collected by the self-test suite")
+    quotes = {LABEL: quote(record(SESSION))}
+    for path in (PILOT, HISTORIES):
+        quotes.update(audit_quotes(path.stem, record(path)))
+    text = replace_rows(timing_text(), quotes, {})
+    return mutation_row(suite_count_row(text, "Cases collected by the self-test suite"), readme=False)
 
 
 def different_text(path, text, why):
@@ -225,12 +268,14 @@ def items():
         return check
 
     return [
-        Item(RESULTS / "hpc_pilot_simulation.json",
+        Item(HISTORIES, lambda p: history_record_reason(record(p)),
+             writer("evals/standing_futures.py", "--write", output_attribute="RESULT")),
+        Item(PILOT,
              lambda p: measured_reason(p, hpc_pilot_simulation, hpc_pilot_simulation.verify_record),
              writer("evals/hpc_pilot_simulation.py", "--write", output_attribute="RESULT")),
         Item(RESULTS / "at_revision.json", lambda p: measured_reason(p, at_revision),
              writer("evals/at_revision.py", "--write", output_attribute="RECORD")),
-        Item(RESULTS / "mutations.json", lambda p: measured_reason(p, mutations),
+        Item(MUTATIONS, lambda p: measured_reason(p, mutations),
              writer("evals/mutations.py", "--write", output_attribute="RECORD")),
         Item(REUSE, lambda p: measured_reason(p, reuse_frontier, reuse_frontier.verify_timing),
              writer("evals/reuse_frontier.py", "--write", output_attribute="RECORD")),
@@ -258,9 +303,9 @@ def items():
         Item(OPENER, lambda p: different_text(p, picture, "saved picture differs from the CLI opener"),
              lambda p: p.write_text(picture(), encoding="utf-8")),
         Item(CLAIMS, lambda p: different_text(p, measurement_rows, "quoted measurements differ from the saved records"),
-             lambda p: p.write_text(measurement_rows(), encoding="utf-8"), (REUSE, SESSION)),
-        Item(README, lambda p: different_text(p, readme_rows, "self-test count differs from discovery"),
-             lambda p: p.write_text(readme_rows(), encoding="utf-8")),
+             lambda p: p.write_text(measurement_rows(), encoding="utf-8"), (REUSE, SESSION, MUTATIONS, PILOT, HISTORIES)),
+        Item(README, lambda p: different_text(p, readme_rows, "quoted test or mutation counts differ"),
+             lambda p: p.write_text(readme_rows(), encoding="utf-8"), (MUTATIONS,)),
     ]
 
 

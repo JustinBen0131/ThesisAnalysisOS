@@ -1,0 +1,11 @@
+JobID|JobName|State|ElapsedRaw|CPUTimeRAW|AllocTRES
+4101|stack-01|COMPLETED|600|2400|billing=4,cpu=4,gres/gpu=1,mem=16G,node=1
+4101.batch|batch|COMPLETED|600|2400|cpu=4,gres/gpu=1,mem=16G,node=1
+4101.extern|extern|COMPLETED|600|2400|billing=4,cpu=4,gres/gpu=1,mem=16G,node=1
+4102|stack-02|TIMEOUT|900|3600|billing=4,cpu=4,gres/gpu=1,mem=16G,node=1
+4103|stack-02|COMPLETED|700|2800|billing=4,cpu=4,gres/gpu=1,mem=16G,node=1
+4104|stack-03|COMPLETED|600|2400|billing=4,cpu=4,gres/gpu=1,mem=16G,node=1
+4105|stack-04|OUT_OF_MEMORY|300|1200|billing=4,cpu=4,gres/gpu=1,mem=16G,node=1
+4106|stack-05|RUNNING|400|1600|billing=4,cpu=4,gres/gpu=1,mem=16G,node=1
+4107|stack-06|COMPLETED|650|2600|billing=4,cpu=4,gres/gpu=1,mem=16G,node=1
+4108|notebook|COMPLETED|50|50|billing=1,cpu=1,mem=4G,node=1

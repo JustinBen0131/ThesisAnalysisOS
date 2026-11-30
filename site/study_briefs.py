@@ -181,6 +181,58 @@ def _session(record):
             "The status and project instructions are available separately.", rows)
 
 
+def _pilot(record):
+    cases = record["cases"]
+    policies = _indexed(record, "policies", "policy")
+    rows = [_observation("Simulated cases", f"{cases['accepted']:,} accepted, {cases['rejected']:,} rejected",
+                         "/cases/accepted", "/cases/rejected")]
+    for key, label in (("taos", "Choose a test that separates the explanations"), ("accept", "Accept the zeros"),
+                       ("rerun", "Repeat the batch"), ("cheapest", "Take the cheapest listed test")):
+        row, path = policies[key]
+        result = (f"{row['right_conclusions']:,} correct, {row['wrong_conclusions']:,} incorrect, "
+                  f"{row['no_conclusion']:,} unresolved. {row['spend']:,} worker-minutes, "
+                  f"{row['spend_over_budget']:,} cases over budget.")
+        rows.append(_observation(label, result, path + "/policy", path + "/right_conclusions",
+                                 path + "/wrong_conclusions", path + "/no_conclusion", path + "/spend",
+                                 path + "/spend_over_budget", "/units"))
+    planner = policies["taos"][0]
+    finding = (f"The planner identified the hidden explanation in {planner['right_conclusions']:,} of "
+               f"{cases['accepted']:,} cases, made {planner['wrong_conclusions']:,} incorrect calls and "
+               f"left {planner['no_conclusion']:,} cases open.")
+    return finding, rows
+
+
+def _histories(record):
+    rows = []
+    counts = {}
+    for key, label in (("careful", "All inputs declared"), ("loose", "Incomplete inputs and build records"),
+                       ("returning", "Earlier versions of the files restored")):
+        if key not in record["regimes"]:
+            continue
+        group = record["regimes"][key]
+        counts[key] = sum(row["task_steps"] for row in group["readings"].values())
+        prefix = "/regimes/" + key
+        rows.append(_observation(label,
+            f"{group['histories']} histories, {group['steps']:,} operations, {counts[key]:,} disagreements in task readings.",
+            prefix + "/histories", prefix + "/steps", prefix + "/readings"))
+    case_key = "loose:false_holds/declaration/artifact"
+    if case_key in record["shortest_histories"]:
+        case = record["shortest_histories"][case_key]
+        seen = case["sighting"]
+        product = seen["part"].split(":", 1)[1]
+        path = "/shortest_histories/" + case_key.replace("/", "~1")
+        rows.append(_observation("An output still marked current",
+            f"After {case['steps']} operations, TAOS and the reference both read {seen['tool']} for {product}. "
+            "Rebuilding from the current sources gave a different output.",
+            path + "/steps", path + "/history", path + "/sighting"))
+    finding = (f"The histories with declared inputs produced {counts['careful']:,} disagreements. "
+               f"The histories with incomplete declarations and less reliable build records produced {counts['loose']:,}.")
+    if "returning" in counts:
+        finding += f" Restoring earlier versions of the files produced {counts['returning']:,} disagreements."
+    finding += " One edit can affect several results and can keep appearing in later readings."
+    return finding, rows
+
+
 def study_briefs(records_dir: Path, dataset_by_stem: dict) -> dict:
     """All paths are site-root relative; each observation's pointers resolve within its raw JSON file."""
     specs = {
@@ -191,6 +243,8 @@ def study_briefs(records_dir: Path, dataset_by_stem: dict) -> dict:
         "model_evaluation": (_model, "records/model-evaluation/docs/MODEL_EVALUATION.md", "evidence/model-evaluation/"),
         "session_footprint": (_session, "source/raw/evals/session_footprint.py", "evidence/#session-reading"),
         "handoff_audit": (_handoff, "records/handoff-method.md", "evidence/#handoff-audit"),
+        "hpc_pilot_simulation": (_pilot, "source/raw/evals/hpc_pilot_simulation.py", "hpc/#hpc-case"),
+        "standing_futures": (_histories, "source/raw/docs/STANDING_FUTURES.md", "evidence/#standing-histories"),
     }
     briefs = {}
     for stem, (read, method_path, detail_path) in specs.items():
@@ -207,7 +261,7 @@ def study_briefs(records_dir: Path, dataset_by_stem: dict) -> dict:
         if stem == "mutations":
             scope += " The runner requires the unmodified test modules to pass first. One seeded fault tests macOS isolation."
         command = f"python3 evals/{stem}.py"
-        if stem in {"measurement_audit", "model_evaluation", "handoff_audit", "session_footprint"}:
+        if stem in {"measurement_audit", "model_evaluation", "handoff_audit", "session_footprint", "hpc_pilot_simulation", "standing_futures"}:
             command += " --verify"
         briefs[stem] = dict(question=dataset["name"], finding=finding, method=dataset["measurementTechnique"], scope=scope,
                             observations=observations, test_command=command, method_path=method_path, detail_path=detail_path)

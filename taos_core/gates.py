@@ -19,7 +19,10 @@ there to be read, so the result cannot be reused wrongly, and what the check
 writes is discarded. It also sees a fixed environment, and where the machine
 can do it (macOS today) the network and the rest of the workspace are closed
 to it. The record says which of these were in force. A gate that says
-`"isolated": "strict"` does not run where they cannot all be.
+`"isolated": "strict"` does not run where they cannot all be. The check is told
+too: `TAOS_ISOLATED` names what was closed, and a run that was not isolated
+never carries it. A check whose answer is only as good as the list of files it
+read can ask for that word and refuse to pass without it.
 """
 
 from __future__ import annotations
@@ -42,7 +45,8 @@ from . import page, plain
 from . import tasks as tasks_mod
 from .paths import Paths
 from .plain import shell
-from .store import age_hours, atomic_write_json, canonical_json, locked, parse_ts, read_json, sha256_file, sha256_text, utc_now
+from .store import (age_hours, atomic_write_json, canonical_json, locked, parse_ts, read_json,
+                    sha256_file, sha256_text, utc_now, write_numbered_receipt)
 from .util import TaosError
 
 TAIL_LINES = 25
@@ -91,16 +95,58 @@ def _isolation(gate: Dict[str, Any]) -> Any:
     return value if value is True or value == "strict" else None
 
 
-def _definition(gate: Dict[str, Any], settings: Dict[str, Any]) -> str:
-    said: Dict[str, Any] = {"command": str(gate["command"]), "depends_on": _depends(gate), "basis": settings}
+def _definition(gate: Dict[str, Any], settings: Optional[Dict[str, Any]] = None, legacy: bool = False) -> str:
+    """What makes two checks the same check: what they run and what they say they read.
+
+    The bytes a result stood on are kept with the result, one digest per domain. So how the domains are drawn is
+    not part of the check: redrawing a domain the check does not name changes no digest it was filed under, and
+    redrawing one it names changes that digest. `legacy` is the definition written before this was understood,
+    which also hashed every basis setting; results recorded under it are still read."""
+    said: Dict[str, Any] = {"command": str(gate["command"]), "depends_on": _depends(gate)}
+    if legacy:
+        said["basis"] = settings if isinstance(settings, dict) else {}
     if _isolation(gate):
         said["isolated"] = _isolation(gate)
         said["input_copy"] = "verified"  # Older runs shared storage with the project files.
     return sha256_text(canonical_json(said))
 
 
+def definitions(gate: Dict[str, Any], settings: Dict[str, Any]) -> Tuple[str, str]:
+    """Every definition a recorded result of this check may carry: today's, and the one older records were given."""
+    return _definition(gate), _definition(gate, settings, legacy=True)
+
+
+def filing(depends: Optional[List[str]], snap: Dict[str, Any]) -> Dict[str, str]:
+    """The bytes a result is filed under, where tasks share results and where a closure keeps its checks.
+
+    A check that names its domains is filed under those domains and the files no domain claims. A check that
+    names none reads the whole workspace, so it is filed under the files themselves: the same files are the same
+    question however they are grouped."""
+    if depends is None:
+        every = basis.whole(snap)
+        if every is not None:
+            return {basis.WORKSPACE: every}
+    return basis.digests(snap, depends)
+
+
+STOPPED_EXIT = 124      # what the runner writes for a check it stops at the time limit
+REFUSED_EXIT = 125      # what the runner writes for an isolated check it could not start
+
+
+class _Stopped(str):
+    """The tail of a run the runner ended itself. The words say why. The type says the command gave no exit status,
+    which the number 124 cannot say: a command may finish with 124 on its own, and that one did give its answer."""
+
+
+class _Refused(str):
+    """The reason the runner never started an isolated check. The type says no command ran, which the number 125
+    cannot say: a command may end with 125 on its own."""
+
+
 def _execute(command: str, cwd: Path, timeout: int, env: Optional[Dict[str, str]] = None,
              prefix: Optional[List[str]] = None) -> Tuple[int, str]:
+    if env is None:      # an open run keeps the caller's environment, except the word that says a run was isolated
+        env = {name: value for name, value in os.environ.items() if name != ISOLATED}
     try:
         if prefix:
             process = subprocess.run(prefix + ["/bin/sh", "-c", command], cwd=str(cwd), env=env, capture_output=True,
@@ -108,23 +154,26 @@ def _execute(command: str, cwd: Path, timeout: int, env: Optional[Dict[str, str]
         else:
             process = subprocess.run(command, shell=True, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        return 124, "timed out after {0}s".format(timeout)
+        return STOPPED_EXIT, _Stopped("timed out after {0}s".format(timeout))
     return process.returncode, "\n".join((process.stdout + process.stderr).splitlines()[-TAIL_LINES:])
 
 
 KEPT = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "SYSTEMROOT", "COMSPEC", "PATHEXT")   # what a command needs in order to start
+ISOLATED = "TAOS_ISOLATED"   # tells an isolated check what was closed to it: files, environment, network, workspace
 SANDBOX = "/usr/bin/sandbox-exec"
 _CLOSES: Dict[str, bool] = {}
 
 
-def _fixed_environment(home: Path, tmp: Path) -> Dict[str, str]:
-    """What an isolated check sees of the environment: where programs are, the locale, an empty home.
+def _fixed_environment(home: Path, tmp: Path, closed: Optional[List[str]] = None) -> Dict[str, str]:
+    """What an isolated check sees of the environment: where programs are, the locale, an empty home, and
+    `TAOS_ISOLATED`, the list of what was closed to it.
 
     A variable the check needs is written into its command (`SEED=7 python3 fit.py`),
     where it is part of what the check is, so changing it asks the question again.
     """
     env = {name: os.environ[name] for name in KEPT if name in os.environ}
-    env.update({"HOME": str(home), "TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp)})
+    env.update({"HOME": str(home), "TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp),
+                ISOLATED: " ".join(closed or [])})
     return env
 
 
@@ -205,19 +254,21 @@ def _isolated(cwd: Path, snap: Dict[str, Any], filed: Dict[str, str], command: s
     what was closed, so the record never says more than was in force.
     """
     if not snap.get("complete"):
-        return 125, "cannot isolate: {0}".format(snap.get("reason") or "the workspace could not be read"), []
+        return REFUSED_EXIT, _Refused("cannot isolate: {0}".format(snap.get("reason") or "the workspace could not be read")), []
     inputs: Dict[str, str] = {}
     for domain in filed:
         entry = (snap.get("domains") or {}).get(domain)
         if entry and entry.get("files") is None:
-            return 125, "cannot isolate: {0} holds {1} files, too many to place; split the domain".format(domain, entry.get("count")), []
+            return REFUSED_EXIT, _Refused("cannot isolate: {0} holds {1} files, too many to place; split the domain".format(
+                domain, entry.get("count"))), []
         inputs.update((entry or {}).get("files") or {})
     root = Path(tempfile.mkdtemp(prefix="taos-isolated-"))
     scratch, home, tmp = root / "work", root / "home", root / "tmp"
     prefix = _closed(cwd, root) if closes() else None
     if prefix is None and strict:
         shutil.rmtree(str(root), ignore_errors=True)
-        return 125, "cannot isolate strictly: this machine has no way to close the network and the rest of the workspace", []
+        return REFUSED_EXIT, _Refused(
+            "cannot isolate strictly: this machine has no way to close the network and the rest of the workspace"), []
     closed = ["files", "environment"] + (["network", "workspace"] if prefix else [])
     try:
         for folder in (scratch, home, tmp):
@@ -228,12 +279,14 @@ def _isolated(cwd: Path, snap: Dict[str, Any], filed: Dict[str, str], command: s
             try:
                 shutil.copy2(cwd / name, target)
                 if sha256_file(target) != expected:
-                    return 125, "cannot isolate: an input changed while preparing the check: " + name, []
+                    return REFUSED_EXIT, _Refused("cannot isolate: an input changed while preparing the check: " + name), []
             except OSError as error:
-                return 125, "cannot isolate: could not prepare {0}: {1}".format(name, error), []
-        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp), prefix=prefix)
+                return REFUSED_EXIT, _Refused("cannot isolate: could not prepare {0}: {1}".format(name, error)), []
+        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp, closed), prefix=prefix)
     finally:
         shutil.rmtree(str(root), ignore_errors=True)
+    if isinstance(tail, _Stopped):          # ended at the time limit: it found nothing missing, it did not finish
+        return code, tail, closed
     if code != 0:
         called = {basis.UNDECLARED: "the files no domain claims", basis.WORKSPACE: "the files git lists in the workspace"}
         there = [name for name in sorted(filed, key=lambda name: (name in called, name))
@@ -266,8 +319,38 @@ def _known(paths: Paths) -> Dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+UNFINISHED = "its last run was stopped at its {0} before it finished, so it has no outcome; run it again"
+NOT_STARTED = "its last run never started the command ({0}), so it has no outcome"
+UNTOLD = ("recorded with exit status {0} before the runner said whether a check had finished or {1}; which it was "
+          "cannot be reconstructed, so it has no outcome; run it again")
+ALSO_THE_RUNNERS = {STOPPED_EXIT: "been stopped at its time limit", REFUSED_EXIT: "never been started"}
+
+
+def _no_outcome(result: Dict[str, Any]) -> Optional[str]:
+    """Why a recorded run settled nothing, or None when the command ran to an exit status of its own.
+
+    Two numbers each stand for two things: the runner writes one for a check it stopped and the other for an isolated
+    check it could not start, and a command may end with either by itself. A record made now says which: the cause
+    when the runner stopped the check or never started it, a mark when the command finished. A record made before
+    these were written says none of it. Reading that one as a failed test would assert something nobody observed,
+    so it reads as what it is, undetermined. The record itself is left as it was written."""
+    if result.get("unfinished"):
+        return UNFINISHED.format(result["unfinished"])
+    if result.get("not_started"):
+        return NOT_STARTED.format(result["not_started"])
+    code = result.get("exit")
+    if result.get("finished") or code not in ALSO_THE_RUNNERS:
+        return None
+    if code == REFUSED_EXIT and not result.get("isolated"):
+        return None         # the runner refuses only an isolated check, so in the open this was the command's own
+    return UNTOLD.format(code, ALSO_THE_RUNNERS[code])
+
+
 def _judge(gate: Dict[str, Any], result: Dict[str, Any], own: bool) -> Dict[str, Any]:
     """A result that ran on the files as they are now: is it a pass, and is it inside any limit the gate sets?"""
+    settled_nothing = _no_outcome(result)
+    if settled_nothing:
+        return basis.verdict(basis.UNKNOWN, settled_nothing)
     limit = gate.get("max_age_hours")
     if isinstance(limit, (int, float)) and age_hours(result["ran_at"]) > float(limit):
         return basis.verdict(basis.STALE, "older than its limit of {0:g} h".format(limit))
@@ -323,10 +406,15 @@ def standing(paths: Paths, task_id: str, snap: Optional[Dict[str, Any]] = None) 
     known = _known(paths) if snap.get("complete") else {}
     out = []
     for gate in gates:
-        shared = known.get(_key(_definition(gate, settings), basis.digests(snap, _depends(gate)))) if known else None
+        mine = definitions(gate, settings)
+        places = [filing(_depends(gate), snap), basis.digests(snap, _depends(gate))] if known else []   # today's, then the older filing
+        shared = next((known[key] for key in (_key(one, place) for place in places for one in mine) if key in known), None)
         # Two checks may share one command. A result answers for every check with that exact definition, under its
         # own name, so a run recorded under the other name is still this check's run.
-        result = shared or results.get(_name(gate)) or same.get(_definition(gate, settings))
+        own = results.get(_name(gate)) or same.get(mine[0]) or same.get(mine[1])
+        if shared is not None and own is not None and _no_outcome(shared):
+            shared = None       # a stored copy that settled nothing answers for nobody; the task's own run says more
+        result = shared or own
         undeclared = sorted(set(_depends(gate) or []) - set(settings.get("domains") or {}))
         if undeclared:
             verdict = basis.verdict(basis.UNKNOWN, "it depends on {0}, which basis.domains in the config does not declare".format(
@@ -341,22 +429,41 @@ def standing(paths: Paths, task_id: str, snap: Optional[Dict[str, Any]] = None) 
             verdict = basis.verdict(basis.UNKNOWN, "recorded before results were bound to what they tested; run it again")
         elif not kept.get("complete", True):
             verdict = basis.verdict(basis.UNKNOWN, kept.get("reason") or "the workspace could not be read when it ran")
-        elif result.get("definition") != _definition(gate, settings):
+        elif _no_outcome(result):               # nothing to hold, fail or lapse: the run settled nothing
+            verdict = basis.verdict(basis.UNKNOWN, _no_outcome(result))
+        elif result.get("definition") not in mine:
             verdict = basis.verdict(basis.STALE, "the check itself changed since it ran")
+        elif result.get("changed_during_run"):
+            verdict = basis.verdict(basis.UNKNOWN, "files it depends on changed while it ran: {0}".format(
+                ", ".join(result["changed_during_run"][:basis.NAMED])))
         else:
             verdict = basis.compare(result["basis"], snap, listed=kept, declared=_depends(gate) is not None)
-            if verdict["state"] != basis.HOLDS:
-                pass
-            elif result.get("changed_during_run"):
-                verdict = basis.verdict(basis.UNKNOWN, "files it depends on changed while it ran: {0}".format(
-                    ", ".join(result["changed_during_run"][:basis.NAMED])))
-            else:
+            if verdict["state"] == basis.HOLDS:
                 verdict = _judge(gate, result, True)
         verdict["gate"] = _name(gate)
         verdict["ran_at"] = result.get("ran_at") if result else None
         verdict["result"] = result if verdict["state"] == basis.HOLDS else None
         out.append(verdict)
     return out
+
+
+def closing(paths: Paths, task_id: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """What a task is closed under: a verdict for each check asked today, and the record a closure keeps of each.
+
+    The record names a check by what it runs and what it says it reads, with the bytes it is filed under at this
+    moment. A check that holds has passed on exactly those bytes. So the closure can be asked later whether they
+    are still the same, after the check itself has been removed from the configuration or changed."""
+    gates = config_mod.gates(paths)
+    if not gates:
+        return [], []
+    task = tasks_mod.TaskStore(paths).get(task_id)
+    snap = basis.snapshot(_where(paths, task, latest(paths, task["id"])), _settings(paths))
+    verdicts = standing(paths, task["id"], snap)
+    kept = [{"gate": _name(gate), "command": str(gate["command"]), "depends_on": _depends(gate),
+             "definition": _definition(gate), "held": verdict["state"] == basis.HOLDS,
+             "filed": filing(_depends(gate), snap) if snap.get("complete") else None}
+            for gate, verdict in zip(gates, verdicts)]
+    return verdicts, kept
 
 
 def fresh_pass(paths: Paths, task_id: str, hours: Optional[float] = None) -> Optional[Dict[str, Any]]:
@@ -408,6 +515,12 @@ def run(paths: Paths, *, task_id: str, agent: str, workspace: Optional[str] = No
         if _isolation(gate):
             result["isolated"] = True
             result["closed"] = closed
+        if isinstance(tail, _Stopped):      # the runner ended it, so the command never gave an exit status
+            result["unfinished"] = "time limit of {0}s".format(timeout)
+        elif isinstance(tail, _Refused):    # the runner never started it, and says why
+            result["not_started"] = str(tail)
+        elif code in ALSO_THE_RUNNERS:      # the command's own answer, which the number alone would not show
+            result["finished"] = True
         results.append(result)
         ran.append(result)
 
@@ -436,23 +549,23 @@ def run(paths: Paths, *, task_id: str, agent: str, workspace: Optional[str] = No
         "snapshot": before,
     }
     stamp = parse_ts(record["ran_at"]).strftime("%Y%m%dT%H%M%SZ")
-    path = _gates_dir(paths) / "{0}_{1}.json".format(task["id"], stamp)
-    serial = 1
-    while path.exists():   # two runs in one second must not overwrite each other
-        serial += 1
-        path = _gates_dir(paths) / "{0}_{1}_{2}.json".format(task["id"], stamp, serial)
-    atomic_write_json(path, record)
-    if ran and before.get("complete"):
-        with locked(paths):
+    with locked(paths):
+        path = write_numbered_receipt(_gates_dir(paths), f"{task['id']}_{stamp}", record)
+        if ran and before.get("complete"):
             known = _known(paths)
-            for result in ran:
-                if not result.get("changed_during_run"):
+            for result in ran:                  # a run that settled nothing answers for nobody, so it is not kept as known
+                if not result.get("changed_during_run") and not _no_outcome(result):
                     entry = {key: value for key, value in result.items() if key != "tail"}
                     entry.update(task=task["id"], receipt=paths.relative(path))
-                    known[_key(result["definition"], result["basis"])] = entry
+                    known[_key(result["definition"], filing(result.get("depends_on"), before))] = entry
             newest = sorted(known, key=lambda key: str(known[key].get("ran_at")))[-KEEP_KNOWN:]
             atomic_write_json(paths.state / KNOWN, {key: known[key] for key in newest})
-    note = "gates {0}".format("passed" if ok else "FAILED: " + ", ".join(r["name"] for r in results if r["exit"] != 0))
+    failed = ", ".join(r["name"] for r in results if r["exit"] != 0 and not _no_outcome(r))
+    unfinished = ", ".join(r["name"] for r in results if r.get("unfinished"))
+    refused = ", ".join(r["name"] for r in results if r.get("not_started"))
+    note = "gates {0}".format("passed" if ok else "; ".join(part for part in (
+        "FAILED: " + failed if failed else "", "DID NOT FINISH: " + unfinished if unfinished else "",
+        "NOT STARTED: " + refused if refused else "") if part))
     if reused:
         note += " (reused, unchanged: {0})".format(", ".join(reused))
     store.add_evidence(task["id"], paths.relative(path), agent, note=note)
@@ -492,6 +605,13 @@ def rows(record: Dict[str, Any]) -> List[str]:
             said.append(_row(basis.HOLDS, result["name"], "not run again: nothing it tested has changed since {0}".format(
                 result["reused_from"]), wide))
             continue
+        if result.get("unfinished"):
+            said.append(_row(basis.UNKNOWN, result["name"], "ran now and did not finish: stopped at its {0}".format(
+                result["unfinished"]), wide))
+            continue
+        if result.get("not_started"):
+            said.append(_row(basis.UNKNOWN, result["name"], "not started: {0}".format(result["not_started"]), wide))
+            continue
         said.append(_row(basis.HOLDS if result["exit"] == 0 else basis.FAILS, result["name"],
                          "ran now and {0} (exit {1})".format("passed" if result["exit"] == 0 else "failed", result["exit"]), wide))
         if result["exit"] != 0 and result["tail"]:
@@ -515,11 +635,19 @@ def _cmd_run(args: argparse.Namespace, paths: Paths) -> int:
     for line in rows(record):
         _say(line)
     _say()
-    failed = [result for result in record["results"] if result["exit"] != 0]
+    failed = [result for result in record["results"] if result["exit"] != 0 and not _no_outcome(result)]
+    unfinished = [result for result in record["results"] if result.get("unfinished")]
+    refused = [result for result in record["results"] if result.get("not_started")]
+    if unfinished:
+        _say("{0} of {1} checks did not finish: {2}. That is not a failed test. Give it longer: {3} --timeout <seconds>".format(
+            len(unfinished), len(record["results"]), ", ".join(result["name"] for result in unfinished), _again(record["task_id"])))
+    if refused:
+        _say("{0} of {1} checks could not be started: {2}. That is not a failed test. The reason is above.".format(
+            len(refused), len(record["results"]), ", ".join(result["name"] for result in refused)))
     if failed:
         _say("{0} of {1} checks did not pass; the output above says why. When it is fixed: {2}".format(
             len(failed), len(record["results"]), _again(record["task_id"])))
-    else:
+    elif not unfinished and not refused:
         _say("Every check passes. What {0} rests on now: taos why {0}".format(shell(record["task_id"])))
     _say("Recorded in {0}".format(record["path"]))
     return 0 if record["ok"] else 1

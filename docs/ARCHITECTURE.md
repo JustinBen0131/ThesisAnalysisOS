@@ -1,6 +1,6 @@
 # Architecture
 
-<sub><b>Understand or change the system · 1 of 4</b> &nbsp;·&nbsp; [← Transit workflow](TRANSIT_WORKFLOW.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [The method →](METHOD.md)</sub>
+[Documentation](README.md#understand-or-change-the-system) · [Method and assumptions](METHOD.md#one-error-one-answer) · [Build specification](SPEC.md)
 
 ## Reading this repository cold
 
@@ -37,7 +37,7 @@ On a cluster, a successful job can still have run the old recipe. The HPC exampl
 
 The historical replay requires a Git checkout containing the revisions named by the study. The local CLI and saved-evidence checks also work in the source ZIP.
 
-```bash
+```sh
 ./taos demo                      # the idea working on a small measurement, in a throwaway folder
 ./taos selftest                  # the whole suite, about a minute
 python3 evals/claims.py          # every claim in docs/CLAIMS.md against the code as it is
@@ -65,7 +65,7 @@ for the repository's own claims.
 
 ## The moving parts
 
-```
+```text
  human ──── taos panel on ───► http://127.0.0.1:4331  (projection)
    │                                   ▲
    │  taos brief / status / doctor     │ reads
@@ -157,7 +157,8 @@ Run the commands from a configured TAOS home with an existing task `AZ-7`.
 | `bootstrap` | ten answers → a constructed OS; workspace linking |
 | `cli` | aggregation only |
 
-Every module registers its own subcommands; `cli.py` never knows the verbs.
+Feature modules register their commands. The CLI assembles their parsers and
+groups the commands in its help output.
 
 ## Invariants the tests hold
 
@@ -166,14 +167,26 @@ Every module registers its own subcommands; `cli.py` never knows the verbs.
 - Overlapping live claims by different agents conflict; same-agent re-acquire
   refreshes; takeover needs stale plus reason.
 - A handoff without the header or a section is refused.
-- No route moves a task to `review` or `done` unless every gate holds on the
-  files as they are; a pass on files edited since does not count.
+- Moving a task to `review` or `done` requires checks that hold on the
+  current inputs or a recorded waiver. The task’s standing shows the waiver.
 - `unknown` is never reported as `holds`, as `fails` or as zero.
 - A declared domain is read from the disk, so an input git ignores is part of
   what a check stood on.
-- An isolated check can read only the files its result is filed under.
+- An isolated check runs in a temporary folder with verified copies of its
+  declared inputs and a fixed environment. Its record lists the restrictions
+  tested on the host. An absolute path outside the workspace may still be
+  readable. [Isolation limits](CLAIMS.md#not-claimed)
 - The guard denies secret reads, force pushes, store edits, cage edits, and
   writes into the other agent's lane; asks on push; allows `ls`; never crashes.
 - Panel writes without the token are 403; path traversal on handoffs is 404.
 - Construct is idempotent and never truncates a workspace's existing docs.
 - A burn restores byte for byte before it deletes.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The engine](../taos_core/README.md)
+
+<sub>Page 3 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

@@ -1,17 +1,19 @@
 # The public page
 
+[Documentation](../docs/README.md#understand-or-change-the-system) · [Maintain the saved evidence](../CONTRIBUTING.md#maintaining-saved-evidence)
+
 The two-session service report at `workflows/transit/` renders a fictional timetable and an actual TAOS command history. The film introduces the scenario. The walkthrough, Markdown reading and downloadable JSON share the record in `examples/transit/workflow.json`. Run `python3 evals/transit_workflow.py --verify` to replay it.
 
 The public site lets a reader follow an edit to a pendulum measurement, inspect
 the fit before and after the edit, and find the files behind each result.
-The build captures the output of `./taos demo`, reads the saved experiments
+The build reads the saved output of `./taos demo`, loads the experiments
 from `evals/results/`, and verifies the software claim register. It stops if a
 required measurement is stale, a checked claim fails to hold, an expected demo
 line disappears, or a link to a local page or download has no target.
 
 Build from a Git checkout. The source browser uses the repository's tracked files and revision history. Run these commands from its root.
 
-```bash
+```sh
 python3 site/build.py                # writes ./_site
 python3 -m http.server --directory _site 8000
 ```
@@ -24,9 +26,26 @@ follows corrected scores into the separate and pooled fault counts. A seven-requ
 handoff audit shows when another task can reuse an earlier pendulum fit.
 The source index provides line links and a downloadable snapshot of clean builds.
 
+The six-job handoff has a [full CLI transcript](https://whatstillholds.com/records/method-transcript.txt) and a [structured run](https://whatstillholds.com/records/method.json). Build verification replays the case from the downloaded ZIP, checks the printed observations, and compares the finished campaign review with the page's JSON.
+
+The HPC page links its case to [the pilot study](https://whatstillholds.com/studies/hpc-pilot-simulation/).
+The study compares four ways of spending a simulated compute budget. Its reading
+shows correct calls, wrong calls, open questions and spend for each rule. Each
+number links to the field that supplies it. Use
+`python3 evals/hpc_pilot_simulation.py --verify` to replay the saved cases.
+
+The [project history study](https://whatstillholds.com/studies/standing-futures/) asks whether a result still
+stands after repeated edits, rebuilds and changes of check. Its comparison model and a rebuild from
+current sources can give different answers when both records omit an input. Follow the short example
+to the recorded steps, or run `python3 evals/standing_futures.py --verify` to reproduce the study.
+
 The evidence page also links to `records/pendulum-boundaries.json`.
 This check exercises the example's actual acceptance rule at its cutoffs.
 Reproduce it with `python3 evals/check_measurement_boundaries.py --json`.
+Each build checks the [retained full-precision run](recorded-boundaries.json)
+against a fresh run. Python versions can differ in the last decimals of a
+native fit. The inputs, source hashes, injected cutoff cases and actual
+checker outputs must match.
 The original 36-case audit and its numerical fits are recorded separately.
 
 Each page has a Markdown version. `claims.json` contains the software claim
@@ -56,8 +75,8 @@ and the handoff observations from the task that made the edit and the next task.
 
 The homepage follows one saved result as a setting changes and other agents build on it. The bus film plays on request. The historical decision that follows lets the next agent choose whether to trust 19 days of finished work. The instrument reading illustrates the decision. Its original scientific details are withheld. The interactive dependency graph and pendulum experiment remain available through the evidence and source links.
 
-The recorded walkthrough invokes `./taos demo --json` once per build. The web
-page, Markdown page and downloadable `records/demo.json` share that run.
+The web page, Markdown page and downloadable `records/demo.json` share one
+saved run of `./taos demo --json`. The download check repeats it with the packaged code.
 The CLI’s own renderer writes the short terminal view at `records/demo.txt` from the same record.
 The builder checks both estimates and their standard errors from the six
 input rows using the independent calculation in the measurement audit.
@@ -86,3 +105,27 @@ Before replacing a public release, read its `release.json` and add the outgoing
 commit and source ZIP SHA-256 to [published-archives.tsv](published-archives.tsv).
 Each release rebuilds these exact archives and verifies their previously published
 hashes so a reader can keep using a link saved with an earlier result.
+
+## Publish a reviewed Pages bundle
+
+The review and the Pages build use the same source commit, UTC source date and
+recorded example sessions. The sessions preserve the human-readable output,
+clocks and receipt identifiers from a macOS run. The download check replays the
+commands on the current machine and compares both the research decisions and the
+successor's brief. [Recorded sessions](recorded-sessions.json)
+
+For an approved bundle, use a normal pull request merge. Put
+`Reviewed-Site-SHA256: <files_sha256 from the reviewed release.json>` on its
+own line in the merge commit's final paragraph. Pages verifies that the merge
+tree matches the reviewed second parent, builds that parent and checks every
+file against the approved fingerprint before uploading the artifact. A source
+conflict or a byte difference stops publication. [Release verification](release_integrity.py)
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Lineage](../docs/LINEAGE.md)
+
+<sub>Page 8 of 9 in [Understand or change the system](../docs/README.md#understand-or-change-the-system) · [Documentation map](../docs/README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

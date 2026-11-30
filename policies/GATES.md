@@ -16,14 +16,31 @@ taos why <ID>                                  # the same, with everything else 
 `gate run` executes each command in the task's worktree (or the workspace,
 if the worktree does not exist yet), captures the exit code and the last
 lines of output, writes `.taos/gates/<ID>_<ts>.json`, and attaches it to the
-task as evidence.
+task as evidence. A completed command can exit with an error because a required
+input is missing. Read the saved output to learn whether the program could
+evaluate the scientific condition.
 
-**A result belongs to the files it tested.** Each result is stored with a
-fingerprint of what the gate read. A pass holds while those files are the
+**A result belongs to its recorded inputs.** Each result is stored with a
+fingerprint of the files selected for the gate. A pass holds while those files are the
 same bytes, however old it is, and stops holding the moment one changes,
 however recent it is. A gate that already passed on exactly these files is
 not run again, whichever task ran it; the record says it was reused, and
 `--force` runs it anyway.
+
+**A run that did not finish is not a failure.** A gate may run for
+`--timeout` seconds, 1800 unless you say otherwise. When the runner stops a
+gate at that limit, the record says so and the gate reads `unknown`, with the
+cause. It does not read `fails`, because no test was failed, and it answers
+for no other task. A pass or a failure already recorded on exactly these
+files keeps its reading. A command that ends by itself with exit status 124
+did finish, and that is a failure like any other. A record written before
+the runner said which of the two happened reads `unknown` until the gate is
+run again.
+
+The same holds for an isolated gate the runner could not start, such as a
+strict one on a machine that cannot close the network. The record gives the
+reason, the gate reads `unknown`, and nothing is kept for another task. Exit
+status 125 from the command itself is a failure.
 
 **Closure is enforced in one place.** A task moves to `review` or `done` only
 if every gate holds on the files as they are now. That is true for
@@ -32,9 +49,10 @@ three go through the same function.
 
 ## Saying what a gate reads
 
-With nothing declared, any change to the workspace makes every gate stale.
-That is safe and it reruns more than it needs to. To be more exact, name the
-domains in the config and say which a gate reads:
+By default, gates share a snapshot of the files TAOS can see in the workspace.
+An edit to one of those files retires a pass even when the check never read it.
+For a fit that uses data Git ignores, list the data explicitly. This example
+names two file groups and tells the fit which group it reads.
 
 ```json
 "basis": {"domains": {"analysis": ["src/*", "data/*"], "figures": ["figs/*"]}, "ignore": ["*.log"]},
@@ -46,8 +64,8 @@ stale, and an edit to a file no domain claims makes it `unknown`, because
 nobody said whether that file matters. Two limits to keep in mind:
 
 - In the open, the declaration is trusted. A gate that reads a folder it did
-  not name will be reused when that folder changes. When in doubt, declare
-  more, or isolate the gate (below).
+  not name can reuse its earlier pass after that folder changes. Declare
+  every input that gives the result its meaning.
 - A domain is what its patterns match on disk, tracked by git or not.
   Measured data that git ignores counts once a domain names it. With no
   domains declared, the workspace is what git lists, and an ignored file is
@@ -62,11 +80,15 @@ nobody said whether that file matters. Two limits to keep in mind:
 "gates": [{"name": "fit", "command": "python3 check.py", "depends_on": ["analysis"], "isolated": true}]
 ```
 
-An isolated gate runs in an empty folder that holds only the files its
-result is filed under: the domains it depends on, and any file no domain
-claims. A file it did not declare is not there to be read, so its result
-cannot be reused wrongly. A failure ends with a line saying what it could
-read.
+An isolated gate runs in a temporary folder containing the files in its
+declared domains and any workspace file no domain claims. Files belonging
+only to other domains are left out of that folder. A failure ends with a
+line saying what the command could read.
+
+Suppose a fit uses a calibration file when present and otherwise assumes a
+zero correction. If the calibration belongs to an omitted domain, the fit
+can pass in isolation using zero. Declare the calibration domain so the
+check sees the intended value and a later correction makes its pass stale.
 
 Files are one way to read something undeclared. Three more are closed where
 they can be, and each result records which were (`closed` in the record, and
@@ -85,9 +107,9 @@ Four more things to know:
 
 - What the gate writes is discarded. A gate is a question, not a step that
   produces files.
-- Files are placed by hard link where the filesystem allows, and by copy
-  otherwise. A gate that rewrites one of its inputs changes the original,
-  and that run is reported `unknown`.
+- Each input is copied into the working folder and checked against its
+  recorded fingerprint before the command starts. A command can alter its
+  working copy. The original input keeps its contents.
 - A gate that needs `.git`, the network, a variable from your shell, or
   more than 2,000 files in one domain cannot run this way.
 - A file outside the workspace, reached by its absolute path, can still be

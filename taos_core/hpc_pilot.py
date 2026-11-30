@@ -19,7 +19,9 @@ from .util import TaosError
 CASE = "taos.hpc.pilot.v1"
 PLAN = "taos.hpc.pilot.plan.v1"
 RECEIPT = "taos.hpc.pilot.receipt.v1"
-ENGINE = "taos.hpc.pilot.engine.v1"
+ENGINE = "taos.hpc.pilot.engine.v2"
+DESIGNED = "designed"   # the test the tool composes from priced observations; never the id of an offered pilot
+MAX_PRICED = 16         # every combination of priced observations is checked, so their number is bounded
 PREDICTIONS = ("same", "zero", "positive", "any")
 KINDS = ("control", "witness", "observation")
 BASIS = ("recipe", "settings", "check")
@@ -147,9 +149,22 @@ def check_case(case):
         if "basis" in row and (not isinstance(row["basis"], dict) or any(
                 key not in BASIS or not _text(value) for key, value in row["basis"].items())):
             raise TaosError(f"Probe {row['id']!r} has an unreadable recipe, settings or check.")
+        if "cost" in row and not _count(row["cost"]):
+            raise TaosError(f"Probe {row['id']!r} needs its cost as a whole number in the declared units.")
         probes[row["id"]] = row
+    if "launch" in case and not _count(case["launch"]):
+        raise TaosError("The cost of launching one test must be a whole number in the declared units.")
+    priced = sum(1 for row in probes.values() if "cost" in row)
+    if priced > MAX_PRICED:
+        raise TaosError(f"At most {MAX_PRICED} observations may carry a cost, because every combination is checked. "
+                        f"This case prices {priced}.")
     pilots = {}
-    for row in _rows(case, "pilots", 1):
+    offered = _rows(case, "pilots")
+    if not offered and not priced:
+        raise TaosError("List at least one pilot, or give observations a cost so a test can be composed from them.")
+    for row in offered:
+        if row["id"] == DESIGNED:
+            raise TaosError(f"The id {DESIGNED!r} is kept for the test composed from priced observations. Rename the pilot.")
         members = row.get("probes")
         if not isinstance(members, list) or not members or any(not isinstance(member, str) for member in members) \
                 or len(set(members)) != len(members) or any(member not in probes for member in members) \
@@ -246,6 +261,120 @@ def assess(case, index, pilot, live):
             "settles": not issues and not open_pairs and not uncovered}
 
 
+def ledger(case, live):
+    """Every earlier result, judged over the explanations still standing: reuse it when all of them keep it,
+    run it again when none does, and hold it when they disagree or when nothing can be said."""
+    rows = []
+    for item in case.get("prior_results", []):
+        keeps = sum(1 for name in live if name in item["holds_under"])
+        rows.append({"id": item["id"], "action": "check" if not live or 0 < keeps < len(live)
+                     else ("reuse" if keeps else "rerun")})
+    return rows
+
+
+def requirements(case, index, live):
+    """What a test must contain to be guaranteed to settle: a control, a sourced witness for each changed region,
+    and for every two explanations still standing an observation that no single return fits under both.
+    Returns the priced observations that may be used and, for each requirement, the ones that meet it."""
+    priced = [probe for probe in index["probes"].values() if "cost" in probe and not observation_limit(case, probe)
+              and all(probe["predict"][name] != "any" for name in live)]
+    rows = [{"kind": "control", "of": [], "probes": [probe["id"] for probe in priced if probe["kind"] == "control"]}]
+    rows += [{"kind": "region", "of": [region["id"]], "probes": [
+        probe["id"] for probe in priced if probe["kind"] == "witness" and probe.get("region") == region["id"]]}
+             for region in index["regions"]]
+    rows += [{"kind": "pair", "of": [a, b], "probes": [probe["id"] for probe in priced if exclusive(
+        probe["predict"][a], probe["predict"][b], probe.get("reference"))]}
+             for i, a in enumerate(live) for b in live[i + 1:]]
+    return priced, rows
+
+
+def design(case, index, live):
+    """The least expensive set of priced observations guaranteed to settle the question, found by checking
+    every combination, with a lower bound a person can check by hand. None when no observation carries a cost
+    or fewer than two explanations are standing."""
+    if len(live) < 2 or not any("cost" in probe for probe in index["probes"].values()):
+        return None
+    priced, needs = requirements(case, index, live)
+    launch = case.get("launch", 0)
+    report = {"probes": [], "cost": None, "launch": launch, "within_budget": False, "requirements": needs,
+              "missing": [row for row in needs if not row["probes"]], "bound": [], "bound_total": None,
+              "tight": False, "checked": 0, "cheaper": 0}
+    if report["missing"]:
+        return report
+    order = [probe["id"] for probe in priced]
+    costs = [probe["cost"] for probe in priced]
+    masks = [sum(1 << order.index(name) for name in row["probes"]) for row in needs]
+    size = 1 << len(order)
+    total = [launch] * size
+    for mask in range(1, size):
+        low = mask & -mask
+        total[mask] = total[mask ^ low] + costs[low.bit_length() - 1]
+    best = None
+    for mask in range(1, size):
+        if all(mask & need for need in masks):
+            members = [place for place in range(len(order)) if mask >> place & 1]
+            key = (total[mask], len(members), members)
+            if best is None or key < best:
+                best = key
+    # A lower bound by hand: requirements that share no observation each cost at least their cheapest member.
+    smallest, seen = [], set()
+    for row, mask in zip(needs, masks):
+        if mask not in seen and not any(other != mask and other & mask == other for other in masks):
+            seen.add(mask)
+            least = min(costs[order.index(name)] for name in row["probes"])
+            smallest.append((row, mask, least))
+    taken, bound = 0, []
+    for row, mask, least in sorted(smallest, key=lambda item: -item[2]):
+        if not mask & taken:
+            taken |= mask
+            bound.append({"kind": row["kind"], "of": row["of"], "probes": row["probes"], "least": least})
+    floor = launch + sum(row["least"] for row in bound)
+    report.update(probes=[order[place] for place in best[2]], cost=best[0], within_budget=best[0] <= case["budget"],
+                  bound=bound, bound_total=floor, tight=floor == best[0], checked=size - 1,
+                  cheaper=sum(1 for mask in range(1, size) if total[mask] < best[0]))
+    return report
+
+
+def _composed(case, index, live):
+    """The designed test in the shape of an offered pilot, or None when none can be composed."""
+    made = design(case, index, live)
+    if not made or not made["probes"]:
+        return None
+    return {"id": DESIGNED, "label": "A test composed from " + _listed(
+        [index["probes"][name]["label"] for name in made["probes"]]), "probes": made["probes"], "cost": made["cost"]}
+
+
+def _listed(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _need(case, index, row):
+    labels = {name: item["label"] for name, item in index["hypotheses"].items()}
+    regions = {region["id"]: region["label"] for region in index["regions"]}
+    if row["kind"] == "control":
+        return "a control"
+    if row["kind"] == "region":
+        return "a witness for " + regions[row["of"][0]]
+    return f"an observation that separates “{labels[row['of'][0]]}” from “{labels[row['of'][1]]}”"
+
+
+def design_proof(case, index, made):
+    """Why nothing cheaper can settle the question, in words a person can check against the case."""
+    units = case["units"]
+    if made["missing"]:
+        labels = {name: item["label"] for name, item in index["hypotheses"].items()}
+        parts = [f"Nothing you can run tells “{labels[row['of'][0]]}” from “{labels[row['of'][1]]}”."
+                 if row["kind"] == "pair" else f"No priced observation is {_need(case, index, row)}."
+                 for row in made["missing"]]
+        return " ".join(parts)
+    needs = _listed([f"{_need(case, index, row)} (at least {row['least']})" for row in made["bound"]])
+    start = f"Any test that settles this needs {needs}" + (f", and {made['launch']} to launch" if made["launch"] else "")
+    if made["tight"]:
+        return f"{start}. Nothing under {made['cost']} {units} can settle it."
+    return (f"{start}, so at least {made['bound_total']} {units}. All {made['checked']} combinations were checked: "
+            f"the {made['cheaper']} that cost less than {made['cost']} each leave a requirement unmet.")
+
+
 def seal(case, index, pilot):
     """Fingerprint the predictions for one pilot before any observation exists."""
     return digest({"case": digest(case), "pilot": pilot["id"],
@@ -272,7 +401,14 @@ def plan(case):
                       key=lambda row: (row["cost"], len(index["pilots"][row["id"]]["probes"]), row["id"]))
     result = {"format": PLAN, "engine": ENGINE, "case": identity(case), "live": live,
               "ruled_out": [name for name in index["hypotheses"] if name not in live],
-              "pilots": rows, "choice": None, "seal": None}
+              "pilots": rows, "choice": None, "seal": None, "ledger": ledger(case, live)}
+    made = design(case, index, live)
+    if made is not None:
+        result["design"] = dict(made, proof=design_proof(case, index, made))
+    composed = _composed(case, index, live) if made and made["within_budget"] else None
+    if composed and settling and (settling[0]["cost"], len(index["pilots"][settling[0]["id"]]["probes"])) <= (
+            composed["cost"], len(composed["probes"])):
+        composed = None   # an offered pilot that costs no more is the one a person already named
     limits = excluded_evidence(case, index, case.get("observed", {}))
     if limits:
         result["unused_evidence"] = limits
@@ -282,6 +418,10 @@ def plan(case):
     elif len(live) == 1:
         result.update(state="single", reason="One explanation fits what was already observed: “"
                                              + index["hypotheses"][live[0]]["label"] + "”.")
+    elif composed:
+        result.update(state="pilot", choice=DESIGNED, seal=seal(case, index, composed),
+                      reason=f"{composed['label']} is the least expensive test that can settle the question, "
+                             f"at {composed['cost']} {case['units']}. " + result["design"]["proof"])
     elif settling:
         choice = index["pilots"][settling[0]["id"]]
         result.update(state="pilot", choice=choice["id"], seal=seal(case, index, choice),
@@ -289,23 +429,32 @@ def plan(case):
                              f"at {choice['cost']} {case['units']}.")
     else:
         need = case["needs"] if _text(case.get("needs")) else "Name the missing reference or enlarge the budget."
-        result.update(state="no_call", reason="No pilot on offer can settle the question within the budget. " + need)
+        why = "No pilot on offer can settle the question within the budget. "
+        if made is not None and made["probes"]:
+            why = (f"The least expensive test that can settle the question costs {made['cost']} {case['units']}. "
+                   f"The budget is {case['budget']}. ")
+        elif made is not None:
+            why = "No test can be composed that settles the question. " + result["design"]["proof"] + " "
+        result.update(state="no_call", reason=why + need)
     return result
 
 
 def read(case, pilot_id, observations, sealed=None):
     """Read what a pilot returned. A definite call needs an admissible pilot and exactly one explanation left."""
     index = check_case(case)
-    if not isinstance(pilot_id, str) or pilot_id not in index["pilots"]:
-        raise TaosError(f"Unknown pilot: {pilot_id!r}. The case offers " + ", ".join(index["pilots"]) + ".")
-    pilot = index["pilots"][pilot_id]
+    known = case.get("observed", {})
+    live = standing(case, index, known)
+    pilot = _composed(case, index, live) if pilot_id == DESIGNED else None
+    if pilot is None and (not isinstance(pilot_id, str) or pilot_id not in index["pilots"]):
+        offers = ", ".join(index["pilots"]) or "no pilots"
+        raise TaosError(f"Unknown pilot: {pilot_id!r}. The case offers {offers}"
+                        + (", and no test can be composed from it." if pilot_id == DESIGNED else "."))
+    pilot = pilot or index["pilots"][pilot_id]
     _readings(observations, {name: 1 for name in pilot["probes"]}, "The observations")
     fingerprint = seal(case, index, pilot)
     if sealed is not None and sealed != fingerprint:
         raise TaosError("The predictions differ from the ones sealed before the run. Keep the sealed plan, "
                         "and read these observations as a new case.")
-    known = case.get("observed", {})
-    live = standing(case, index, known)
     left = standing(case, index, observations, live)
     row = assess(case, index, pilot, live)
     missing = [name for name in pilot["probes"] if name not in observations]
@@ -334,19 +483,31 @@ def read(case, pilot_id, observations, sealed=None):
         state, hypothesis = "decided", left[0]
         reason = "Every observation fits “" + labels[hypothesis] + "” and no other listed explanation."
         step = index["hypotheses"][hypothesis]["action"]
+        # What would have reversed it: for each other explanation, every observation whose returned value that
+        # explanation does not predict. All of them have to change, and nothing else does: this test separates the
+        # other explanation from each remaining one on some observation, whatever value it takes there. Comparing
+        # the two predictions alone is not enough. "The earlier value" and "more than zero" can both be met, so an
+        # observation that returned some other positive number would be left out.
         for name in pilot["probes"]:
-            if observation_limit(case, index["probes"][name]):
+            probe = index["probes"][name]
+            if observation_limit(case, probe):
                 continue
-            predict, reference = index["probes"][name]["predict"], index["probes"][name].get("reference")
             for other in live:
-                if other != hypothesis and exclusive(predict[other], predict[hypothesis], reference):
-                    reversal.append({"probe": name, "outcome": predict[other], "hypothesis": other})
-    reuse = [{"id": item["id"], "action": "check" if hypothesis is None else
-              ("reuse" if hypothesis in item["holds_under"] else "rerun")} for item in case.get("prior_results", [])]
+                if other != hypothesis and not fits(probe["predict"][other], observations[name], probe.get("reference")):
+                    reversal.append({"probe": name, "outcome": probe["predict"][other], "hypothesis": other})
+    # An earlier result is judged over every explanation still standing. A test narrows that set only when it
+    # is valid and has fully returned: admissible, a witness in every changed region, nothing missing. Any other
+    # test adds nothing and takes nothing away, so the set is the one the plan stood on. Returns that no listed
+    # explanation fits withdraw every word: the list itself is in doubt.
+    trusted = left if row["admissible"] and not row["uncovered"] and not missing else live
+    # The receipt names the explanations its earlier results were judged over. "standing" is what fits the returns
+    # so far; the two differ exactly when the test may not narrow anything yet.
+    judged = [] if state == "no_call" else trusted
+    reuse = ledger(case, judged)
     body = {"format": RECEIPT, "engine": ENGINE, "case": identity(case), "pilot": pilot_id, "seal": fingerprint,
             "known": dict(known), "observations": dict(observations), "state": state, "hypothesis": hypothesis,
             "standing": left, "missing": missing, "uncovered": row["uncovered"], "admissible": row["admissible"],
-            "reason": reason, "next": step, "reuse": reuse, "reversal": reversal}
+            "reason": reason, "next": step, "reuse": reuse, "judged_over": judged, "reversal": reversal}
     limits = excluded_evidence(case, index, {**known, **observations})
     if limits:
         body["unused_evidence"] = limits
@@ -359,9 +520,12 @@ def _next_pilot(case, index, left, used):
     remaining = dict(case, budget=max(case["budget"] - used["cost"], 0))
     rows = sorted((assess(remaining, index, pilot, left) for pilot in index["pilots"].values()),
                   key=lambda row: (row["cost"], row["id"]))
-    for row in rows:
-        if row["settles"] and row["id"] != used["id"]:
-            return f"{index['pilots'][row['id']]['label']} can settle it for {row['cost']} more {case['units']}."
+    offered = next((row for row in rows if row["settles"] and row["id"] != used["id"]), None)
+    composed = None if used["id"] == DESIGNED else _composed(remaining, index, left)
+    if composed and composed["cost"] <= remaining["budget"] and (offered is None or composed["cost"] < offered["cost"]):
+        return f"{composed['label']} can settle it for {composed['cost']} more {case['units']}."
+    if offered:
+        return f"{index['pilots'][offered['id']]['label']} can settle it for {offered['cost']} more {case['units']}."
     need = case["needs"] if _text(case.get("needs")) else "Name the missing reference or enlarge the budget."
     return "No pilot on offer settles it within the remaining budget. " + need
 
@@ -436,6 +600,9 @@ def _said(probe, prediction):
     return WORDS[prediction]
 
 
+SETTLED = "No earlier result depends on which of these is true. A test would decide the next step only."
+
+
 def plan_text(case, report):
     index = check_case(case)
     labels = {name: row["label"] for name, row in index["hypotheses"].items()}
@@ -446,14 +613,30 @@ def plan_text(case, report):
     lines += ["", "Explanations still standing"] + [f"  {labels[name]}" for name in report["live"]]
     if report["ruled_out"]:
         lines += ["Ruled out by what was observed"] + [f"  {labels[name]}" for name in report["ruled_out"]]
-    lines += ["", f"Pilots on offer (budget {case['budget']} {case['units']})"]
+    results = {row["id"]: row["label"] for row in case.get("prior_results", [])}
+    if report["ledger"] and len(report["live"]) > 1:
+        lines += ["", "Whichever of these is true"]
+        lines += [f"  {REUSE[row['action']][0]:<9}{results[row['id']]}"
+                  + (": they disagree about it" if row["action"] == "check" else "") for row in report["ledger"]]
+        if all(row["action"] != "check" for row in report["ledger"]):
+            lines.append("  " + SETTLED)
+    if report["pilots"]:
+        lines += ["", f"Pilots on offer (budget {case['budget']} {case['units']})"]
     for row in report["pilots"]:
         verdict = "can settle the question" if row["settles"] else row["gap"]
         lines.append(f"  {index['pilots'][row['id']]['label']} · {row['cost']} {case['units']} · {verdict}")
+    made = report.get("design")
+    if made and made["probes"]:
+        lines += ["", f"Least expensive test that can settle it (budget {case['budget']} {case['units']})"]
+        lines += [f"  {index['probes'][name]['label']} · {index['probes'][name]['cost']} {case['units']}"
+                  for name in made["probes"]]
+        if made["launch"]:
+            lines.append(f"  Launching one test · {made['launch']} {case['units']}")
+        lines += [f"  Together {made['cost']} {case['units']}. " + made["proof"]]
     lines += ["", report["reason"]]
     if report["choice"]:
         lines += ["", "Predictions, sealed before the run"]
-        for name in index["pilots"][report["choice"]]["probes"]:
+        for name in (made["probes"] if report["choice"] == DESIGNED else index["pilots"][report["choice"]]["probes"]):
             probe = index["probes"][name]
             lines.append(f"  {probe['label']}")
             lines += [f"    {labels[item]}: {_said(probe, probe['predict'][item])}" for item in report["live"]]
@@ -462,12 +645,27 @@ def plan_text(case, report):
     return "\n".join(lines)
 
 
+HELD = "A test changes an earlier result only when it is admissible, covers every changed region and has fully returned."
+
+
+def judged_text(receipt, labels):
+    """Why the earlier results read as they do when the test could not narrow them. Nothing for a test that could."""
+    if receipt["state"] == "no_call":
+        return ["Nothing is said about them. No listed explanation fits, so the list itself is in doubt."]
+    if receipt["admissible"] and not receipt["uncovered"] and not receipt["missing"]:
+        return []
+    over = [f"“{labels[name]}”" for name in receipt.get("judged_over") or []]
+    return ["Judged as before this test" + (", over " + _listed(over) if over else "") + ".", HELD]
+
+
 def receipt_text(case, receipt):
     index = check_case(case)
     labels = {name: row["label"] for name, row in index["hypotheses"].items()}
     regions = {region["id"]: region["label"] for region in index["regions"]}
     heading = {"decided": "Decided", "open": "Still open", "no_call": "No call"}[receipt["state"]]
-    lines = [f"{heading} · {index['pilots'][receipt['pilot']]['label']}", ""]
+    ran = ("A test composed from " + _listed([index["probes"][name]["label"] for name in receipt["observations"]])
+           if receipt["pilot"] == DESIGNED else index["pilots"][receipt["pilot"]]["label"])
+    lines = [f"{heading} · {ran}", ""]
     lines += [f"  {index['probes'][name]['label']}: {value}" for name, value in receipt["observations"].items()]
     for name, reason in receipt.get("unused_evidence", {}).items():
         lines.append(f"  Set aside {index['probes'][name]['label']}: {reason}")
@@ -478,11 +676,21 @@ def receipt_text(case, receipt):
         for row in receipt["reuse"]:
             word, action = REUSE[row["action"]]
             lines.append(f"  {word:<9}{results[row['id']]}" + (f" · {action}" if action else ""))
+        lines += ["  " + line for line in judged_text(receipt, labels)]
     if receipt["reversal"]:
+        # A reversal is the whole return another explanation predicts. One changed observation alone is a mixed
+        # return, which is read on its own and may fit nothing listed.
         lines += ["", "What would have reversed this"]
-        lines += [f"  {index['probes'][row['probe']]['label']} returning "
-                  f"{_said(index['probes'][row['probe']], row['outcome'])} would point to “{labels[row['hypothesis']]}”."
-                  for row in receipt["reversal"]]
+        for name in dict.fromkeys(row["hypothesis"] for row in receipt["reversal"]):
+            rows = [row for row in receipt["reversal"] if row["hypothesis"] == name]
+            told = [f"{index['probes'][row['probe']]['label']} returning {_said(index['probes'][row['probe']], row['outcome'])}"
+                    for row in rows]
+            if len(told) == 1:
+                lines.append(f"  {told[0]} would point to “{labels[name]}”.")
+            else:
+                lines.append(f"  All of these together would point to “{labels[name]}”:")
+                lines += [f"    {words}" for words in told]
+                lines.append("  One of them alone would not. A mixed return is read on its own.")
     if receipt["uncovered"]:
         lines += ["", "Where the evidence runs out: no witness covers "
                   + ", ".join(regions[name] for name in receipt["uncovered"]) + "."]
@@ -530,7 +738,8 @@ def _read(args, paths):
         worlds = case.get("worlds", {})
         if args.world not in worlds:
             raise TaosError("The case saves these returns: " + (", ".join(worlds) or "none") + ".")
-        members = check_case(case)["pilots"].get(pilot, {}).get("probes", [])
+        members = ((report.get("design") or {}).get("probes", []) if pilot == DESIGNED
+                   else check_case(case)["pilots"].get(pilot, {}).get("probes", []))
         observations = {name: value for name, value in worlds[args.world]["observations"].items() if name in members}
     else:
         observations = read_json(args.observed, "observations")

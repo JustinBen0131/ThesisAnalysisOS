@@ -1,6 +1,6 @@
-# Bring another agent into a project
+# Give each agent its own role in a project
 
-<sub><b>Work with AI agents · 1 of 4</b> &nbsp;·&nbsp; [← Front page](../README.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Outside assistants →](AGENT_INTERFACES.md)</sub>
+[Documentation](README.md#work-with-ai-agents) · [Coordinate a project](../MANUAL.md#5-working-with-multiple-ai-agents) · [Share a handoff](AGENT_INTERFACES.md)
 
 Choose a distinct project role name for each session that needs its own
 task ownership and handoffs. One person can coordinate many roles across
@@ -122,3 +122,12 @@ without a native adapter. The historical `provider` field on a task session
 records the declared session lane. Token usage requires a supported source.
 `./taos start --help` shows the names accepted in the current home. Use
 `--home PATH` before the verb to select another.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Bring another assistant into a research task](AGENT_INTERFACES.md)
+
+<sub>Page 1 of 4 in [Work with AI agents](README.md#work-with-ai-agents) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

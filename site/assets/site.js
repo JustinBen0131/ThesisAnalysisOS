@@ -221,7 +221,7 @@
         answer("holds", "All " + built.stands_on.length + " source files match public main.");
       }
     });
-  }).catch(function (problem) {
-    answer("unknown", "GitHub comparison unavailable (" + problem.message + ").");
+  }).catch(function () {
+    answer("unknown", "The live comparison is unavailable. You can still inspect the source for this build.");
   });
 }());

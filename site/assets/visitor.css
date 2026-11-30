@@ -211,7 +211,7 @@ padding:7px 16px;cursor:pointer;flex:none}
 .see{grid-template-columns:1fr;gap:0}
 .sticky{order:-1;top:52px;height:auto;padding:14px 0 12px;background:var(--bg);z-index:3;border-bottom:1px solid var(--line)}
 .obj{width:min(340px,100%)}.res{padding:14px 14px 12px}.word{font-size:28px}.stem{height:14px}.pile{height:20px;margin-top:10px}
-.beat{min-height:62vh}.lab{font-size:10px;margin-bottom:5px}.pilelabel{margin:6px 0 10px}
+.beat{min-height:62vh}.lab{font-size:11px;margin-bottom:5px}.pilelabel{margin:6px 0 10px}
 .mrow{grid-template-columns:1fr auto;gap:4px 10px}.mrow .mb{grid-column:1 / -1;grid-row:2}
 .switch{grid-template-columns:1fr}.track{gap:3px;height:40px}.stage{padding:20px 16px 22px}
 .visit-block{padding-top:80px}
@@ -247,6 +247,9 @@ padding:7px 16px;cursor:pointer;flex:none}
 .visitor-story .hpc-entry { text-underline-offset:.23em; }
 .visitor-story .visit-intro .cue { display:inline-flex; gap:.35em; align-items:center; min-height:44px; }
 .visitor-story :is(.beat h2,.h) { max-width:none; }
+/* A heading never leaves one word alone on its last line. Beats 2 and 4 keep the plain break: their last word is
+   the point ("changes.", "late."). */
+.visitor-story :is(.h, .private-film h2, .beat[data-b="1"] h2, .beat[data-b="5"] h2) { text-wrap:balance; }
 .visitor-story :is(.visit-intro,.see,.visit-block,#watch) { scroll-margin-top:60px; }
 .visitor-page .x-stale, .visitor-story :is(.st,.s,.chip.chg) { color:var(--link); }
 .visitor-story :is(.ho,.refrow b), .visitor-story [data-mode="today"] .tag {color:var(--holds-text);}
@@ -327,6 +330,12 @@ border-bottom:1px solid var(--line)}
 @media(max-width:345px){.visitor-page .top.reading-header .bm{width:18px;height:18px}.visitor-page .top.reading-header .bn{font-size:13px}.visitor-page .top.reading-header .rail a{font-size:12px}}
 .visitor-page .story-return {max-width:76rem; margin:1.2rem auto 0; padding-inline:clamp(1rem,3vw,2.4rem);}
 .visitor-page .story-return a {color:var(--mute); font-size:.92rem; text-underline-offset:.23em;}
+@media (max-width:640px), (pointer:coarse) {
+  .visitor-page .top.reading-header .brand {min-height:44px;}
+  .visitor-page .story-return {margin-top:.25rem;}
+  .visitor-page .decision-return {padding-top:.25rem;}
+  .visitor-page :is(.story-return,.decision-return) a {display:inline-flex;align-items:center;min-height:44px;}
+}
 .reading-onward {max-width:76rem; margin:2.5rem auto; padding-inline:clamp(1rem,3vw,2.4rem); display:flex; flex-wrap:wrap; gap:.65rem 1.5rem;}
 .reading-onward a {font-size:.95rem; text-underline-offset:.22em;}
 .visitor-page .reading-header {column-gap:.6rem;}

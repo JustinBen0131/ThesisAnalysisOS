@@ -212,7 +212,15 @@ def run_history(r, successor="codex"):
     t("agent-refusal", "task", "accept", "BUS-1", "--by", "codex", expected=1)
     t("human-accept", "task", "accept", "BUS-1", "--by", "human", "--note", "Reviewed Monday at 16 of 20.")
     task = json.loads(t("accepted-task", "task", "show", "BUS-1", "--json"))
-    r.file("acceptance-receipt", r.paths.state / "acceptance" / task["acceptance"]["receipt"])
+    receipt_path = r.paths.state / "acceptance" / task["acceptance"]["receipt"]
+    check(sha256(receipt_path.read_bytes()) == task["acceptance"]["receipt_sha256"],
+          "the task must identify the exact receipt the person signed")
+    r.file("acceptance-receipt", receipt_path)
+    # The saved transcript normalizes timestamps and local paths inside the receipt.
+    # Bind its copy of the task to those exact normalized bytes as well.
+    retained = decoded(r.records, "accepted-task")
+    retained["acceptance"]["receipt_sha256"] = sha256((r.records["acceptance-receipt"]["output"] + "\n").encode())
+    r.records["accepted-task"]["output"] = json.dumps(retained, ensure_ascii=False, indent=2, sort_keys=True)
     controls = {"baseline": r.control("baseline")}
     t("fleet-instruction", "rule", "add", "--by", "human", "--scope", "fleet/maintenance",
       "--said-on", "2026-01-06", "--quote", "Record each tire inspection in the fleet log.")
@@ -352,6 +360,9 @@ def validate(record):
     check(not decoded(raw, "before-acceptance")["accepted"] and obs["approval"]["by"] == "human"
           and obs["approval"]["task_id"] == "BUS-1" and "only the human" in raw["agent-refusal"]["output"],
           "a passing check is not evidence of human approval")
+    check(decoded(raw, "accepted-task")["acceptance"]["receipt_sha256"]
+          == sha256((raw["acceptance-receipt"]["output"] + "\n").encode()),
+          "the accepted task must identify the retained approval receipt")
 
     states = {"baseline": ("holds", "holds", "holds", 80, 80), "style": ("holds", "holds", "stale", 80, 80),
               "restore": ("holds", "holds", "holds", 80, 80), "source": ("stale", "stale", "stale", 80, 85),

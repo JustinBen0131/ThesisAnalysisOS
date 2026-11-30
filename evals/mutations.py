@@ -16,6 +16,7 @@ Nothing in this checkout is changed: every fault is applied to a temporary copy.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -31,10 +32,23 @@ import measured  # noqa: E402
 
 SKIP = shutil.ignore_patterns(".git", ".taos", "__pycache__", "results")
 RECORD = REPO / "evals" / "results" / "mutations.json"
-STANDS_ON = ["taos_core/*.py", "tests/*.py", "evals/mutations.py"]
+STANDS_ON = ["taos_core/*.py", "tests/*.py", "evals/mutations.py",
+             "examples/check_span/*.py", "examples/check_span/*.json", "examples/check_span/*.txt",
+             "examples/check_span/README.md", "examples/check_span/study/observed.json",
+             "examples/check_span/study/histories.json"]
 
 # (name, file, the protection, what replaces it, the test module that must fail)
 FAULTS: List[Tuple[str, str, str, str, str]] = [
+    ("measurement: recovery appends the same audit event twice", "taos_core/changes.py",
+     'recorded = recovering and any(', 'recorded = False and any(', "test_journal_history"),
+    ("journal: an acknowledged append fuses with an unterminated object", "taos_core/store.py",
+     r'encoded = b"\n" + encoded', 'pass', "test_journal_history"),
+    ("measurement: an unrelated receipt substantiates a supplied number", "taos_core/changes.py",
+     'counted != 1 or value != observed', 'counted != 1', "test_journal_history"),
+    ("measurement: a late identical receipt still counts as the original sample", "taos_core/changes.py",
+     '"holds" if counts[key] == 1 and digest ==', '"holds" if digest ==', "test_journal_history"),
+    ("calibration: ambiguous readings are accepted as identifying the signal", "examples/check_span/taos_gate.py",
+     'if out["status"] != "identified":', 'if out["status"] == "inconsistent":', "test_check_span_gate"),
     ("dates: an instruction governs on every day", "taos_core/rules.py",
      '    return basis.within(rule["said_on"], rule.get("expires"), on)', "    return True", "test_counterexamples"),
     ("scope: a replacement applies outside its own scope", "taos_core/rules.py",
@@ -65,8 +79,10 @@ FAULTS: List[Tuple[str, str, str, str, str]] = [
     ("domains: a check on an undeclared domain is trusted", "taos_core/gates.py",
      "        if undeclared:", "        if False:", "test_standing"),
     ("acceptance: it carries over to an edited version", "taos_core/standing.py",
-     '    verdict = basis.compare(given.get("basis") or {}, snap, listed=(receipt or {}).get("snapshot"))',
+     '    verdict = basis.compare(given.get("basis") or {}, snap, listed=receipt.get("snapshot"))',
      '    verdict = basis.verdict(basis.HOLDS, "")', "test_standing"),
+    ("review terms: a new completion condition inherits the old decisions", "taos_core/standing.py",
+     '        elif current[field] != recorded[field]:', '        elif False:', "test_standing"),
     ("acceptance: an agent can accept its own work", "taos_core/tasks.py",
      '        if by != "human":', "        if False:", "test_standing"),
     ("domains: an input git ignores is left out of what a check stood on", "taos_core/basis.py",
@@ -75,16 +91,59 @@ FAULTS: List[Tuple[str, str, str, str, str]] = [
      '            code, tail, closed = _isolated(cwd, before, filed, command, timeout, strict=_isolation(gate) == "strict")',
      "            code, tail = _execute(command, cwd, timeout)", "test_counterexamples"),
     ("isolation: an isolated check still sees the caller's environment", "taos_core/gates.py",
-     "        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp), prefix=prefix)",
+     "        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp, closed), prefix=prefix)",
      "        code, tail = _execute(command, scratch, timeout, prefix=prefix)", "test_counterexamples"),
     ("isolation: the network and the rest of the workspace are left open where they can be closed (macOS)", "taos_core/gates.py",
-     "        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp), prefix=prefix)",
+     "        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp, closed), prefix=prefix)",
      "        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp))", "test_counterexamples"),
+    ("pilot: an overlapping prediction hides a reading needed to reverse the finding", "taos_core/hpc_pilot.py",
+     'other != hypothesis and not fits(probe["predict"][other], observations[name], probe.get("reference"))',
+     'other != hypothesis and exclusive(probe["predict"][hypothesis], probe["predict"][other], probe.get("reference"))',
+     "test_hpc_pilot"),
+    ("products: a work product changed after it was recorded still holds", "taos_core/standing.py",
+     '            if now != contract["product"]:', "            if False:", "test_standing_laws"),
+    ("derivation: a work product holds whatever became of what it was built from", "taos_core/standing.py",
+     "                behind.append(self.behind(root, item, now, above + (id(row),)))", "                pass", "test_standing_laws"),
+    ("grounding: two records that only vouch for each other hold", "taos_core/standing.py",
+     '                found.append((basis.UNKNOWN, "a record of it rests on this one, so nothing under the two reaches a file nobody built"))',
+     '                found.append((basis.HOLDS, "built"))', "test_standing_laws"),
+    ("returning: only a task's latest record of a file speaks, whatever the file is now", "taos_core/standing.py",
+     "        if not mine:", "        if True:", "test_standing_laws"),
+    ("returning: of a task's records of one version only the latest is a witness", "taos_core/standing.py",
+     "        return [row for row in live if _list(row) == _list(live[-1])]", "        return live[-1:]", "test_standing_laws"),
+    ("sources: an input of no recorded origin is taken on trust once the sources are declared", "taos_core/standing.py",
+     '            return basis.UNKNOWN, "{0} is not one of the declared sources, and no record says what it was built from".format(item)',
+     '            return basis.HOLDS, ""', "test_standing_laws"),
+    ("records: a record corrected since still vouches", "taos_core/standing.py",
+     "        return [row for row in live if _list(row) == _list(live[-1])]", "        return live", "test_standing_laws"),
+    ("doubts: a record made before a doubt about the same bytes still vouches", "taos_core/standing.py",
+     "        live = [row for row in mine[last + 1:] if _after(row, doubts)]", "        live = mine[last + 1:]", "test_standing_laws"),
+    ("doubts: a task's record made before its own doubted record of the same bytes still speaks", "taos_core/standing.py",
+     "        live = [row for row in mine[last + 1:] if _after(row, doubts)]",
+     '        live = [row for row in mine if not row["artifact"].get("invalidated") and _after(row, doubts)]', "test_standing_laws"),
+    ("doubts: a doubt lands on the task's latest record, whatever version the file is now", "taos_core/tasks.py",
+     "    return (same or rows)[-1]", "    return rows[-1]", "test_standing_laws"),
+    ("criteria: a check a task was closed under can be dropped unseen", "taos_core/standing.py",
+     "    dropped = _dropped(paths, closure, snap)", "    dropped = []", "test_standing_laws"),
+    ("regrouping: the same files under another grouping are a different version", "taos_core/basis.py",
+     "    if not declared and same_files(listed, current):", "    if False:", "test_standing_laws"),
+    ("definition: every basis setting is part of every check", "taos_core/gates.py",
+     '    said: Dict[str, Any] = {"command": str(gate["command"]), "depends_on": _depends(gate)}\n    if legacy:',
+     '    said: Dict[str, Any] = {"command": str(gate["command"]), "depends_on": _depends(gate)}\n    if True:', "test_standing_laws"),
 ]
 
 
 def passes(tree: Path, module: str) -> bool:
-    done = subprocess.run([sys.executable, "-m", "unittest", module], cwd=str(tree / "tests"), capture_output=True, text=True)
+    """Run tests against this tree. A missing suite or a failed import cannot detect a seeded fault."""
+    done = subprocess.run(
+        [sys.executable, "-E", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", module + ".py"],
+        cwd=str(tree), capture_output=True, text=True,
+    )
+    log = done.stdout + done.stderr
+    ran = re.search(r"^Ran (\d+) tests? in ", log, re.MULTILINE)
+    if (not ran or int(ran[1]) == 0 or done.returncode not in (0, 1)
+            or "unittest.loader._FailedTest" in log or "Failed to import test module" in log):
+        raise ValueError(f"Could not run {module} in the test copy.\n{log.strip()}")
     return done.returncode == 0
 
 
@@ -109,10 +168,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     words = list(argv if argv is not None else sys.argv[1:])
     wanted = [word for word in words if word != "--write"]
     faults = [fault for fault in FAULTS if not wanted or any(word in fault[0] for word in wanted)]
-    for module in sorted({fault[4] for fault in faults}):
-        if not passes(REPO, module):          # the control: with nothing broken, the tests pass
-            print("{0} fails before any fault is applied; fix that first".format(module))
-            return 1
+    if not faults:
+        print("No seeded fault matched the requested names.", file=sys.stderr)
+        return 1
+    with tempfile.TemporaryDirectory(prefix="taos-fault-control-") as directory:
+        control = Path(directory) / "tree"
+        shutil.copytree(str(REPO), str(control), ignore=SKIP)
+        for module in sorted({fault[4] for fault in faults}):
+            if not passes(control, module):
+                print("{0} fails in the unmodified test copy; fix that first".format(module))
+                return 1
     missed = []
     for fault in faults:
         hit = caught(fault)

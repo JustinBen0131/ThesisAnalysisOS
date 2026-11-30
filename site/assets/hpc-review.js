@@ -14,7 +14,7 @@
   const labels = {keep: "Reuse", wait: "Already in flight", inspect: "Inspect evidence",
     retry: "Review a targeted retry", pilot: "Plan unstarted work"};
   const metrics = {jobs:"Jobs", concurrent:"Concurrent jobs", waves:"Waves", elapsed_seconds:"Elapsed seconds before queue waits",
-    worker_seconds:"Worker-seconds", space_mib:"Peak storage (MiB)", files:"Peak file slots", shared_memory_mib:"Peak shared memory (MiB)", cost_minor:"Estimated cost in minor units"};
+    worker_seconds:"Worker-seconds", core_seconds:"Core-seconds", gpu_seconds:"GPU-seconds", space_mib:"Peak storage (MiB)", files:"Peak file slots", shared_memory_mib:"Peak shared memory (MiB)", cost_minor:"Estimated cost in minor units"};
   function text(tag, value) {
     const el = document.createElement(tag);
     el.textContent = String(value);
@@ -82,6 +82,45 @@
 
   const isText = value => typeof value === "string";
   const isObject = value => value && typeof value === "object" && !Array.isArray(value);
+  const standings = ["holds", "fails", "stale", "unknown"];
+  const isCount = value => Number.isSafeInteger(value) && value >= 0;
+
+  function targetMatchesOutputs(report) {
+    if (report.target === undefined) return true;
+    const target = report.target;
+    if (!isObject(target) || target.listed !== report.outputs.length || !isText(report.manifest_issue)) return false;
+    const counts = {holds: 0, fails: 0, stale: 0, unknown: 0};
+    for (const row of report.outputs) {
+      if (!standings.includes(row.standing) || (row.action === "keep") !== (row.standing === "holds")) return false;
+      counts[row.standing]++;
+    }
+    const reached = counts.holds === target.listed && !report.manifest_issue && report.unexpected.length === 0;
+    return target.reached === reached && standings.every(word => target[word] === counts[word]);
+  }
+
+  function timeMatchesAttempts(usage) {
+    if (usage.bought == null) return true;
+    if (!Array.isArray(usage.bought) || usage.bought.length !== standings.length || !isObject(usage.recorded)) return false;
+    const words = new Set();
+    for (const row of usage.bought) {
+      if (!isObject(row) || !standings.includes(row.standing) || words.has(row.standing) ||
+          !isCount(row.attempts) || !isCount(row.worker_seconds) || !isObject(row.recorded)) return false;
+      words.add(row.standing);
+      if (row.attempts === 0 && row.worker_seconds !== 0) return false;
+    }
+    const sum = read => usage.bought.reduce((total, row) => total + read(row), 0);
+    if (sum(row => row.attempts) !== usage.attempts || sum(row => row.worker_seconds) !== usage.worker_seconds) return false;
+    for (const unit of ["core_seconds", "gpu_seconds"]) {
+      for (const row of usage.bought) {
+        const covered = row.recorded[unit];
+        if (!isCount(covered) || covered > row.attempts || (covered ? !isCount(row[unit]) : row[unit] !== null)) return false;
+      }
+      const known = sum(row => row.recorded[unit]);
+      if (known !== usage.recorded[unit] || usage[unit] !== (known ? sum(row => row[unit] ?? 0) : null)) return false;
+    }
+    return true;
+  }
+
   function validate(report) {
     if (!isObject(report) || report.format !== root.dataset.format || !isText(report.question) ||
         !isText(report.next) || !isText(report.scope) || !Array.isArray(report.outputs) ||
@@ -96,9 +135,12 @@
           !Object.prototype.hasOwnProperty.call(labels, row.action) || !isText(row.reason) || !isText(row.reference)) return false;
       ids.add(row.id);
     }
+    if (!targetMatchesOutputs(report)) return false;
+    if (report.record !== undefined && !(Array.isArray(report.record) && report.record.length <= 40 &&
+        report.record.every(isText))) return false;
     const usage = report.accounting;
     if (usage !== undefined) {
-      if (!isObject(usage) || !isText(usage.reason)) return false;
+      if (!isObject(usage) || !isText(usage.reason) || !timeMatchesAttempts(usage)) return false;
       if (usage.worker_seconds === null) {
         if (usage.attempts !== null || usage.outputs !== null || usage.sha256 !== null) return false;
       } else if (![usage.worker_seconds, usage.attempts, usage.outputs].every(Number.isSafeInteger) ||
@@ -112,6 +154,23 @@
       (batch.warnings === undefined || (Array.isArray(batch.warnings) && batch.warnings.every(isText))) && Array.isArray(batch.ids) && batch.ids.every(isText) &&
       isText(batch.owner) && isObject(batch.estimates));
   }
+  function appendGpuTime(part, usage) {
+    if (!usage?.bought || !usage.recorded.gpu_seconds) return;
+    const table = get("data-gpu-table").content.cloneNode(true);
+    const byWord = new Map(usage.bought.map(bucket => [bucket.standing, bucket]));
+    for (const row of table.querySelectorAll("[data-standing]")) {
+      const bucket = byWord.get(row.dataset.standing);
+      const known = bucket.recorded.gpu_seconds;
+      let amount = "Unreported";
+      if (!bucket.attempts) amount = "No attempts";
+      else if (known === bucket.attempts) amount = bucket.gpu_seconds.toLocaleString("en-US");
+      else if (known) amount = "At least " + bucket.gpu_seconds.toLocaleString("en-US") +
+        " (" + known + " of " + bucket.attempts + " reported)";
+      row.querySelector("td").textContent = amount;
+    }
+    part.append(table);
+  }
+
   function readReport(report) {
     const part = document.createDocumentFragment();
     part.append(text("h4", report.question), text("p", report.next));
@@ -124,6 +183,22 @@
       part.append(text("p", usage.worker_seconds.toLocaleString() + " recorded worker-seconds across " +
         usage.attempts + " attempt(s) covering " + usage.outputs + " of " + report.outputs.length + " listed outputs."));
     }
+    appendGpuTime(part, usage);
+    if (report.record && report.record.length) {
+      const transcript = document.createElement("details");
+      transcript.className = "compute-transcript";
+      transcript.append(text("summary", "Read the saved command output"));
+      const record = document.createElement("div");
+      record.className = "compute-record";
+      record.setAttribute("data-campaign-record", "");
+      for (const line of report.record) {
+        const row = text("p", line.trim());
+        if (line.startsWith("  ")) row.className = "compute-bought";
+        record.append(row);
+      }
+      transcript.append(record);
+      part.append(transcript);
+    }
     const list = document.createElement("ul");
     list.className = "compute-rows";
     for (const row of report.outputs) {
@@ -135,6 +210,7 @@
     part.append(list);
     const identity = document.createElement("details");
     identity.append(text("summary", "Evidence behind this review"));
+    identity.append(text("p", "This page reads the saved report. To check the original files, run taos hpc review on the local campaign packet."));
     if (report.packet_sha256 && report.reviewer_sha256) {
       identity.append(text("p", "Evidence packet SHA-256: " + report.packet_sha256),
                       text("p", "Reviewer SHA-256: " + report.reviewer_sha256));
@@ -177,7 +253,10 @@
     return part;
   }
   let request = 0;
-  fileInput.addEventListener("change", async () => {
+  function signalSelection(event, stage) {
+    if (event.isTrusted) document.dispatchEvent(new CustomEvent("wsh:hpc-batch", {detail:stage}));
+  }
+  fileInput.addEventListener("change", async event => {
     const turn = ++request;
     openedReport = null;
     result.replaceChildren();
@@ -188,13 +267,20 @@
       if (file.size > 16 * 1024 * 1024) throw new Error();
       const report = JSON.parse(await file.text());
       if (turn !== request) return;
+      if (report?.format === root.dataset.packetFormat) {
+        status.textContent = "You opened the campaign packet. Run the command below, then choose the resulting review.json.";
+        get("data-review-command").open = true;
+        signalSelection(event, "packet-help");
+        return;
+      }
       if (!validate(report)) throw new Error();
       result.append(readReport(report));
       openedReport = report;
       describeReport();
+      signalSelection(event, "review-opened");
     } catch {
       if (turn !== request) return;
-      status.textContent = "Choose a JSON report produced by taos hpc review --json, up to 16 MiB.";
+      status.textContent = "This file could not be read as a consistent HPC review. Choose a JSON report from taos hpc review --json, up to 16 MiB.";
     }
   });
 })();

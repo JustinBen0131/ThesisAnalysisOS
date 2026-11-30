@@ -7,6 +7,7 @@ import io
 import json
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
 
 from helpers import cleanup, construct_example, make_home
 
@@ -77,6 +78,81 @@ class TestWhy(Home):
         self.assertEqual(view["state"], basis.STALE)
         self.store.accept("CMP-1", "human")
         self.assertEqual(standing.of_task(self.paths, "CMP-1")["state"], basis.HOLDS)
+
+    def test_each_reviewed_term_changes_the_decision_without_retiring_an_unchanged_check(self) -> None:
+        original = {"goal": "Estimate the slope", "done_when": "Report one fit", "verification": "Review the residuals"}
+        self.store.update("CMP-1", original, "human")
+        self.close()
+        self.store.accept("CMP-1", "human")
+        for field in original:
+            with self.subTest(field=field):
+                self.store.update("CMP-1", {field: "Require two independent measurements"}, "human")
+                view = json.loads(self.say("why", "CMP-1", "--json"))
+                for kind in ("closure", "acceptance"):
+                    self.assertEqual(part(view, kind)["state"], basis.STALE)
+                    self.assertIn(original[field], part(view, kind)["reason"])
+                    self.assertIn("Require two independent measurements", part(view, kind)["reason"])
+                self.assertEqual(part(view, "check")["state"], basis.HOLDS)
+                self.assertTrue(any("reopen and close" in step for step in view["next"]))
+                self.store.update("CMP-1", {field: original[field]}, "human")
+                self.assertEqual(standing.of_task(self.paths, "CMP-1")["state"], basis.HOLDS)
+        self.store.update("CMP-1", {"priority": "P1", "title": "A clearer caption"}, "human")
+        self.store.comment("CMP-1", "Read the fit on a phone", "human", "review")
+        self.assertEqual(standing.of_task(self.paths, "CMP-1")["state"], basis.HOLDS)
+
+    def test_two_approvals_in_one_second_preserve_the_terms_and_bytes_of_each(self) -> None:
+        self.store.update("CMP-1", {"done_when": "One measurement"}, "human")
+        self.close()
+        with patch("taos_core.tasks.utc_now", return_value="2026-11-22T12:00:00Z"):
+            first = self.store.accept("CMP-1", "human")["acceptance"]
+            self.store.update("CMP-1", {"done_when": "Two measurements"}, "human")
+            second = self.store.accept("CMP-1", "human")["acceptance"]
+        self.assertNotEqual(first["receipt"], second["receipt"])
+        for saved, expected in [(first, "One measurement"), (second, "Two measurements")]:
+            raw = (self.paths.state / "acceptance" / saved["receipt"]).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), saved["receipt_sha256"])
+            self.assertEqual(json.loads(raw)["terms"]["done_when"], expected)
+        view = standing.of_task(self.paths, "CMP-1")
+        self.assertEqual((part(view, "closure")["state"], part(view, "acceptance")["state"]),
+                         (basis.STALE, basis.HOLDS))
+
+    def test_legacy_decisions_expose_unbound_terms_until_a_fresh_review(self) -> None:
+        self.close()
+        self.store.accept("CMP-1", "human")
+        data = self.store.load()
+        task = data["tasks"]["CMP-1"]
+        del task["closures"][-1]["terms"]
+        del task["acceptance"]["receipt_sha256"]
+        self.store._save(data)
+        path = self.paths.state / "acceptance" / task["acceptance"]["receipt"]
+        receipt = json.loads(path.read_bytes())
+        del receipt["terms"]
+        receipt["schema"] = "TAOS_ACCEPTANCE_V1"
+        path.write_text(json.dumps(receipt), encoding="utf-8")
+        view = standing.of_task(self.paths, "CMP-1")
+        self.assertEqual([part(view, kind)["state"] for kind in ("closure", "check", "acceptance")],
+                         [basis.UNKNOWN, basis.HOLDS, basis.UNKNOWN])
+        self.store.transition("CMP-1", "active", "review the current terms", "human", reopen=True)
+        self.close()
+        self.store.accept("CMP-1", "human")
+        self.assertEqual(standing.of_task(self.paths, "CMP-1")["state"], basis.HOLDS)
+
+    def test_changed_or_missing_approval_file_cannot_reestablish_what_was_approved(self) -> None:
+        self.close()
+        given = self.store.accept("CMP-1", "human")["acceptance"]
+        path = self.paths.state / "acceptance" / given["receipt"]
+        receipt = json.loads(path.read_bytes())
+        receipt["terms"]["done_when"] = "A different result"
+        path.write_text(json.dumps(receipt), encoding="utf-8")
+        for available in (True, False):
+            with self.subTest(available=available):
+                if not available:
+                    path.unlink()
+                view = standing.of_task(self.paths, "CMP-1")
+                self.assertEqual(part(view, "acceptance")["state"], basis.UNKNOWN)
+                self.assertIn("approval receipt", part(view, "acceptance")["reason"])
+                self.assertEqual(part(view, "closure")["state"], basis.HOLDS)
+                self.assertEqual(part(view, "check")["state"], basis.HOLDS)
 
     def test_a_waived_closure_is_unverified_until_the_check_runs(self) -> None:
         self.store.transition("CMP-1", "done", "shipping", "codex", evidence="commit abc", waive="CI is down")

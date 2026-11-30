@@ -1,0 +1,12 @@
+{
+  "format": "linear-checks-v1",
+  "question": "What is the signal in instrument units?",
+  "parameters": ["signal (instrument units)", "shared offset (instrument units)"],
+  "target": [1, 0],
+  "basis_files": ["calibration.txt"],
+  "checks": [
+    {"id": "channel_A", "row": [1, 1], "cost": 1, "basis_files": []},
+    {"id": "channel_B", "row": [1, 1], "cost": 1, "basis_files": []},
+    {"id": "offset_reference", "row": [0, 1], "cost": 3, "basis_files": ["reference.txt"]}
+  ]
+}

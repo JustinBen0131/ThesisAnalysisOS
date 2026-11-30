@@ -83,6 +83,40 @@
   let changeTimer;
   let instant = false;
   let choice = null;
+  // The visitor's place in the exercise rides on this history entry, so a reload or the browser's Back returns
+  // to the answer they gave and the card they were reading. A visit with nothing kept starts fresh.
+  // A step forward is a new history entry, so the browser's Back returns to the stop before it, in place, as it
+  // does in the cluster exercise. "stamp" only writes the place into the entry; "new" always starts an entry.
+  function keepPlace(stop, how) {
+    try {
+      const all = Object.assign({}, history.state || {}), had = all.decision || {};
+      const from = Number.isInteger(had.stop) ? had.stop : 0, depth = Number.isInteger(had.depth) ? had.depth : 0;
+      const push = how === "new" || (how !== "stamp" && stop > from && !restoring);
+      all.decision = {stop: stop, choice: choice, depth: push ? depth + 1 : depth, open: drawerOpen};
+      history[push ? "pushState" : "replaceState"](all, "");
+    } catch (error) { /* the exercise still works when a place cannot be kept */ }
+  }
+  // True when this entry was reached by a step forward, so the entry before it is the stop before it.
+  function pushed() { try { return ((history.state || {}).decision || {}).depth > 0; } catch (error) { return false; } }
+  let stepFrom = "";
+  // The source drawer under the checked handoff stays as the reader left it: the page keeps its length, so a reload
+  // or a return to this page lands on the same lines. Opening it here is not a visitor's action and counts as none.
+  let drawerOpen = false;
+  function showDrawer() { const drawer = byId("try").querySelector("details.inspect"); if (drawer) drawer.open = drawerOpen; }
+  document.addEventListener("toggle", event => {
+    if (restoring || !event.target.matches || !event.target.matches("#try details.inspect")) return;
+    drawerOpen = event.target.open;
+    keepPlace(Number(story.dataset.decisionStop) || 0, "stamp");
+  }, true);
+  // True only while a kept place is rebuilt at page load: the rebuild takes no keyboard focus from the visitor.
+  let restoring = false;
+  function keptPlace() {
+    try {
+      const kept = (history.state || {}).decision;
+      const fine = kept && Number.isInteger(kept.stop) && kept.stop >= 0 && kept.stop <= 4 && [true, false, null].includes(kept.choice);
+      return fine && (kept.stop === 0 || kept.choice !== null) && (kept.stop > 0 || kept.choice !== null) ? kept : null;
+    } catch (error) { return null; }
+  }
   function mountDecision(target = 0) {
     const stage = byId("stage");
     const track = byId("track");
@@ -153,10 +187,14 @@
       stop = value;
       busy = false;
       story.dataset.decisionStop = String(value);
+      if (!instant) keepPlace(value);   // a rebuilt place is written once, when it is whole
       steps();
     }
     function jump(value, from) {
+      // A stop reached by a step forward is left the way the browser's Back leaves it, so the two never disagree.
+      if (from === "back" && value < stop && pushed()) { stepFrom = "back"; history.back(); return; }
       clearTimeout(changeTimer);
+      drawerOpen = false;
       byId("try").replaceWith(startingView.cloneNode(true));
       mountDecision(value);
       const again = byId(from);
@@ -169,6 +207,7 @@
     // The visitor makes one choice; day 20 then arrives by itself.
     function pick(build) {
       builtOnIt = choice = build;
+      if (!instant) keepPlace(stop);
       leave();
       at(1);
       byId("scene").hidden = byId("scene2").hidden = byId("switch").hidden = true;
@@ -184,7 +223,7 @@
       } else {
         recap.textContent = "You stop to check. Nothing in the record tells you where to look first.";
       }
-      recap.focus({preventScroll:true});
+      if (!restoring) recap.focus({preventScroll:true});
       later(1500, dayTwenty);
     }
     function dayTwenty() {
@@ -250,7 +289,7 @@
       const recap = byId("recap");
       recap.hidden = false;
       recap.textContent = "Day 1 again. The agent switches the same setting.";
-      recap.focus({preventScroll:true});
+      if (!restoring) recap.focus({preventScroll:true});
       buildButton.disabled = true;
       setMain(buildButton, "buildmain", "Build on it as checked");
       byId("buildsub").textContent = "Not this time. That check used the old setting.";
@@ -276,7 +315,7 @@
       second.hidden = false;
       second.classList.add("unfold");
       byId("after").hidden = false;
-      recap.focus({preventScroll:true});
+      if (!restoring) recap.focus({preventScroll:true});
       second.scrollIntoView({behavior:reduced.matches ? "instant" : "smooth",block:"nearest"});
       settle(4);
     }
@@ -293,8 +332,10 @@
     byId("replay").onclick = () => {
       clearTimeout(changeTimer);
       choice = null;
+      keepPlace(0, "new");   // starting again is a step too: the browser's Back returns to the finished exercise
       byId("try").replaceWith(startingView.cloneNode(true));
       mountDecision();
+      keepPlace(0);
       byId("stage").classList.add("play");
       byId("tryh").focus({preventScroll:true});
       byId("try").scrollIntoView({block:"start",behavior:reduced.matches ? "instant" : "smooth"});
@@ -310,6 +351,46 @@
       instant = false;
     }
     steps();
+    keepPlace(target);
   }
-  mountDecision();
+  // Returning to this page: the kept place is rebuilt by the same instant steps the exercise's own Back uses.
+  // The mark lets a listener tell a rebuilt place from a visitor's fresh action.
+  const place = keptPlace();
+  if (place) { choice = place.choice; drawerOpen = Boolean(place.open); story.dataset.decisionRestored = "true"; restoring = true; mountDecision(place.stop); showDrawer(); restoring = false; }
+  else mountDecision();
+  // The browser's Back and Forward move between the stops the visitor reached. The place is rebuilt where it
+  // stands: nothing scrolls, no focus is taken unless the exercise's own Back asked for the step, no event replays.
+  // Where the reader is, noted as they scroll: a step keeps that position, whatever the browser restores.
+  let readingAt = window.scrollY;
+  window.addEventListener("scroll", () => { readingAt = window.scrollY; }, {passive: true});
+  window.addEventListener("popstate", () => {
+    const from = stepFrom, held = readingAt;
+    stepFrom = "";
+    let written;
+    try { written = (history.state || {}).decision; } catch (error) { written = null; }
+    if (!written) return;                 // an entry this exercise never wrote: a new address, not a step
+    const kept = keptPlace(), stopNow = kept ? kept.stop : 0, choiceNow = kept ? kept.choice : null;
+    if (!from && String(stopNow) === story.dataset.decisionStop && choiceNow === choice) return;
+    clearTimeout(changeTimer);
+    // A reader whose focus was on a control of the exercise keeps it on the same control of the rebuilt place.
+    const focused = byId("try").contains(document.activeElement) ? document.activeElement.id : "";
+    byId("try").replaceWith(startingView.cloneNode(true));
+    choice = choiceNow;
+    drawerOpen = Boolean(kept && kept.open);
+    story.dataset.decisionRestored = "true";
+    restoring = true; mountDecision(stopNow); showDrawer(); restoring = false;
+    const hold = () => window.scrollTo({top: held, left: window.scrollX, behavior: "instant"});
+    hold();
+    requestAnimationFrame(() => { hold(); requestAnimationFrame(hold); });
+    if (from) {
+      const next = [from, from === "back" ? "fwd" : "back", "build"].map(byId).find(button => button && !button.disabled);
+      if (next) next.focus({preventScroll:true});
+    } else if (focused && byId(focused) && !byId(focused).disabled) byId(focused).focus({preventScroll:true});
+  });
+  // A new address on this page (a link to one of its parts) starts from the place on screen, so a reload keeps it.
+  window.addEventListener("hashchange", () => {
+    let written;
+    try { written = (history.state || {}).decision; } catch (error) { written = true; }
+    if (!written) keepPlace(Number(story.dataset.decisionStop) || 0, "stamp");
+  });
 })();

@@ -1,6 +1,6 @@
 # Lineage
 
-<sub><b>Understand or change the system · 4 of 4</b> &nbsp;·&nbsp; [← Build specification](SPEC.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Contributing →](../CONTRIBUTING.md)</sub>
+[Documentation](README.md#understand-or-change-the-system) · [Related methods](METHOD.md#where-the-idea-comes-from) · [Software citation](../CITATION.cff)
 
 The original physics project used Codex and Claude over a
 year of daily work. One researcher coordinated several hundred tasks and
@@ -66,3 +66,12 @@ Today's project roster gives each participating session its own role name.
 - **Which work needs doing again?** GNU Make compares a target with its prerequisites. In the pendulum example, the plot colour changes while the six timing inputs stay the same. TAOS can reuse the recorded fit. [How GNU Make works](https://www.gnu.org/software/make/manual/html_node/How-Make-Works.html)
 - **Where did a number come from?** W3C PROV describes entities, activities and responsible agents. AiiDA connects scientific data and processes in a provenance graph. For the two-instrument study, trace the pooled count back to each instrument’s rows. [W3C PROV-DM](https://www.w3.org/TR/prov-dm/) · [AiiDA provenance](https://aiida.readthedocs.io/projects/aiida-core/en/stable/topics/provenance/concepts.html)
 - **Where should the next session begin?** LangGraph saves a thread’s state in checkpoints. An incoming TAOS reviewer can ask which checks still hold, read the researcher’s dated instruction and find the next action in a task packet. The transit walkthrough also shows which report version the operator accepted. [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Give each agent its own role in a project](AGENT_ROLES.md)
+
+<sub>Page 9 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

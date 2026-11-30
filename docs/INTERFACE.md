@@ -1,6 +1,6 @@
 # The interface, in six rules
 
-<sub><b>Work with AI agents · 4 of 4</b> &nbsp;·&nbsp; [← MCP client](MCP.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Claims →](CLAIMS.md)</sub>
+[Documentation](README.md#understand-or-change-the-system) · [Trace a result to the screen](ARCHITECTURE.md#follow-one-result)
 
 Everything a person sees from this system follows the same six rules: the
 command line, the demo, the pictures and the website. They are short on
@@ -81,3 +81,12 @@ one. Asked nothing, `taos` says who it is and where to start.
 | One run, three readers | `taos_core/demo.py` (`play` makes the record; `page.write` and `--json` read it) |
 | Plain words, a way forward | `taos_core/cli.py` (`START`, `FRESH`, `GROUPS`, `LAYERS`, the answer to a mistyped command), `taos_core/page.py` (`launcher`, `commands`), `tests/test_first_minute.py` |
 | The picture cannot drift | `docs/opener.py --verify`, run by every check job |
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The self-test suite](../tests/README.md)
+
+<sub>Page 6 of 9 in [Understand or change the system](README.md#understand-or-change-the-system) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

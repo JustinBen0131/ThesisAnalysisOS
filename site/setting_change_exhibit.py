@@ -13,8 +13,8 @@ SETTING_DOWNLOAD = "records/setting-change.json"
 SETTING_SOURCES = (SETTING_RECORD, SETTING_RUNNER, "site/setting_change_exhibit.py")
 SETTING_FIXTURE_FILES = (SETTING_FIXTURE + "/README.md", SETTING_FIXTURE + "/model/settings.json",
                          SETTING_FIXTURE + "/model/check_response.py", SETTING_FIXTURE + "/notes/lab_notes.txt")
-# The page's plain words for the standing the software reports once the setting has changed.
-STANDING = {"stale": "needs rechecking"}
+# The standing the software reports once the setting has changed, in the same word the first screen uses.
+STANDING = {"stale": "stale"}
 # The answers the homepage repeats in its own words. The build stops when the record says otherwise.
 REPEATED = {"before": "holds", "control": "holds", "after": "stale", "rerun": "holds", "changed": "model/settings.json"}
 

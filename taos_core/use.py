@@ -598,7 +598,15 @@ def lines(result: Dict[str, Any], runner: str = "taos") -> List[str]:
         if not reads or reads == ["*"]:
             said.append("If the check reads a Git-ignored input, include it with --reads alongside its other inputs.")
         said += gates_mod.rows(record)
-        failed = [check for check in record["results"] if check["exit"] != 0]
+        unanswered = [check for check in record["results"] if gates_mod._no_outcome(check)]
+        failed = [check for check in record["results"] if check["exit"] != 0 and not gates_mod._no_outcome(check)]
+        repeat = "taos gate run --task {0} --agent human".format(task)
+        if unanswered:
+            said += ["", "No new result for {0}.".format(
+                ", ".join(check["name"] for check in unanswered))]
+            if any(check.get("unfinished") for check in unanswered):
+                said.append("To give a timed-out check longer, run {0}{1} --timeout <seconds>.".format(
+                    runner, repeat[len("taos"):]))
         if failed:
             lost = [check["name"] for check in failed if check["exit"] == 127]
             said += ["", "{0} of {1} checks did not pass; its output is above. {2} is set up all the same.".format(
@@ -609,7 +617,7 @@ def lines(result: Dict[str, Any], runner: str = "taos") -> List[str]:
             said += ["  {2} use {0} --check \"{1}: <command>\"".format(folder, failed[0]["name"], runner),
                      "  {2} use {0} --drop {1}".format(folder, shell(failed[0]["name"]), runner)]
         steps = [("taos why {0}".format(task), "what {0} rests on, and whether it holds".format(task)),
-                 ("taos gate run --task {0} --agent human".format(task), "run the checks again after an edit"),
+                 (repeat, "retry after resolving the cause above" if unanswered else "run the checks again after an edit"),
                  ("taos status", "where everything stands")]
     steps = [(runner + command[len("taos"):], why) for command, why in steps]
     wide = max(len(command) for command, _ in steps)

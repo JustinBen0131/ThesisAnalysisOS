@@ -15,30 +15,39 @@ BASIS = ("input", "recipe", "settings", "check")
 SETTINGS = {
     "htcondor": ("HTCondor", "Use the saved submit description, job history and output-transfer receipts."),
     "slurm": ("Slurm", "Use the saved job script, accounting record and output checks."),
+    "kubernetes": ("Kubernetes", "Match each saved pod to its Job and output check. Record its resource requests and observed start and finish times."),
     "aws": ("AWS Batch", "Use the saved job definition, attempt status, object checks and budget in one currency."),
     "local": ("Workstation", "Use the command record, worker exit status, peak usage and output checks."),
     "other": ("Other environment", "Name the execution record, the resource owner and the independent output check."),
 }
-BRIEF = """Research question
-{question}
+EXPORT_REVIEW = "./taos hpc review campaign.json --json > review.json"
+BRIEF = f"""Research question
+{{question}}
 
-Environment: {setting}. {guidance}
+Environment: {{setting}}. {{guidance}}
 
 Inspect the records already available to you. List the expected output IDs from the input manifest before looking at what returned. For each ID compare the input, recipe, settings and independent check with the recorded attempt. Record its backend state, expected and observed counts, and a small checked file or audit receipt with its recorded SHA-256. Preserve unknowns. If an attempt might still exist, reconcile its identity before suggesting another.
 
-When saved accounting is available, include its local file and SHA-256. For each distinct attempt record its output ID and elapsed worker-seconds, including failed attempts. Keep missing durations unknown.
+When saved accounting is available, include its local file and SHA-256. For each distinct attempt record its output ID, how it ended and elapsed worker-seconds, including failed attempts. Add core-seconds and GPU-seconds when the scheduler reports them. ./taos hpc account writes this record from a saved Slurm, HTCondor, Kubernetes or AWS Batch export. Keep missing durations unknown.
 
 For a larger run, identify a checked pilot with the same workload profile, including unusually heavy inputs. Use measured wall time, memory, temporary and retained bytes, file counts and permitted concurrency. Include a spending limit and the cost per job for cloud work. Name who can authorize the proposed scope.
 
 Use examples/hpc/campaign.json in the downloaded project as the input format. Save the local evidence as campaign.json and run:
-./taos hpc review campaign.json --json
+{EXPORT_REVIEW}
 
-Return the JSON review and the references behind its first unresolved item. Use only local read access. Leave submission, retries, transfers, deletion and spending to the resource owner."""
+Return review.json and the references behind its first unresolved item. Read the saved records locally. Leave submission, retries, transfers, deletion and spending to the resource owner."""
 LIMIT = 16 * 1024 * 1024
 MAX_TOTAL = 64 * 1024 * 1024
 MAX_ROWS = 10000
 LABELS = {"keep": "Reuse", "wait": "Already in flight", "inspect": "Inspect evidence",
           "retry": "Review a targeted retry", "pilot": "Plan unstarted work"}
+WORDS = ("holds", "fails", "stale", "unknown")
+ENDED = ("failed", "timed_out", "out_of_memory", "preempted", "cancelled")
+OPEN = ("running", "queued", "held")
+STATES = ("finished",) + ENDED + OPEN
+KINDS = (("worker_seconds", "worker-seconds"), ("core_seconds", "core-seconds"), ("gpu_seconds", "GPU-seconds"))
+BOUGHT = {"holds": "Behind outputs that hold", "fails": "Ended without a usable output",
+          "stale": "Behind results since replaced or made for an earlier basis", "unknown": "Not yet known"}
 SCOPE = ("The reviewer compares a local manifest with retained checks and hashes the cited files. "
          "The project supplies the scientific test and observations. The resource owner decides what runs.")
 
@@ -116,12 +125,12 @@ class EvidenceFiles:
 def _row(plan, actual, files):
     state = actual.get("state", "unknown")
     evidence = actual.get("source") if _text(actual.get("source")) else ""
-    def finding(action, reason, ref=evidence):
+    def finding(action, reason, ref=evidence, standing="unknown"):
         receipt = actual.get("receipt")
         count = receipt.get("count") if isinstance(receipt, dict) else None
         basis = plan.get("basis") or {}
         recorded = receipt.get("basis") if isinstance(receipt, dict) else None
-        return {"id": plan["id"], "action": action, "reason": reason, "reference": ref,
+        return {"id": plan["id"], "action": action, "standing": standing, "reason": reason, "reference": ref,
                 "basis": {key: basis[key] for key in BASIS if _text(basis.get(key))},
                 "recorded_basis": {key: recorded[key] for key in BASIS if _text(recorded.get(key))}
                                   if isinstance(recorded, dict) else {},
@@ -145,9 +154,9 @@ def _row(plan, actual, files):
         if isinstance(diagnosis, dict) and all(_text(diagnosis.get(k)) for k in ("cause", "reference")):
             problem = files.check(diagnosis["reference"], diagnosis.get("sha256"))
             if problem:
-                return finding("inspect", reason + " Check the diagnosis evidence. " + problem, diagnosis["reference"])
-            return finding("retry", reason + " Recorded cause: " + diagnosis["cause"], diagnosis["reference"])
-        return finding("inspect", reason + " Identify the cause before proposing a retry.")
+                return finding("inspect", reason + " Check the diagnosis evidence. " + problem, diagnosis["reference"], "fails")
+            return finding("retry", reason + " Recorded cause: " + diagnosis["cause"], diagnosis["reference"], "fails")
+        return finding("inspect", reason + " Identify the cause before proposing a retry.", standing="fails")
 
     if state == "failed":
         return affected("The execution record reports a terminal failure.")
@@ -163,7 +172,7 @@ def _row(plan, actual, files):
     changed = [k for k in BASIS if pinned[k] != target[k]]
     if changed:
         details = ". ".join(f"{k.capitalize()} when checked: {pinned[k]}. Requested now: {target[k]}" for k in changed)
-        return finding("inspect", details + ". Scope the affected work.")
+        return finding("inspect", details + ". Scope the affected work.", standing="stale")
     problem = files.check(receipt.get("file"), receipt.get("sha256"))
     if problem:
         return finding("inspect", problem)
@@ -174,7 +183,7 @@ def _row(plan, actual, files):
         return affected(f"The receipt reports {receipt['count']} of {plan['count']} expected records.")
     if not receipt["passed"]:
         return affected("The independent output check failed.")
-    return finding("keep", f"The recorded basis, {plan['count']} expected records, independent check and file hash agree.", ref)
+    return finding("keep", f"The recorded basis, {plan['count']} expected records, independent check and file hash agree.", ref, "holds")
 
 
 def _batch(request, plan, findings, setting):
@@ -223,6 +232,9 @@ def _batch(request, plan, findings, setting):
         invalid.append("parallel")
     if "min_job_seconds" in limits and not _count(limits["min_job_seconds"]):
         invalid.append("limits.min_job_seconds")
+    invalid += [f"measured.{kind}" for kind, _ in KINDS[1:]
+                if (kind in measured or kind in limits) and not _count(measured.get(kind))]
+    invalid += [f"limits.{kind}" for kind, _ in KINDS if kind in limits and not _count(limits[kind])]
     priced = setting == "aws" or any(k in limits for k in ("budget_minor", "currency")) or "cost_minor" in measured
     if priced:
         if not _count(measured.get("cost_minor")) or not _count(limits.get("budget_minor")) or not _text(limits.get("currency")):
@@ -244,6 +256,11 @@ def _batch(request, plan, findings, setting):
     comparisons = [(live, limits["parallel"], "concurrent jobs"), (space, limits["free_mib"], "MiB of storage"),
                    (files, limits["free_files"], "file slots"), (measured["memory_mib"], limits["memory_mib"], "MiB of memory per job"),
                    (measured["wall_seconds"], limits["wall_seconds"], "seconds per job")]
+    for kind, unit in KINDS:
+        if kind != "worker_seconds" and kind in measured:
+            result["estimates"][kind] = count * measured[kind]
+        if kind in limits:
+            comparisons.append((result["estimates"][kind], limits[kind], unit))
     if shared_memory:
         memory = live * measured["memory_mib"]
         result["estimates"]["shared_memory_mib"] = memory
@@ -286,8 +303,10 @@ def review(packet, root):
         inventory = f"The manifest declares {manifest['total']} expected outputs. The packet names {len(plan)}."
     files = EvidenceFiles(Path(root))
     rows = {key: _row(output, attempts.get(key, {}), files) for key, output in plan.items()}
-    accounting = _accounting(packet.get("accounting"), files, plan)
+    accounting = _accounting(packet.get("accounting"), files, plan, rows, attempts)
     unexpected = sorted(set(attempts) - set(plan))
+    target = {word: sum(row["standing"] == word for row in rows.values()) for word in WORDS}
+    target.update(listed=len(plan), reached=target["holds"] == len(plan) and not inventory and not unexpected)
     batch = _batch(packet.get("batch"), plan, rows, setting)
     if batch is not None and inventory:
         batch["state"] = "hold"
@@ -314,10 +333,13 @@ def review(packet, root):
             else:
                 next_step = "Define one representative pilot and its limits with the resource owner."
     canonical = json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
-    return {"format": REPORT, "question": question, "setting": setting, "next": next_step,
-            "packet_sha256": hashlib.sha256(canonical).hexdigest(),
-            "reviewer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            "accounting": accounting, "outputs": list(rows.values()), "manifest_issue": inventory, "unexpected": unexpected, "batch": batch, "scope": SCOPE}
+    report = {"format": REPORT, "question": question, "setting": setting, "next": next_step,
+              "packet_sha256": hashlib.sha256(canonical).hexdigest(),
+              "reviewer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              "accounting": accounting, "target": target, "outputs": list(rows.values()), "manifest_issue": inventory,
+              "unexpected": unexpected, "batch": batch, "scope": SCOPE}
+    report["record"] = time_lines(report) + target_lines(report)
+    return report
 
 
 def _decode(data):
@@ -344,10 +366,11 @@ def read_packet(path):
         raise TaosError(f"Could not read the evidence JSON: {exc}") from exc
 
 
-def _accounting(reference, files, plan):
-    """Only sum elapsed worker time from distinct attempts in the hash-checked record."""
-    result = {"worker_seconds": None, "attempts": None, "outputs": None, "sha256": None,
-              "reason": "This packet has no retained worker accounting."}
+def _accounting(reference, files, plan, rows, returns):
+    """Sum time from distinct attempts in the hash-checked record, and place it by the standing of what it was for."""
+    result = {"worker_seconds": None, "attempts": None, "outputs": None, "sha256": None, "core_seconds": None,
+              "gpu_seconds": None, "recorded": None, "states": None, "bought": None, "unplaced": None,
+              "resource_time": None, "reason": "This packet has no retained worker accounting."}
     if reference is None:
         return result
     if not isinstance(reference, dict):
@@ -363,20 +386,139 @@ def _accounting(reference, files, plan):
         attempts = _index(record.get("attempts"), "accounting attempts", private_ids=True)
         if not attempts:
             raise TaosError("The accounting file has no observed attempts.")
-        outputs = set()
-        seconds = 0
-        for attempt in attempts.values():
+        stated = record.get("resource_time")
+        if stated is not None and (not _text(stated) or len(stated) > 400 or "\n" in stated):
+            raise TaosError("resource_time is one line of text saying where core and GPU time come from.")
+        groups = {}
+        recorded = dict.fromkeys(("state", "core_seconds", "gpu_seconds"), 0)
+        states = {}
+        for ident, attempt in attempts.items():
             output = attempt.get("output")
             if not _text(output) or output not in plan or not _count(attempt.get("worker_seconds")):
                 raise TaosError("Each attempt needs a listed output and nonnegative whole worker seconds.")
-            outputs.add(output)
-            seconds += attempt["worker_seconds"]
-        if not _count(seconds):
+            state = attempt.get("state")
+            if state is not None:
+                if not isinstance(state, str) or state not in STATES:
+                    raise TaosError("An attempt's final state is one of " + ", ".join(STATES) + ".")
+                recorded["state"] += 1
+                states[state] = states.get(state, 0) + 1
+            for kind in ("core_seconds", "gpu_seconds"):
+                if kind in attempt:
+                    if not _count(attempt[kind]):
+                        raise TaosError("Core and GPU time are nonnegative whole seconds.")
+                    recorded[kind] += 1
+            groups.setdefault(output, []).append((ident, attempt))
+        bought = {word: {"standing": word, "attempts": 0, "worker_seconds": 0, "core_seconds": None, "gpu_seconds": None,
+                         "recorded": {"core_seconds": 0, "gpu_seconds": 0}} for word in WORDS}
+        unplaced = []
+        for output, group in groups.items():
+            # One attempt stands behind the result a return describes. Without its name, several candidates stay unknown.
+            behind = [ident for ident, attempt in group if attempt.get("state") in (None, "finished")]
+            named = returns.get(output, {}).get("attempt")
+            if named is None:
+                chosen = behind[0] if len(behind) == 1 else None
+            else:
+                chosen = named if isinstance(named, str) and named in behind else None
+            if behind and chosen is None:
+                unplaced.append(output)
+            for ident, attempt in group:
+                state = attempt.get("state")
+                if state in ENDED:
+                    word = "fails"
+                elif state in OPEN or chosen is None:
+                    word = "unknown"
+                else:
+                    word = rows[output]["standing"] if ident == chosen else "stale"
+                bought[word]["attempts"] += 1
+                bought[word]["worker_seconds"] += attempt["worker_seconds"]
+                for kind in bought[word]["recorded"]:
+                    if kind in attempt:  # a missing time stays missing: it is never added as a zero
+                        bought[word][kind] = (bought[word][kind] or 0) + attempt[kind]
+                        bought[word]["recorded"][kind] += 1
+        totals = {kind: sum(bought[word][kind] or 0 for word in WORDS) for kind, _ in KINDS}
+        if not all(_count(value) for value in totals.values()):
             raise TaosError("The sum exceeds the supported whole-second range.")
     except (TaosError, ValueError, RecursionError) as exc:
         return dict(result, reason=f"Cannot use the accounting record. {exc}")
-    return {"worker_seconds": seconds, "attempts": len(attempts), "outputs": len(outputs),
-            "sha256": reference["sha256"], "reason": ""}
+    return {"worker_seconds": totals["worker_seconds"], "attempts": len(attempts), "outputs": len(groups),
+            "sha256": reference["sha256"],
+            "core_seconds": totals["core_seconds"] if recorded["core_seconds"] else None,
+            "gpu_seconds": totals["gpu_seconds"] if recorded["gpu_seconds"] else None,
+            "recorded": recorded, "states": states, "bought": [bought[word] for word in WORDS],
+            "unplaced": sorted(unplaced), "resource_time": stated, "reason": ""}
+
+
+def _and(parts):
+    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
+def _named(ids, limit=5):
+    return _and(ids[:limit] + ([f"{len(ids) - limit:,} more"] if len(ids) > limit else []))
+
+
+def target_lines(report):
+    """Where the campaign stands against its target, every listed output holding, and what reaches it."""
+    target, rows, batch = report["target"], report["outputs"], report["batch"]
+    listed = target["listed"]
+    if target["reached"]:
+        return [f"Target reached: all {listed:,} listed outputs hold."]
+    short = [f'{target[word]:,} {one if target[word] == 1 else many}'
+             for word, one, many in (("fails", "fails", "fail"), ("stale", "is stale", "are stale"),
+                                     ("unknown", "is unknown", "are unknown")) if target[word]]
+    line = f'Target: all {listed:,} listed outputs hold. Now {target["holds"]:,} of {listed:,} hold.'
+    line += f" {_and(short).capitalize()}." if short else " The manifest still needs reconciling."
+    lines = [line]
+    steps = [phrase + " " + _named(ids) for action, phrase in
+             (("inspect", "inspect"), ("wait", "wait for"), ("retry", "review a retry of"), ("pilot", "plan the unstarted"))
+             for ids in [[row["id"] for row in rows if row["action"] == action]] if ids]
+    if steps:
+        lines.append("To reach it: " + "; ".join(steps) + ".")
+    runnable = {row["id"] for row in rows if row["action"] in ("retry", "pilot")}
+    if batch and batch["estimates"] and runnable:
+        covered = len(runnable & set(batch["ids"]))
+        use = _and([f'{batch["estimates"][kind]:,} {unit}' for kind, unit in KINDS if kind in batch["estimates"]])
+        scope = "every output that needs a run" if covered == len(runnable) else \
+            f"{covered:,} of {len(runnable):,} outputs that need a run"
+        lines.append(f"The proposed batch covers {scope}: about {use}." + (" It is on hold." if batch["state"] == "hold" else ""))
+    return lines
+
+
+def time_lines(report):
+    """What the recorded time bought, by the standing of what each attempt was for."""
+    measured = report["accounting"]
+    if not measured.get("bought"):
+        return []
+    lines = ["What the recorded time bought:"]
+    for bucket in measured["bought"]:
+        if bucket["attempts"]:
+            use, notes, held = [f'{bucket["worker_seconds"]:,} worker-seconds'], [], bucket["attempts"]
+            for kind, unit in KINDS[1:]:
+                known, label = bucket["recorded"][kind], ("Core" if kind == "core_seconds" else "GPU")
+                if known == held:
+                    use.append(f"{bucket[kind]:,} {unit}")
+                elif known:
+                    use.append(f"at least {bucket[kind]:,} {unit}")
+                    notes.append(f" {label} time recorded for {known:,} of {held:,}.")
+                elif measured["recorded"][kind]:
+                    notes.append(f" {label} time not recorded.")
+            lines.append(f'  {BOUGHT[bucket["standing"]]}: {_and(use)} across {held:,} '
+                         f'attempt{"" if held == 1 else "s"}.' + "".join(notes))
+    count = measured["attempts"]
+    if measured["states"]:
+        ended = [f'{measured["states"][state]:,} {state.replace("_", " ")}' for state in STATES if state in measured["states"]]
+        missing = count - measured["recorded"]["state"]
+        lines.append("Final states: " + _and(ended) + "." + (f" {missing:,} not recorded." if missing else ""))
+    for kind, label in (("core_seconds", "Core"), ("gpu_seconds", "GPU")):
+        if 0 < measured["recorded"][kind] < count:
+            lines.append(f'{label} time was recorded for {measured["recorded"][kind]:,} of {count:,} attempts.')
+    if measured["recorded"]["core_seconds"] or measured["recorded"]["gpu_seconds"]:
+        lines.append("Core and GPU seconds are resource time: what was held for an attempt, not how much of it was used.")
+        if measured.get("resource_time"):   # the record's own words, so a reader can tell a request from an allocation
+            lines.append(f'The time record states where they come from: “{measured["resource_time"]}”')
+    if measured["unplaced"]:
+        lines.append(f'More than one attempt could stand behind {_named(measured["unplaced"])}. '
+                     "Name the attempt in each return to place their time.")
+    return lines
 
 
 def accounting_line(measured, expected):
@@ -400,8 +542,9 @@ def register(verbs):
     inspect.add_argument("--campaign", help="stable campaign name within the task (default: primary)")
     inspect.add_argument("--agent", help="project actor filing this review (default: human)")
     inspect.set_defaults(func=_command)
-    from . import hpc_pilot
+    from . import hpc_account, hpc_pilot
 
+    hpc_account.register(sub)
     hpc_pilot.register(sub)
 
 
@@ -429,6 +572,8 @@ def _command(args, paths):
         if batch["estimates"]:
             print("  Estimated batch use: " + ", ".join(f"{key}={value}" for key, value in batch["estimates"].items()))
     print(accounting_line(report["accounting"], len(report["outputs"])))
+    for line in report["record"]:
+        print(line)
     if args.task:
         print(f"Project progress: ./taos usage progress --task {args.task}")
     print("Evidence packet SHA-256: " + report["packet_sha256"])

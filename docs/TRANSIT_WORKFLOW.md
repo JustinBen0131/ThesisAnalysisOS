@@ -1,6 +1,6 @@
 # Continuing a morning service report
 
-<sub><b>Check the evidence · 6 of 6</b> &nbsp;·&nbsp; [← Exchange simulation](EXCHANGE_SIMULATION.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Architecture →](ARCHITECTURE.md)</sub>
+[Evidence guides](README.md#check-the-evidence) · [Follow the result into the code](ARCHITECTURE.md#follow-one-result) · [Review a handoff](HANDOFF_AUDIT.md)
 
 A transit operator asks for the share of scheduled buses that left on time. Monday's departure log contains 18 departures and 16 left on time. Two other buses, M17 at 07:10 and M19 at 07:22, were scheduled and canceled. Monday's draft rounds 16/18 to 89%. Accounting for the full timetable gives 16/20, or 80%. On Tuesday, T04 and T11 lack dispatch records. The example leaves Tuesday's rate pending.
 
@@ -53,3 +53,12 @@ An independent instruction control adds a tire-inspection rule in the fleet-main
 The `scenes` entries name evidence IDs. `records` stores the commands, combined stdout/stderr and return codes. The public `task`, `start`, `claim`, `rule`, `lesson`, `propose`, `finish`, `capsule`, `gate` and `why` operations use the TAOS engine. The fixture's separate `count.py` calculates the rates. The `observations` entries retain the corresponding machine-readable values, including the actual successor capsule, the human actor's acceptance receipt, and the four main version comparisons. The recorder additionally saves the exact-byte restoration and the executed failure.
 
 The commands substitute `<scratch>` for the temporary directory, stable aliases for generated IDs and gate filenames, and placeholders for wall-clock timestamps and the controller's elapsed-time-dependent episode score. These substitutions happen after execution. They preserve source hashes, report hashes, outcomes, fixture dates and the connections between records. Listings and snapshots can be inspected in the receipt. A digest protects the saved recording from unnoticed edits. The independent test rejoins the individual rows and checks missing, resolved and duplicate dispatch records, altered evidence, staleness and full public CLI reproduction.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [The research exchange](../exchange/README.md)
+
+<sub>Page 9 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

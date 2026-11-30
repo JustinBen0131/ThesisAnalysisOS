@@ -2,7 +2,7 @@
 """Build the public page from the repository's own records.
 
 Nothing on the page is typed in twice. The run it steps through is the output
-of `./taos demo`, captured when the page is built. Every number is read from
+of `./taos demo`, saved with the source and replayed from the download. Each experiment is read from
 `evals/results/`, and every claim from `docs/CLAIMS.md` with the standing
 `evals/claims.py` gives it. The build stops if a recorded run no longer
 stands, if the structured demo record disagrees with the walkthrough, or if a link
@@ -45,7 +45,6 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(HERE))  # support loaders that import the builder by filename
 
 import claims as read_back  # noqa: E402  (evals/claims.py)
-import measured  # noqa: E402
 import demo_walkthrough  # noqa: E402
 from copy_controls import copy_block  # noqa: E402
 from hpc_exhibit import DESCRIPTION as HPC_DESCRIPTION, PAGE_TITLE as HPC_TITLE, hpc_markdown, render_hpc, run_trace  # noqa: E402
@@ -69,6 +68,7 @@ from exchange import exchange_html, write_exchange  # noqa: E402
 from exchange_result import write_followup  # noqa: E402
 from research_feed import write_feed  # noqa: E402
 import reading_navigation  # noqa: E402
+import check_span_exhibit  # noqa: E402
 from source_snapshot import retain_published_archives, write_source_snapshot  # noqa: E402
 from release_integrity import protect_pages, verify_homepage_film, write_manifest  # noqa: E402
 from verify_research_guide import verify as verify_research_guide  # noqa: E402
@@ -77,7 +77,8 @@ from handoff_exhibit import HANDOFF_METHOD, HANDOFF_RECORD, HANDOFF_RUNNER  # no
 from handoff_exhibit import handoff_markdown, handoff_section, load_handoff  # noqa: E402
 from setting_change_exhibit import SETTING_DOWNLOAD, SETTING_FIXTURE_FILES, SETTING_RECORD, SETTING_SOURCES  # noqa: E402
 from setting_change_exhibit import load_setting_change, next_agent_fields  # noqa: E402
-from measurement_exhibit import audit_cases_page, audit_section, load_audit  # noqa: E402
+import standing_board  # noqa: E402
+from measurement_exhibit import audit_cases_page, audit_section, load_audit, verify_boundary_replay  # noqa: E402
 
 from model_evaluation_exhibit import (  # noqa: E402
     MODEL_DOWNLOADS, load_instrument_paths, load_model_evaluation, model_evaluation_html, model_evaluation_markdown, reviewer_materials,
@@ -103,7 +104,9 @@ SOFTWARE_CITATION = "source/files/CITATION.cff.html"
 DESCRIPTION = ("A research operating system for people working with multiple AI agents. The agents share task "
                "ownership, saved checks and the decisions a person still needs to make.")
 RUN_NAMES = {"at_revision": "known failures", "mutations": "seeded faults", "reuse_frontier": "reuse experiment",
-             "session_footprint": "session reading"}
+             "session_footprint": "session reading", "measurement_audit": "pendulum measurements",
+             "handoff_audit": "handoff checks", "model_evaluation": "instrument scores",
+             "hpc_pilot_simulation": "cluster pilot simulation", "standing_futures": "standing across project changes"}
 
 
 USES = [
@@ -154,7 +157,7 @@ LINEAGE = [
 LIMITS = [
     "These tests measure software behavior. The effect on research quality was outside their scope.",
     "The reuse experiment used one synthetic workload on one laptop. The time saved depends on how much each skipped check costs.",
-    "A check with access to the workspace can read inputs its author forgot to list. Restricting it to the listed inputs exposes omissions and takes time on each run.",
+    "A check can depend on an input its author forgot to list. In isolation, a check that needs the missing file can fail. One that substitutes a default can pass with the wrong value.",
     "On macOS, isolation also blocks the network and the rest of the workspace. On other platforms the run record reports those restrictions as open.",
 ]
 
@@ -190,7 +193,7 @@ def recorded_runs() -> Dict[str, Any]:
     runs = {}
     for name in read_back.RUNS:
         run = read_back.recorded(name)
-        verdict = measured.standing(run) if run is not None else {"state": "unknown", "reason": "no recorded run"}
+        verdict = read_back.run_standing(name, run)
         if verdict["state"] != "holds":
             raise SystemExit("evals/results/{0}.json is {1}: {2}. Run evals/{0}.py --write, then build again.".format(
                 name, verdict["state"], verdict["reason"]))
@@ -277,7 +280,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
     """
     code, tests = read_back.sources("taos_core"), read_back.sources("tests")
     suite = sorted("tests/" + name for name in tests)
-    measured_on = {name: sorted(ctx["runs"][name]["measured_on"]["files"]["files"]) for name in read_back.RUNS}
+    measured_on = {name: read_back.source_files(name, ctx["runs"][name]) for name in read_back.RUNS}
+    checked = {row["claim"]: row for row in ctx["rows"] if row["where"] == "docs/CLAIMS.md"}
     rows: List[Tuple[str, int, List[str], Optional[str]]] = []
     section, run_name = -1, read_back.RUNS[0]
     for line in read_back.CLAIMS.read_text(encoding="utf-8").splitlines():
@@ -293,7 +297,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
             run_name = next((name for name in read_back.RUNS if "evals/{0}.py".format(name) in how), run_name)
             rows.append((claim, section, [], run_name))
         elif status.startswith("tested"):
-            named = {found for token in read_back.TICKED.findall(what + " " + how) for found in [home_of(token, code, tests)] if found}
+            named = {found for token in read_back.TICKED.findall(what) for found in [home_of(token, code, tests)] if found}
+            named.update(method.split("::", 1)[0] for method in checked[claim]["tests"])
             rows.append((claim, section, sorted(named), None))
     front = [row["claim"] for row in ctx["rows"] if row["where"] == "README.md"]
     repeats: List[Tuple[List[str], Optional[str]]] = [(suite, None), ([], "at_revision"), ([], "mutations")] + [([], "reuse_frontier")] * 3
@@ -340,8 +345,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
                 by_path[path] = len(nodes)
                 group = path.split("/")[0]
                 nodes.append({"k": "f", "l": path, "g": group if group in ("taos_core", "tests") else "other"})
-        run_index = len(nodes)
-        nodes.append({"k": "r", "l": record, "t": title})
+        run_index = by_path[record]
+        nodes[run_index]["t"] = title
         edges.extend([run_index, by_path[path]] for path in sorted(sources))
         edges.append([page_at, run_index])
         edges.extend([page_at, by_path[path]] for path in sorted(page_sources))
@@ -358,15 +363,27 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
                  "site/home_reading.html", "site/visitor_header.html", "site/next_agent.html", "site/assets/visitor.css",
                  "site/decision.html", "site/decision.md", "site/assets/living-brain.js",
                  "site/assets/living-brain.css", "site/assets/real-decisions.js", "site/assets/real-decisions.css",
-                 "site/assets/journey.css", "site/assets/report-story.js", *SETTING_SOURCES):
-        edges.append([page_at, len(nodes)])
-        nodes.append({"k": "f", "l": path, "g": "other"})
+                 "site/assets/journey.css", "site/assets/report-story.js", *SETTING_SOURCES,
+                 "site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css",
+                 "site/recorded-sessions.json", "site/recorded-boundaries.json"):
+        if path not in by_path:
+            by_path[path] = len(nodes)
+            nodes.append({"k": "f", "l": path, "g": "other"})
+        edges.append([page_at, by_path[path]])
     correction = next(row for row in ctx["model_evaluation"]["cases"] if row["id"] == "offsetting-score-corrections")["counts"]
     group, pool = correction["A"], correction["pooled"]
     original_hits = dict(zip(ctx["model_evaluation"]["cell_order"], ctx["model_evaluation"]["baseline_counts"]["A"]))["tp"]
     trials = {row["id"]: row for row in ctx["audit"]["cases"]}
     handoff = ctx["handoff"]["counts"]
+    pilot = ctx["runs"]["hpc_pilot_simulation"]
+    chosen = next(row for row in pilot["policies"] if row["policy"] == "taos")
+    full_history = ctx["runs"]["standing_futures"]["regimes"]["careful"]
+    disagreements = sum(row["task_steps"] for row in full_history["readings"].values())
     findings = {
+        "standing_futures": f'{disagreements:,} disagreements in task readings across {full_history["steps"]:,} '
+                            f'simulated operations with all inputs declared.',
+        "hpc_pilot_simulation": f'The planner reached the correct explanation in {chosen["right_conclusions"]:,} of '
+                                f'{pilot["cases"]["accepted"]:,} simulated cases and left {chosen["no_conclusion"]:,} unresolved.',
         "model_evaluation": f'Instrument A caught {group["tp"]} of {group["tp"] + group["fn"]} faults, down from {original_hits}. '
                             f'Together, the instruments still caught {pool["tp"]} of {pool["tp"] + pool["fn"]}.',
         "measurement_audit": f'Correcting one timing moved the gravity estimate from {trials["baseline"]["g"]:.2f} '
@@ -376,7 +393,7 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
         "reuse_frontier": f'Listing the files each check used cut repeat runs from {ctx["everything"]["executions"]} '
                           f'to {ctx["finest"]["executions"]} in this experiment.',
         "mutations": f'The tests caught {ctx["caught"]} of {ctx["faults"]} deliberately introduced errors.',
-        "at_revision": f'{ctx["cases_pass"]} of {ctx["cases"]} checks passed on this version.',
+        "at_revision": f'{ctx["cases_pass"]} of {ctx["cases"]} regression checks for previously reported defects passed on the measured revision.',
         "session_footprint": f'The task brief in this demo contained {ctx["runs"]["session_footprint"]["surfaces"]["task_capsule"]["bytes"]:,} UTF-8 bytes.',
     }
     for node in nodes:
@@ -388,7 +405,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
             node["t"] = visitor_claim_title(node["l"])
             if node["l"].startswith("A check marked isolated"):
                 node["finding"] = "The check can change its copies. The original files stay untouched."
-    return attach_policy_evidence({"nodes": nodes, "edges": edges}, REPO)
+    links = [list(pair) for pair in dict.fromkeys(tuple(edge) for edge in edges)]
+    return attach_policy_evidence({"nodes": nodes, "edges": links}, REPO)
 
 
 def pendulum_traversal(ctx: Dict[str, Any]) -> Dict[str, Any]:
@@ -457,10 +475,14 @@ def gather(ref: str) -> Dict[str, Any]:
     by_policy = {row["policy"]: row for row in reuse["rows"]}
     at = runs["at_revision"]
     first_release = sorted(at["revisions"].items(), key=lambda item: -item[1]["did_not_pass"])[0]
-    demo_record, capsule = demo_walkthrough.capture_review_session(REPO)
+    sessions = json.loads((REPO / "site/recorded-sessions.json").read_bytes())
+    demo_record, capsule = sessions["pendulum"], sessions["successor_capsule"]
+    stamp = git("show", "-s", "--format=%ct", "HEAD")
+    source_date = (datetime.datetime.fromtimestamp(int(stamp), datetime.timezone.utc) if stamp
+                   else datetime.datetime.now(datetime.timezone.utc))
     ctx = {
         "ref": ref, "revision": git("rev-parse", "HEAD") or "unknown",
-        "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+        "built": source_date.strftime("%Y-%m-%d"), "method_record": sessions["method"],
         "runs": runs, "rows": rows, "demo_record": demo_record, "successor_capsule": capsule, "sections": claims_file(),
         "reuse": reuse, "finest": finest, "aged": aged, "hidden": hidden, "alone": alone, "refused": refused,
         "everything": by_policy["rerun everything"],
@@ -501,6 +523,7 @@ PAGE_DESCRIPTIONS = {
     "record.html": "Explore which files and checks support a project result and follow a rule back to its source.",
     "hpc/": HPC_DESCRIPTION,
     "evidence/": "Compare recorded experiments on stale results, independent checks and handoffs. Each study includes its data and method.",
+    check_span_exhibit.ROUTE: "Two instruments share an offset. Follow which independent measurement determines the signal and what happens after it is recalibrated.",
     "evidence/pendulum/": "Inspect the readings, fitted values and check output for each of 36 pendulum cases.",
     "evidence/model-evaluation/": "Trace how two score corrections moved detection between instruments while leaving the combined score unchanged.",
     "exchange/": "Follow research questions and replies to their data. Check each cited observation against a downloadable record.",
@@ -543,7 +566,7 @@ $header
 $body
 </main>
 <footer class="foot"><div class="wrap">
-<p><a href="${root}source/">Source for this build · <code>$short</code></a> · $built UTC</p>
+<p><a href="${root}source/">Source for this build · <code>$short</code></a> · <time datetime="$built">$built&nbsp;UTC</time></p>
 $footer_appearance
 <p id="standing" data-src="${root}standing.json"><span class="lead-in">Comparison with public main</span> $neutral
 <span class="nojs">Enable JavaScript to compare the source files.</span></p>
@@ -573,7 +596,7 @@ def shell(ctx: Dict[str, Any], root: str, title: str, body: str, url: str, path:
     card = '<meta name="twitter:card" content="summary">\n' if not url else (
         '<meta property="og:image" content="{0}assets/social.png">\n<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n').format(esc(url))
-    styles = {"": ("journey", "reuse", "first-lesson"), "decision/": ("journey", "real-decisions"),
+    styles = {"": ("journey", "reuse", "first-lesson", "standing-board"), "decision/": ("journey", "real-decisions"),
               "record.html": ("journey",),
               "workflows/transit/": ("transit",),
               "workflows/review/": ("review-practice",), "workflows/everyday/": ("first-game",),
@@ -617,7 +640,7 @@ def shell(ctx: Dict[str, Any], root: str, title: str, body: str, url: str, path:
         reuse_styles="\n".join(
             [f'<link rel="stylesheet" href="{esc(root)}assets/{asset}.css">' for asset in styles] +
             [f'<script defer src="{esc(root)}assets/{asset}.js"></script>' for asset in enhancements]),
-        analytics=(f'<script defer src="{esc(root)}assets/interactions.js" data-release="{esc(ctx["revision"][:12])}" '
+        analytics=(f'<script defer src="{esc(root)}assets/interactions.js" data-reader-protocol="4" data-release="{esc(ctx["revision"][:12])}" '
                    """data-cf-beacon='{"token":"4d73a9ec7d20404a82e7a8e2f480a27f"}'></script>\n"""
                    if count_visits else ""),
         canonical='<link rel="canonical" href="{0}">\n'.format(esc(url + path)) if url else "",
@@ -669,6 +692,29 @@ def bars(ctx: Dict[str, Any]) -> str:
             '<th scope="col">Stale results relied on</th></tr></thead><tbody>{0}</tbody></table>').format("".join(lines))
 
 
+def timing_change(ctx: Dict[str, Any]):
+    """Read the documented correction and independent control for the record explorer."""
+    cases = {row["id"]: row for row in ctx["audit"]["cases"]}
+    baseline, trial = cases["baseline"], cases["row-6-1.05"]
+    old_rows, new_rows = baseline["rows"], trial["rows"]
+    if [row[0] for row in old_rows] != [row[0] for row in new_rows]:
+        raise ValueError("The timing correction requires the same pendulum lengths.")
+    changes = [(old, new) for old, new in zip(old_rows, new_rows) if old[1] != new[1]]
+    if len(changes) != 1:
+        raise ValueError("The timing correction requires one changed period.")
+    original, corrected = changes[0]
+    if not (float(original[1]) < float(corrected[1]) and trial["g"] < baseline["g"]
+            and baseline["fresh_exit"] == 0 and trial["retained"] == "stale" and trial["fresh_exit"] != 0):
+        raise ValueError("The recorded check no longer supports the illustrated timing correction.")
+    changed_input = "examples/measurement/data/swings.csv"
+    if changed_input not in ctx["audit"]["sources"] or changed_input in ctx["model_evaluation"]["sources"]:
+        raise SystemExit("The recorded inputs no longer support the two decisions in the handoff diagram.")
+    instrument_control = next(case for case in ctx["model_evaluation"]["cases"] if case["id"] == "figure-caption")
+    if instrument_control["old_receipts"]["pooled"] != "holds":
+        raise ValueError("The illustrated fault count requires a passing baseline instrument check.")
+    return baseline, trial, original, corrected, instrument_control
+
+
 def home(ctx: Dict[str, Any]) -> str:
     chapters = ctx["chapters"]
     readme = (REPO / "README.md").read_text(encoding="utf-8")
@@ -697,6 +743,7 @@ def home(ctx: Dict[str, Any]) -> str:
     return Template((HERE / "home_reading.html").read_text(encoding="utf-8")).substitute(
         on_time=service["on_time"], logged=service["recorded"], scheduled=service["scheduled"], canceled=service["canceled"],
         github=GITHUB, ref=esc(ctx["ref"]), film=ctx["film"], film_link=ctx["film_link"],
+        standing_board=standing_board.board(ctx["standing_board"]), practice_card=standing_board.practice_card(ctx["standing_board"]), four_words=standing_board.legend(),
         source_readings=source_readings, bootstrap_block=copy_block("setup-prompt", messages[0], "Copy setup message"),
         first_lesson=render_lesson(ctx["demo_record"], ctx["audit"]), steps="".join(steps),
         welcome_command=copy_block("welcome-command", "./taos welcome", "Copy setup command"),
@@ -709,26 +756,12 @@ def home(ctx: Dict[str, Any]) -> str:
 
 def record_explorer(ctx: Dict[str, Any]) -> str:
     before, after = demo_walkthrough.fit_verdicts(ctx["chapters"])
-    trial = next(row for row in ctx["audit"]["cases"] if row["id"] == "row-6-1.05")
-    baseline = next(row for row in ctx["audit"]["cases"] if row["id"] == "baseline")
-    original_rows, corrected_rows = baseline["rows"], trial["rows"]
-    if [row[0] for row in original_rows] != [row[0] for row in corrected_rows]:
-        raise ValueError("The illustrated timing correction requires the same pendulum lengths in order.")
-    changes = [(a, b) for a, b in zip(original_rows, corrected_rows) if a[1] != b[1]]
-    if len(changes) != 1:
-        raise ValueError("The illustrated gravity fit requires one corrected period.")
-    original, corrected = changes[0]
-    if not (float(original[1]) < float(corrected[1]) and trial["g"] < baseline["g"]):
-        raise ValueError("The walkthrough requires a longer swing time and a lower gravity estimate.")
+    baseline, trial, original, corrected, instrument_control = timing_change(ctx)
+    original_rows = baseline["rows"]
     received = next(row for row in ctx["handoff"]["observations"] if row["id"] == "new-task-sees-failure")
-    if not (baseline["fresh_exit"] == 0 and trial["retained"] == "stale" and trial["fresh_exit"] != 0
-            and received["before"] == "fails" and received["actor_label"] == "codex"):
+    if not (received["before"] == "fails" and received["actor_label"] == "codex"):
         raise SystemExit("The saved checks no longer support the pendulum handoff shown in the record explorer.")
-    changed_input = "examples/measurement/data/swings.csv"
-    if changed_input not in ctx["audit"]["sources"] or changed_input in ctx["model_evaluation"]["sources"]:
-        raise SystemExit("The recorded inputs no longer support the two decisions in the handoff diagram.")
     graph = ctx["graph"]
-    instrument_control = next(case for case in ctx["model_evaluation"]["cases"] if case["id"] == "figure-caption")
     counts = instrument_control["counts"]["pooled"]
     limits = re.fullmatch(r"g = [\d.]+ is outside ([\d.]+) to ([\d.]+)", trial["fresh_output"])
     if not limits:
@@ -740,8 +773,6 @@ def record_explorer(ctx: Dict[str, Any]) -> str:
             caught = float(row["score"]) >= instrument_control["threshold"]
             fill = "currentColor" if caught else "none"
             fault_marks.append(f'<circle cx="{7 + 9*x}" cy="{8 + y*11}" r="3" fill="{fill}"/>')
-    if instrument_control["old_receipts"]["pooled"] != "holds":
-        raise ValueError("The illustrated fault count requires a passing baseline instrument check.")
     drawn = json.dumps(graph, separators=(",", ":"))
     claim_lines = (REPO / "docs/CLAIMS.md").read_text(encoding="utf-8").splitlines()
     trace_line = next(i for i, line in enumerate(claim_lines, 1) if line.startswith("| " + TRACE_CLAIM + " |"))
@@ -891,6 +922,8 @@ def evidence(ctx: Dict[str, Any]) -> str:
                 state = chip(found["state"]) if found else '<span class="chip reported"><i aria-hidden="true"></i>{0}</span>'.format(esc(status))
                 anchor = {"`python3 evals/at_revision.py`": "revision-comparison",
                           "`python3 evals/mutations.py`": "seeded-faults"}.get(how)
+                if claim == read_back.HISTORY_LABEL:
+                    anchor = "standing-histories"
                 row_id = f' id="{anchor}"' if anchor else ""
                 body.append(('<tr{0}><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}'
                              '<span class="kind">{5}</span></td></tr>').format(
@@ -927,6 +960,7 @@ def evidence(ctx: Dict[str, Any]) -> str:
 <p class="lead">A researcher corrects two readings. The pooled score stays the same.
 One instrument now fails its check. Follow the sample IDs, then see what the next researcher can reuse.</p>
 <p><a href="#model-evaluation">Compare the two instruments</a> · <a href="#measurement-audit">Inspect the pendulum fit</a> ·
+<a href="check-span/">Can two passing instruments determine the signal?</a> ·
 <a href="#handoff-audit">Follow a handoff across three tasks</a> ·
 <a href="#reuse-full">Compare the cost of rerunning checks</a> · <a href="#checked-claims">Review the software claims</a></p>
 </div></section>
@@ -960,10 +994,9 @@ Here is how much text the pendulum demo supplied for each kind of reading.</p>
 <a href="../exchange/">Follow a question in the research exchange</a></p></div></section>
 <section id="checked-claims"><div class="wrap prose">
 <h2>How the software claims were checked</h2>
-<p>At build time, $holding of $claims entries passed the repository's readback. For a tested claim,
-the readback confirms that the named code and test exist. The test suite runs separately. For a measured claim,
-it checks the quoted number against the saved run and compares the input fingerprints with the files now present.
-The count also includes numbers repeated in the README.</p>
+<p>At build time, $holding of $claims entries passed. Each tested claim names the test methods that ran
+on this version. For a measurement, the checker compares the quoted result and its input fingerprints
+with the saved experiment. The count includes selected measured statements in the README.</p>
 <p><a href="$github/blob/$ref/docs/CLAIMS.md">Claim definitions and limits</a> ·
 <!--evidence-source-download--> ·
 <a href="../claims.json">Readback results (JSON)</a> · Run locally with <code>python3 evals/claims.py --strict</code>.</p>
@@ -1017,7 +1050,7 @@ def home_markdown(ctx: Dict[str, Any], url: str) -> str:
            "[Raw observations](records/handoff_audit.json) · [Reproduction script](records/handoff_audit.py)",
            "- Repository: " + GITHUB,
            "- [Software citation](" + SOFTWARE_CITATION + ") · [License](license.txt)",
-           "- Built from revision `{0}` on {1}. Whether that still holds: compare `standing.json` with the repository.".format(
+           "- Source revision `{0}` is dated {1} UTC. Compare `standing.json` with the repository.".format(
                ctx["revision"], ctx["built"]),
            "- Python standard library only. No network and no model calls.",
            "The [evidence graph](graph.json) links {0} files, {1} recorded runs and {2} claims to this page. "
@@ -1079,6 +1112,7 @@ def evidence_markdown(ctx: Dict[str, Any]) -> str:
            "[Independent verifier](../records/review_measurement_audit.py)", ""]
     out += ["## Can the classifier pass overall while one instrument fails its check?", "",
             "[Compare corrected readings, subgroup counts, and four controlled edits](model-evaluation/index.md).", ""]
+    out += ["[Can two passing instruments determine the signal?](check-span/index.md)", ""]
     out += handoff_markdown(ctx["handoff"]) + [
            "A separate [reuse experiment](./#reuse-full) asks which checks need to run again after a file changes. "
            "[Download the recorded comparisons](../records/reuse_frontier.json).", "",
@@ -1086,9 +1120,9 @@ def evidence_markdown(ctx: Dict[str, Any]) -> str:
            "[Read the actual session texts and their sizes](../studies/session-footprint/index.md). "
            "[Follow a fictional transit report into a second session](../workflows/transit/index.md).", "",
            "## Software claims", "",
-           "At revision `{0}`, `python3 evals/claims.py --json` checked code and test references, measured values, and "
-           "the numbers repeated in the README. A tested row confirms the named code and test exist. "
-           "A measured row also checks the quoted number and the saved input fingerprints.".format(ctx["revision"]), "",
+           "At revision `{0}`, `python3 evals/claims.py --json` ran the named tests and checked the registered "
+           "measurements and selected README statements. A measured row checks the quoted number and "
+           "the saved input fingerprints.".format(ctx["revision"]), "",
            "| Standing | Claim | Reason |", "|---|---|---|"]
     out += ["| {0} | {1} | {2} |".format(row["state"], row["claim"].replace("|", "/"), row["reason"].replace("|", "/")) for row in ctx["rows"]]
     out += ["", "Full text with code, tests and what is not claimed: {0}/blob/{1}/docs/CLAIMS.md".format(GITHUB, ctx["ref"]), ""]
@@ -1157,6 +1191,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     (out / "evidence/pendulum").mkdir(parents=True)
     (out / "decision").mkdir()
     (out / "evidence/model-evaluation").mkdir()
+    (out / check_span_exhibit.ROUTE).mkdir()
     (out / "workflows/transit").mkdir(parents=True)
     (out / "workflows/review").mkdir(parents=True)
     (out / "workflows/everyday").mkdir(parents=True)
@@ -1165,6 +1200,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     shutil.copytree(str(HERE / "assets"), str(out / "assets"))
     media_dir = PUBLIC_MEDIA_DIR if preview_film_dir is None else "private-film"
     ctx["film"] = render_player(files, out, media_dir)
+    ctx["standing_board"] = standing_board.record()
     ctx["film_link"] = opening_link(files)
     for path, filename in {**AUDIT_DOWNLOADS, **HANDOFF_DOWNLOADS}.items():
         shutil.copy2(REPO / path, out / "records" / filename)
@@ -1203,6 +1239,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     write("hpc/pilot-worksheet.md", pilot_worksheet())
     write("hpc/" + hpc_review.BRIEF_LINK, hpc_review.default_brief() + "\n")
     write("hpc/" + hpc_review.REPORT_LINK, json.dumps(hpc_review.sample_review(), indent=2, ensure_ascii=False) + "\n")
+    write("hpc/" + hpc_review.GPU_REPORT_LINK, json.dumps(hpc_review.gpu_review(), indent=2, ensure_ascii=False) + "\n")
     write("hpc/example-run.json", json.dumps(run_trace(), ensure_ascii=False, indent=2) + "\n")
     write("workflows/review/reviewer-prompt.txt", reviewer_prompt)
     write("workflows/review/reviewer-sources.md", reviewer_sources)
@@ -1211,7 +1248,9 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
         handoff_method = handoff_method.replace("../" + path, destination)
     write("records/handoff-method.md", handoff_method)
     # The boundary controls exercise the ordinary checker without altering the recorded 36-case study.
-    boundary = subprocess.check_output([sys.executable, str(REPO / BOUNDARY_CHECK), "--json"], cwd=REPO, text=True)
+    boundary = (HERE / "recorded-boundaries.json").read_text(encoding="utf-8")
+    replay = subprocess.check_output([sys.executable, str(REPO / BOUNDARY_CHECK), "--json"], cwd=REPO, text=True)
+    verify_boundary_replay(boundary, replay)
     ctx["boundary_controls"] = json.loads(boundary)
     write("records/pendulum-boundaries.json", boundary)
 
@@ -1230,6 +1269,10 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
           "The pendulum example links a [corrected measurement](evidence/pendulum/) to "
           "[the task that received it](evidence/#handoff-audit).\n")
     write("evidence/index.html", shell(ctx, "../", "Evidence: ThesisAnalysisOS", evidence(ctx), url, "evidence/"))
+    calibration_html, calibration_markdown = check_span_exhibit.pages(REPO)
+    write(check_span_exhibit.ROUTE + "index.html", shell(ctx, "../../", check_span_exhibit.TITLE, calibration_html,
+                                                       url, check_span_exhibit.ROUTE))
+    write(check_span_exhibit.ROUTE + "index.md", calibration_markdown)
     write("evidence/pendulum/index.html", shell(ctx, "../../", "Pendulum audit observations", audit_cases_page(ctx["audit"]),
                                               url, "evidence/pendulum/"))
     write("evidence/model-evaluation/index.html", shell(ctx, "../../", "Model evaluation by instrument",
@@ -1259,12 +1302,17 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     agent_guide.write_decision_reading(out, ctx["decisions"])
     write("claims.json", json.dumps({"repository": NAME, "revision": ctx["revision"], "built": ctx["built"],
                                      "check": "python3 evals/claims.py --json", "rows": ctx["rows"]}, indent=2, sort_keys=True) + "\n")
+    method_record = ctx["method_record"]
     write("records/demo.json", json.dumps(ctx["demo_record"], ensure_ascii=False, indent=2) + "\n")
+    write("records/method.json", json.dumps(method_record, ensure_ascii=False, indent=2) + "\n")
     write("records/pendulum-capsule.txt", ctx["successor_capsule"])
-    # Both text views use the same run as the JSON. Mark UTF-8 for hosts that omit a charset.
-    for name, full in (("demo.txt", False), ("demo-transcript.txt", True)):
+    # Each text view uses its published JSON run. Mark UTF-8 for hosts that omit a charset.
+    for name, record, full in (("demo.txt", ctx["demo_record"], False),
+                               ("demo-transcript.txt", ctx["demo_record"], True),
+                               ("method-transcript.txt", method_record, True)):
         terminal_view = io.StringIO()
-        write_terminal_demo(ctx["demo_record"], terminal_view, full=full, width=None if full else 80, color=False)
+        write_terminal_demo(record, terminal_view, full=full, width=None if full else 80, color=False,
+                            replay=record.get("scene", "record") == "record")
         write("records/" + name, "\ufeff" + terminal_view.getvalue())
     write("standing.json", json.dumps({"repository": NAME, "branch": "main", "revision": ctx["revision"], "built": ctx["built"],
                                        "stands_on": ctx["stands_on"]}, indent=2, sort_keys=True) + "\n")
@@ -1277,6 +1325,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     write("robots.txt", "User-agent: *\nAllow: /\n" + ("Sitemap: {0}sitemap.xml\n".format(url) if url else ""))
     if url:
         paths = ["", "decision/", "record.html", "hpc/", "workflows/review/", "workflows/transit/", "workflows/everyday/", "evidence/", "evidence/pendulum/", "evidence/model-evaluation/", "exchange/"]
+        paths.append(check_span_exhibit.ROUTE)
         paths.extend(agent_guide.landing(stem) for stem, _ in agent_guide.STUDIES)
         write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
               + "".join(f"<url><loc>{esc(url + path)}</loc></url>\n" for path in paths)
@@ -1289,6 +1338,9 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     evidence_files.update(agent_guide.GUIDE_SOURCES)
     evidence_files.update(hpc_review.SOURCES)
     evidence_files.update(hpc_pilot.SOURCES)
+    evidence_files.update(check_span_exhibit.SOURCES)
+    evidence_files.update(("site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css",
+                           "site/recorded-sessions.json", "site/recorded-boundaries.json"))
     # Keep source URLs cited by previously published research pages available to returning readers.
     evidence_files.update(("site/build.py", "taos_core/standing.py", "taos_core/handoff.py", "taos_core/lifecycle.py"))
     for _, packet in ctx["decisions"]:
@@ -1404,15 +1456,30 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
         verify_homepage_film(out)
     # These guides also live outside docs/ on the website. Keep their reading
     # paths inside this build while preserving the original files in the ZIP.
-    for route in ("exchange/simulation.md", "records/handoff-method.md",
+    for route in ("exchange/simulation.md", "records/handoff-method.md", "records/measurement-method.md",
                   MODEL_DOWNLOADS["docs/MODEL_EVALUATION.md"]):
         guide = out / route
         lines = guide.read_text(encoding="utf-8").splitlines(keepends=True)
-        prefix = os.path.relpath(out / "source/raw/docs", guide.parent).replace(os.sep, "/")
-        for i, line in enumerate(lines[:5]):
-            if line.startswith("<sub><b>") and "[All documents]" in line:
-                lines[i] = re.sub(r"\]\(([A-Z_]+\.md)\)", lambda m: f"]({prefix}/{m[1]})", line)
-                break
+        raw_docs = out / "source/raw/docs"
+        prefix = os.path.relpath(raw_docs, guide.parent).replace(os.sep, "/")
+
+        def navigation_link(match):
+            reference = urlsplit(match[1])
+            if reference.scheme or reference.netloc or not reference.path or reference.path.startswith("/"):
+                return match[0]
+            target = (raw_docs / unquote(reference.path)).resolve()
+            if not target.is_relative_to((out / "source/raw").resolve()) or not target.is_file():
+                raise ValueError(f"Missing documentation link {match[1]} in {route}")
+            return f"]({prefix}/{match[1]})"
+
+        in_trail = False
+        for i, line in enumerate(lines):
+            if line.startswith("<!-- trail:"):
+                in_trail = True
+            if in_trail or (line.startswith("<sub><b>") and "[All documents]" in line):
+                lines[i] = re.sub(r"\]\(([^()\s]+)\)", navigation_link, line)
+            if line.startswith("<!-- /trail -->"):
+                in_trail = False
         write(route, "".join(lines))
     agent_guide.study_versions(out, datasets, ctx["revision"])
     write("research-audit.json", json.dumps(verify_research_guide(out, writing_report=True), indent=2) + "\n")

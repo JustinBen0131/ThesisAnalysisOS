@@ -23,7 +23,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent
 sys.path.insert(0, str(SITE.parent))
 from hpc_planner import render_planner
-from hpc_review import sample_review
+from hpc_review import GPU_EXAMPLE, gpu_review, sample_review
 
 
 def resource_cases():
@@ -135,6 +135,21 @@ async function readReview(record) {
 }
 async function checkAccounting() {
   try {
+    const intake = document.querySelector("[data-compute-intake]");
+    const question = intake.querySelector('[name="question"]');
+    question.value = "Which outputs can we reuse?";
+    intake.querySelector('[name="platform"]').value = "kubernetes";
+    intake.querySelector("[data-make-brief]").click();
+    const brief = intake.querySelector("[data-brief-result]");
+    const command = intake.querySelector("[data-review-command]");
+    const instruction = command.querySelector("pre code").textContent;
+    check("A Kubernetes brief returns the file that the browser can open",
+      !brief.hidden && brief.textContent.includes("Match each saved pod") &&
+      brief.textContent.includes(instruction) && instruction.endsWith(" > review.json"));
+    const packet = JSON.parse(document.getElementById("packet-fixture").textContent);
+    check("Choosing a campaign packet reveals the exact local conversion command",
+      !(await readReview(packet)).textContent && command.open &&
+      intake.querySelector("[data-report-status]").textContent.includes("resulting review.json"));
     const current = JSON.parse(document.getElementById("review-fixture").textContent);
     const imported = await readReview(current);
     const workerEstimate = Array.from(imported.querySelectorAll("dt")).find(label => label.textContent === "Worker-seconds");
@@ -143,10 +158,48 @@ async function checkAccounting() {
       imported.textContent.includes("Estimated batch use") && workerEstimate?.nextElementSibling?.textContent === "90");
     check("The displayed decision accounts for all three listed outputs",
       imported.textContent.includes("2 of 3 listed outputs were reusable"));
-    const old = {...current}; delete old.accounting;
+    const old = {...current}; delete old.accounting; delete old.target; delete old.record;
     check("An older review shows unknown worker time", (await readReview(old)).textContent.includes("Worker time unknown"));
     const invalid = {...current, accounting: {...current.accounting, attempts: -1}};
     check("Invalid accounting clears the previous report", !(await readReview(invalid)).textContent);
+    const gpu = JSON.parse(document.getElementById("gpu-fixture").textContent);
+    const gpuNode = await readReview(gpu);
+    const values = node => Array.from(node.querySelectorAll(".compute-time tbody td"), cell => cell.textContent);
+    const original = document.querySelector("[data-record-example]");
+    const perOutput = [...original.querySelectorAll("#gpu-outputs [data-output-id]")];
+    check("The batch names the two reusable stacks and gives a source for all six decisions",
+      original.querySelector(".compute-counts").textContent.includes("Reuse stack-01 and stack-02.") &&
+      perOutput.length === gpu.outputs.length && perOutput.every((node, i) =>
+        node.dataset.outputId === gpu.outputs[i].id && node.querySelector("p").textContent === gpu.outputs[i].reason &&
+        node.querySelector("a").pathname.includes("/source/files/examples/hpc/gpu/")));
+    check("The earlier check, failure note and two different Slurm rows remain distinguishable",
+      perOutput[2].querySelector("a").pathname.endsWith("/returns/stack-03.json.html") &&
+      perOutput[3].querySelector("a").pathname.endsWith("/returns/stack-04-memory.txt.html") &&
+      perOutput.slice(4).every(node => node.querySelector("a").pathname.endsWith("/exports/sacct.txt.html")) &&
+      new Set(perOutput.slice(4).map(node => node.querySelector("a").hash)).size === 2);
+    check("The Slurm sample and the imported report show the same four GPU time buckets",
+      JSON.stringify(values(original)) === JSON.stringify(["1,300", "1,200", "600", "1,050"]) &&
+      JSON.stringify(values(gpuNode)) === JSON.stringify(values(original)));
+    const printed = gpuNode.querySelector(".compute-transcript");
+    check("The imported command output is available on request",
+      printed && !printed.open && printed.textContent.includes("2 of 6 hold"));
+    const partial = JSON.parse(JSON.stringify(gpu));
+    delete partial.record;
+    const reuse = partial.accounting.bought.find(row => row.standing === "holds");
+    reuse.recorded.gpu_seconds = 1; reuse.gpu_seconds = 300;
+    partial.accounting.recorded.gpu_seconds--; partial.accounting.gpu_seconds -= 1000;
+    check("Partial GPU time displays the measured lower bound and coverage",
+      values(await readReview(partial))[0] === "At least 300 (1 of 2 reported)");
+    reuse.recorded.gpu_seconds = 0; reuse.gpu_seconds = null;
+    partial.accounting.recorded.gpu_seconds--; partial.accounting.gpu_seconds -= 300;
+    check("An unmeasured GPU time has its own reading", values(await readReview(partial))[0] === "Unreported");
+    reuse.recorded.gpu_seconds = 2; reuse.gpu_seconds = 0;
+    partial.accounting.recorded.gpu_seconds += 2;
+    check("A measured zero remains zero", values(await readReview(partial))[0] === "0");
+    const wrongTarget = {...gpu, target: {...gpu.target, holds: 6}};
+    check("Contradictory target totals clear the report", !(await readReview(wrongTarget)).textContent);
+    const wrongTime = {...gpu, accounting: {...gpu.accounting, gpu_seconds: gpu.accounting.gpu_seconds + 1}};
+    check("GPU totals must reconcile with the four attempt groups", !(await readReview(wrongTime)).textContent);
     check("A valid review can be opened after an invalid report",
       (await readReview(current)).textContent.includes(current.accounting.sha256));
   } catch (error) {
@@ -182,6 +235,11 @@ def installed_browser(requested):
     raise ValueError("Pass --browser with the path to an installed Chromium or Chrome executable." + detail)
 
 
+class WorksheetServer(ThreadingHTTPServer):
+    # A cold browser opens multiple requests per tab for scripts, styles and source files.
+    request_queue_size = 128
+
+
 class WorksheetHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
@@ -203,7 +261,7 @@ class WorksheetHandler(SimpleHTTPRequestHandler):
 
 def run_browser(browser, version, root, pages, entry="worksheet.html"):
     handler = partial(WorksheetHandler, directory=str(pages))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, tempfile.TemporaryFile() as errors:
+    with WorksheetServer(("127.0.0.1", 0), handler) as server, tempfile.TemporaryFile() as errors:
         server.verdict = queue.Queue()
         server.last_path = "(no page requested)"
         server.timeout = 0.2
@@ -270,6 +328,8 @@ def main():
         (pages / "worksheet.html").write_text(f'<!doctype html><meta charset="utf-8">{render_planner()}'
                         f'<script id="cases" type="application/json">{json.dumps(cases)}</script>'
                         f'<script id="review-fixture" type="application/json">{json.dumps(sample_review())}</script>'
+                        f'<script id="packet-fixture" type="application/json">{json.dumps(json.loads(GPU_EXAMPLE.read_text(encoding="utf-8")))}</script>'
+                        f'<script id="gpu-fixture" type="application/json">{json.dumps(gpu_review())}</script>'
                         f'<script src="hpc-planner.js"></script><script src="hpc-review.js"></script><script>{DRIVE}</script>', encoding="utf-8")
         try:
             checks = run_browser(browser, version, root, pages)

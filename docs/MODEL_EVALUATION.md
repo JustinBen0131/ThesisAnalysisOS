@@ -1,6 +1,6 @@
 # Can an unchanged pooled score hide an instrument-specific failure?
 
-<sub><b>Check the evidence · 4 of 6</b> &nbsp;·&nbsp; [← Handoff audit](HANDOFF_AUDIT.md) &nbsp;·&nbsp; [All documents](README.md) &nbsp;·&nbsp; [Exchange simulation →](EXCHANGE_SIMULATION.md)</sub>
+<sub><b>Research evidence</b> · [All documents](README.md) · [Measurement audit](MEASUREMENT_AUDIT.md) · [Checked claims](CLAIMS.md)</sub>
 
 The fixture represents two fictional instruments with eight quality-control readings each. It supplies hand-set scores and reference labels for four faults and four nonfaults per instrument. The program flags readings whose supplied score is at least 60. A check passes when it flags at least three quarters of the known faults. The study checks each instrument on its own and also checks their readings pooled together.
 
@@ -36,3 +36,12 @@ Run `python3 evals/model_evaluation.py --verify` from the repository root to rep
 The standalone verifier independently computes the counts from the original IDs, scores and labels. Run `python3 evals/review_model_evaluation.py --self-test` to check the counts and confirm that it rejects an altered count, swapped instrument states and a changed observation. [Verifier](../evals/review_model_evaluation.py)
 
 The scores and reference labels were chosen to test aggregate cancellation and input tracking. They describe 16 invented instrument readings. This experiment provides an exact counterexample to relying on a pooled result alone. It does not estimate how often this disagreement occurs in a population, quantify deployed model performance or establish independence between subgroups. Population p-values would not answer the question tested here.
+
+<!-- trail: written by docs/trail.py from docs/trail.json. Change the order there, not these lines. -->
+
+---
+
+**Next** · [Standing over simulated futures](STANDING_FUTURES.md)
+
+<sub>Page 5 of 11 in [Check the evidence](README.md#check-the-evidence) · [Documentation map](README.md) · [Front page](../README.md)</sub>
+<!-- /trail -->

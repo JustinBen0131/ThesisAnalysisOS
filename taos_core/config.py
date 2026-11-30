@@ -253,6 +253,9 @@ def validate(config: Dict[str, Any]) -> List[str]:
         domains = {}
     if not patterns(ignore):
         problems.append("config.basis.ignore must be a list of file patterns")
+    if isinstance(settings, dict) and settings.get("sources") is not None and not patterns(settings["sources"]):
+        # the files nobody builds: an input that is neither one of these nor a recorded work product has no known origin
+        problems.append("config.basis.sources must be a list of file patterns")
     for gate in gates_value:
         depends = gate.get("depends_on")
         if depends is not None and not (patterns(depends) and depends):

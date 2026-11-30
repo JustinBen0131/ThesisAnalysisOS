@@ -31,8 +31,13 @@ def require(condition, reason):
         raise ValueError("Demo walkthrough: " + reason)
 
 
-def capture(repo, *, keep=False, env=None):
-    args = [sys.executable, str(repo / "taos"), "demo", "--json"] + (["--keep"] if keep else [])
+def capture(repo, *, scene=None, keep=False, env=None):
+    args = [sys.executable, str(repo / "taos"), "demo"]
+    if scene is not None:
+        args.append(scene)
+    args.append("--json")
+    if keep:
+        args.append("--keep")
     run = subprocess.run(args, cwd=repo, env=env, capture_output=True, text=True, encoding="utf-8")
     if run.returncode:
         raise ValueError("The demo could not produce its run record: " + run.stderr[-800:])

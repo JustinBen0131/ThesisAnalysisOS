@@ -28,6 +28,7 @@
 .review-next { margin-top: .8rem; }
 .review-workshop pre { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
 .review-workshop .review-takeaway, .review-workshop .review-projects { padding: 2rem 0 0; border: 0; background: transparent; }
+.review-workshop :is(.review-takeaway, .review-projects) > h2 { margin-bottom: .7rem; text-wrap: balance; }
 .review-workshop .review-projects details { padding: .65rem 0; border-top: 1px solid var(--line); }
 .review-workshop :is(summary, a, button, [tabindex]):focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 .review-workshop :is(summary, h2, [id]) { scroll-margin-top: 6rem; }

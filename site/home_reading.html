@@ -1,12 +1,15 @@
 <div class="visitor-story">
-<section class="visit-intro" id="top">
+<section class="visit-intro has-board" id="top">
+  <div class="intro-words">
   <h1>Something changed.<br><em>What still holds?</em></h1>
-  <p class="lede">ThesisAnalysisOS links your team's AI-assisted research to its evidence. When an input changes, see which results you can reuse and what needs checking.</p>
+  <p class="lede">Open-source software that runs beside your AI agents. It keeps every result with what it stood on, so when an input changes you see which results still hold.</p>
   <div class="entry-actions">
     <a class="decision-entry" href="#try">Try a one-minute decision <span aria-hidden="true">↓</span></a>
     <a class="hpc-entry" href="hpc/">Check a cluster run <span>(HPC)</span><span aria-hidden="true"> →</span></a>
   </div>
   <a class="cue" href="#see">Read the 30-second explanation <span aria-hidden="true">↓</span></a>
+  $standing_board
+  </div>
 </section>
 
 <section class="see" id="see" aria-label="The problem">
@@ -21,6 +24,7 @@
       <p>A person, by luck. By then, everything built since is in doubt.</p></article>
     <article class="beat" data-b="5"><h2>This says so. In one word.</h2>
       <p>The earlier check reads <b class="st">stale</b> and names the changed input. Run the check again. A pass on the new inputs reads <b class="ho">holds</b>. You decide whether the evidence answers your question.</p>
+      $four_words
       <a class="onward film-entry" href="#field-film">Watch it work · 1 min 40 <span aria-hidden="true">↓</span></a></article>
   </div>
   <div class="sticky">
@@ -47,12 +51,8 @@ $film
   <h2 class="h">Put it under your own work.</h2>
   <p class="fine"><!--welcome-source--></p>
   <!--welcome-command-block-->
-  <div class="loop">
-    <span><b>Change</b> a file<i class="st">stale</i></span>
-    <span><b>Check</b> it<i class="fa">fails</i></span>
-    <span><b>Redo</b> the result<i class="ho">holds</i></span>
-  </div>
-  <p class="fine">Your first ten seconds, on a practice result. Then it asks for your folder and your agents. Needs Git and Python 3.9 or later, and runs on your computer.</p>
+  $practice_card
+  <p class="fine">That card opens on your computer, on real files. Then it asks for your folder and your agents. Needs Git and Python 3.9 or later, and runs on your computer.</p>
   <a class="code" href="record.html">Explore the project record</a>
   <span aria-hidden="true"> · </span><a class="code" href="$github">Read the code</a>
   <span class="fine">&nbsp; Open source under the Apache License 2.0.</span>
