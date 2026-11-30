@@ -9,6 +9,15 @@ see what still holds, what went stale, what failed and where the evidence is mis
 
 [Try it in your browser](https://whatstillholds.com/) · [Use it on your project](#use-taos-on-your-project) · [Check the evidence](#reproduce-or-challenge-a-result) · [Documentation](docs/README.md)
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/story-dark.svg">
+    <img src="docs/story-light.svg" width="880" alt="A twenty-second film. Day 19: nineteen pieces of work each say finished. Back on day 1 an AI agent changed one setting, and with no record nothing says which of the nineteen stood on it, so all nineteen are in question. The same day with ThesisAnalysisOS: asked why, the engine answers that the result is stale because model/settings.json changed, and says what to run next.">
+  </picture>
+</p>
+
+<sub>The terminal lines in the film are what the engine printed in a [saved run](evals/results/followups/setting-change.json) of this story. [`docs/story.py`](docs/story.py) draws the film from that record, and the self-test suite fails if the two disagree.</sub>
+
 ## Check a compute campaign
 
 **Six jobs finished. Did the wider range actually run?** In this fictional
