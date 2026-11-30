@@ -32,13 +32,20 @@ python3 -B check_span.py assess model.json with_reference.json --prior point.jso
 
 An identified contrast comes with weights on the readings that establish the reported value. An underdetermined contrast comes with two compatible worlds and their different target values. A contradiction comes with coefficients combining the observations into an impossible equation. Resolve that contradiction before requesting a point value or planning the next measurement. The expired list names checks whose saved readings no longer match the current basis. The prior-witness field refers to the specific saved proof. Other surviving readings can still establish the same answer when that proof expires.
 
-For a configured TAOS task, the last assessment can run as an ordinary gate by using `--require-identified`. In a project root containing this example, a gate command is
+For a configured TAOS task, the assessment can run as a gate. In a project root containing this example, the gate and the files its result is filed under are
 
-```sh
-python3 -B examples/check_span/check_span.py assess examples/check_span/model.json examples/check_span/with_reference.json --require-identified
+```json
+"gates": [{"name": "signal identified",
+           "command": "python3 -B examples/check_span/taos_gate.py examples/check_span/model.json examples/check_span/with_reference.json",
+           "depends_on": ["span"], "isolated": true}],
+"basis": {"domains": {"span": ["examples/check_span/taos_gate.py", "examples/check_span/check_span.py",
+                               "examples/check_span/model.json", "examples/check_span/with_reference.json",
+                               "examples/check_span/calibration.txt", "examples/check_span/reference.txt"]}}
 ```
 
-Bind the checker, readings, model and every declared basis file to that gate through the project's existing verification contract. Exit 0 identifies the contrast under the model. Exit 1 means the observations are inconsistent or insufficient. Exit 2 reports invalid input. Use the JSON to distinguish the scientific reasons. The release's ordinary gate standing also compares the recorded run to the current project.
+The gate passes only in an isolated run, where it can read nothing but the files its result is filed under. A pass is reused for as long as those files are unchanged, so it must not rest on a file the project does not watch. A basis file listed under `ignore`, ignored by git and named by no domain, or filed under a domain the gate does not depend on is not there to be read, and the gate cannot pass until the file is under the gate's domain. A basis file in no domain at all is read, and a later change to it reads `unknown`. Outside an isolated run the gate refuses.
+
+Exit 0 identifies the contrast under the model. Exit 1 means the observations are inconsistent or insufficient, and the last line printed says which and what to acquire. Exit 2 reports invalid input, including a file that is not there. Exit 3 refuses a run that was not isolated. Use the JSON to distinguish the scientific reasons. The release's ordinary gate standing also compares the recorded run to the current project. `check_span.py assess --require-identified` returns the same exit status with no such protection: use it in a script, not as a gate.
 
 ## Scope and cost
 

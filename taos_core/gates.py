@@ -19,7 +19,10 @@ there to be read, so the result cannot be reused wrongly, and what the check
 writes is discarded. It also sees a fixed environment, and where the machine
 can do it (macOS today) the network and the rest of the workspace are closed
 to it. The record says which of these were in force. A gate that says
-`"isolated": "strict"` does not run where they cannot all be.
+`"isolated": "strict"` does not run where they cannot all be. The check is told
+too: `TAOS_ISOLATED` names what was closed, and a run that was not isolated
+never carries it. A check whose answer is only as good as the list of files it
+read can ask for that word and refuse to pass without it.
 """
 
 from __future__ import annotations
@@ -128,6 +131,8 @@ def filing(depends: Optional[List[str]], snap: Dict[str, Any]) -> Dict[str, str]
 
 def _execute(command: str, cwd: Path, timeout: int, env: Optional[Dict[str, str]] = None,
              prefix: Optional[List[str]] = None) -> Tuple[int, str]:
+    if env is None:      # an open run keeps the caller's environment, except the word that says a run was isolated
+        env = {name: value for name, value in os.environ.items() if name != ISOLATED}
     try:
         if prefix:
             process = subprocess.run(prefix + ["/bin/sh", "-c", command], cwd=str(cwd), env=env, capture_output=True,
@@ -140,18 +145,21 @@ def _execute(command: str, cwd: Path, timeout: int, env: Optional[Dict[str, str]
 
 
 KEPT = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "SYSTEMROOT", "COMSPEC", "PATHEXT")   # what a command needs in order to start
+ISOLATED = "TAOS_ISOLATED"   # tells an isolated check what was closed to it: files, environment, network, workspace
 SANDBOX = "/usr/bin/sandbox-exec"
 _CLOSES: Dict[str, bool] = {}
 
 
-def _fixed_environment(home: Path, tmp: Path) -> Dict[str, str]:
-    """What an isolated check sees of the environment: where programs are, the locale, an empty home.
+def _fixed_environment(home: Path, tmp: Path, closed: Optional[List[str]] = None) -> Dict[str, str]:
+    """What an isolated check sees of the environment: where programs are, the locale, an empty home, and
+    `TAOS_ISOLATED`, the list of what was closed to it.
 
     A variable the check needs is written into its command (`SEED=7 python3 fit.py`),
     where it is part of what the check is, so changing it asks the question again.
     """
     env = {name: os.environ[name] for name in KEPT if name in os.environ}
-    env.update({"HOME": str(home), "TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp)})
+    env.update({"HOME": str(home), "TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp),
+                ISOLATED: " ".join(closed or [])})
     return env
 
 
@@ -258,7 +266,7 @@ def _isolated(cwd: Path, snap: Dict[str, Any], filed: Dict[str, str], command: s
                     return 125, "cannot isolate: an input changed while preparing the check: " + name, []
             except OSError as error:
                 return 125, "cannot isolate: could not prepare {0}: {1}".format(name, error), []
-        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp), prefix=prefix)
+        code, tail = _execute(command, scratch, timeout, env=_fixed_environment(home, tmp, closed), prefix=prefix)
     finally:
         shutil.rmtree(str(root), ignore_errors=True)
     if code != 0:
