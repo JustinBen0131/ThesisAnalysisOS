@@ -86,6 +86,18 @@ async function checkPage(width, height) {
     // The return journey: after a reload the answer and the card being read are still there.
     const place = () => frame.contentDocument.querySelector("[data-decision-stop]");
     await waitFor(() => place()?.dataset.decisionStop === "1");
+    // The browser's Back steps to the stop before, in place, and Forward returns.
+    const before = frame.contentWindow.scrollY;
+    frame.contentWindow.history.back();
+    await waitFor(() => place()?.dataset.decisionStop === "0");
+    check(label + "the browser's Back returns to the stop before, in place",
+          Math.abs(frame.contentWindow.scrollY - before) <= 2 && frame.contentWindow.location.pathname.endsWith("index.html"));
+    frame.contentWindow.history.forward();
+    await waitFor(() => place()?.dataset.decisionStop === "1");
+    // The source drawer, once opened, is part of the kept place.
+    const drawer = () => frame.contentDocument.querySelector("#try details.inspect");
+    drawer().open = true;
+    await waitFor(() => frame.contentWindow.history.state?.decision?.open === true);
     const back = new Promise(resolve => { frame.onload = resolve; });
     frame.contentWindow.location.reload();
     await back;
@@ -99,6 +111,7 @@ async function checkPage(width, height) {
     const untouched = held === frame.contentDocument.body || (Boolean(named) && held.id === named);
     check(label + "a rebuilt place takes no keyboard focus" +
           (untouched ? "" : " (focus is on " + held.tagName + "#" + held.id + ", address names #" + named + ")"), untouched);
+    check(label + "a reload keeps the source drawer open", drawer().open === true);
   } finally { frame.remove(); }
 }
 async function checkHpc() {
