@@ -204,6 +204,13 @@
   .pilot-choices { gap: .4rem; }
   .pilot-choices button { min-height: 2.75rem; padding-block: .5rem; }
 }
+@media (max-width: 22.5rem) and (max-height: 37.5rem) {
+  .hpc-policy > .hpc-hero.hpc-hero-case { padding-block: .25rem .35rem; }
+  [data-hpc-pilot][data-pilot-step="first"] .pilot-seen {
+    margin-block: .35rem .5rem;
+    padding-block: .25rem;
+  }
+}
 @media (min-width: 70rem) {
   .pilot-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pilot-probes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
