@@ -229,6 +229,7 @@ def _histories(record):
                f"The histories with incomplete declarations and less reliable build records produced {counts['loose']:,}.")
     if "returning" in counts:
         finding += f" Restoring earlier versions of the files produced {counts['returning']:,} disagreements."
+    finding += " One edit can affect several results and can keep appearing in later readings."
     return finding, rows
 
 

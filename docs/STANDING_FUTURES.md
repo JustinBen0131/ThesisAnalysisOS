@@ -66,8 +66,9 @@ in the reference.
 
 ## What was found and changed
 
-Same seeds, same lab, 24 histories of 160 steps per regime. Counts are task-steps: one task reading one part
-wrongly at one step.
+Both versions use the same seeds. For each of 24 histories per condition, the generator makes 160 draws.
+A draw can produce several workflow operations. The comparison counts each discrepancy for a named task
+and part after an operation, including a separate entry when the standing of the whole task differs.
 
 | | Published kernel `ac336d4` | This branch |
 |---|---|---|
@@ -76,7 +77,7 @@ wrongly at one step.
 | L3, careful regime | 2,926 | 0 |
 | Crash, missing part or false failure | 0 | 0 |
 | Loose regime, false readings the rules caused | 2,476 | 0 |
-| Loose regime, false readings no rule could avoid | 632 | 853 |
+| Loose regime, false readings attributed to incomplete declarations | 632 | 853 |
 
 The shortest failing histories for the published kernel are 5 to 12 steps long. They are stored in
 [the retained v3 record](../evals/results/standing_futures_ac336d4.json) and replayed by `tests/test_standing_futures.py`. The [current record](../evals/results/standing_futures.json) includes the seeds, counts and source fingerprints.
@@ -122,10 +123,13 @@ and 7 and the exhaustive check exist.
 
 ## What this does not show
 
-- The loose regime's last row is not zero and cannot be. When a recipe or a check reads a file it never
-  declared, no reading of the declared information can notice that the file changed. The count on this branch
-  is higher than before because the published kernel reported some of those cases stale for an unrelated
-  reason; that explanation is an inference and was not separately measured.
+- When a check reads an undeclared file, its declared inputs can stay identical even when its true answer
+  changes. A method restricted to those inputs can abstain. In the condition with incomplete records,
+  both versions saw 5,011 workflow operations. The earlier count of 632 combines 619 product readings and
+  13 whole-task readings. The later count of 853 combines 836 product readings and 17 whole-task readings.
+  One edit can affect several readings over subsequent operations. These totals alone cannot establish why
+  the difference arose. That comparison requires matching what both versions could assess for the same
+  task, part and operation.
 - A tool on the path or a setting in the environment can change what a check would return. Nothing here
   records the environment, so that change is not seen. Isolated checks narrow it; they do not remove it.
 - Records made before these changes carry no product fingerprint and no list of checks. They are read as
