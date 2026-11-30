@@ -56,6 +56,8 @@ async function checkPage(width, height) {
     });
     await waitFor(entriesVisible, label + "the two entrance links never fit on the first screen");
     check(label + "decision and HPC entrances visible", entriesVisible());
+    if (width <= 640) check(label + "the homepage brand has a full touch target",
+                            bounds("header .brand").height >= 44);
     check(label + "HPC entrance resolves to the public case", get(".hpc-entry").pathname.endsWith("/hpc/"));
     get(".decision-entry").click();
     await waitFor(() => view.location.hash === "#try" && bounds("#try").top < 150);
@@ -136,6 +138,8 @@ async function checkHpc() {
     check("All three HPC decisions fit on a 320 by 568 phone at entry " + JSON.stringify(positions),
           choices.length === 3 && choices.every(box => box.top >= headerBottom &&
                                                      box.bottom <= view.innerHeight && box.height >= 44));
+    check("The way back from HPC has a full touch target",
+          get(".story-return a").getBoundingClientRect().height >= 44);
     const importer = get("[data-pilot-import]");
     check("A reviewer can reach the receipt verifier before playing the case", Boolean(importer));
     const disclosure = importer.closest("details");
