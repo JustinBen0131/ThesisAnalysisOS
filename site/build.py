@@ -393,7 +393,7 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
         "reuse_frontier": f'Listing the files each check used cut repeat runs from {ctx["everything"]["executions"]} '
                           f'to {ctx["finest"]["executions"]} in this experiment.',
         "mutations": f'The tests caught {ctx["caught"]} of {ctx["faults"]} deliberately introduced errors.',
-        "at_revision": f'{ctx["cases_pass"]} of {ctx["cases"]} checks passed on this version.',
+        "at_revision": f'{ctx["cases_pass"]} of {ctx["cases"]} regression checks for previously reported defects passed on the measured revision.',
         "session_footprint": f'The task brief in this demo contained {ctx["runs"]["session_footprint"]["surfaces"]["task_capsule"]["bytes"]:,} UTF-8 bytes.',
     }
     for node in nodes:
@@ -566,7 +566,7 @@ $header
 $body
 </main>
 <footer class="foot"><div class="wrap">
-<p><a href="${root}source/">Source for this build · <code>$short</code></a> · $built UTC</p>
+<p><a href="${root}source/">Source for this build · <code>$short</code></a> · <time datetime="$built">$built&nbsp;UTC</time></p>
 $footer_appearance
 <p id="standing" data-src="${root}standing.json"><span class="lead-in">Comparison with public main</span> $neutral
 <span class="nojs">Enable JavaScript to compare the source files.</span></p>

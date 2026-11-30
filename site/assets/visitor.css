@@ -211,7 +211,7 @@ padding:7px 16px;cursor:pointer;flex:none}
 .see{grid-template-columns:1fr;gap:0}
 .sticky{order:-1;top:52px;height:auto;padding:14px 0 12px;background:var(--bg);z-index:3;border-bottom:1px solid var(--line)}
 .obj{width:min(340px,100%)}.res{padding:14px 14px 12px}.word{font-size:28px}.stem{height:14px}.pile{height:20px;margin-top:10px}
-.beat{min-height:62vh}.lab{font-size:10px;margin-bottom:5px}.pilelabel{margin:6px 0 10px}
+.beat{min-height:62vh}.lab{font-size:11px;margin-bottom:5px}.pilelabel{margin:6px 0 10px}
 .mrow{grid-template-columns:1fr auto;gap:4px 10px}.mrow .mb{grid-column:1 / -1;grid-row:2}
 .switch{grid-template-columns:1fr}.track{gap:3px;height:40px}.stage{padding:20px 16px 22px}
 .visit-block{padding-top:80px}
@@ -247,6 +247,9 @@ padding:7px 16px;cursor:pointer;flex:none}
 .visitor-story .hpc-entry { text-underline-offset:.23em; }
 .visitor-story .visit-intro .cue { display:inline-flex; gap:.35em; align-items:center; min-height:44px; }
 .visitor-story :is(.beat h2,.h) { max-width:none; }
+/* A heading never leaves one word alone on its last line. Beats 2 and 4 keep the plain break: their last word is
+   the point ("changes.", "late."). */
+.visitor-story :is(.h, .private-film h2, .beat[data-b="1"] h2, .beat[data-b="5"] h2) { text-wrap:balance; }
 .visitor-story :is(.visit-intro,.see,.visit-block,#watch) { scroll-margin-top:60px; }
 .visitor-page .x-stale, .visitor-story :is(.st,.s,.chip.chg) { color:var(--link); }
 .visitor-story :is(.ho,.refrow b), .visitor-story [data-mode="today"] .tag {color:var(--holds-text);}
@@ -318,7 +321,8 @@ border-bottom:1px solid var(--line)}
 .visitor-page .top.reading-header .rail i { margin:0 clamp(4px,.7vw,10px); }
 @media(max-width:640px){
 .visitor-page .top.reading-header {padding:0 clamp(8px,2vw,16px);column-gap:clamp(5px,1.7vw,10px);}
-.visitor-page .top.reading-header .brand {gap:5px;}
+.visitor-page .top.reading-header .brand {gap:5px;min-height:44px;}
+.visitor-page :is(.story-return,.decision-return) a {display:inline-flex;align-items:center;min-height:44px;}
 .visitor-page .top.reading-header .bm {width:23px;height:23px;}
 .visitor-page .top.reading-header .bn {font-size:14px;}
 .visitor-page .top.reading-header .rail a {font-size:13px;}

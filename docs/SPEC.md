@@ -928,10 +928,12 @@ the worst of its parts (`basis.worst`).
   whose pattern names it. Above 20,000 files or 512 MB
   the snapshot is incomplete and everything that needs it is `unknown`.
 - **Gates.** `config.gates[]` may carry `depends_on: [domain]`,
-  `max_age_hours` and `isolated: true|false`. An isolated gate runs in an
-  empty folder holding only the files of its result's basis, placed by hard
-  link or by copy; what it writes is discarded; its result carries
-  `isolated`, and the flag is part of `definition`. A receipt is `TAOS_GATE_RUN_V2`: each result carries
+  `max_age_hours` and `isolated` (`false`, `true` or `"strict"`). An isolated
+  gate runs in a temporary folder. The runner copies the files in the
+  result's basis and verifies each copy against its input fingerprint.
+  Changes to the copies stay in that folder. The result records
+  `isolated: true` and lists the enforced restrictions in `closed`.
+  The gate definition includes the requested mode. A receipt is `TAOS_GATE_RUN_V2`: each result carries
   `basis` (domain digests), `definition` (hash of the command, `depends_on`
   and the basis settings), `ran_at`, and where they apply `reused_from` and
   `changed_during_run`; the record carries the `snapshot`.

@@ -107,9 +107,9 @@ Four more things to know:
 
 - What the gate writes is discarded. A gate is a question, not a step that
   produces files.
-- Files are placed by hard link where the filesystem allows, and by copy
-  otherwise. A gate that rewrites one of its inputs changes the original,
-  and that run is reported `unknown`.
+- Each input is copied into the working folder and checked against its
+  recorded fingerprint before the command starts. A command can alter its
+  working copy. The original input keeps its contents.
 - A gate that needs `.git`, the network, a variable from your shell, or
   more than 2,000 files in one domain cannot run this way.
 - A file outside the workspace, reached by its absolute path, can still be

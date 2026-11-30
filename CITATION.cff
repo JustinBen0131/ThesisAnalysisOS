@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: >-
   If you use this software or build on its ideas, please cite it as below.
-  The version and date identify the tagged software release. For a later
+  The version identifies the tagged software release. For a later
   experiment or checkout, include its exact Git commit and the saved result
   used. The software license and attribution notice are in LICENSE and NOTICE.
 title: "ThesisAnalysisOS: what still holds?"
@@ -18,7 +18,6 @@ url: "https://whatstillholds.com/"
 license: Apache-2.0
 license-url: "https://www.apache.org/licenses/LICENSE-2.0"
 version: "4.0.0"
-date-released: "2026-11-29"
 keywords:
   - research software
   - AI agents

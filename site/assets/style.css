@@ -340,6 +340,12 @@ table.claims code { overflow-wrap: anywhere; }
 .foot { border-top: 1px solid var(--line); padding: 2.2rem 0 3rem; background: #060d0a; }
 .foot p { max-width: 54rem; }
 .foot .links { display: flex; flex-wrap: wrap; gap: 0.3rem 2rem; }
+/* The dots between these links are loose text. Once the row wraps they hang at the line ends, so below the width
+   where it fits on one line the links stand alone, each with room to tap. */
+@media (max-width: 1000px) {
+  .foot .links { font-size: 0; gap: 0; }
+  .foot .links a { font-size: 0.9rem; margin-right: 1.5rem; padding-block: 0.35rem; }
+}
 #standing { font-size: 0.98rem; }
 #standing .lead-in { font-weight: 700; margin-right: 0.35rem; }
 #standing .chip { margin-right: 0.35rem; }

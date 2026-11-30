@@ -148,9 +148,9 @@ None of this is new as an idea, and it is better for that.
   the second.
 - The W3C provenance model records what was derived from what, and by whom
   [PROV-DM, W3C Recommendation (2013)](https://www.w3.org/TR/prov-dm/)
-- A sandboxed build runs each step where only its declared inputs exist, so
-  an undeclared input breaks the step instead of being depended on in
-  silence. Bazel's sandboxing and the Nix build sandbox both work this way.
+- A sandboxed build gives each step its declared inputs. A program that
+  requires an omitted file can fail. A program with a default can finish
+  using that default. Bazel and Nix both support sandboxed builds.
   An `isolated` check, below, is that idea applied to a check result.
 
 What a build system does not model is what research also rests on: an
@@ -244,11 +244,16 @@ Within each round, the study divides the isolated time minus the open time
 by the reference check time. The median ratio and its interval are reported
 in [the claims table](CLAIMS.md).
 
-What isolation establishes is narrower than "the check is right". For a fixed input version on a machine that enforces the restrictions, it
-limits the workspace bytes a check can read to the inputs named in its result. A check that finds
-an input missing usually fails, as these did. One that carries on without it
-gives a wrong answer, and gives the same wrong answer when rerun, so it is
-still never reused wrongly. The environment is fixed for an isolated check
+On a machine that enforces the restrictions, isolation limits the workspace
+files a check can read to its declared inputs. Each check in this experiment
+required its missing file and failed. Consider a calibration check that uses
+zero when its offset file is absent. It can pass in the isolated workspace
+even when it fails with the calibration present. Declaring the calibration
+lets the check use it and makes a later change visible. Repeating a run
+with the same omission can repeat the same scientific error.
+[What an isolated check can establish](../policies/GATES.md#isolating-a-gate)
+
+The environment is fixed for an isolated check
 everywhere. The network and the rest of the workspace are closed where the
 machine has a way, which is found by trying and written into each result;
 today that is macOS. A file outside the workspace can still be read by its
