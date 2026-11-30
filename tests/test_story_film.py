@@ -79,10 +79,27 @@ class TestFilm(unittest.TestCase):
             self.assertIn("p", last.group(1).split(), theme)                     # still shown when nothing moves
             self.assertNotIn("p", first.group(1).split(), theme)
 
-    def test_the_front_page_shows_the_film_in_both_themes(self):
+    def test_a_still_is_the_last_frame_with_nothing_that_moves(self):
+        for theme, path in self.story.STILLS.items():
+            still = path.read_text(encoding="utf-8")
+            self.assertEqual(still, self.story.draw(theme, self.said, still=True), theme)
+            self.assertNotIn("animation", still, theme)
+            self.assertNotIn("@keyframes", still, theme)
+            self.assertEqual(self.story.problems(theme, still), [], theme)
+            flat = said_by(still, between="")
+            for line in ["Something changed.", self.said["command"]] + self.said["lines"]:
+                self.assertIn(line, flat, theme)
+            self.assertNotIn("Every piece of work says finished.", flat, theme)   # the first act is not in it
+
+    def test_the_front_page_offers_the_still_first_to_a_reader_who_asks_for_less_motion(self):
         readme = (REPO / "README.md").read_text(encoding="utf-8")
-        self.assertIn('srcset="docs/story-dark.svg"', readme)
-        self.assertIn('src="docs/story-light.svg"', readme)
+        order = ['media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/story-dark-still.svg"',
+                 'media="(prefers-reduced-motion: reduce)" srcset="docs/story-light-still.svg"',
+                 'media="(prefers-color-scheme: dark)" srcset="docs/story-dark.svg"',
+                 'src="docs/story-light.svg"']
+        places = [readme.find(source) for source in order]
+        self.assertNotIn(-1, places)
+        self.assertEqual(places, sorted(places))                                 # a browser takes the first that fits
         self.assertIn(self.story.RECORD.relative_to(REPO).as_posix(), readme)
 
 

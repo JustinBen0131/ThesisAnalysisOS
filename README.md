@@ -11,6 +11,8 @@ see what still holds, what went stale, what failed and where the evidence is mis
 
 <p align="center">
   <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/story-dark-still.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/story-light-still.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/story-dark.svg">
     <img src="docs/story-light.svg" width="880" alt="A twenty-second film. Day 19: nineteen pieces of work each say finished. Back on day 1 an AI agent changed one setting, and with no record nothing says which of the nineteen stood on it, so all nineteen are in question. The same day with ThesisAnalysisOS: asked why, the engine answers that the result is stale because model/settings.json changed, and says what to run next.">
   </picture>

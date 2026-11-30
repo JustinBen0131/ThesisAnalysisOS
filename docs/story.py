@@ -16,6 +16,7 @@ motion is turned off or cannot play, the picture is its own last frame.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -23,6 +24,9 @@ from xml.sax.saxutils import escape
 REPO = Path(__file__).resolve().parents[1]
 RECORD = REPO / "evals" / "results" / "followups" / "setting-change.json"
 PICTURES = {"dark": REPO / "docs" / "story-dark.svg", "light": REPO / "docs" / "story-light.svg"}
+# The last frame with nothing that moves. README.md offers these first to a reader who asks for reduced motion,
+# because a browser does not always pass that preference into a picture.
+STILLS = {"dark": REPO / "docs" / "story-dark-still.svg", "light": REPO / "docs" / "story-light-still.svg"}
 
 LOOP = 20.0                     # seconds
 END = LOOP - 0.4                # when the last frame starts to fade
@@ -128,8 +132,8 @@ def chip(x, y, width, words, colour, ink, fill, classes, dash=""):
                               t=text(x + width / 2.0, y + 16, "mo ch", words, ' text-anchor="middle" fill="' + ink + '"'))
 
 
-def draw(theme, said):
-    """One picture, as text."""
+def draw(theme, said, still=False):
+    """One picture, as text. A still is the film's last frame with nothing that moves."""
     c = THEMES[theme]
     film = Film()
     add, on = film.add, film.on
@@ -272,12 +276,18 @@ def draw(theme, said):
            ".c{font-size:12.5px;fill:" + c["ink"] + "}", ".d{font-size:9.5px;fill:" + c["mute"] + "}",
            ".ch{font-size:11.5px}", ".q{font-size:16px;font-weight:800;fill:" + c["soft"] + "}"]
     css += [".v{0}{{fill:{1}}}".format(word, c[word]) for word in ANSWERS]
-    css += [".a{opacity:0;animation:" + num(LOOP) + "s linear infinite}", ".p{opacity:1}",
-            ".st{animation-timing-function:step-end}",
-            ".t,.f{transform-box:fill-box;animation:" + num(LOOP) + "s cubic-bezier(.3,.7,.2,1) infinite}",
-            ".t{transform-origin:center}", ".f{transform-origin:0 50%;animation-timing-function:linear}"]
-    css += [".{0}{{animation-name:{0}}}@keyframes {0}{{{1}}}".format(name, rule) for rule, name in film.rules.items()]
-    css.append("@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
+    parts = "".join(film.parts)
+    if still:                                             # keep what the last frame shows and drop the rest
+        css += [".a{display:none}", ".p{display:inline}"]
+        parts = re.sub(r'<text[^>]*class="a (?!p )[^"]*"[^>]*>[^<]*</text>|<use[^>]*class="a [^"]*"[^>]*/>', "", parts)
+        parts = re.sub(r' style="animation-delay:[^"]*"| k\d+(?=[ "])', "", parts)
+    else:
+        css += [".a{opacity:0;animation:" + num(LOOP) + "s linear infinite}", ".p{opacity:1}",
+                ".st{animation-timing-function:step-end}",
+                ".t,.f{transform-box:fill-box;animation:" + num(LOOP) + "s cubic-bezier(.3,.7,.2,1) infinite}",
+                ".t{transform-origin:center}", ".f{transform-origin:0 50%;animation-timing-function:linear}"]
+        css += [".{0}{{animation-name:{0}}}@keyframes {0}{{{1}}}".format(name, rule) for rule, name in film.rules.items()]
+        css.append("@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
     told = ("Day 19: nineteen pieces of work each say finished. Back on day 1 an AI agent changed one setting, "
             "{file}. With no record, nothing says which of the nineteen stood on it, so all nineteen are in question. "
             "The same day with ThesisAnalysisOS, asked `{command}`, the engine printed: {lines}").format(
@@ -295,8 +305,10 @@ def draw(theme, said):
                '<rect x=".5" y=".5" width="{iw}" height="{ih}" rx="16" fill="{card}" stroke="{edge}"/>'
                '<rect x="1" y="1" width="{gw}" height="{gh}" rx="16" fill="url(#g)"/>{parts}</svg>\n').format(
                    w=W, h=H, title=escape(TITLE), told=escape(told), css="".join(css), shapes=shapes, iw=W - 1, ih=H - 1,
-                   gw=W - 2, gh=H - 2, card=c["card"], edge=c["edge"], parts="".join(film.parts))
+                   gw=W - 2, gh=H - 2, card=c["card"], edge=c["edge"], parts=parts)
     found = problems(theme, picture)
+    if still and ("animation" in picture or "@keyframes" in picture):
+        found.append("a still picture has something that moves")
     if found:
         raise ValueError("the {0} picture is not fit to keep: {1}".format(theme, "; ".join(found)))
     return picture
@@ -323,19 +335,22 @@ def main():
     mode.add_argument("--verify", action="store_true", help="fail if a saved picture is not what this draws now")
     args = parser.parse_args()
     said = heard()
-    drawn = {theme: draw(theme, said) for theme in sorted(THEMES)}
+    drawn = {}
+    for theme in sorted(THEMES):
+        drawn[PICTURES[theme]] = draw(theme, said)
+        drawn[STILLS[theme]] = draw(theme, said, still=True)
     if args.write:
-        for theme, picture in drawn.items():
-            PICTURES[theme].write_text(picture, encoding="utf-8")
-            print("wrote {0} ({1} bytes)".format(PICTURES[theme].relative_to(REPO).as_posix(), len(picture.encode("utf-8"))))
+        for path, picture in drawn.items():
+            path.write_text(picture, encoding="utf-8")
+            print("wrote {0} ({1} bytes)".format(path.relative_to(REPO).as_posix(), len(picture.encode("utf-8"))))
         return 0
-    drifted = [PICTURES[theme].relative_to(REPO).as_posix() for theme, picture in drawn.items()
-               if not PICTURES[theme].is_file() or PICTURES[theme].read_text(encoding="utf-8") != picture]
+    drifted = [path.relative_to(REPO).as_posix() for path, picture in drawn.items()
+               if not path.is_file() or path.read_text(encoding="utf-8") != picture]
     if drifted:
         print("{0} is not what the saved run draws now. Draw it again: python3 docs/story.py --write".format(" and ".join(drifted)),
               file=sys.stderr)
         return 1
-    print("docs/story-dark.svg and docs/story-light.svg are what the saved run draws now.")
+    print("The film and its stills in docs/ are what the saved run draws now.")
     return 0
 
 

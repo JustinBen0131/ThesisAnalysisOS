@@ -42,6 +42,8 @@ TERMINAL_IMAGE = "docs/opener.svg"
 README_ART_SHA256 = {
     "docs/story-light.svg": "c76403e6d884192a4c6fc7a3cf5ce9871ac7ce3d6c5e9b1249e5c6197ec79cf0",
     "docs/story-dark.svg": "793b91471164b060919ca30161f6f63112f688963662639269a39703a71f1809",
+    "docs/story-light-still.svg": "9e9ed0673698c68c777ee2190990aff33b24840b3ef276076876d807b4240637",
+    "docs/story-dark-still.svg": "2f72e08eda4161da47d35e1861491f36e95bdd56c169a4bc09fbf9b9cad370e0",
 }
 RAW_MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\[\]\r\n]*\]\(\s*(?:<([^>\r\n]+)>|([^\s)]+))")
 RAW_MARKDOWN_IMAGE = re.compile(r"!\[[^\]\r\n]*\]\(\s*(?:<([^>\r\n]+)>|([^\s)]+))")
