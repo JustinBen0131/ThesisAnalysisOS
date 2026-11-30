@@ -1,0 +1,71 @@
+# Can these measurements determine the signal?
+
+Two instruments both read 1. Each measures the signal plus the same unknown offset. A signal of 1 and an offset of 0 fit both readings. So do a signal of 0 and an offset of 1. An independent offset measurement can distinguish them.
+
+From the repository root, replay the intervention with Python 3.8 or later.
+
+```sh
+python3 -B examples/check_span/demonstrate.py
+```
+
+The two channels leave the signal unresolved. Measuring the offset as zero determines a signal of 1. When the reference is changed to measure the same combination as the other channels, its earlier observation expires. Even a fresh reading from the changed reference leaves the signal unresolved. Add `--json` to inspect each reading, its use in the proof, two compatible worlds when ambiguous, and the next acquisition if one exists. The demonstration writes to a temporary directory.
+
+## Using a different measurement model
+
+In `model.json`, declare the ordered parameters with units, the named question, its linear contrast, and one coefficient row per allowed check. Each acquisition has a positive additive cost in a common unit. Specify the common data and model basis and each check's calibration or method files. File names are relative to the model. The included text files describe the synthetic instrument. For real use, identify and validate a scientific basis for every response. Include calibration interpretation, units, population and observation epoch wherever relevant.
+
+From this directory, file one observation against the basis present when it was made.
+
+```sh
+python3 -B check_span.py bind model.json offset_reference 0
+```
+
+Collect such records into a JSON array. Assess the contrast or re-evaluate a previously saved result.
+
+```sh
+python3 -B check_span.py assess model.json channels.json
+python3 -B check_span.py assess model.json with_reference.json > point.json
+python3 -B check_span.py assess model.json with_reference.json --prior point.json
+```
+
+An identified contrast comes with weights on the readings that establish the reported value. An underdetermined contrast comes with two compatible worlds and their different target values. A contradiction comes with coefficients combining the observations into an impossible equation. The prior-witness field refers to the specific saved proof. Other surviving readings can still establish the same answer when that proof expires.
+
+For a configured TAOS task, the last assessment can run as an ordinary gate by using `--require-identified`. In a project root containing this example, a gate command is
+
+```sh
+python3 -B examples/check_span/check_span.py assess examples/check_span/model.json examples/check_span/with_reference.json --require-identified
+```
+
+Bind the checker, readings, model and every declared basis file to that gate through the project's existing verification contract. Exit 0 identifies the contrast under the model. Exit 1 means the observations are inconsistent or insufficient. Exit 2 reports invalid input. Use the JSON to distinguish the scientific reasons. The release's ordinary gate standing also compares the recorded run to the current project.
+
+## Scope and cost
+
+The checker assumes exact readings from one fixed state and a correctly specified linear model with unrestricted rational parameters. Use integers or quoted fractions. Changing a named basis file, the response row, check identity or parameter order expires affected observations. Changing the contrast or its question requires a new assessment and can reuse current readings. File identity is by content. Exposure history, calibration outside the declared basis, measurement authenticity, noise and scientific review require additional evidence. An undisclosed shared bias can yield a precise wrong answer. Supply a stable snapshot during each read.
+
+The follow-up is a fixed batch guaranteed to identify the target if its future readings obey the model. Up to twelve parameters and twelve check identities are supported. The planner enumerates subsets of unmeasured checks, minimizes total declared acquisition cost, then breaks ties by number of checks and sorted IDs. These costs describe the fixture. Exhaustive search and basis-file reads also take computational work. No population or speed advantage is implied.
+
+## Reproduce the experiments
+
+From the repository root run
+
+```sh
+python3 -B examples/check_span/study/reproduce.py
+```
+
+This runs every case, checks the three frozen protocols by digest, and compares every regenerated record with the included JSON. All 64 synthetic histories began with current, passing instrument checks. Five already lacked enough information. After one or more calibration epochs changed, 40 still determined the target, 19 required additional readings and five exceeded the entire permitted menu. In 21 of the 40 surviving cases, the old linear combination expired and other existing observations sufficed. An independent conventional solver with the same information agreed on all 128 states and the lowest acquisition cost. Across the 59 achievable histories, rerunning every stale check proposed 404 declared cost units. Both fully informed methods proposed 42.
+
+The paired protocol is in `study/PREDICTIONS_HISTORIES.md`. Every measurement, hidden scoring state, action and outcome is in `study/histories.json`. Each seed contributes one paired history. The separate `study/observed.json` contains 48 other designs, four calibration chains, the central calibration intervention and negative controls. A hidden physical effect outside the model can still produce a wrong answer.
+
+Run either underlying experiment directly for a fresh machine-readable record.
+
+```sh
+python3 -B examples/check_span/study/history_span.py examples/check_span
+python3 -B examples/check_span/study/challenge_span.py examples/check_span
+```
+
+The two optional plot generators read those retained machine-readable observations. Matplotlib and NumPy are required only for drawing. Each command takes an input and an output basename and writes a vector PDF and a PNG.
+
+```sh
+python3 examples/check_span/study/span_figure.py examples/check_span/study/observed.json shared_offset
+python3 examples/check_span/study/history_figure.py examples/check_span/study/histories.json history_outcomes
+```
