@@ -65,22 +65,26 @@
       if (last.act === "check" || last.act === "redo") {
         // What a check is, said with its evidence: the result's own check, run again on the files as they are now.
         var made = last.act === "redo" ? " was made again and its check ran: " : "'s check ran again on the current files: ";
-        return record.results[last.id].label + made + last.says + ". It " + (last.passed ? "holds." : "fails: redo the result.");
+        return "The " + record.results[last.id].label + made + last.says + ". It " + (last.passed ? "holds again." : "fails: redo the result.");
       }
-      if (counts.unknown.length) {   // one clause only: the status line never grows past its place
-        var blind = Object.keys(BITS).filter(function (id) { return told[id].state === "unknown"; })[0];
-        var clause = told[blind].reason.split("; ").filter(function (part) { return part.indexOf("outside") >= 0; })[0] || told[blind].reason;
-        return "Nobody can say: " + clause + ". " + (counts.unknown.length === 3 ? "All three read" : list(counts.unknown) + (counts.unknown.length === 1 ? " reads" : " read")) + " unknown.";
+      if (counts.unknown.length) {   // two short beats, in the words on the button that caused it
+        var blind = counts.unknown.map(function (name) { return "the " + name; });
+        return "A file nobody listed changed. Nothing recorded can say what it touched, so " + (counts.unknown.length === 3 ? "all three read" : list(blind) + (counts.unknown.length === 1 ? " reads" : " read")) + " unknown.";
       }
-      if (counts.holds.length === 3) { return "All three stand as recorded again. The same bytes, the same standing."; }
-      // The cause first, then what still holds, then what does not: the order the headline asks in.
+      if (counts.holds.length === 3) { return "Changed back. The files match what was recorded, so all three still hold."; }
+      // The answer to the headline in three beats: what changed, the little that needs a recheck, what still holds.
+      var up = function (text) { return text.charAt(0).toUpperCase() + text.slice(1); };
+      var the = function (names) { return list(names.map(function (name) { return "the " + name; })); };
       var changed = ORDER.filter(function (k) { return k !== "unlisted" && state.now[k]; });
-      var why = changed.length > 1 ? list(changed.map(function (k) { return record.inputs[k].label; })) + " changed"
-        : told[Object.keys(BITS).filter(function (id) { return told[id].state === "stale"; })[0] || "table"].reason;
-      var parts = [why.charAt(0).toUpperCase() + why.slice(1) + "."];
-      if (counts.holds.length) { parts.push(list(counts.holds) + " still " + (counts.holds.length === 1 ? "holds." : "hold.")); }
-      if (counts.stale.length) { parts.push((counts.stale.length === 3 ? "All three need" : list(counts.stale) + (counts.stale.length === 1 ? " needs" : " need")) + " checking."); }
-      if (counts.fails.length) { parts.push(list(counts.fails) + (counts.fails.length === 1 ? " fails: redo it." : " fail: redo them.")); }
+      var rests = Object.keys(BITS).filter(function (id) { return record.results[id].reads.some(function (k) { return state.now[k]; }); });
+      // While no check has redrawn the picture, the stale results are exactly the ones standing on what changed.
+      var plain = !counts.fails.length && rests.length === counts.stale.length && rests.every(function (id) { return told[id].state === "stale"; });
+      var parts = [changed.length ? up(list(changed.map(function (k) { return record.inputs[k].label; }))) + " changed." : "Something changed."];
+      if (counts.stale.length === 3) { parts.push("All three results need a recheck."); }
+      else if (counts.stale.length && plain) { parts.push("Only what stands on " + (changed.length === 1 ? "it" : "them") + " needs a recheck."); }
+      else if (counts.stale.length) { parts.push("Only " + the(counts.stale) + (counts.stale.length === 1 ? " needs" : " need") + " a recheck."); }
+      if (counts.fails.length) { parts.push(up(the(counts.fails)) + (counts.fails.length === 1 ? " failed its check: redo it." : " failed their checks: redo them.")); }
+      if (counts.holds.length) { parts.push(up(the(counts.holds)) + " still " + (counts.holds.length === 1 ? "holds." : "hold.")); }
       return parts.join(" ");
     }
 
@@ -120,7 +124,10 @@
         act.setAttribute("data-act", now === "fails" ? "redo" : "check");
         act.setAttribute("aria-label", act.textContent.replace(" it", " the " + record.results[id].label));
       });
-      say.textContent = sentence(told);
+      // The last beat answers the question in the headline, so it wears the italic of that question.
+      var sbLine = sentence(told), sbCut = sbLine.search(/ [^.]*still holds?\.$/);
+      say.textContent = sbCut > 0 ? sbLine.slice(0, sbCut + 1) : sbLine;
+      if (sbCut > 0) { var sbEcho = document.createElement("em"); sbEcho.textContent = sbLine.slice(sbCut + 1); say.appendChild(sbEcho); }
       // One full turn (changed, checked, holds again) earns the one next step: the same thing on the visitor's files.
       root.toggleAttribute("data-done", Boolean(state.last && state.last.passed));
     }

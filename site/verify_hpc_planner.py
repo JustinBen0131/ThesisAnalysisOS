@@ -220,6 +220,11 @@ def installed_browser(requested):
     raise ValueError("Pass --browser with the path to an installed Chromium or Chrome executable." + detail)
 
 
+class WorksheetServer(ThreadingHTTPServer):
+    # A cold browser opens multiple requests per tab for scripts, styles and source files.
+    request_queue_size = 128
+
+
 class WorksheetHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
@@ -241,7 +246,7 @@ class WorksheetHandler(SimpleHTTPRequestHandler):
 
 def run_browser(browser, version, root, pages, entry="worksheet.html"):
     handler = partial(WorksheetHandler, directory=str(pages))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, tempfile.TemporaryFile() as errors:
+    with WorksheetServer(("127.0.0.1", 0), handler) as server, tempfile.TemporaryFile() as errors:
         server.verdict = queue.Queue()
         server.last_path = "(no page requested)"
         server.timeout = 0.2

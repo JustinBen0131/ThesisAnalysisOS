@@ -18,10 +18,10 @@ function check(name, ok) {
   if (!ok) throw new Error(name);
   cases.push(name);
 }
-async function waitFor(test) {
+async function waitFor(test, message = "The decision did not reach its next step.") {
   const limit = performance.now() + 3500;
   while (!test()) {
-    if (performance.now() > limit) throw new Error("The decision did not reach its next step.");
+    if (performance.now() > limit) throw new Error(message);
     await new Promise(resolve => setTimeout(resolve, 25));
   }
 }
@@ -38,8 +38,14 @@ async function checkPage(width, height) {
   const label = width + " pixels: ";
   try {
     await waitFor(() => get("#stage")?.dataset.live);
-    check(label + "decision and HPC entrances visible",
-          [".decision-entry", ".hpc-entry"].every(s => bounds(s).top >= 0 && bounds(s).bottom <= height));
+    await doc.fonts.ready;
+    const entries = [".decision-entry", ".hpc-entry"];
+    const entriesVisible = () => entries.every(selector => {
+      const rect = bounds(selector);
+      return rect.height >= 44 && rect.top >= 0 && rect.bottom <= height;
+    });
+    await waitFor(entriesVisible, label + "the two entrance links never fit on the first screen");
+    check(label + "decision and HPC entrances visible", entriesVisible());
     check(label + "HPC entrance resolves to the public case", get(".hpc-entry").pathname.endsWith("/hpc/"));
     get(".decision-entry").click();
     await waitFor(() => view.location.hash === "#try" && bounds("#try").top < 150);
@@ -82,6 +88,12 @@ async function checkPage(width, height) {
     check(label + "a reload keeps the answer and the card being read",
           place().dataset.decisionRestored === "true" && frame.contentDocument.querySelector("#switch").hidden &&
           Boolean(frame.contentDocument.querySelector("#recap").textContent.trim()));
+    // The rebuilt place takes no keyboard focus: the next Tab starts where a fresh page load starts.
+    // Focus is where a fresh load of the same address puts it: the page, or the part the address names.
+    const held = frame.contentDocument.activeElement, named = frame.contentWindow.location.hash.slice(1);
+    const untouched = held === frame.contentDocument.body || (Boolean(named) && held.id === named);
+    check(label + "a rebuilt place takes no keyboard focus" +
+          (untouched ? "" : " (focus is on " + held.tagName + "#" + held.id + ", address names #" + named + ")"), untouched);
   } finally { frame.remove(); }
 }
 async function checkHpc() {

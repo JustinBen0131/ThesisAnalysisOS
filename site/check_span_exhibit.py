@@ -45,7 +45,7 @@ def pages(repo):
     outcomes = (f"The study followed {len(histories['cases'])} synthetic histories. In every case the original "
                 f"readings were current and mutually consistent. In {summary['all_current_unsupported']} histories, "
                 "those readings still left the target unresolved. "
-                f"After a calibration change, {summary['identified_after_withdrawal']} histories still determined "
+                f"After one or more calibrations changed, {summary['identified_after_withdrawal']} histories still determined "
                 f"the target, {summary['identifiable_only_after_reacquisition']} needed another measurement, and in "
                 f"{summary['no_resolving_batch_even_with_all_rows']} no allowed measurement could settle it.")
     surviving = (f"In {summary['old_witness_gone_but_target_survives']} of the {summary['identified_after_withdrawal']} "
@@ -60,7 +60,7 @@ def pages(repo):
              f"unlisted instrument bias, the model determined a signal of {miss['declared_model_value']}. "
              f"The simulated signal was {miss['actual_signal']}. The person using the result still has to "
              "justify the model and the calibration.")
-    sections = (("Measure the offset", (reference, change)), ("After the calibration changed", (outcomes, surviving, comparison)),
+    sections = (("Measure the offset", (reference, change)), ("After calibrations changed", (outcomes, surviving, comparison)),
                 ("When the model is wrong", (limit,)))
     raw = "../../source/raw/" + DIRECTORY
     source = "../../source/files/" + DIRECTORY

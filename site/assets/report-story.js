@@ -89,6 +89,8 @@
     try { const all = Object.assign({}, history.state || {}); all.decision = {stop: stop, choice: choice}; history.replaceState(all, ""); }
     catch (error) { /* the exercise still works when a place cannot be kept */ }
   }
+  // True only while a kept place is rebuilt at page load: the rebuild takes no keyboard focus from the visitor.
+  let restoring = false;
   function keptPlace() {
     try {
       const kept = (history.state || {}).decision;
@@ -199,7 +201,7 @@
       } else {
         recap.textContent = "You stop to check. Nothing in the record tells you where to look first.";
       }
-      recap.focus({preventScroll:true});
+      if (!restoring) recap.focus({preventScroll:true});
       later(1500, dayTwenty);
     }
     function dayTwenty() {
@@ -265,7 +267,7 @@
       const recap = byId("recap");
       recap.hidden = false;
       recap.textContent = "Day 1 again. The agent switches the same setting.";
-      recap.focus({preventScroll:true});
+      if (!restoring) recap.focus({preventScroll:true});
       buildButton.disabled = true;
       setMain(buildButton, "buildmain", "Build on it as checked");
       byId("buildsub").textContent = "Not this time. That check used the old setting.";
@@ -291,7 +293,7 @@
       second.hidden = false;
       second.classList.add("unfold");
       byId("after").hidden = false;
-      recap.focus({preventScroll:true});
+      if (!restoring) recap.focus({preventScroll:true});
       second.scrollIntoView({behavior:reduced.matches ? "instant" : "smooth",block:"nearest"});
       settle(4);
     }
@@ -331,6 +333,6 @@
   // Returning to this page: the kept place is rebuilt by the same instant steps the exercise's own Back uses.
   // The mark lets a listener tell a rebuilt place from a visitor's fresh action.
   const place = keptPlace();
-  if (place) { choice = place.choice; story.dataset.decisionRestored = "true"; mountDecision(place.stop); }
+  if (place) { choice = place.choice; story.dataset.decisionRestored = "true"; restoring = true; mountDecision(place.stop); restoring = false; }
   else mountDecision();
 })();
