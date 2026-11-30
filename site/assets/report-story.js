@@ -83,6 +83,19 @@
   let changeTimer;
   let instant = false;
   let choice = null;
+  // The visitor's place in the exercise rides on this history entry, so a reload or the browser's Back returns
+  // to the answer they gave and the card they were reading. A visit with nothing kept starts fresh.
+  function keepPlace(stop) {
+    try { const all = Object.assign({}, history.state || {}); all.decision = {stop: stop, choice: choice}; history.replaceState(all, ""); }
+    catch (error) { /* the exercise still works when a place cannot be kept */ }
+  }
+  function keptPlace() {
+    try {
+      const kept = (history.state || {}).decision;
+      const fine = kept && Number.isInteger(kept.stop) && kept.stop >= 0 && kept.stop <= 4 && [true, false, null].includes(kept.choice);
+      return fine && (kept.stop === 0 || kept.choice !== null) && (kept.stop > 0 || kept.choice !== null) ? kept : null;
+    } catch (error) { return null; }
+  }
   function mountDecision(target = 0) {
     const stage = byId("stage");
     const track = byId("track");
@@ -153,6 +166,7 @@
       stop = value;
       busy = false;
       story.dataset.decisionStop = String(value);
+      keepPlace(value);
       steps();
     }
     function jump(value, from) {
@@ -169,6 +183,7 @@
     // The visitor makes one choice; day 20 then arrives by itself.
     function pick(build) {
       builtOnIt = choice = build;
+      if (!instant) keepPlace(stop);
       leave();
       at(1);
       byId("scene").hidden = byId("scene2").hidden = byId("switch").hidden = true;
@@ -295,6 +310,7 @@
       choice = null;
       byId("try").replaceWith(startingView.cloneNode(true));
       mountDecision();
+      keepPlace(0);
       byId("stage").classList.add("play");
       byId("tryh").focus({preventScroll:true});
       byId("try").scrollIntoView({block:"start",behavior:reduced.matches ? "instant" : "smooth"});
@@ -310,6 +326,11 @@
       instant = false;
     }
     steps();
+    if (!target) keepPlace(0);
   }
-  mountDecision();
+  // Returning to this page: the kept place is rebuilt by the same instant steps the exercise's own Back uses.
+  // The mark lets a listener tell a rebuilt place from a visitor's fresh action.
+  const place = keptPlace();
+  if (place) { choice = place.choice; story.dataset.decisionRestored = "true"; mountDecision(place.stop); }
+  else mountDecision();
 })();

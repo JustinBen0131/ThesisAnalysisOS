@@ -42,8 +42,9 @@ def pages(repo):
                  f"Subtract that offset from either channel and the signal is {first['signal']}.")
     change = ("Now the reference is recalibrated to measure signal plus offset too. Its old reading expires. "
               "Taking a fresh reading with the revised reference still leaves both explanations possible.")
-    outcomes = (f"The study followed {len(histories['cases'])} synthetic histories. All began with passing instrument "
-                f"checks. In {summary['all_current_unsupported']}, even those checks left the target unresolved. "
+    outcomes = (f"The study followed {len(histories['cases'])} synthetic histories. In every case the original "
+                f"readings were current and mutually consistent. In {summary['all_current_unsupported']} histories, "
+                "those readings still left the target unresolved. "
                 f"After a calibration change, {summary['identified_after_withdrawal']} histories still determined "
                 f"the target, {summary['identifiable_only_after_reacquisition']} needed another measurement, and in "
                 f"{summary['no_resolving_batch_even_with_all_rows']} no allowed measurement could settle it.")

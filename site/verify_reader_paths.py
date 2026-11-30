@@ -72,6 +72,16 @@ async function checkPage(width, height) {
     get("#check").click();
     await waitFor(() => !get("#recap").hidden);
     check(label + "choice advances the real story", get("#switch").hidden && get("#recap").textContent.trim());
+    // The return journey: after a reload the answer and the card being read are still there.
+    const place = () => frame.contentDocument.querySelector("[data-decision-stop]");
+    await waitFor(() => place()?.dataset.decisionStop === "1");
+    const back = new Promise(resolve => { frame.onload = resolve; });
+    frame.contentWindow.location.reload();
+    await back;
+    await waitFor(() => place()?.dataset.decisionStop === "1");
+    check(label + "a reload keeps the answer and the card being read",
+          place().dataset.decisionRestored === "true" && frame.contentDocument.querySelector("#switch").hidden &&
+          Boolean(frame.contentDocument.querySelector("#recap").textContent.trim()));
   } finally { frame.remove(); }
 }
 async function checkHpc() {
