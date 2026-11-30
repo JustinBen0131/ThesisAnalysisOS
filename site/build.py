@@ -30,6 +30,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from html.parser import HTMLParser
@@ -519,6 +520,8 @@ def gather(ref: str) -> Dict[str, Any]:
 # ---------------------------------------------------------------- the page for a person
 
 PAGE_DESCRIPTIONS = {
+    "": ("Open-source software that runs beside your AI agents. When an input changes, "
+         "see which research results still hold and which need another check."),
     "decision/": "Choose whether to build on a saved result, then trace the instrument setting that changed.",
     "record.html": "Explore which files and checks support a project result and follow a rule back to its source.",
     "hpc/": HPC_DESCRIPTION,
@@ -580,6 +583,23 @@ ${scripts}${analytics}</body>
 """)
 
 
+def publish_share_image(out: Path, release: bool) -> str:
+    """Keep the original image address working and give fresh shares a content-specific address."""
+    assets = out / "assets"
+    png = (assets / "social.png").read_bytes()
+    if png[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or png[16:24] != struct.pack(">II", 1200, 630):
+        raise ValueError("The link preview must be a 1200 by 630 PNG.")
+    opening = (HERE / "home_reading.html").read_bytes().split(b"</section>", 1)[0]
+    board_style = (assets / "standing-board.css").read_bytes()
+    reviewed = hashlib.sha256(b"\0".join((opening, board_style, png))).hexdigest()
+    if release and reviewed != "64bdf5d4bfd74c4405659f65c3c1d53cfdedae26b22c8f9b0a81a395fd65230b":
+        raise ValueError(f"Review the share image against the homepage opening (site/README.md). "
+                         f"The fingerprint for this pair is {reviewed}.")
+    name = "social-" + hashlib.sha256(png).hexdigest()[:16] + ".png"
+    (assets / name).write_bytes(png)
+    return "assets/" + name
+
+
 def shell(ctx: Dict[str, Any], root: str, title: str, body: str, url: str, path: str, scripts: str = "",
           *, dataset: Optional[dict] = None) -> str:
     linked = {"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "ThesisAnalysisOS",
@@ -593,9 +613,17 @@ def shell(ctx: Dict[str, Any], root: str, title: str, body: str, url: str, path:
         record = Path(dataset["identifier"]).name
         study_links = (f'<link rel="item" type="application/json" href="{root}records/{esc(record)}">\n'
                        '<link rel="describedby" type="application/json" href="observations.json" title="Recorded comparisons">')
-    card = '<meta name="twitter:card" content="summary">\n' if not url else (
-        '<meta property="og:image" content="{0}assets/social.png">\n<meta property="og:image:width" content="1200">\n'
-        '<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n').format(esc(url))
+    card = '<meta name="twitter:card" content="summary">\n'
+    if url:
+        image_url = esc(url + ctx["share_image"])
+        alt = "What still holds? After the code changes, the Table still holds. The Model and Simulation need a new check."
+        card = (f'<meta property="og:url" content="{esc(url + path)}">\n'
+                f'<meta property="og:image" content="{image_url}">\n'
+                '<meta property="og:image:type" content="image/png">\n'
+                '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+                f'<meta property="og:image:alt" content="{esc(alt)}">\n'
+                '<meta name="twitter:card" content="summary_large_image">\n'
+                f'<meta name="twitter:image" content="{image_url}">\n<meta name="twitter:image:alt" content="{esc(alt)}">\n')
     styles = {"": ("journey", "reuse", "first-lesson", "standing-board"), "decision/": ("journey", "real-decisions"),
               "record.html": ("journey",),
               "workflows/transit/": ("transit",),
@@ -1198,6 +1226,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     (out / "hpc").mkdir()
     (out / "records").mkdir()
     shutil.copytree(str(HERE / "assets"), str(out / "assets"))
+    ctx["share_image"] = publish_share_image(out, release)
     media_dir = PUBLIC_MEDIA_DIR if preview_film_dir is None else "private-film"
     ctx["film"] = render_player(files, out, media_dir)
     ctx["standing_board"] = standing_board.record()
