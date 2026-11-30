@@ -264,8 +264,51 @@ def _measured(src):
     return claims, studies, threshold_test
 
 
+def _calibration_examples(src):
+    folder = "examples/check_span/"
+    model, channels, reference = (folder + file for file in ("model.json", "channels.json", "with_reference.json"))
+    observed = folder + "study/observed.json"
+    histories = folder + "study/histories.json"
+    readings = {reading["check"]: reading["value"] for reading in src.data(channels)}
+    reference_reading = _one((reading["value"] for reading in src.data(reference)
+                              if reading["check"] == "offset_reference"), "offset observation")
+    case = src.data(observed)["calibration"]
+    summary = src.data(histories)["summary"]
+    values = case["after_remeasure"]["target_values"]
+    model_row = src.link(model, '"id": "offset_reference"', "See which quantity the reference measures")
+    return {
+        model: _example("documented", "The model asks for the signal. Both channels share an offset. "
+                        "The independent reference measures that offset on its own.",
+                        src.link(model, '"target":', "Read the target"), model_row),
+        channels: _example("measured", f"Channel A reads {readings['channel_A']} and channel B reads "
+                           f"{readings['channel_B']}. Two different signals fit these readings.",
+                           src.link(channels, '"check": "channel_A"', "Read the two channel observations"),
+                           src.link(folder + "README.md", "Two instruments both read", "Compare the two explanations")),
+        reference: _example("measured", f"The independent reference reads {reference_reading}. With this "
+                            f"additional reading, the signal is {case['resolved']['value']} under the declared model.",
+                            src.link(reference, '"check": "offset_reference"', "Inspect the reference reading"), model_row),
+        observed: _example("measured", "After recalibration, the reference measures the same combination as the channels. "
+                           f"A fresh reading still fits signal values {' and '.join(values)}.",
+                           src.link(folder + "README.md", "The two channels leave", "Read the calibration change"),
+                           src.link(observed, '"after_remeasure":', "Open the saved observations")),
+        histories: _example("measured", f"After a calibration changed, {summary['identified_after_withdrawal']} "
+                            f"synthetic histories still determined the signal. In {summary['old_witness_gone_but_target_survives']} "
+                            "of those, different observations established it after the original proof expired.",
+                            src.link(folder + "study/PREDICTIONS_HISTORIES.md", "Prediction: There exist cases",
+                                     "Read the prediction made before testing"),
+                            src.link(histories, '"old_witness_gone_but_target_survives":', "Open the history counts")),
+    }
+
+
 def _file_examples(src, claims, studies, threshold):
     files = dict(studies)
+    files.update(_calibration_examples(src))
+    sessions = "site/recorded-sessions.json"
+    files[sessions] = _example("measured", "The pendulum run kept the brief its next researcher received. "
+                               "The downloaded package repeats the run and compares the new brief with this one.",
+                               src.link(sessions, '"successor_capsule":', "Read the saved handoff"),
+                               src.link("site/verify_demo_download.py", "if pendulum_readback(saved, brief)",
+                                        "Inspect the replay comparison"))
     files["examples/hpc/campaign.json"] = claims["The sensor review keeps"]
     files["examples/hpc/pilot/range-change.json"] = claims["In the range-change example"]
     files["examples/model_evaluation/policy.json"] = threshold

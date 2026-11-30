@@ -265,6 +265,12 @@ TAOS also probes network and workspace-read restrictions and records which
 restrictions were available. Commands still run under your operating-system
 account. Use trusted commands. Strict mode requires the probed restrictions.
 
+If your project used `check_span.py assess --require-identified` as an open
+gate, install the current checker and adopt the example’s isolated gate
+definition. It lists the checker, model, readings and calibration files.
+Run that gate once and inspect its new receipt before reusing the measurement.
+[Calibration gate configuration](examples/check_span/README.md#using-a-different-measurement-model)
+
 ## 8. Correcting an agent so it compounds
 
 When an agent does something wrong, correct it as you normally would. When it

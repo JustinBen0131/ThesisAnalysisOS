@@ -188,6 +188,11 @@ class NamedEvidence(unittest.TestCase):
         titles.extend("README.md repeats: " + phrase for phrase in claims.front_page(runs, claims.collected_tests()))
         nodes = [{"k": "c", "l": re.sub(r"[`*]", "", title)} for title in titles]
         nodes.extend({"k": "r", "l": f"evals/results/{name}.json"} for name in runs)
+        files = {"site/recorded-sessions.json"}
+        for name, record in runs.items():
+            files.update(path for path in claims.source_files(name, record)
+                         if path.endswith((".json", ".yaml", ".yml", ".tmpl")) or path.startswith("policies/"))
+        nodes.extend({"k": "f", "l": path} for path in sorted(files))
         evidence.attach_policy_evidence({"nodes": nodes, "edges": []}, claims.REPO)
         for node in nodes:
             with self.subTest(title=node["l"]):
