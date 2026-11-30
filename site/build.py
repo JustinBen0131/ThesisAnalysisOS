@@ -2,7 +2,7 @@
 """Build the public page from the repository's own records.
 
 Nothing on the page is typed in twice. The run it steps through is the output
-of `./taos demo`, captured when the page is built. Every number is read from
+of `./taos demo`, saved with the source and replayed from the download. Each experiment is read from
 `evals/results/`, and every claim from `docs/CLAIMS.md` with the standing
 `evals/claims.py` gives it. The build stops if a recorded run no longer
 stands, if the structured demo record disagrees with the walkthrough, or if a link
@@ -364,7 +364,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
                  "site/decision.html", "site/decision.md", "site/assets/living-brain.js",
                  "site/assets/living-brain.css", "site/assets/real-decisions.js", "site/assets/real-decisions.css",
                  "site/assets/journey.css", "site/assets/report-story.js", *SETTING_SOURCES,
-                 "site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css"):
+                 "site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css",
+                 "site/recorded-sessions.json"):
         if path not in by_path:
             by_path[path] = len(nodes)
             nodes.append({"k": "f", "l": path, "g": "other"})
@@ -474,10 +475,14 @@ def gather(ref: str) -> Dict[str, Any]:
     by_policy = {row["policy"]: row for row in reuse["rows"]}
     at = runs["at_revision"]
     first_release = sorted(at["revisions"].items(), key=lambda item: -item[1]["did_not_pass"])[0]
-    demo_record, capsule = demo_walkthrough.capture_review_session(REPO)
+    sessions = json.loads((REPO / "site/recorded-sessions.json").read_bytes())
+    demo_record, capsule = sessions["pendulum"], sessions["successor_capsule"]
+    stamp = git("show", "-s", "--format=%ct", "HEAD")
+    source_date = (datetime.datetime.fromtimestamp(int(stamp), datetime.timezone.utc) if stamp
+                   else datetime.datetime.now(datetime.timezone.utc))
     ctx = {
         "ref": ref, "revision": git("rev-parse", "HEAD") or "unknown",
-        "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+        "built": source_date.strftime("%Y-%m-%d"), "method_record": sessions["method"],
         "runs": runs, "rows": rows, "demo_record": demo_record, "successor_capsule": capsule, "sections": claims_file(),
         "reuse": reuse, "finest": finest, "aged": aged, "hidden": hidden, "alone": alone, "refused": refused,
         "everything": by_policy["rerun everything"],
@@ -1045,7 +1050,7 @@ def home_markdown(ctx: Dict[str, Any], url: str) -> str:
            "[Raw observations](records/handoff_audit.json) · [Reproduction script](records/handoff_audit.py)",
            "- Repository: " + GITHUB,
            "- [Software citation](" + SOFTWARE_CITATION + ") · [License](license.txt)",
-           "- Built from revision `{0}` on {1}. Whether that still holds: compare `standing.json` with the repository.".format(
+           "- Source revision `{0}` is dated {1} UTC. Compare `standing.json` with the repository.".format(
                ctx["revision"], ctx["built"]),
            "- Python standard library only. No network and no model calls.",
            "The [evidence graph](graph.json) links {0} files, {1} recorded runs and {2} claims to this page. "
@@ -1295,7 +1300,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     agent_guide.write_decision_reading(out, ctx["decisions"])
     write("claims.json", json.dumps({"repository": NAME, "revision": ctx["revision"], "built": ctx["built"],
                                      "check": "python3 evals/claims.py --json", "rows": ctx["rows"]}, indent=2, sort_keys=True) + "\n")
-    method_record = demo_walkthrough.capture(REPO, scene="method")
+    method_record = ctx["method_record"]
     write("records/demo.json", json.dumps(ctx["demo_record"], ensure_ascii=False, indent=2) + "\n")
     write("records/method.json", json.dumps(method_record, ensure_ascii=False, indent=2) + "\n")
     write("records/pendulum-capsule.txt", ctx["successor_capsule"])
@@ -1332,7 +1337,8 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     evidence_files.update(hpc_review.SOURCES)
     evidence_files.update(hpc_pilot.SOURCES)
     evidence_files.update(check_span_exhibit.SOURCES)
-    evidence_files.update(("site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css"))
+    evidence_files.update(("site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css",
+                           "site/recorded-sessions.json"))
     # Keep source URLs cited by previously published research pages available to returning readers.
     evidence_files.update(("site/build.py", "taos_core/standing.py", "taos_core/handoff.py", "taos_core/lifecycle.py"))
     for _, packet in ctx["decisions"]:

@@ -3,6 +3,7 @@
 import copy
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,12 +13,42 @@ from film_player import PUBLIC_MEDIA_DIR, film_files, opening_link, render_playe
 from release_integrity import PageScripts, version_assets
 from reading_navigation import THEME_INTEGRITY
 from release_integrity import browser_policy, script_hash, verify_homepage_film, verify_manifest, write_manifest
+from reviewed_release import release_source
 from build import broken, GITHUB, REPO, load_audit
 import demo_walkthrough
 from agent_guide import STUDIES as GUIDE_STUDIES, write_reading
 from research_catalog import research_catalog
 from study_briefs import study_briefs
 from verify_research_guide import STUDIES as VERIFIED_STUDIES, verify_observations
+
+
+class TestReviewedMerge(unittest.TestCase):
+    def test_fingerprinted_merge_uses_the_reviewed_parent_and_exact_tree(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def git(*args, data=None):
+                return subprocess.check_output(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.org",
+                                                *args], cwd=folder, input=data, text=True).strip()
+
+            git("init", "--quiet")
+            tree = git("mktree", data="")
+            base = git("commit-tree", tree, data="Published")
+            blob = git("hash-object", "-w", "--stdin", data="Reviewed")
+            edited = git("mktree", data="100644 blob " + blob + "\tREADME.md\n")
+            tip = git("commit-tree", edited, "-p", base, data="Proposed")
+            fingerprint = "a" * 64
+            note = "Release\n\nReviewed-Site-SHA256: " + fingerprint + "\n"
+            merge = git("commit-tree", edited, "-p", base, "-p", tip, data=note)
+            self.assertEqual(release_source(folder, tip), (tip, None))
+            self.assertEqual(release_source(folder, merge), (tip, fingerprint))
+            changed = git("commit-tree", tree, "-p", base, "-p", tip, data=note)
+            with self.assertRaisesRegex(ValueError, "changed the reviewed source tree"):
+                release_source(folder, changed)
+            ambiguous = git("commit-tree", edited, "-p", base, "-p", tip, data=note + "Reviewed-Site-SHA256: bad\n")
+            with self.assertRaisesRegex(ValueError, "one complete"):
+                release_source(folder, ambiguous)
+            empty = git("commit-tree", edited, "-p", base, "-p", tip, data="Release\n\nReviewed-Site-SHA256:\n")
+            with self.assertRaisesRegex(ValueError, "one complete"):
+                release_source(folder, empty)
 
 
 class TestPilotStudyPublication(unittest.TestCase):

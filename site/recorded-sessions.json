@@ -1,0 +1,652 @@
+{
+  "source_revision": "d2a1d9c9408b9748b9a0fa86d243808fd2d593c1",
+  "platform": "macOS",
+  "pendulum": {
+    "schema": "TAOS_DEMO_V1",
+    "example": "Here: six pendulum swings, a fit for g, and a check that g is 9.6 to 10.0.",
+    "promise": "Every result is kept with what it stood on. Ask it later: holds, stale, fails or unknown, and why.",
+    "moments": [
+      {
+        "number": 1,
+        "id": "standing",
+        "idea": "A result holds until what it stood on changes",
+        "answered": "holds, holds, stale",
+        "steps": [
+          {
+            "kind": "run",
+            "command": "python3 analysis/fit.py",
+            "printed": [
+              "g = 9.82 +/- 0.02 m/s^2 from 6 swings"
+            ],
+            "expected": [
+              "g = 9.82 +/- 0.02 m/s^2 from 6 swings"
+            ],
+            "measured": {
+              "g": 9.82,
+              "standard_error": 0.02,
+              "unit": "m/s^2",
+              "swings": 6,
+              "rows": [
+                {
+                  "length_m": 0.2,
+                  "period_s": 0.9
+                },
+                {
+                  "length_m": 0.4,
+                  "period_s": 1.27
+                },
+                {
+                  "length_m": 0.6,
+                  "period_s": 1.55
+                },
+                {
+                  "length_m": 0.8,
+                  "period_s": 1.8
+                },
+                {
+                  "length_m": 1.0,
+                  "period_s": 2.01
+                },
+                {
+                  "length_m": 1.2,
+                  "period_s": 2.19
+                }
+              ]
+            }
+          },
+          {
+            "kind": "run",
+            "command": "taos gate run --task PEN-1 --agent codex",
+            "printed": [
+              "holds    fit          ran now and passed (exit 0)"
+            ],
+            "expected": [
+              "holds    fit          ran now and passed"
+            ],
+            "answer": "holds"
+          },
+          {
+            "kind": "run",
+            "command": "taos task transition PEN-1 --to done --agent codex --reason \"g = 9.82 +/- 0.02\"",
+            "printed": [
+              "PEN-1 -> done"
+            ],
+            "expected": [
+              "PEN-1 -> done"
+            ]
+          },
+          {
+            "kind": "run",
+            "command": "taos why PEN-1",
+            "printed": [
+              "holds    closure: codex moved it to done on 2026-11-30; the same instructions govern",
+              "holds    check fit: passed 2026-11-30T00:54:20Z; nothing it tested has changed",
+              "PEN-1 stands as recorded. No person has accepted it yet."
+            ],
+            "expected": [
+              "holds    check fit",
+              "PEN-1 stands as recorded."
+            ],
+            "id": "baseline",
+            "brief": "the fit passes its check and the task closes: g = 9.82 +/- 0.02",
+            "answer": "holds"
+          },
+          {
+            "kind": "say",
+            "text": "The plot style is edited. The check never read it."
+          },
+          {
+            "kind": "run",
+            "command": "taos why PEN-1",
+            "printed": [
+              "holds    check fit: passed 2026-11-30T00:54:20Z; nothing it tested has changed",
+              "PEN-1 stands as recorded. No person has accepted it yet."
+            ],
+            "expected": [
+              "holds    check fit",
+              "PEN-1 stands as recorded."
+            ],
+            "id": "style-only",
+            "brief": "the plot style is edited, which the check never read",
+            "answer": "holds"
+          },
+          {
+            "kind": "say",
+            "text": "One swing is measured again, and data/swings.csv changes."
+          },
+          {
+            "kind": "run",
+            "command": "taos why PEN-1",
+            "printed": [
+              "stale    check fit: analysis changed: data/swings.csv",
+              "PEN-1 does not stand as recorded: stale."
+            ],
+            "expected": [
+              "stale    check fit: analysis changed: data/swings.csv",
+              "PEN-1 does not stand as recorded: stale."
+            ],
+            "id": "timing-edited",
+            "brief": "one swing is measured again: data/swings.csv changed",
+            "answer": "stale"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "id": "reuse",
+        "idea": "A pass belongs to the files, not to the task",
+        "answered": "ran once, shared once",
+        "steps": [
+          {
+            "kind": "say",
+            "text": "The flag was right. On the new swing the same fit gives a different g."
+          },
+          {
+            "kind": "run",
+            "command": "python3 analysis/fit.py",
+            "printed": [
+              "g = 9.75 +/- 0.02 m/s^2 from 6 swings"
+            ],
+            "expected": [
+              "g = 9.75 +/- 0.02 m/s^2 from 6 swings"
+            ],
+            "measured": {
+              "g": 9.75,
+              "standard_error": 0.02,
+              "unit": "m/s^2",
+              "swings": 6,
+              "rows": [
+                {
+                  "length_m": 0.2,
+                  "period_s": 0.9
+                },
+                {
+                  "length_m": 0.4,
+                  "period_s": 1.27
+                },
+                {
+                  "length_m": 0.6,
+                  "period_s": 1.55
+                },
+                {
+                  "length_m": 0.8,
+                  "period_s": 1.8
+                },
+                {
+                  "length_m": 1.0,
+                  "period_s": 2.01
+                },
+                {
+                  "length_m": 1.2,
+                  "period_s": 2.21
+                }
+              ]
+            }
+          },
+          {
+            "kind": "run",
+            "command": "taos gate run --task PEN-1 --agent codex",
+            "printed": [
+              "holds    fit          ran now and passed (exit 0)"
+            ],
+            "expected": [
+              "holds    fit          ran now and passed"
+            ],
+            "id": "rerun",
+            "brief": "the check runs again on the new swing: g = 9.75 +/- 0.02",
+            "answer": "holds"
+          },
+          {
+            "kind": "say",
+            "text": "Another task needs the same check on the same files. It is not run twice."
+          },
+          {
+            "kind": "run",
+            "command": "taos gate run --task PEN-2 --agent claude",
+            "printed": [
+              "holds    fit          not run again: nothing it tested has changed since 2026-11-30T00:54:20Z"
+            ],
+            "expected": [
+              "holds    fit",
+              "not run again: nothing it tested has changed"
+            ],
+            "id": "shared",
+            "brief": "a second task asks the same check of the same files: not run twice",
+            "answer": "holds"
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "id": "instructions",
+        "idea": "An instruction keeps its date",
+        "answered": "February tape, March laser",
+        "steps": [
+          {
+            "kind": "say",
+            "text": "On January 5 the person says to use the tape-measured lengths. On March 1, the laser-measured ones."
+          },
+          {
+            "kind": "run",
+            "command": "taos rule governing PEN-1 --on 2026-02-10",
+            "printed": [
+              "\"Use the tape-measured lengths\""
+            ],
+            "expected": [
+              "\"Use the tape-measured lengths\""
+            ],
+            "id": "february",
+            "brief": "February 10: \"Use the tape-measured lengths\" is in force"
+          },
+          {
+            "kind": "run",
+            "command": "taos rule governing PEN-1 --on 2026-03-02",
+            "printed": [
+              "\"Use the laser-measured lengths\""
+            ],
+            "expected": [
+              "\"Use the laser-measured lengths\""
+            ],
+            "id": "march",
+            "brief": "March 2: \"Use the laser-measured lengths\" is in force"
+          },
+          {
+            "kind": "say",
+            "text": "PEN-1 was closed with neither instruction on record, and its closure says so."
+          },
+          {
+            "kind": "run",
+            "command": "taos why PEN-1",
+            "printed": [
+              "stale    closure: codex moved it to done on 2026-11-30; the instructions have changed since: rule_12630fa582 governs now and is not one this was recorded under (\"Use the laser-measured lengths\", said 2026-03-01)",
+              "PEN-1 does not stand as recorded: stale."
+            ],
+            "expected": [
+              "stale    closure:",
+              "the instructions have changed since"
+            ],
+            "id": "closure",
+            "brief": "the task closed with neither on record, and its closure says so",
+            "answer": "stale"
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "id": "acceptance",
+        "idea": "Acceptance is of one version",
+        "answered": "stale after one comment",
+        "steps": [
+          {
+            "kind": "run",
+            "command": "taos task accept PEN-1 --note \"read the fit and the residuals\"",
+            "printed": [
+              "PEN-1 accepted by human, for the files and instructions as they are now"
+            ],
+            "expected": [
+              "PEN-1 accepted by human"
+            ],
+            "id": "accepted",
+            "brief": "a person reads the fit and accepts the result"
+          },
+          {
+            "kind": "say",
+            "text": "A comment is added to analysis/fit.py after the person looked."
+          },
+          {
+            "kind": "run",
+            "command": "taos why PEN-1",
+            "printed": [
+              "stale    acceptance: human accepted it on 2026-11-30; since then analysis changed: analysis/fit.py"
+            ],
+            "expected": [
+              "stale    acceptance:",
+              "analysis changed: analysis/fit.py"
+            ],
+            "id": "edited-after",
+            "brief": "the code is edited afterwards: the acceptance was of the old version",
+            "answer": "stale"
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "id": "reminder",
+        "idea": "A reminder shown is not a mistake repeated",
+        "answered": "shown 1, repeated 0",
+        "steps": [
+          {
+            "kind": "say",
+            "text": "A different agent starts the second task. It is told what governs and what was learned, in the words the person used."
+          },
+          {
+            "kind": "run",
+            "command": "taos start --agent claude --task PEN-2 --session \"PEN-2 | figure\"",
+            "printed": [
+              "told:      \"Quote g with its uncertainty, never alone\"  (rule_05f0294d25, said 2026-01-05)",
+              "lesson:    Drop the swing that hit the stand: \"you fitted the swing that hit the stand again\"  (les_8683ce4145, said 2026-02-03, case case_bcd89104f69c)"
+            ],
+            "expected": [
+              "told:      \"Quote g with its uncertainty, never alone\"",
+              "lesson:    Drop the swing that hit the stand"
+            ],
+            "id": "told",
+            "brief": "a new agent starts and is told the lesson in the person's own words"
+          },
+          {
+            "kind": "run",
+            "command": "taos lesson repeats",
+            "printed": [
+              "0 repeated, 0 followed, 1 not judged, of 1 times shown  les_8683ce4145  Drop the swing that hit the stand"
+            ],
+            "expected": [
+              "0 repeated, 0 followed, 1 not judged, of 1 times shown"
+            ],
+            "id": "repeats",
+            "brief": "asked later: 0 repeated, 0 followed, 1 not judged, of 1 times shown"
+          },
+          {
+            "kind": "say",
+            "text": "The reminder was shown once and nobody has judged that case yet: one exposure, no repeat. Unknown stays unknown."
+          }
+        ]
+      },
+      {
+        "number": 6,
+        "id": "isolation",
+        "idea": "A check passes only on what it declared",
+        "answered": "fails, then holds",
+        "steps": [
+          {
+            "kind": "say",
+            "text": "A second check reads figures/style.txt but declares only the analysis. It runs isolated: in an empty folder that holds only the files it declared."
+          },
+          {
+            "kind": "run",
+            "command": "taos gate run --task PEN-2 --agent claude",
+            "printed": [
+              "fails    style        ran now and failed (exit 2)",
+              "grep: figures/style.txt: No such file or directory",
+              "isolated: it could read only analysis. A file it could not find is one it did not declare."
+            ],
+            "expected": [
+              "fails    style        ran now and failed (exit 2)",
+              "A file it could not find is one it did not declare."
+            ],
+            "id": "undeclared",
+            "brief": "a check reads figures/style.txt but declared only the analysis",
+            "answer": "fails"
+          },
+          {
+            "kind": "say",
+            "text": "The declaration is corrected to name the figures, and the same check passes."
+          },
+          {
+            "kind": "run",
+            "command": "taos gate run --task PEN-2 --agent claude",
+            "printed": [
+              "holds    style        ran now and passed (exit 0)"
+            ],
+            "expected": [
+              "holds    style        ran now and passed (exit 0)"
+            ],
+            "id": "declared",
+            "brief": "the declaration is corrected and the same check passes",
+            "answer": "holds"
+          }
+        ]
+      }
+    ],
+    "commands": 18,
+    "checked": 26,
+    "kept": null
+  },
+  "successor_capsule": "PEN-2  [P2] active  Plot period against length\ngoal:      a figure for the write-up\nnext:      draw T^2 against L with the fitted line\nworkspace: <kept demo>/pendulum\nCurrent standing, checked against the files now:\nstands:    holds    check fit: passed 2026-11-30T00:54:20Z; nothing it tested has changed\nstands:    holds    check style: passed 2026-11-30T00:54:20Z with only the files it declared present, and the network and the rest of the workspace closed; nothing it tested has changed\nstands:    holds    lease claude as 'PEN-2 | figure': last heartbeat 2026-11-30T00:54:20Z\ntold:      \"Quote g with its uncertainty, never alone\"  (rule_05f0294d25, said 2026-01-05)\nclaim:     clm_afacc25f53 by claude (PEN-2 | figure)\nEarlier evidence, oldest first. Read the standing above for the current verdicts.\nevidence:  .taos/gates/PEN-2_20261130T005420Z.json  gates passed (reused, unchanged: fit)\nevidence:  .taos/gates/PEN-2_20261130T005420Z_2.json  gates FAILED: style\nevidence:  .taos/gates/PEN-2_20261130T005420Z_3.json  gates passed (reused, unchanged: fit)\nkernels needing refresh: PROJECT_KERNEL, PRINCIPAL_KERNEL, NOW_KERNEL\n",
+  "method": {
+    "schema": "TAOS_DEMO_V1",
+    "example": "Here: six batch jobs that finished cleanly and counted nothing in a new range.",
+    "promise": "Every result is kept with what it stood on. Ask it later: holds, stale, fails or unknown, and why.",
+    "moments": [
+      {
+        "number": 1,
+        "id": "open",
+        "idea": "Finished and passing is not yet a result",
+        "answered": "holds, unknown",
+        "steps": [
+          {
+            "kind": "say",
+            "text": "A survey widened its accepted range from 0–60 to 0–80 and reran six files. Every job finished, and the check on what they counted passes."
+          },
+          {
+            "kind": "run",
+            "command": "taos gate run --task SUR-1 --agent codex",
+            "printed": [
+              "holds    finished     ran now and passed (exit 0)"
+            ],
+            "expected": [
+              "holds    finished     ran now and passed"
+            ],
+            "id": "finished",
+            "brief": "six jobs finished, and the check on their counts passes",
+            "answer": "holds"
+          },
+          {
+            "kind": "say",
+            "text": "The added ranges hold no records. No file says why. A case lists what could explain it, and what each explanation predicts."
+          },
+          {
+            "kind": "run",
+            "command": "taos hpc pilot plan cases/range-change.json",
+            "printed": [
+              "Six jobs finished. Did the wider range take effect?",
+              "unknown  Added-range zeros from the six jobs: they disagree about it"
+            ],
+            "expected": [
+              "Six jobs finished. Did the wider range take effect?",
+              "unknown  Added-range zeros from the six jobs: they disagree about it"
+            ],
+            "id": "question",
+            "brief": "question and hypotheses: are the zeros a result? Two explanations fit everything seen, and they disagree",
+            "answer": "unknown"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "id": "sealed",
+        "idea": "The test is fixed before it runs",
+        "answered": "sealed, then stale",
+        "steps": [
+          {
+            "kind": "say",
+            "text": "The same plan names the least expensive test that can tell the two apart, shows why nothing cheaper can, and seals what each explanation predicts."
+          },
+          {
+            "kind": "run",
+            "command": "taos hpc pilot plan cases/range-change.json",
+            "printed": [
+              "Together 14 worker-minutes. Any test that settles this needs a witness for Added range 60–70 (at least 5), a witness for Added range 70–80 (at least 5) and a control (at least 4). Nothing under 14 worker-minutes can settle it.",
+              "Seal SHA-256: 0bc41ab69f87b02c51e5a6635545c67932f04d238ed77db9f2a9ba11a1ab80f6"
+            ],
+            "expected": [
+              "Nothing under 14 worker-minutes can settle it.",
+              "Seal SHA-256: 0bc41ab69f87b02c51e5a6635545c67932f04d238ed77db9f2a9ba11a1ab80f6"
+            ],
+            "id": "contract",
+            "brief": "contract: the least test that can settle it costs 14 worker-minutes, and its predictions are sealed"
+          },
+          {
+            "kind": "say",
+            "text": "That test runs on the batch recipe. Its control has not moved, and both inputs known to hold records in the added ranges come back empty."
+          },
+          {
+            "kind": "run",
+            "command": "taos hpc pilot read cases/range-change.json --observed cases/returned.json --seal 0bc41ab69f87b02c51e5a6635545c67932f04d238ed77db9f2a9ba11a1ab80f6",
+            "printed": [
+              "Decided · One production file and both reference ranges",
+              "Every observation fits “The earlier recipe ran, so nothing above 60 was ever counted” and no other listed explanation.",
+              "stale    Added-range zeros from the six jobs · run again after the fix"
+            ],
+            "expected": [
+              "Decided",
+              "The earlier recipe ran, so nothing above 60 was ever counted",
+              "stale    Added-range zeros from the six jobs"
+            ],
+            "id": "evidence",
+            "brief": "execution and evidence: both known inputs come back empty. The earlier recipe ran, so the zeros are not a result",
+            "answer": "stale"
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "id": "receipt",
+        "idea": "A finding is a receipt anyone can replay",
+        "answered": "reproduced, holds, accepted",
+        "steps": [
+          {
+            "kind": "say",
+            "text": "The reading is saved as a receipt. A second reader replays it on their own copy of the case."
+          },
+          {
+            "kind": "run",
+            "command": "taos hpc pilot verify cases/receipt.json --case cases/range-change.json",
+            "printed": [
+              "Reproduced · This copy reaches the same reading from the same case and observations."
+            ],
+            "expected": [
+              "This copy reaches the same reading from the same case and observations."
+            ],
+            "id": "verification",
+            "brief": "verification: a second reader replays the receipt and reaches the same reading"
+          },
+          {
+            "kind": "run",
+            "command": "taos task evidence SUR-1 --agent codex --ref cases/receipt.json --finding-case cases/range-change.json",
+            "printed": [
+              "evidence added to SUR-1"
+            ],
+            "expected": [
+              "evidence added to SUR-1"
+            ]
+          },
+          {
+            "kind": "run",
+            "command": "taos task transition SUR-1 --to done --agent codex --reason \"the earlier recipe ran\"",
+            "printed": [
+              "SUR-1 -> done"
+            ],
+            "expected": [
+              "SUR-1 -> done"
+            ]
+          },
+          {
+            "kind": "run",
+            "command": "taos why SUR-1",
+            "printed": [
+              "holds    closure: codex moved it to done on 2026-11-30; the same instructions govern",
+              "holds    check finished: passed 2026-11-30T00:54:22Z; nothing it tested has changed",
+              "holds    finding cases/receipt.json: Every observation fits “The earlier recipe ran, so nothing above 60 was ever counted” and no other listed explanation.",
+              "SUR-1 stands as recorded. No person has accepted it yet."
+            ],
+            "expected": [
+              "holds    check finished",
+              "holds    finding",
+              "SUR-1 stands as recorded."
+            ],
+            "id": "closed",
+            "brief": "the task closes on the finding, beside the check that passed",
+            "answer": "holds"
+          },
+          {
+            "kind": "run",
+            "command": "taos task accept SUR-1 --note \"read the sealed predictions and the receipt\"",
+            "printed": [
+              "SUR-1 accepted by human, for the files and instructions as they are now"
+            ],
+            "expected": [
+              "SUR-1 accepted by human"
+            ],
+            "id": "acceptance",
+            "brief": "acceptance: a person reads the receipt and accepts the result"
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "id": "changed",
+        "idea": "It stands until the question changes",
+        "answered": "stale, stale, unknown",
+        "steps": [
+          {
+            "kind": "say",
+            "text": "A reviewer names an explanation the case left out, a filter upstream, and an observation that would tell it from the others. The case is amended."
+          },
+          {
+            "kind": "run",
+            "command": "taos why SUR-1",
+            "printed": [
+              "stale    finding cases/receipt.json: The case changed after this receipt was written (it read revision 1, this copy is revision 1, amended). Its conclusion stands for the earlier case only. The same observations read here: These observations fit more than one explanation: “The earlier recipe ran, so nothing above 60 was ever counted”, “The wider range ran, and a filter upstream dropped everything above 60”.",
+              "stale    acceptance: human accepted it on 2026-11-30; since then cases changed: cases/range-change.json",
+              "SUR-1 does not stand as recorded: stale.",
+              "next: read the test again on the case as it is now: taos hpc pilot plan cases/range-change.json, then pilot read",
+              "next: ask the person to look at this version: taos task accept SUR-1"
+            ],
+            "expected": [
+              "stale    finding",
+              "The case changed after this receipt was written",
+              "stale    acceptance:",
+              "SUR-1 does not stand as recorded: stale.",
+              "taos hpc pilot plan cases/range-change.json"
+            ],
+            "id": "invalidation",
+            "brief": "challenge and invalidation: a reviewer names a fourth explanation. The finding and the acceptance were of the earlier question",
+            "answer": "stale"
+          },
+          {
+            "kind": "say",
+            "text": "Later a different agent arrives with no memory of any of this. It asks the record where things stand."
+          },
+          {
+            "kind": "run",
+            "command": "taos status",
+            "printed": [
+              "Closed work that no longer stands as recorded: SUR-1. Ask `taos why`."
+            ],
+            "expected": [
+              "Closed work that no longer stands as recorded: SUR-1."
+            ],
+            "id": "continuity",
+            "brief": "continuity: a new agent asks where things stand, and is pointed at what no longer does"
+          },
+          {
+            "kind": "say",
+            "text": "It asks the question again, as the record told it to. No test on offer can settle the amended case, so one is composed from the observations the case prices."
+          },
+          {
+            "kind": "run",
+            "command": "taos hpc pilot plan cases/range-change.json",
+            "printed": [
+              "unknown  Added-range zeros from the six jobs: they disagree about it",
+              "Together 15 worker-minutes. Any test that settles this needs an observation that separates “The earlier recipe ran, so nothing above 60 was ever counted” from “The wider range ran, and a filter upstream dropped everything above 60” (at least 6), an observation that separates “The wider range ran and these six files hold nothing above 60” from “The wider range ran, and a filter upstream dropped everything above 60” (at least 5) and a control (at least 4). Nothing under 15 worker-minutes can settle it.",
+              "A test composed from Control: original range, one production file, Witness: range 60–70, reference file and Witness: range 70–80, reference file handed straight to a worker is the least expensive test that can settle the question, at 15 worker-minutes. Any test that settles this needs an observation that separates “The earlier recipe ran, so nothing above 60 was ever counted” from “The wider range ran, and a filter upstream dropped everything above 60” (at least 6), an observation that separates “The wider range ran and these six files hold nothing above 60” from “The wider range ran, and a filter upstream dropped everything above 60” (at least 5) and a control (at least 4). Nothing under 15 worker-minutes can settle it.",
+              "Seal SHA-256: b3556a577664d5db86e419393a09a9c8220d49de834b73af0766f492534c76bc"
+            ],
+            "expected": [
+              "unknown  Added-range zeros from the six jobs",
+              "A test composed from",
+              "Nothing under 15 worker-minutes can settle it."
+            ],
+            "id": "next-test",
+            "brief": "asked again, the zeros are unknown. The next test is composed, 15 worker-minutes, and nothing cheaper can settle it",
+            "answer": "unknown"
+          }
+        ]
+      }
+    ],
+    "commands": 12,
+    "checked": 24,
+    "scene": "method",
+    "kept": null
+  }
+}

@@ -125,14 +125,21 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: build
         run: |
+          selection=$(python3 site/reviewed_release.py "$GITHUB_SHA")
+          read -r source expected <<< "$selection"
+          git checkout --detach "$source"
           cut -f1 site/published-archives.tsv | xargs git fetch --depth=1 --no-tags origin
-          python3 site/build.py --release --out _site --ref "$GITHUB_SHA" --url "https://whatstillholds.com/"
+          GITHUB_SHA="$source" python3 site/build.py --release --out _site --ref "$source" --url "https://whatstillholds.com/"
+          if [ "$expected" != "-" ]; then
+            python3 site/release_integrity.py _site --expected-sha256 "$expected"
+          fi
       - name: Verify and package the finished site for Pages
         run: |
           python3 site/release_integrity.py _site

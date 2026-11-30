@@ -73,6 +73,35 @@ def method_readback(record):
     return shaped
 
 
+def pendulum_readback(record, capsule):
+    """Compare one recorded session with a fresh one, retaining links between its local identifiers."""
+    aliases = {}
+    identifiers = re.compile(r"(?P<gate>\.taos/gates/PEN-\d+_)\d{8}T\d{6}Z(?:_\d+)?(?=\.json)"
+                             r"|\b(?P<key>rule_|les_|clm_)[0-9a-f]{10}\b")
+
+    def alias(match):
+        family = match.group("gate") or match.group("key")
+        seen = aliases.setdefault(family, {})
+        return seen.setdefault(match.group(), family + str(len(seen) + 1))
+
+    def read(line):
+        line = identifiers.sub(alias, line)
+        line = re.sub(r"\b((?:passed|since|last heartbeat) )\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ",
+                      r"\1<run time>", line)
+        return re.sub(r"((?:accepted it|moved it to (?:done|review)) on )\d{4}-\d\d-\d\d", r"\1<run day>", line)
+
+    shaped = copy.deepcopy(record)
+    for moment in shaped["moments"]:
+        for step in moment["steps"]:
+            if "printed" in step:
+                step["printed"] = [read(line) for line in step["printed"]]
+    # The saved Mac transcript names the network/workspace restrictions enforced there.
+    # The separate isolation tests check the restrictions available on the replay host.
+    capsule = capsule.replace("with only the files it declared present, and the network and the rest of the workspace closed",
+                              "with only the files it declared present")
+    return shaped, [read(line) for line in capsule.splitlines()]
+
+
 def verify_method(root, package):
     saved = read_json(root / "records/method.json")
     replay = json.loads(run(["./taos", "demo", "method", "--json"], package))
@@ -127,7 +156,20 @@ def verify(root):
             template = welcome.with_suffix(".html")
             if not template.is_file() or "__KEY__" not in template.read_text(encoding="utf-8"):
                 raise ValueError("the downloaded setup page is missing its interactive template")
-        replay = json.loads(run(["./taos", "demo", "--json"], package))
+        source_record = package / "site/recorded-sessions.json"
+        if source_record.is_file():
+            sys.path.insert(0, str(package / "evals"))
+            from demo_walkthrough import capture_review_session
+            replay, fresh_brief = capture_review_session(package)
+            proof = read_json(source_record)
+            brief = (root / "records/pendulum-capsule.txt").read_text(encoding="utf-8")
+            if (saved != proof["pendulum"] or brief != proof["successor_capsule"]
+                    or read_json(root / "records/method.json") != proof["method"]):
+                raise ValueError("the published sessions differ from their recorded source")
+            if pendulum_readback(saved, brief) != pendulum_readback(replay, fresh_brief):
+                raise ValueError("the downloaded pendulum transcript or successor brief differs from the recorded session")
+        else:
+            replay = json.loads(run(["./taos", "demo", "--json"], package))
         if decisions(replay) != decisions(saved):
             raise ValueError("downloaded demo decisions or measurements differ from records/demo.json")
         verify_text_views(root, package, saved)
