@@ -403,7 +403,9 @@
       if (event.target !== practice || !action || event.detail?.act !== action.act) return;
       const {act, before, button, card} = action;
       const after = card?.dataset.state;
-      if (act === "change" && before === "false" && button.getAttribute("aria-pressed") === "true") {
+      const pressed = button.getAttribute("aria-pressed");
+      if (act === "change" && ((before === "true" && pressed === "false") ||
+                               (before === "false" && pressed === "true"))) {
         mark(0, PRACTICE_CHANGE);
       } else if (act === "check" && (milestones & PRACTICE_CHANGE) && before === "stale" &&
                  (after === "holds" || after === "fails")) {

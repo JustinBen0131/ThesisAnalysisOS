@@ -77,6 +77,7 @@ from handoff_exhibit import HANDOFF_METHOD, HANDOFF_RECORD, HANDOFF_RUNNER  # no
 from handoff_exhibit import handoff_markdown, handoff_section, load_handoff  # noqa: E402
 from setting_change_exhibit import SETTING_DOWNLOAD, SETTING_FIXTURE_FILES, SETTING_RECORD, SETTING_SOURCES  # noqa: E402
 from setting_change_exhibit import load_setting_change, next_agent_fields  # noqa: E402
+import standing_board  # noqa: E402
 from measurement_exhibit import audit_cases_page, audit_section, load_audit  # noqa: E402
 
 from model_evaluation_exhibit import (  # noqa: E402
@@ -362,7 +363,8 @@ def record_graph(ctx: Dict[str, Any]) -> Dict[str, Any]:
                  "site/home_reading.html", "site/visitor_header.html", "site/next_agent.html", "site/assets/visitor.css",
                  "site/decision.html", "site/decision.md", "site/assets/living-brain.js",
                  "site/assets/living-brain.css", "site/assets/real-decisions.js", "site/assets/real-decisions.css",
-                 "site/assets/journey.css", "site/assets/report-story.js", *SETTING_SOURCES):
+                 "site/assets/journey.css", "site/assets/report-story.js", *SETTING_SOURCES,
+                 "site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css"):
         if path not in by_path:
             by_path[path] = len(nodes)
             nodes.append({"k": "f", "l": path, "g": "other"})
@@ -589,7 +591,7 @@ def shell(ctx: Dict[str, Any], root: str, title: str, body: str, url: str, path:
     card = '<meta name="twitter:card" content="summary">\n' if not url else (
         '<meta property="og:image" content="{0}assets/social.png">\n<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n').format(esc(url))
-    styles = {"": ("journey", "reuse", "first-lesson"), "decision/": ("journey", "real-decisions"),
+    styles = {"": ("journey", "reuse", "first-lesson", "standing-board"), "decision/": ("journey", "real-decisions"),
               "record.html": ("journey",),
               "workflows/transit/": ("transit",),
               "workflows/review/": ("review-practice",), "workflows/everyday/": ("first-game",),
@@ -736,6 +738,7 @@ def home(ctx: Dict[str, Any]) -> str:
     return Template((HERE / "home_reading.html").read_text(encoding="utf-8")).substitute(
         on_time=service["on_time"], logged=service["recorded"], scheduled=service["scheduled"], canceled=service["canceled"],
         github=GITHUB, ref=esc(ctx["ref"]), film=ctx["film"], film_link=ctx["film_link"],
+        standing_board=standing_board.board(ctx["standing_board"]), practice_card=standing_board.practice_card(ctx["standing_board"]), four_words=standing_board.legend(),
         source_readings=source_readings, bootstrap_block=copy_block("setup-prompt", messages[0], "Copy setup message"),
         first_lesson=render_lesson(ctx["demo_record"], ctx["audit"]), steps="".join(steps),
         welcome_command=copy_block("welcome-command", "./taos welcome", "Copy setup command"),
@@ -1192,6 +1195,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     shutil.copytree(str(HERE / "assets"), str(out / "assets"))
     media_dir = PUBLIC_MEDIA_DIR if preview_film_dir is None else "private-film"
     ctx["film"] = render_player(files, out, media_dir)
+    ctx["standing_board"] = standing_board.record()
     ctx["film_link"] = opening_link(files)
     for path, filename in {**AUDIT_DOWNLOADS, **HANDOFF_DOWNLOADS}.items():
         shutil.copy2(REPO / path, out / "records" / filename)
@@ -1328,6 +1332,7 @@ def build(out: Path, ref: str, url: str, release: bool = False, preview_film_dir
     evidence_files.update(hpc_review.SOURCES)
     evidence_files.update(hpc_pilot.SOURCES)
     evidence_files.update(check_span_exhibit.SOURCES)
+    evidence_files.update(("site/standing_board.py", "site/assets/standing-board.js", "site/assets/standing-board.css"))
     # Keep source URLs cited by previously published research pages available to returning readers.
     evidence_files.update(("site/build.py", "taos_core/standing.py", "taos_core/handoff.py", "taos_core/lifecycle.py"))
     for _, packet in ctx["decisions"]:
