@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import itertools
 import json
+import os
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -212,6 +213,11 @@ def main():
     evaluate.add_argument("--prior", type=Path, help="Recheck a previous point certificate")
     evaluate.add_argument("--require-identified", action="store_true", help="Use as a TAOS gate")
     args = parser.parse_args()
+    if (args.command == "assess" and args.require_identified
+            and "files" not in os.environ.get("TAOS_ISOLATED", "").split()):
+        print("Refused as a gate: this run was not isolated, so it could read a basis file the project does "
+              "not watch. Use taos_gate.py in a gate that says \"isolated\": true.", file=sys.stderr)
+        return 3
     try:
         model = load_model(args.model)
         if args.command == "bind":

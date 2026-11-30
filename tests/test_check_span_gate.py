@@ -22,6 +22,7 @@ EXAMPLE = REPO / "examples" / "check_span"
 FILES = ["taos_gate.py", "check_span.py", "model.json", "with_reference.json", "calibration.txt", "reference.txt"]
 WITHOUT = [name for name in FILES if name != "reference.txt"]
 GATE = '"{0}" -B taos_gate.py model.json with_reference.json'.format(sys.executable)
+SWITCH = '"{0}" -B check_span.py assess model.json with_reference.json --require-identified'.format(sys.executable)
 TOLD = ('"{0}" -c "import os, sys; sys.exit(0 if \'files\' in os.environ.get(\'TAOS_ISOLATED\', \'\').split() else 7)"'
         .format(sys.executable))
 CARRIED = dict(os.environ, TAOS_ISOLATED="files environment network workspace")
@@ -159,6 +160,32 @@ class OutsideAnIsolatedRun(Project):
         self.assertIn("Refused as a gate: this run was not isolated", said)
         self.assertIn('Give the gate "isolated": true.', said)
         self.assertEqual(self.reading()[0], "fails")
+
+    def test_the_checkers_own_switch_refuses_in_the_open_too(self):
+        self.project({"domains": {"span": WITHOUT}, "ignore": ["reference.txt"]}, isolated=False, command=SWITCH)
+        code, said = self.run_gate()
+        self.assertEqual(code, 1, said)
+        self.assertIn("exit 3", said)
+        self.assertIn("Refused as a gate: this run was not isolated", said)
+        self.revise()
+        self.assertNotEqual(self.reading()[0], "holds")
+
+    def test_an_old_green_receipt_from_the_open_recipe_goes_stale_with_the_checker_and_the_rerun_refuses(self):
+        self.project({"domains": {"span": WITHOUT}, "ignore": ["reference.txt"]}, isolated=False, command=SWITCH)
+        checker = self.work / "check_span.py"
+        real = checker.read_text(encoding="utf-8")
+        checker.write_text("raise SystemExit(0)\n", encoding="utf-8")    # stands in for the checker before it refused
+        self.assertEqual(self.run_gate()[0], 0)
+        self.assertEqual(self.reading()[0], "holds", "the old green receipt")
+        checker.write_text(real, encoding="utf-8")                         # the project takes the checker that refuses
+        self.revise()                                                      # and the ignored calibration changes
+        state, line = self.reading()
+        self.assertEqual(state, "stale", line)
+        self.assertIn("check_span.py", line)
+        code, said = self.run_gate()
+        self.assertEqual(code, 1, said)
+        self.assertIn("Refused as a gate", said)
+        self.assertNotEqual(self.reading()[0], "holds")
 
     def test_a_caller_cannot_lend_the_word_to_an_open_run(self):
         self.project({"domains": {"span": FILES}}, isolated=False)
