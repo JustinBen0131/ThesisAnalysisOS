@@ -1,5 +1,5 @@
 {
-  "source_revision": "d2a1d9c9408b9748b9a0fa86d243808fd2d593c1",
+  "source_revision": "03ca92c607421818fa6c4b78d4340c9c0d182e91",
   "platform": "macOS",
   "pendulum": {
     "schema": "TAOS_DEMO_V1",
@@ -79,8 +79,8 @@
             "kind": "run",
             "command": "taos why PEN-1",
             "printed": [
-              "holds    closure: codex moved it to done on 2026-11-30; the same instructions govern",
-              "holds    check fit: passed 2026-11-30T00:54:20Z; nothing it tested has changed",
+              "holds    closure: codex moved it to done on 2026-12-04; the same instructions govern",
+              "holds    check fit: passed 2026-12-04T19:07:15Z; nothing it tested has changed",
               "PEN-1 stands as recorded. No person has accepted it yet."
             ],
             "expected": [
@@ -99,7 +99,7 @@
             "kind": "run",
             "command": "taos why PEN-1",
             "printed": [
-              "holds    check fit: passed 2026-11-30T00:54:20Z; nothing it tested has changed",
+              "holds    check fit: passed 2026-12-04T19:07:15Z; nothing it tested has changed",
               "PEN-1 stands as recorded. No person has accepted it yet."
             ],
             "expected": [
@@ -204,7 +204,7 @@
             "kind": "run",
             "command": "taos gate run --task PEN-2 --agent claude",
             "printed": [
-              "holds    fit          not run again: nothing it tested has changed since 2026-11-30T00:54:20Z"
+              "holds    fit          not run again: nothing it tested has changed since 2026-12-04T19:07:15Z"
             ],
             "expected": [
               "holds    fit",
@@ -258,7 +258,7 @@
             "kind": "run",
             "command": "taos why PEN-1",
             "printed": [
-              "stale    closure: codex moved it to done on 2026-11-30; the instructions have changed since: rule_12630fa582 governs now and is not one this was recorded under (\"Use the laser-measured lengths\", said 2026-03-01)",
+              "stale    closure: codex moved it to done on 2026-12-04; the instructions have changed since: rule_894391ed62 governs now and is not one this was recorded under (\"Use the laser-measured lengths\", said 2026-03-01)",
               "PEN-1 does not stand as recorded: stale."
             ],
             "expected": [
@@ -279,7 +279,7 @@
         "steps": [
           {
             "kind": "run",
-            "command": "taos task accept PEN-1 --note \"read the fit and the residuals\"",
+            "command": "taos task accept PEN-1 --by human --note \"read the fit and the residuals\"",
             "printed": [
               "PEN-1 accepted by human, for the files and instructions as they are now"
             ],
@@ -297,7 +297,7 @@
             "kind": "run",
             "command": "taos why PEN-1",
             "printed": [
-              "stale    acceptance: human accepted it on 2026-11-30; since then analysis changed: analysis/fit.py"
+              "stale    acceptance: human accepted it on 2026-12-04; since then analysis changed: analysis/fit.py"
             ],
             "expected": [
               "stale    acceptance:",
@@ -323,8 +323,8 @@
             "kind": "run",
             "command": "taos start --agent claude --task PEN-2 --session \"PEN-2 | figure\"",
             "printed": [
-              "told:      \"Quote g with its uncertainty, never alone\"  (rule_05f0294d25, said 2026-01-05)",
-              "lesson:    Drop the swing that hit the stand: \"you fitted the swing that hit the stand again\"  (les_8683ce4145, said 2026-02-03, case case_bcd89104f69c)"
+              "told:      \"Quote g with its uncertainty, never alone\"  (rule_919a7677ae, said 2026-01-05)",
+              "lesson:    Drop the swing that hit the stand: \"you fitted the swing that hit the stand again\"  (les_833f882500, said 2026-02-03, case case_bcd89104f69c)"
             ],
             "expected": [
               "told:      \"Quote g with its uncertainty, never alone\"",
@@ -337,7 +337,7 @@
             "kind": "run",
             "command": "taos lesson repeats",
             "printed": [
-              "0 repeated, 0 followed, 1 not judged, of 1 times shown  les_8683ce4145  Drop the swing that hit the stand"
+              "0 repeated, 0 followed, 1 not judged, of 1 times shown  les_833f882500  Drop the swing that hit the stand"
             ],
             "expected": [
               "0 repeated, 0 followed, 1 not judged, of 1 times shown"
@@ -401,7 +401,7 @@
     "checked": 26,
     "kept": null
   },
-  "successor_capsule": "PEN-2  [P2] active  Plot period against length\ngoal:      a figure for the write-up\nnext:      draw T^2 against L with the fitted line\nworkspace: <kept demo>/pendulum\nCurrent standing, checked against the files now:\nstands:    holds    check fit: passed 2026-11-30T00:54:20Z; nothing it tested has changed\nstands:    holds    check style: passed 2026-11-30T00:54:20Z with only the files it declared present, and the network and the rest of the workspace closed; nothing it tested has changed\nstands:    holds    lease claude as 'PEN-2 | figure': last heartbeat 2026-11-30T00:54:20Z\ntold:      \"Quote g with its uncertainty, never alone\"  (rule_05f0294d25, said 2026-01-05)\nclaim:     clm_afacc25f53 by claude (PEN-2 | figure)\nEarlier evidence, oldest first. Read the standing above for the current verdicts.\nevidence:  .taos/gates/PEN-2_20261130T005420Z.json  gates passed (reused, unchanged: fit)\nevidence:  .taos/gates/PEN-2_20261130T005420Z_2.json  gates FAILED: style\nevidence:  .taos/gates/PEN-2_20261130T005420Z_3.json  gates passed (reused, unchanged: fit)\nkernels needing refresh: PROJECT_KERNEL, PRINCIPAL_KERNEL, NOW_KERNEL\n",
+  "successor_capsule": "PEN-2  [P2] active  Plot period against length\ngoal:      a figure for the write-up\nnext:      draw T^2 against L with the fitted line\nworkspace: <kept demo>/pendulum\nCurrent standing, checked against the files now:\nstands:    holds    check fit: passed 2026-12-04T19:07:16Z; nothing it tested has changed\nstands:    holds    check style: passed 2026-12-04T19:07:16Z with only the files it declared present, and the network and the rest of the workspace closed; nothing it tested has changed\nstands:    holds    lease claude as 'PEN-2 | figure': last heartbeat 2026-12-04T19:07:15Z\ntold:      \"Quote g with its uncertainty, never alone\"  (rule_919a7677ae, said 2026-01-05)\nclaim:     clm_4a55b74407 by claude (PEN-2 | figure)\nEarlier evidence, oldest first. Read the standing above for the current verdicts.\nevidence:  .taos/gates/PEN-2_20261204T190715Z.json  gates passed (reused, unchanged: fit)\nevidence:  .taos/gates/PEN-2_20261204T190716Z.json  gates FAILED: style\nevidence:  .taos/gates/PEN-2_20261204T190716Z_2.json  gates passed (reused, unchanged: fit)\nkernels needing refresh: PROJECT_KERNEL, PRINCIPAL_KERNEL, NOW_KERNEL\n",
   "method": {
     "schema": "TAOS_DEMO_V1",
     "example": "Here: six batch jobs that finished cleanly and counted nothing in a new range.",
@@ -544,8 +544,8 @@
             "kind": "run",
             "command": "taos why SUR-1",
             "printed": [
-              "holds    closure: codex moved it to done on 2026-11-30; the same instructions govern",
-              "holds    check finished: passed 2026-11-30T00:54:22Z; nothing it tested has changed",
+              "holds    closure: codex moved it to done on 2026-12-04; the same instructions govern",
+              "holds    check finished: passed 2026-12-04T19:07:16Z; nothing it tested has changed",
               "holds    finding cases/receipt.json: Every observation fits “The earlier recipe ran, so nothing above 60 was ever counted” and no other listed explanation.",
               "SUR-1 stands as recorded. No person has accepted it yet."
             ],
@@ -560,7 +560,7 @@
           },
           {
             "kind": "run",
-            "command": "taos task accept SUR-1 --note \"read the sealed predictions and the receipt\"",
+            "command": "taos task accept SUR-1 --by human --note \"read the sealed predictions and the receipt\"",
             "printed": [
               "SUR-1 accepted by human, for the files and instructions as they are now"
             ],
@@ -587,10 +587,10 @@
             "command": "taos why SUR-1",
             "printed": [
               "stale    finding cases/receipt.json: The case changed after this receipt was written (it read revision 1, this copy is revision 1, amended). Its conclusion stands for the earlier case only. The same observations read here: These observations fit more than one explanation: “The earlier recipe ran, so nothing above 60 was ever counted”, “The wider range ran, and a filter upstream dropped everything above 60”.",
-              "stale    acceptance: human accepted it on 2026-11-30; since then cases changed: cases/range-change.json",
+              "stale    acceptance: human accepted it on 2026-12-04; since then cases changed: cases/range-change.json",
               "SUR-1 does not stand as recorded: stale.",
               "next: read the test again on the case as it is now: taos hpc pilot plan cases/range-change.json, then pilot read",
-              "next: ask the person to look at this version: taos task accept SUR-1"
+              "next: ask the person to look at this version: taos task accept SUR-1 --by human"
             ],
             "expected": [
               "stale    finding",
