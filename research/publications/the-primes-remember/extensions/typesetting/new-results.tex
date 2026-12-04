@@ -1,0 +1,27 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.84in,right=.84in,top=.7in,bottom=.67in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,xcolor}
+\definecolor{pine}{HTML}{14594F}\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+{\small\scshape What Still Holds \quad Research results \hfill 2 December 2026}\par
+{\LARGE\bfseries How many primes force a fluctuation?}\par
+{\small Justin Bennett \quad Independent mathematical research, author-review edition}\medskip
+
+A smoothed prime count can look quiet over a long stretch. An identity for that count lets us certify a large eventual departure without finding the prime at which it happens. Every omitted entry has the same sign, so dropping it can only lower the guarantee.
+
+\textbf{\color{pine}One, two, five, ten.} For the count with \(Q=18480\) and \(d=9239\), choose any cutoff and keep at most \(k\) prime powers in the paper's two-endpoint certificate. The exact smallest \(k\) that forces each of the levels \(9.1200,\ 9.1202,\ 9.1204,\ 9.1206\) is respectively \(1,\ 2,\ 5,\ 10\). The single prime \(258721\), measured at \(Y=17518^2\), forces \(\limsup_{y\to\infty}\sqrt y\,|R_d(y)|>9.12016206412\). That assertion needs no numerical zero or estimate of the centering constant.
+
+\begin{center}\includegraphics[width=.93\linewidth]{budget-curve.pdf}\end{center}
+{\small A complete check of 119 small progression candidates and a decreasing envelope rule out every better choice of \(k\le16\) entries, at any cutoff in this family of tests. The points are certified lower bounds on the true excursion.}
+
+\textbf{\color{pine}The same inequality survives every finite extension of number fields.}
+The local weight counts how many sheets of an arithmetic covering change places. It stays nonnegative even at ramified primes. With \(n=[L:K]\), \(C=\log N\mathfrak d_{L/K}\), the absolute excursion for the corresponding smoothed error is at least
+\[
+ \bigl(C-2(n-1)\log Y\bigr)\frac{\sqrt Y-1}{\sqrt Y+1}\qquad(Y\ge1).
+\]
+When real embeddings become complex, a separately computable nonnegative correction strengthens the result. For the quartic field \(\mathbb Q(\zeta_5)\) over \(\mathbb Q\) it raises the bound at \(Y=2\) from \(0.11485614\ldots\) to \(0.23145640\ldots\).
+
+\textbf{\color{pine}What the software contributed.} A recorded review found that only six of 3,840 necessary nonreal evaluations supported a proposed cancellation. The completed check changed that claim's standing. For a lower bound with positive terms, one verified prime can suffice. This publication records the different reasons, the contributors, and the exact checks. A matched reader study tied; a verified ordinary cache matched the OS on the separate reuse test.
+
+{\small\textbf{Reading the numbers.} Much fuller counting evidence gives \(>9.12372714\) at \(Y=10^{12}\). Independently enclosed centering gives negative and positive levels below \(-9.1237453553\) and above \(+0.23666826876\) for the original count. The general single-extension absolute bound is unconditional. Upper and rarity laws for arbitrary families assume individual Dedekind zero locations. Human specialist review and priority remain open.}
+\end{document}

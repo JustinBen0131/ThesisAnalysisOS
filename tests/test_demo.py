@@ -109,7 +109,7 @@ class TestDemo(unittest.TestCase):
         plain = io.TextIOWrapper(io.BytesIO(), encoding="ascii")                # a stream that cannot draw the box
         self.assertEqual(demo.run(out=plain, full=False), 0)
         plain.flush()
-        self.assertIn("|  TAOS ", plain.buffer.getvalue().decode("ascii"))
+        self.assertIn("|  [+] [~] [x] [?]", plain.buffer.getvalue().decode("ascii"))
 
     def test_at_a_terminal_the_page_arrives_and_what_is_left_is_the_page_a_pipe_gets(self) -> None:
         class FrameClock:

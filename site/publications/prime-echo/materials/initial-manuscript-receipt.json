@@ -1,0 +1,33 @@
+{
+  "edition": "2026-12-02.4f93f326",
+  "title": "The Primes Remember: A conductor bound for the oscillation of the prime count behind the Riemann hypothesis proof",
+  "editor_handoff_utc": "2026-12-02T22:03:53Z",
+  "author": "Justin Bennett",
+  "materials": {
+    "manuscript.pdf": "4f93f32616cbbcdc54f7294132ab469a7c84ef1583394c4dbe70f1fc05fd476e",
+    "teaching-slides.pdf": "8fac133bd39a27a8afa81ca9c14eaaa4dd57310055786cdda964eb3096fae57a",
+    "teaching-appendix.pdf": "ec1bdc993d31d0835a045869a595683bc2b3d91cb6291b1d03b8c1b5633c5ca2",
+    "manuscript-source.tar.gz": "a1568566cb1f888acde7ca6bfadb434820b8b2cbd3f8c9c1cb90f3c10c5f38bf"
+  },
+  "standaloneTeXSha256": "c8b21678335ba86897a9aa4a47d08024c776761e328d9e5152d06b5aabc33de5",
+  "unsplitTeachingDeckSha256": "8d7d7112efbdac96d7c4e7fd249e7ca73f3e0a4e130e9cda3ee98922aa12ffe0",
+  "paperPages": 38,
+  "teachingSlides": 19,
+  "appendixSlides": 2,
+  "independentBuild": {
+    "pages": 38,
+    "paper_sha256": "4f93f32616cbbcdc54f7294132ab469a7c84ef1583394c4dbe70f1fc05fd476e",
+    "tar_sha256": "a1568566cb1f888acde7ca6bfadb434820b8b2cbd3f8c9c1cb90f3c10c5f38bf",
+    "verified": "Isolated no-shell-escape pdfLaTeX build. Every page matched the supplied PDF in text and pixels at the QA rendering scale.",
+    "sources": {
+      "fig_clock.pdf": "72e9b3b8fc92b5cac983881a03f1eb6525d57bccd572dba79d0b75ac396d087c",
+      "fig_count.pdf": "49e67a6591fd6baec550f78631e55d26776b23b246d74b3d063cc235cedc2aec",
+      "fig_evidence.pdf": "0e11251d5e6034c5229d04829fc3161ae49bf98c58f7a57781427f09d7d031ba",
+      "fig_signature.pdf": "583f209b0767f2db5798a6da659d12a2c4846be0d576a3a8f1ce8ba87ce8c30f",
+      "fig_timeline.pdf": "d44f211b1c94383dc7201a87e4806dc9a6f0d82025f91cc66eca545dd7dd5370",
+      "hook_trial.tex": "afb8a8ee41067a16ca3657e17f248178d8019a510027029b37614674fd407a35",
+      "witness.pdf": "46b2aa49510a921f1f3f2a406a8524ebe75bd578a121b937345f89a925dcd22c",
+      "wsh_paper.tex": "c8b21678335ba86897a9aa4a47d08024c776761e328d9e5152d06b5aabc33de5"
+    }
+  }
+}

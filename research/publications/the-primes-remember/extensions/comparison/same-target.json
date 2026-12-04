@@ -1,0 +1,117 @@
+{
+  "schema": "same-arithmetic-measurement-1",
+  "Q": 8,
+  "D": 7,
+  "Y": 16,
+  "target": "q_U > 1.9",
+  "source_identity_bound": [
+    "1.9459101490553133",
+    "1.9459101490553134"
+  ],
+  "source_identity_sha_scope": "local smoothed endpoint functional, normalized by sinh(U/2)",
+  "spectral_rows": [
+    {
+      "positive_roots_per_character": 0,
+      "verified_signed_occurrences": 0,
+      "lower": "1.5195978680",
+      "upper": "2.5154257539",
+      "certifies_above_1_9": false
+    },
+    {
+      "positive_roots_per_character": 4,
+      "verified_signed_occurrences": 64,
+      "lower": "1.8228695580",
+      "upper": "2.0735362561",
+      "certifies_above_1_9": false
+    },
+    {
+      "positive_roots_per_character": 12,
+      "verified_signed_occurrences": 192,
+      "lower": "1.8760518457",
+      "upper": "2.0088391527",
+      "certifies_above_1_9": false
+    },
+    {
+      "positive_roots_per_character": 22,
+      "verified_signed_occurrences": 352,
+      "lower": "1.8986910629",
+      "upper": "1.9894547244",
+      "certifies_above_1_9": false
+    },
+    {
+      "positive_roots_per_character": 23,
+      "verified_signed_occurrences": 368,
+      "lower": "1.9003614925",
+      "upper": "1.9885666172",
+      "certifies_above_1_9": true
+    },
+    {
+      "positive_roots_per_character": 45,
+      "verified_signed_occurrences": 720,
+      "lower": "1.9174396771",
+      "upper": "1.9741103874",
+      "certifies_above_1_9": true
+    }
+  ],
+  "first_success_in_tested_balanced_prefixes": 23,
+  "largest_sample_tail_by_character": [
+    {
+      "family": "base",
+      "conductor": 1,
+      "label": 1,
+      "positive_roots": 45,
+      "omitted_raw_mass": "[0.0096230024 +/- 6.19e-11]"
+    },
+    {
+      "family": "base",
+      "conductor": 4,
+      "label": 3,
+      "positive_roots": 45,
+      "omitted_raw_mass": "[0.017562239 +/- 6.24e-10]"
+    },
+    {
+      "family": "base",
+      "conductor": 8,
+      "label": 5,
+      "positive_roots": 45,
+      "omitted_raw_mass": "[0.022698829 +/- 9.35e-10]"
+    },
+    {
+      "family": "base",
+      "conductor": 8,
+      "label": 3,
+      "positive_roots": 45,
+      "omitted_raw_mass": "[0.02278011 +/- 4.16e-9]"
+    },
+    {
+      "family": "twist",
+      "conductor": 7,
+      "label": 6,
+      "positive_roots": 45,
+      "omitted_raw_mass": "[0.021706729 +/- 8.06e-10]"
+    },
+    {
+      "family": "twist",
+      "conductor": 28,
+      "label": 27,
+      "positive_roots": 45,
+      "omitted_raw_mass": "[0.03424426 +/- 4.55e-9]"
+    },
+    {
+      "family": "twist",
+      "conductor": 56,
+      "label": 13,
+      "positive_roots": 45,
+      "omitted_raw_mass": "[0.0420382 +/- 1.50e-8]"
+    },
+    {
+      "family": "twist",
+      "conductor": 56,
+      "label": 27,
+      "positive_roots": 45,
+      "omitted_raw_mass": "[0.0418616 +/- 2.18e-8]"
+    }
+  ],
+  "assumptions": "The local method uses the exact formula and the silent interval. The spectral enclosure uses individual primitive critical-line zeros, positive total masses, disjoint within-character sign changes, and rigorous bounds for every omitted pair.",
+  "scope": "Same arithmetic observable. Known spectrum proposals and analytic identities supplied to both methods. This measures enclosure and input coverage, not time to independent discovery or an OS advantage."
+}

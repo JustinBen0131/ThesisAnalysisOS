@@ -142,7 +142,7 @@ class TestGuard(unittest.TestCase):
         code, out, _ = run_hook(self.home, "session_start.py", {"hook_event_name": "SessionStart"})
         self.assertEqual(code, 0)
         context = out["hookSpecificOutput"]["additionalContext"]
-        self.assertIn("TAOS Compiler", context)
+        self.assertIn("What Still Holds Compiler", context)
         self.assertIn("Rule:", context)
 
         marker = "done.\n<!-- ep: id=cmp-2-fix phase=done outcome=landed modality=code counterpart=claude -->"

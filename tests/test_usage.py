@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import unittest
@@ -17,6 +18,7 @@ from taos_core import lifecycle as lifecycle_mod
 from taos_core import store as store_mod
 from taos_core import usage as usage_mod
 from taos_core.cli import main as cli
+from taos_core.util import TaosError
 
 
 def claude_row(ts: str, model: str, inp: int, out: int, cached: int, write: int) -> str:
@@ -91,6 +93,31 @@ class TestAdapters(unittest.TestCase):
         broken.write_text('{"message": {"usage": "not a dict"}}\n{oh no\n', encoding="utf-8")
         self.assertFalse(usage_mod.read_claude(broken)["ok"])
         self.assertFalse(usage_mod.read_codex(self.tmp / "nope.jsonl")["ok"])
+
+    def test_inaccessible_history_and_an_uninstrumented_provider(self):
+        with patch.object(Path, "iterdir", side_effect=PermissionError), patch.object(Path, "is_dir", side_effect=PermissionError):
+            self.assertFalse(usage_mod.probe(self.paths)["any"])
+            self.assertEqual(usage_mod.window(self.paths, store_mod.utc_now(), scoped=False)["agents"], {})
+        with patch.object(usage_mod, "claude_transcripts", side_effect=AssertionError), patch.object(usage_mod, "codex_sessions", side_effect=AssertionError):
+            selected = usage_mod.probe(self.paths, provider="Copilot")
+        self.assertEqual(set(selected["adapters"]), {"copilot"})
+        self.assertFalse(selected["any"])
+        self.assertIn("usage report", selected["adapters"]["copilot"]["note"])
+
+    def test_runner_export_keeps_absent_counts_unknown_and_names_exact_bytes(self):
+        export = self.tmp / "runner.json"
+        export.write_bytes(b'{"request/usage":[{"calls":17,"tokens":null,"fraction":2.5,"flag":true}]}\n')
+        report = usage_mod.runner_report(export, "any-provider", [
+            "model_calls=/request~1usage/0/calls", "input_tokens=/request~1usage/0/tokens"])
+        self.assertEqual(report["sourceFileSha256"], hashlib.sha256(export.read_bytes()).hexdigest())
+        self.assertEqual(report["counts"]["model_calls"], 17)
+        self.assertIsNone(report["counts"]["input_tokens"])
+        self.assertIsNone(report["counts"]["output_tokens"])
+        self.assertEqual(report["metricPointers"]["model_calls"], "/request~1usage/0/calls")
+        for invalid in (["model_calls=/missing"], ["model_calls=/request~1usage/0/flag"], ["model_calls=/request~1usage/0/fraction"],
+                        ["model_calls=/request~1usage/0/calls"]*2, ["billing=/cost"], ["model_calls=relative"]):
+            with self.subTest(invalid=invalid), self.assertRaises(TaosError):
+                usage_mod.runner_report(export, "any-provider", invalid)
 
     def test_cost_is_estimated_from_a_public_table_or_null(self) -> None:
         totals = {"input_tokens": 1_000_000, "output_tokens": 1_000_000, "cached_tokens": 0, "cache_write_tokens": 0}

@@ -1,0 +1,51 @@
+{
+  "title": "The Primes Remember",
+  "durationSeconds": 401.8,
+  "narrativeDocuments": {
+    "paper": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+    "researchRecord": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9"
+  },
+  "publicationDocuments": {
+    "paper": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+    "researchRecord": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9"
+  },
+  "researchDoi": "10.5281/zenodo.24765207",
+  "videoSha256": "db4c9b389b5a4619029e31e169ff40f275f8ab83bc5a9947018ac7b6376dbc24",
+  "archivalMasterSha256": "f0f592eac424a00ddcc69a4037d22b0420a5988cc32256e5e41122594b1eb894",
+  "scriptSha256": "552cbebdb24449ad18f09112585e1bad766ad8d23d56c9775ff9f9decbd4110c",
+  "pictureClockSha256": "4aea601945f8dec26b75895b250327695a51577bfd104d5842bc4a84f2a15f9f",
+  "producerSiteManifestSha256": "8c663df90ef6add33bbe5cd9a12dd01d2a3aa71ae9bc7d9ca025b6e4f7138f2b",
+  "producerVerificationSha256": "360ca2ed16c40d2074c32c2d3b710b056800b067f26120081de3cab894424ba8",
+  "captionsSha256": "834d600dd700633480d9d2b8042375b3a95fe4804d19a1a067861b880a8bdcf2",
+  "captionCues": 143,
+  "picture": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 12054,
+    "audio": "48 kHz stereo AAC-LC",
+    "encoded_audio_sha256": "1c808e180e77ef036fa2547d601503dbc2aa53dddddfb3d5be60896527ee9cc6",
+    "sourceCompositionSha256": "fa2305454de38120bf744df6999e948ba8f03d07545c0976ffb273e0bb292fd0",
+    "h264AnnexBSha256": "d1841afc46cda23998c4ae986d407d68e798159d57cef430474d327825f5269a"
+  },
+  "chapters": 10,
+  "music": {
+    "credit": "Original instrumental score from The Early Universe Was a Liquid. How Do We Know? by Justin Bennett Physics, edited to the measured v7.1 animation and narration.",
+    "sourceArchiveSha256": "a056355efa11d33d7c7dada97fce2591ed5417a09b404e921e047823f1bf9018",
+    "encodedAudioSha256": "1c808e180e77ef036fa2547d601503dbc2aa53dddddfb3d5be60896527ee9cc6",
+    "publishedReference": {
+      "title": "The Early Universe Was a Liquid. How Do We Know?",
+      "url": "https://www.youtube.com/watch?v=7RE1OB0hO9k",
+      "scoreSha256": "39d6016e0bbabea8696cd0a35a6a2d963fe252904e9ca9308c6758a649b10249",
+      "masterSha256": "98cc520e19da4e30c70292f40c84fbf615d716bf725a71b2764897793308bf9f"
+    }
+  },
+  "timingRevision": {
+    "edition": "v7.1 cadence 2",
+    "voiceDeliverySha256": "d3700835a20d035150d0dd8e4b9c3a82482961b818efb25d03ecdf4d6145f248",
+    "timeMapSha256": "8344fd79b0a44c4c7b8579eab8e0b89bde7dcf5a879cfa635a2010d98a63ab5d",
+    "sampleMapSha256": "b2a92ed9158f0a6d7f0ce2a7dbf868eb29d64de66ff40074a21cdf5860571839",
+    "precedingClockSha256": "00c3a156392b5064226cc6ed45af5b8f0a7d3c466669eb9557c8cceb9d956041",
+    "filmEdition": "v7.1-cadence2"
+  }
+}

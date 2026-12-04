@@ -955,7 +955,8 @@ the worst of its parts (`basis.worst`).
   `waive`). Each closure records `ts`, `by`, `to`, `waived`, applicable
   rule digests, the configured check criteria and the task's decision terms.
   The terms are the exact text of `goal`, `done_when` and `verification`.
-- **Acceptance.** `taos task accept` takes the `human` actor. The saved
+- **Acceptance.** `taos task accept` requires explicit `--by human` on the local CLI.
+  The label records attribution within filesystem trust and is not identity verification. The saved
   `TAOS_ACCEPTANCE_V2` receipt contains the task, actor, timestamp, note,
   workspace snapshot, applicable rules, cited findings and decision terms.
   The task retains the receipt filename and its SHA-256 over the file bytes.

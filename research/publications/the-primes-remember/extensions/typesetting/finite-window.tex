@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.85in,right=.85in,top=.75in,bottom=.74in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+{\small\scshape What Still Holds \quad Computational follow-up \hfill 2 December 2026}\par
+{\LARGE\bfseries How much of the signal stays in step?}\par
+{\small A finite-window test on the paper's \(Q=8,\ d=7\) arithmetic control}\medskip
+
+Imagine a row of clocks that start together and run at slightly different rates. Widening the observation window distinguishes clocks with close rates. Two clocks with identical rates remain indistinguishable at every width. The weighted sum over the twisted zeros has exactly this feature. Individual primitive Dirichlet zero locations on the critical line are the analytic input throughout the spectral calculations below.
+
+\textbf{The measurement.} Normalize the positive twist weights by their \emph{full} mass to get a probability measure with weights \(p_\gamma\). Combine all known occurrences with equal exact frequency, or add their individual pair contributions without assuming distinctness. If \(A(u)=\sum p_\gamma e^{i\gamma u}\), its Gaussian-window mean square is
+\[
+ K(T)=\mathbb E|A(TZ)|^2
+ =\sum_{\gamma,\xi}p_\gamma p_\xi\,e^{-T^2(\gamma-\xi)^2/2},\qquad Z\sim N(0,1).
+\]
+Absolute convergence allows the exchanges of expectation and sums. Every pair contributes positively. If the retained atoms have mass \(1-\eta\) and contribute \(K_S\), then
+\[
+ K_S\le K(T)\le\min\{1,\ K_S+2\eta-\eta^2,\ (\sqrt{K_S}+\eta)^2\}.
+\]
+The first error counts pairs with at least one omitted entry. The other follows by the triangle inequality in Gaussian \(L^2\), since the missing amplitude has absolute value at most \(\eta\). Both upper bounds increase with the available upper bound for \(\eta\). Renormalizing the retained atoms would change the measurement.
+
+\begin{center}\begin{tabular}{rcc}\toprule
+Window \(T\)&Lower bound for \(K(T)\)&Upper bound for \(K(T)\)\\\midrule
+1&0.14248729&0.17149328\\
+4&0.09328595&0.11701193\\
+16&0.06644603&0.08667953\\\bottomrule
+\end{tabular}\end{center}
+These intervals distinguish all three windows on the actual modulus-eight control. The numerical certificate encloses four total twist masses using completed logarithmic derivatives and verifies 498 signed unit occurrences by Hardy-\(Z\) sign changes. They cover more than \(96.3357\%\) of the full mass. The bounds allow missing zeros, multiplicities and coincidences across different characters. The narrow intervals of each sign change certify the presence of an occurrence; the search need not have found every zero.
+
+\textbf{Two limits answer different questions.} For one fixed conductor, dominated convergence sends \(K(T)\) down to \(\sum p_\gamma^2\) as \(T\to\infty\), with exact frequencies grouped. Under the family theorem, at fixed \(T\) the normalized characteristic function tends to \(e^{-|u|/2}\) and has modulus at most one. Hence \(K(T)\to\mathbb E e^{-T|Z|}=e^{T^2/2}\operatorname{erfc}(T/\sqrt2)\) as conductor grows. This measures coherence on a chosen window. Estimating the first large return would require other information.
+
+\newpage
+{\small\scshape What Still Holds \quad Computational follow-up \hfill 2 December 2026}\par
+{\LARGE\bfseries Two ways to certify the same measurement}\par\medskip
+
+A close fit to an error curve can miss its slope near a corner. In the arithmetic profile the origin has an exactly known impulse. Each finite cosine sum is even and differentiable, so it has derivative zero there. To give the spectral calculation a fair test, use a bounded measurement it can certify with a rigorous tail.
+
+In the \(Q=8,\ d=7\) control let \(U=\log16,\ X=\cosh(U/2)=17/8,\ S=\sinh(U/2)=15/8\). Ask whether
+\[
+ q_U=\frac{P(U)-XP(0)}{S}+\frac{2U}{4}>1.9.
+\]
+The only prime power greater than one and at most 16 in the class \(1\bmod8\) is \(9\). Its weight vanishes since its character is \(+1\). The two-endpoint identity therefore gives \(q_U=\log7\), between \(1.9459101490553133\) and \(1.9459101490553134\).
+
+For the alternative calculation take the four base and four twisted primitive spectra. Each conjugate pair in the twist carries the positive factor \((X-\cos(\gamma U))/S\), between \(3/5\) and \(5/3\); the base enters with the opposite sign. Enclose those factors at verified zeros and bound the omitted mass in each character with the same interval. Under the individual critical-line inputs, the full raw mass of a nonprincipal real character with conductor \(q\) and parity \(b\) is
+\[
+ W_\chi=\log(q/\pi)+\psi((1+b)/2)+2\Re(L'/L)(1,\chi).
+\]
+This is twice the logarithmic derivative of the completed function at 1, by its functional equation and Hadamard product. For the base zeta function the corresponding sum is \(2+\gamma_{\rm E}-\log(4\pi)\). The conductor normalizer is \(h=4\).
+
+\begin{center}\begin{tabular}{rrcc}\toprule
+Positive brackets per character&Signed occurrences&Lower&Upper\\\midrule
+0&0&1.5195978680&2.5154257539\\
+12&192&1.8760518457&2.0088391527\\
+22&352&1.8986910629&1.9894547244\\
+23&368&1.9003614925&1.9885666172\\
+45&720&1.9174396771&1.9741103874\\\bottomrule
+\end{tabular}\end{center}
+Both methods certify \(q_U>1.9\). Twenty-three verified positive brackets per character is the first equal-length prefix of the supplied lists that settles the question with this tail bound. Each sign change guarantees an occurrence. The lists may omit earlier zeros. A different spectral test or an uneven allocation can have a different cost. Seven warm single-process validations on this machine gave medians of \(0.215\) s for the 23-root spectral calculation and about \(7\) microseconds for the local identity. Their staged numeric inputs occupied 6,264 and 21 bytes. Both received the analytic representations in advance. The timings exclude source discovery, previous searches, interpreter startup and the proof establishing each formula.
+
+\textbf{A control for frequency identity.} For four equal weights at \(-1,-1,1,1\) the plateau is \(1/2\). Splitting them into \(\pm(1-.01),\pm(1+.01)\) gives \(A(u)=\cos u\cos(.01u)\). The new \(K(10)=0.4950496683\ldots\) still resembles two clocks, while \(K(1000)\) is within \(10^{-20}\) of the four-frequency plateau \(1/4\). Both formulas were checked against the complete finite pair sum. The arithmetic experiment and these examples make no assertion about human learning or a software-assisted discovery advantage.
+\newpage
+{\small\scshape What Still Holds \quad Computational follow-up \hfill 2 December 2026}\par
+{\LARGE\bfseries Why the direction of the excursion matters}\par\medskip
+
+The arithmetic family has a large negative excursion. Could evenness, a known impulse, mean zero, and recurrence force a comparably large positive excursion? The following whole family of examples shows precisely how much that set of requirements allows.
+
+\textbf{A mean-zero countermodel in the relaxed problem.}
+For \(C,r>0\), put \(T=C/r\), \(S_T(u)=\sum_{j\in\mathbb Z}e^{-|u-jT|/2}\), and
+\(P_T(u)=C(4/T-S_T(u))\). Integration over one period unfolds into \(\int_{\mathbb R}e^{-|u|/2}du=4\), so \(P_T\) has mean zero. It is even, bounded and periodic. Since \((\partial_u^2-\tfrac14)e^{-|u|/2}=-\delta_0\), in distributions
+\[
+ (\partial_u^2-\tfrac14)P_T=C\delta_0-2r\cosh(u/2)\,du+
+ \underbrace{r(2\cosh(u/2)-1)\,du+C\sum_{j\ne0}\delta_{jT}}_{\text{a nonnegative locally finite measure}} .
+\]
+Thus the profile satisfies the relaxed sign conditions. On \([0,T]\),
+\(S_T(u)=\cosh((u-T/2)/2)/\sinh(T/4)\), by summing the two geometric series.
+Its endpoint and midpoint give the extreme values
+\[
+ \min P_T=4r-C\coth(T/4),\qquad \max P_T=4r-C\,\operatorname{csch}(T/4).
+\]
+As \(T=C/r\) grows, \(-\min P_T/C\to 1\) and \(\max P_T/C\to0\). At \(r=1,C=20\) the values are \(-16.00181608\ldots\) and \(3.73046988\ldots\). The positive measure here includes a continuous part. The construction establishes the limit of the relaxation and leaves the stronger signed arithmetic question open.
+
+\textbf{What precision in a frequency can settle.} Let \(f_\epsilon(u)=-\cos u-\cos((2+\epsilon)u)\).
+On any window \([0,U]\), \(\|f_\epsilon-f_0\|_\infty\le U|\epsilon|\). Yet \(\max f_0=9/8\): write it as \(1-x-2x^2\), \(x=\cos u\). For \(\epsilon=1/(2j+1)\), at \(u=(2j+1)\pi\) both cosines equal \(-1\), and the maximum is \(2\). Declaring two almost equal frequencies identical can change an infinite-time conclusion. These chosen cosine frequencies are a control for that inference.
+
+\textbf{What a finite cosine sum cannot carry by itself.} The arithmetic profile in (2) of the finite-extension note satisfies \(P'(0+)=C/2\) and \(P'(0-)=-C/2\). All even finite cosine sums have derivative zero at the origin. On a small interval containing no other prime impulse, applying \(\partial_u^2-\tfrac14\) to their difference from \(P\) leaves an atom of mass \(C\), so the total variation there is at least \(C\). Adding \(Ce^{-|u|/2}\) to the original \(P\) removes this atom exactly. A finite-window bounded functional, such as \(q_U\) on the preceding page, can be approached by both representations and checked with an appropriate tail.
+
+\end{document}

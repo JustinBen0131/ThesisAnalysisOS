@@ -1,0 +1,69 @@
+Beyond the Riemann Hypothesis Proof
+The echo of a silent prime count
+Justin Bennett
+
+00:00:00.000   The echo of a silent prime count
+On screen. The title appears beside a circular dial and a gold reading point. Beyond the Riemann Hypothesis Proof. The echo of a silent prime count.
+
+Imagine watching a counter while more than a quarter of a million integers pass. It still reads zero. The first prime that qualifies arrives. The counter still reads zero. That quiet stretch tells us something about the same calculation at cutoffs as large as you like. How can an empty count do that? The clue is a second curve hidden inside the first.
+
+00:00:23.708   Which primes get through?
+On screen. Fourteen equally spaced candidates appear along a strip. Three pass the square test. Two are composite. The last is the prime 258,721.
+
+Start with a filter. It accepts only prime powers one more than a multiple of 18,480. A second filter asks a question about squares modulo 9,239. Among the first fourteen candidates, just three pass that second test. Two have several different prime factors. The third is itself prime. It is 258,721. Plenty of ordinary primes came before it. This is the first one our particular counter can hear.
+
+00:00:58.083   A prime arrives at zero weight
+On screen. The vertical axis is the raw weighted count S(y). The horizontal axis is cutoff y. The trace is flat through 258,721, including the gold ring at arrival. The one-prime contribution rises continuously after the ring.
+
+Slide the cutoff to the gold ring. The weight of a new entry starts at one over the prime, minus one over the cutoff. At the instant they match, those fractions cancel exactly. Move past the ring and the weight grows. Now the curve bends upward. The raw count is called S. Its flat stretch includes the arrival. Through 420,355, just one prime supplies every bit of its rise.
+
+00:01:27.583   Reading the fluctuation
+On screen. G has its own vertical scale. Its horizontal axis is log cutoff u. The formula multiplies S minus its trend and center by the square root of y. P has a separate vertical scale. Subtracting the decaying term exposes the opening dip.
+
+Now put a different scale on that record. Subtract the smooth trend and the centering constant. Multiply what remains by the square root of the cutoff. Call it G. Use the logarithm of the cutoff as the clock, so equal steps mean equal growth factors. On this new scale, G is already moving. One more known term fades toward zero. Subtract it to get P, the corrected profile. It starts far below zero. Later G tracks P.
+
+00:01:57.458   Two heights from the silence
+On screen. The full corrected profile P starts below −9.12374 at y = 1. A magnified view marks 245,389 and the best silent integer 250,573. At y = 420,355 one prime is active and P exceeds +0.23666.
+
+At the opening, the corrected profile lies below minus 9.12374. Now look near the other end of the silence. Zoom in vertically. At a cutoff of 245,389 it already exceeds plus 0.22424. Among integer cutoffs in the silent stretch, 250,573 does best. Its value exceeds plus 0.22425 while the raw count still reads zero. After the first prime enters, the witness at 420,355 is higher still. Keep that last point in mind. It exceeds plus 0.23666.
+
+00:02:44.792   The two ways to read the curve
+On screen. Two number fields supply the prime side and the zero side of one identity. The relative formula specializes Yasutaka Ihara’s 2006 prime-ideal formula. Signed coefficients can cancel at a shared zero ordinate.
+
+Why would those early heights tell us anything about the future? The first question in this work was whether individual waves survive. The broader view came from comparing two number fields. Each field keeps a record of primes and a record of zeros. Yasutaka Ihara gave an exact formula connecting those records in 2006. Apply his formula to both fields and take the weighted difference. On one side is the prime count. On the other, zeros supply waves. At the opening, their phases all align. Their coefficients have signs.
+
+00:03:22.042   Which waves survive?
+On screen. A schematic critical strip shows the middle line Re(s) = 1/2. The imported primitive Dirichlet theorem gives the fixed pair’s line spectrum. Central zeros and frequency cancellation require their own checks.
+
+The imported machine-checked theorem places every primitive Dirichlet zero in the critical strip on its middle line. That includes the factors for these two fields. Their surviving terms oscillate on our logarithmic clock, with fixed amplitudes. An independent route uses a one-sided bound and real-axis checks. At a shared frequency, terms can cancel. A zero at the center would give a constant. Separate checks settle that central term here. For other field pairs, a surviving zero off the line can make the mean square diverge. That alternative alone gives no echo.
+
+00:04:00.750   Two clocks almost meet
+On screen. Two model dials start aligned. Their speeds are 1 and the square root of 2. At the return, the first completes 12 turns. The second completes 16.97056. Its hand misses the original direction by about 10.6 degrees.
+
+To see how waves can return together, try a small model. The first clock turns once while the second turns the square root of two times. Their speed ratio is irrational. After twelve turns of the first clock, the second has made almost seventeen. Both hands come close to where they began. You can calculate how close. The second hand misses by about eleven degrees. Now add the horizontal readings of the two hands, with a little more weight on the first.
+
+00:04:31.875   A computed near return
+On screen. The teal solid line is the toy model at the start of its clock. The dashed line draws the same model after a shift of 24π. The two traces differ by less than 0.065. The prime return time is unknown.
+
+Here is the resulting curve, drawn once at the start and once after those twelve turns. Watch the dashed trace settle beside it. Across the whole window their heights differ by less than 0.065. That bound even holds outside the picture. One clock matches exactly, and the other misses by the same small angle wherever you start. Those are the model's clocks. The first return time for the actual prime profile remains unknown.
+
+00:05:02.625   What the prime theorem guarantees
+On screen. The theorem compares a late window of G with the opening window of P. Below −9.12374 and above +0.23666 are separate late excursions. The inequalities refer to unbounded cutoffs. No return time is plotted.
+
+Back to the primes. The sum of the absolute wave amplitudes is finite. Keep enough waves to make the omitted tail as small as you please. The retained phases come close together again at arbitrarily late times. The small tail keeps the whole curve close on a fixed window. Meanwhile the elementary correction has faded. Late G approaches the shape of early P. That includes the opening chord and the rise. After any chosen cutoff, G goes below minus 9.12374 and, at other cutoffs, above plus 0.23666.
+
+00:05:42.167   How much fluctuation remains?
+On screen. Centered limiting root-mean-square fluctuation exceeds 0.06884. Interval bounds certify the floor. The exact RMS may be larger.
+
+There is also a statement about the whole run. Square the centered fluctuation, average over a long stretch of logarithmic time, then take the square root. This measures its typical size. The limit exceeds 0.06884. That is a certified lower bound. The calculation uses outward-rounded intervals. A narrow interval for the lower bound still leaves the exact size of the fluctuation open.
+
+00:06:10.292   Six checks in a file
+On screen. Six of 3,840 twist checks for the first target zero were initially present. The completed record covers all 3,840. Each pilot reader scored eight out of eight.
+
+The distinction between a clue and a proof mattered in this project. For the first zero under study, the saved record initially held six of the 3,840 twist checks needed to certify its survival. What Still Holds flagged that gap. The later record covers all 3,840. In a separate matched pilot, four model readers each judged eight cases. Both evidence formats gave eight correct joint decisions per reader.
+
+00:06:41.042   What the silence tells us
+On screen. The gold reading point rests on the original dial. Early P sets the shape. Arbitrarily late G returns as closely as desired.
+
+A finite list of candidates gave us a flat count. The prime formula turned that flat stretch into a particular shape. And the waves force that shape to return, however far out you go. The date of its next echo is still a question.
+

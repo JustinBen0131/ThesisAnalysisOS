@@ -1,0 +1,477 @@
+{
+  "schema": "What Still Holds fixed-publication proof routes v1",
+  "dependencies": {
+    "analytic": "The relative formula, signed mass and recurrence or ordinary-divergence proof.",
+    "direct": "23,040 three-point Dirichlet log-modulus enclosures and rational propagation.",
+    "sieve": "Independent 10^12 prime-power census, enclosed moments and analytic tails.",
+    "finite-inventory": "Exact first prime-power checks through both early witness cutoffs.",
+    "silent-optimum": "Derivative and rational checks proving the unique optimizing integer.",
+    "dirichlet-line": "Upstream theorem places every nontrivial primitive Dirichlet zero on the line.",
+    "one-sided": "Upstream one-sided bound for this remainder.",
+    "base-real": "Nonprincipal base functions are zero-free for real 1/2 < s < 1 (Platt 7.1), and zeta by eta.",
+    "twists-closed": "All 3,840 twist families' labels checked on the closed real interval [1/2,1].",
+    "base-central": "Platt 7.2 and zeta via eta establish base nonvanishing at 1/2.",
+    "gap-principle": "Elimination of the silent intercept, minimax proof and outward rational arithmetic.",
+    "cap": "No-sample spectral mass cap from the completed logarithmic derivatives and positive prime weights.",
+    "family": "The fixed-base comparison of two positive spectral measures and the positive sinc-squared kernel.",
+    "named-zero": "The signed label coverage and checks at each separately named complex zero.",
+    "ihara-source": "The identified historical publication and equation-level comparison with the relative sum.",
+    "fundamental-formula": "The analytic formula for the arithmetic count and its spectral profile, as derived here.",
+    "positive-moments": "Archived outward A,B sums of verified positive contributions through a cutoff at or below Y.",
+    "family-weights": "Nonnegative relative prime-power weights and the equation of motion for the fixed progression."
+  },
+  "claims": [
+    {
+      "id": "RANGE",
+      "statement": "The fixed corrected waveform returns uniformly on windows; the tail range of G is [inf P,sup P].",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "one-sided",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "recurrence"
+    },
+    {
+      "id": "SILENCE",
+      "statement": "The first contributing prime power is 258721. The weighted count is zero through its arrival.",
+      "sufficient_routes": [
+        [
+          "finite-inventory"
+        ]
+      ],
+      "site_anchor": "silence"
+    },
+    {
+      "id": "DOWN-FINE",
+      "statement": "Arbitrarily late G is below -9.12374.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "echo-neg"
+    },
+    {
+      "id": "DOWN-COARSE",
+      "statement": "Arbitrarily late G is below -9.12370.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "echo-neg"
+    },
+    {
+      "id": "SILENT-ORIGINAL",
+      "statement": "The prime-free cutoff 245389 gives an upward level above +0.22424.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "silent-pos"
+    },
+    {
+      "id": "SILENT-COARSE",
+      "statement": "The prime-free cutoff 245389 gives an upward level above +0.21439.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "silent-pos"
+    },
+    {
+      "id": "SILENT-OPT",
+      "statement": "The best silent integer is 250573 and its profile height exceeds +0.22425.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "finite-inventory",
+          "direct",
+          "silent-optimum"
+        ],
+        [
+          "analytic",
+          "one-sided",
+          "base-real",
+          "twists-closed",
+          "finite-inventory",
+          "direct",
+          "silent-optimum"
+        ]
+      ],
+      "site_anchor": "silent-pos"
+    },
+    {
+      "id": "UP-FINE",
+      "statement": "Arbitrarily late G exceeds +0.23666.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "one-prime-pos"
+    },
+    {
+      "id": "UP-COARSE",
+      "statement": "Arbitrarily late G exceeds +0.22378.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "one-prime-pos"
+    },
+    {
+      "id": "RMS",
+      "statement": "The ordinary limiting RMS after any fixed offset exceeds 0.06884.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "direct"
+        ],
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "sieve"
+        ]
+      ],
+      "site_anchor": "rms-0"
+    },
+    {
+      "id": "RMS-FINE",
+      "statement": "The ordinary limiting RMS after any fixed offset exceeds 0.06884555.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "direct"
+        ]
+      ],
+      "site_anchor": "rms-0"
+    },
+    {
+      "id": "GAP-ABS",
+      "statement": "Silence through 258721 forces limiting absolute amplitude above 9.08888. Its sharp intercept-only minimax value is enclosed.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "gap-principle"
+        ]
+      ],
+      "site_anchor": "claim-absolute-gap"
+    },
+    {
+      "id": "GAP-SPAN",
+      "statement": "Silence alone forces tail diameter above 8.38679. Three readings give the sharp free-intercept range.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "gap-principle"
+        ]
+      ],
+      "site_anchor": "claim-gap-span"
+    },
+    {
+      "id": "DOWN-NOSAMPLE",
+      "statement": "A spectral mass cap and nonnegative prime weights force an arbitrarily late dip below -9.11914 without L-value samples or a prime inventory.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "cap"
+        ]
+      ],
+      "site_anchor": "claim-no-sample"
+    },
+    {
+      "id": "FAMILY-REACH",
+      "statement": "At fixed Q the limiting downward and absolute amplitudes are each log D + O_Q(log log D) as the eligible conductor D grows.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "site_anchor": "claim-family"
+    },
+    {
+      "id": "FAMILY-RARE",
+      "statement": "For the same family, limiting RMS squared divided by (log D)^2 is O_Q(1/log log D). Each fixed fractional deep excursion eventually recurs while its upper logarithmic density tends to zero across conductors.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "site_anchor": "claim-family"
+    },
+    {
+      "id": "NAMED-ZEROS",
+      "statement": "Arithmetic certification of the named noncanceled frequencies continues to stand if the centering computation is withheld.",
+      "sufficient_routes": [
+        [
+          "named-zero"
+        ]
+      ],
+      "site_anchor": "cancellation"
+    },
+    {
+      "id": "IHARA-CREDIT",
+      "statement": "The normalized relative prime-ideal explicit formula and its smoothing are attributable by exact comparison to Ihara (2006).",
+      "sufficient_routes": [
+        [
+          "ihara-source",
+          "fundamental-formula"
+        ]
+      ],
+      "site_anchor": "prior-art"
+    },
+    {
+      "id": "FAMILY-ENERGY",
+      "statement": "The limiting uncentered mean square obeys liminf sigma_D squared / log D >= 2/h.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "site_anchor": "claim-family"
+    },
+    {
+      "id": "FAMILY-FIT",
+      "statement": "For every fixed A, after optimally removing at most A log log D ordinates, the residual long-time mean square divided by log D has a strictly positive explicit lower limit bound.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "site_anchor": "claim-family"
+    },
+    {
+      "id": "POS-EMPTY",
+      "statement": "Every cutoff gives an absolute-amplitude lower bound. With zero prime entries and Y=306250000, it exceeds 9.11996955.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "family-weights"
+        ]
+      ],
+      "site_anchor": "claim-positive"
+    },
+    {
+      "id": "POS-SUBSET",
+      "statement": "At fixed Y=10^12, retaining 4,896,601 verified positive entries raises the center-independent lower bound to 9.12372714.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "family-weights",
+          "positive-moments"
+        ]
+      ],
+      "site_anchor": "claim-positive"
+    }
+  ],
+  "sources": {
+    "direct/positivity.json": "bdc3473383244a3bdc7604c30d41be75b9faf1ea471c8ef4826758c850efc3f8",
+    "direct/positive-counts.tex": "4eb023866d0a9150f725523b9c3958e0353b397342e4ff721579e66285e9b974",
+    "direct/center.json": "18a4746930938a82c9e2fad385026cbb41606ade241829cc14c06e25036b6c72",
+    "numerics/moments.json": "e94c5bc672fb299c0c4bbd16e8e37621269d6869a25c74af80a4952212546de2",
+    "numerics/bounds.json": "28b4e7915f5bc34705a23169ae39569b2152fe9935140a17b2d8b12090848aa1",
+    "analytic/silent_peak.json": "ea7c834f851e91eb680088a3de79831dcbdfb95feac5f9606a9165acf3f4e977",
+    "analytic/proof.tex": "62f6a92c9c4ea61b6ad9a000b866e9a4044e65695de24ce2074ee27bc438e0c1",
+    "direct/gap-principle.json": "f5c727da69cd329b040b83efbd631392ebd97bfd69ef2687c5eaaf36dc609c5c",
+    "direct/conductor-caps.json": "f9afbb885b425ea1bf7f601dd28b13be25e870b90ec577544f29dac7a2f5cecf",
+    "direct/gap-principle.tex": "b681c3f322bc9d340cd4c23bb8c2cb4d7d8ca596a9ea51d43125c158c69c6e99",
+    "family/family.tex": "704a6f6bc12e9e01c17d6d20ab749f6c65ada46e25ddcefb17689f599e891121",
+    "family/closed-cap.tex": "c83be1e05e69cec6b6083a45a661547d3033840ad3c3d4ab1275a6ca895687b6",
+    "family/rms-lower.tex": "a0302852702aaa2a710f6810bf81b53a0106f86e3dc028bb54729ec33f87b411",
+    "family/fitted.tex": "9798fa2abb6f30b96d0f81cf355cc042187e968c3fe17e48bb6ad3e7d25c0297"
+  },
+  "interpretation": "Losing every recorded route flags a claim for review. It does not disprove a claim. The native website additionally preserves source identity and the dated investigation.",
+  "all_evidence": {
+    "RANGE": "supported",
+    "SILENCE": "supported",
+    "DOWN-FINE": "supported",
+    "DOWN-COARSE": "supported",
+    "SILENT-ORIGINAL": "supported",
+    "SILENT-COARSE": "supported",
+    "SILENT-OPT": "supported",
+    "UP-FINE": "supported",
+    "UP-COARSE": "supported",
+    "RMS": "supported",
+    "RMS-FINE": "supported",
+    "GAP-ABS": "supported",
+    "GAP-SPAN": "supported",
+    "DOWN-NOSAMPLE": "supported",
+    "FAMILY-REACH": "supported",
+    "FAMILY-RARE": "supported",
+    "NAMED-ZEROS": "supported",
+    "IHARA-CREDIT": "supported",
+    "FAMILY-ENERGY": "supported",
+    "FAMILY-FIT": "supported",
+    "POS-EMPTY": "supported",
+    "POS-SUBSET": "supported"
+  },
+  "withhold_direct": {
+    "RANGE": "supported",
+    "SILENCE": "supported",
+    "DOWN-FINE": "review required",
+    "DOWN-COARSE": "supported",
+    "SILENT-ORIGINAL": "review required",
+    "SILENT-COARSE": "supported",
+    "SILENT-OPT": "review required",
+    "UP-FINE": "review required",
+    "UP-COARSE": "supported",
+    "RMS": "supported",
+    "RMS-FINE": "review required",
+    "GAP-ABS": "supported",
+    "GAP-SPAN": "supported",
+    "DOWN-NOSAMPLE": "supported",
+    "FAMILY-REACH": "supported",
+    "FAMILY-RARE": "supported",
+    "NAMED-ZEROS": "supported",
+    "IHARA-CREDIT": "supported",
+    "FAMILY-ENERGY": "supported",
+    "FAMILY-FIT": "supported",
+    "POS-EMPTY": "supported",
+    "POS-SUBSET": "supported"
+  },
+  "withhold_attribution_source": {
+    "RANGE": "supported",
+    "SILENCE": "supported",
+    "DOWN-FINE": "supported",
+    "DOWN-COARSE": "supported",
+    "SILENT-ORIGINAL": "supported",
+    "SILENT-COARSE": "supported",
+    "SILENT-OPT": "supported",
+    "UP-FINE": "supported",
+    "UP-COARSE": "supported",
+    "RMS": "supported",
+    "RMS-FINE": "supported",
+    "GAP-ABS": "supported",
+    "GAP-SPAN": "supported",
+    "DOWN-NOSAMPLE": "supported",
+    "FAMILY-REACH": "supported",
+    "FAMILY-RARE": "supported",
+    "NAMED-ZEROS": "supported",
+    "IHARA-CREDIT": "review required",
+    "FAMILY-ENERGY": "supported",
+    "FAMILY-FIT": "supported",
+    "POS-EMPTY": "supported",
+    "POS-SUBSET": "supported"
+  }
+}

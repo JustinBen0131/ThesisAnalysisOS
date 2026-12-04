@@ -1,0 +1,31 @@
+\newpage
+{\small\scshape What Still Holds \quad Mathematical verification \hfill 2 December 2026}\par
+{\LARGE\bfseries The smallest sufficient list, at any cutoff}\par\medskip
+
+Fix the two-endpoint identity and allow the researcher to choose \emph{both} the cutoff and any list of at most \(k\) contributing entries. How far can this particular method take us?
+
+\begin{center}\begin{tabular}{r@{\quad}r@{\quad}r@{\quad}r}
+Target & Fewest entries & Best using one fewer & Best using the stated count\\ \hline
+\(9.1200\)&1& \(9.1199695544\ldots\)&\(9.1201620641\ldots\)\\
+\(9.1202\)&2& \(9.1201620641\ldots\)&\(9.1202302656\ldots\)\\
+\(9.1204\)&5& \(9.1203571150\ldots\)&\(9.1204095887\ldots\)\\
+\(9.1206\)&10& \(9.1205793575\ldots\)&\(9.1206151061\ldots\)
+\end{tabular}\end{center}
+Sixteen entries give at most \(9.120789796330321410\), below \(9.1208\). These are bounds on a specified method. The actual eventual excursion can be larger, and a different identity or independent measurement can establish a higher threshold.
+
+\textbf{Which primes to take.} After discarding the common positive factor, an entry of norm \(n\le Y\) supplies \(w_n(Y/n-1)\).
+Here \(n=p^m\equiv1\pmod{18480}\) and \(w_n=(1-\chi_{-9239}(n))\log p\), where \(\chi_{-9239}\) is the primitive quadratic character. Other integers have weight zero. Thus \(0\le w_n\le 2\log n\). A contributing prime of weight \(2\log p\) reaches that upper envelope. For \(3\le n\le Y\), elementary differentiation gives
+\[
+ \frac{d}{dn}\bigl[(\log n)(Y/n-1)\bigr]
+       = \frac{Y(1-\log n)}{n^2}-\frac1n<0 .
+\]
+Thus a full-weight prime contributes at least as much as every later entry at each cutoff. Before the entry appears its contribution is zero. Trial division and Euler's criterion exhaust the first 119 candidates \(1+18480j\), \(1\le j\le119\). The first sixteen nonzero weights are all \(2\log p\), at
+\begin{align*}
+ &258721,\ 794641,\ 850081,\ 868561,\ 1053361,\ 1127281,\ 1275121,\ 1422961,\\
+ &1533841,\ 1589281,\ 1811041,\ 1903441,\ 1921921,\ 1995841,\ 2088241,\ 2199121 .
+\end{align*}
+For \(k\le16\), taking the first \(k\) is therefore optimal at \emph{each} \(Y\). The proof works for infinitely many competing later terms: their individual upper envelopes decrease, so checking the first sixteen has certified the optimum among all choices.
+
+\textbf{Which cutoff to take.} Every entry on this list has appeared before \(r=10000\). Up to that point the sign-only witness is increasing, as are all the active retained terms. Above it the derivative test on the preceding page gives a unique global maximum for each prefix. Interval bisection proves that the integer roots nearest the maximizing profiles are \(17512\) for the empty list and \(17518,17524,17543,17574\) for the four rows of the table. The quoted maxima use the continuous optimum. Comparing outward intervals on either side of each target proves the minimum list lengths.
+
+{\small\textbf{Replay.} Run \texttt{python3 -B budget\_curve.py --check curve.json}. The standard-library code includes the complete short census and brackets all 17 optima. Verifying the threshold with a supplied prime has a lower data requirement than establishing which list is globally best. The latter assertion also uses completeness of the short initial list and the decreasing envelope.}

@@ -74,16 +74,16 @@ def compact_status(paths: Paths, max_lines: int = 25) -> str:
         return config_mod.NOT_CONSTRUCTED
     if (paths.state / "paused").is_file():
         return (
-            "TAOS is paused by the human. Work normally without task ceremony. "
+            "What Still Holds is paused by the human. Work normally without task ceremony. "
             "The hard stops still apply (secrets, force pushes, the store, the cage). Resume with `taos resume`."
         )
     try:
         data = status(paths)
     except TaosError as exc:
-        return "TAOS state is unreadable: {0}".format(exc)
+        return "What Still Holds state is unreadable: {0}".format(exc)
 
     lines: List[str] = []
-    header = "TAOS {0} | {1}".format(data["project"], utc_now()[:10])
+    header = "What Still Holds {0} | {1}".format(data["project"], utc_now()[:10])
     config = config_mod.load_soft(paths)
     if config.get("constructed_at"):
         header += " | constructed {0}".format(str(config["constructed_at"])[:10])

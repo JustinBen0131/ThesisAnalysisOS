@@ -1,0 +1,21 @@
+ECHO 1.4.0
+
+You are the blue circle. Move with a pointer, the arrow keys, or W, A, S and D. Space pauses the field. Eat a smaller circle to add its area to yours. Your starting area is 1.00×. Catching a circle half your radius adds 0.25×. Your circle keeps its area between catches. As it grows, the view gradually widens and larger neighbours enter.
+
+The largest circle
+
+The shared record measures a completed game from a fresh start. The page records steering inputs at 60 steps per second. To verify a finish, the service plays those inputs from the start and measures the area actually swallowed. The displayed size is one starting circle plus that measured gain. Ties retain the earlier record. Shared encounters and replays are practice. An offline copy remembers your best on this device. A connected edition can also show the largest verified circle across players.
+
+Why does it pulse?
+
+Every neighbour runs through the same extremal wave at a different phase. Open “Why does it pulse?” after an encounter to compare that creature with its own wave. Proposition 3 in The Primes Remember and Proposition S4 in the supplement construct the wave for a simplified class. Its maximum absolute height is about 9.11996955. Visible area follows the wave’s magnitude, with a small minimum. The 18-second cycle and pursuit rules belong to the game. The paper uses the verified prime 258,721 to prove a separate late absolute bound above 9.12016206. The first time the prime-count error exhibits that behavior remains open.
+
+Replay a run
+
+From this extracted folder, run node tools/test.mjs to check the construction, area accounting and both generations of shared encounters. The test prints a reproducible link for this edition. A recent shared record has a short input file at the connected edition’s record endpoint, under runs/ followed by its run hash. Save that text locally and run node tools/replay.mjs your-run.txt. The checker reports the game edition, number of steps, catches and the verified circle size.
+
+Previous shared encounters
+
+The earlier count-based game survives in existing encounter links. This example hands over control at step 186 and reproduces the catch at step 245. Append the following query and fragment to the article address or its local index.html.
+
+?echo=AQAA0gUyKSCRAAsuAAADHysGAAMDcEdmSO4taAAEALBvWxYAGsAABgB8DRpuAEnAAAcAPJAbRgAQQAAJAMUD1DQeDtkACnxwiyQLS071qoiclWiYZJNnlGmUbZVvlHGUc5V1lHaVeJV6lXuVfZaAl4KXhZmJmI6alJmcmKWTsI23gLpwtWKoV5tVkFmIX4ZkhGiEbIRuhXCCc2aQTKtNrYCAgIA#echo

@@ -1,0 +1,19 @@
+The prime that arrives in silence
+Launch teaser
+
+00:00:00.000  The empty counter
+On screen. An instrument dial stands at zero after 250,000 integers.
+A quarter of a million integers pass. This weighted prime count still reads zero.
+
+00:00:06.542  The first prime
+On screen. The raw count stays flat through 258,721 and rises continuously after it.
+At 258,721, the first qualifying prime arrives at zero weight.
+
+00:00:14.292  The consequence
+On screen. A large inequality reads |G| > 9.08888 at arbitrarily large cutoffs.
+That gap forces a result at arbitrarily large cutoffs. The absolute value of the normalized fluctuation exceeds 9.08888.
+
+00:00:25.917  The sign
+On screen. The title and the author appear. The absolute bound leaves the sign open.
+Either sign can satisfy that bound.
+

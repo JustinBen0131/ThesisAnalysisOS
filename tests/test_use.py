@@ -66,7 +66,7 @@ class TestUse(unittest.TestCase):
         said = out.split("it wrote only this:\n", 1)[1].split("\n\n", 1)[0].splitlines()
         self.assertEqual([line.split()[0] for line in said[:-1]], ["AGENTS.md", "CLAUDE.md", ".taos-link.json"])
         self.assertIn("added at the end", said[0])
-        self.assertIn("a new file holding only the TAOS block", said[1])
+        self.assertIn("a new file holding only the What Still Holds block", said[1])
 
     def test_it_ends_with_three_commands_to_run_next(self) -> None:
         nexts = self.started().split("\nNext:\n", 1)[1].splitlines()
@@ -113,7 +113,7 @@ class TestUse(unittest.TestCase):
         other.mkdir()
         code, out, err = self.taos("use", str(other), "--check", CHECK)
         self.assertEqual(code, 1)
-        self.assertIn("This copy of TAOS already keeps the record for Alex's first analysis", err)
+        self.assertIn("This copy of What Still Holds already keeps the record for Alex's first analysis", err)
         self.assertIn("  ./taos bootstrap link-workspace " + shlex.quote(str(other.resolve())), err)
         self.assertIn("  git clone " + use.CLONE, err)
         self.assertEqual(list(other.iterdir()), [], "a refused folder is not touched")
@@ -200,7 +200,7 @@ class TestUse(unittest.TestCase):
         for attempt in range(2):                                               # refused, and refused again on a retry
             with self.assertRaises(TaosError) as refused:
                 use.use(other.__class__(other.home), self.work, [CHECK])
-            self.assertIn("is already kept by another copy of TAOS", str(refused.exception))
+            self.assertIn("is already kept by another copy of What Still Holds", str(refused.exception))
             self.assertIn("bootstrap unlink-workspace " + shlex.quote(str(self.work.resolve())), str(refused.exception))
             self.assertFalse(other.constructed(), attempt)
             self.assertEqual(self.files(), kept)
@@ -209,7 +209,7 @@ class TestUse(unittest.TestCase):
         self.assertTrue(use.use(other, self.work, [CHECK])["checks"]["ok"])
         code, _, err = self.taos("use", str(self.work), "--check", CHECK)       # and A, which kept it before, is refused
         self.assertEqual(code, 1)
-        self.assertIn("is already kept by another copy of TAOS", err)
+        self.assertIn("is already kept by another copy of What Still Holds", err)
 
     def test_two_copies_starting_at_once_leave_one_owner_and_the_other_untouched(self) -> None:
         tmp, other = make_home()
@@ -231,7 +231,7 @@ class TestUse(unittest.TestCase):
         kept = self.files()
         with self.assertRaises(TaosError) as refused:
             use.use(self.paths, self.work, [CHECK])
-        self.assertIn("does not say which copy of TAOS keeps it", str(refused.exception))
+        self.assertIn("does not say which copy of What Still Holds keeps it", str(refused.exception))
         self.assertFalse(self.paths.constructed())
         self.assertEqual(self.files(), kept)
 
@@ -318,7 +318,7 @@ class TestUse(unittest.TestCase):
         code, _, err = self.taos("use", str(self.work), "--check", CHECK)
         self.assertEqual(code, 1)
         self.assertNotIn("Traceback", err)
-        self.assertIn("TAOS cannot write in", err)
+        self.assertIn("What Still Holds cannot write in", err)
         self.assertIn("Nothing was set up.", err)
         self.assertFalse(self.paths.constructed())
 
@@ -375,7 +375,7 @@ class TestUse(unittest.TestCase):
         with self.assertRaises(TaosError) as refused:
             use.use(other, self.work, [CHECK])
         said = str(refused.exception)
-        self.assertIn("was kept by a copy of TAOS that is no longer there", said)
+        self.assertIn("was kept by a copy of What Still Holds that is no longer there", said)
         self.assertIn("  rm " + shlex.quote(str(self.work.resolve() / ".taos-link.json")), said)
         self.assertFalse(other.constructed())
         (self.work / ".taos-link.json").unlink()                               # done as told, the folder can be used

@@ -63,6 +63,10 @@ invented example. [How to contribute a correction](../CONTRIBUTING.md)
 
 </details>
 
+## Research workspaces
+
+Use the [hosted workspace](https://whatstillholds.com/) to prepare an agent handoff. Use the [publication guide](../research/publications/the-primes-remember/README.md) to reproduce the mathematical checks on your own machine.
+
 ## If you are an AI agent
 
 When asked to inspect TAOS itself, start with the repository instructions and

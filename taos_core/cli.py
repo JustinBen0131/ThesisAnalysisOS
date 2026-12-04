@@ -7,6 +7,7 @@ import difflib
 import os
 import sys
 import threading
+from importlib import import_module
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -48,7 +49,14 @@ from . import welcome as welcome_mod
 from .paths import Paths
 from .util import TaosError
 
-MODULES = (
+try:
+    workspace_mod = import_module(".workspace", __package__)
+except ModuleNotFoundError as error:
+    if error.name != f"{__package__}.workspace":
+        raise
+    workspace_mod = None
+
+MODULES = tuple(module for module in (
     demo_mod,
     use_mod,
     projections_mod,
@@ -60,6 +68,7 @@ MODULES = (
     gates_mod,
     handoff_mod,
     hpc_mod,
+    workspace_mod,
     decisions_mod,
     proposals_mod,
     telemetry_mod,
@@ -81,10 +90,10 @@ MODULES = (
     anchors_mod,
     panel_mod,
     bootstrap_mod,
-)
+) if module is not None)
 
 # The last words of the help: how to go one level down, and what `taos` alone does.
-EPILOG = "taos <command> --help says what one command takes.\nAsked nothing, taos says where to start.\n"
+EPILOG = "{program} <command> --help says what one command takes.\nAsked nothing, {program} says where to start.\n"
 
 
 # What `taos` says when asked nothing, under its name: in a project that is set up, and in a fresh copy.
@@ -103,7 +112,7 @@ GROUPS = (("The core", "demo use welcome task gate why status"),
           ("When agents share the work", "start finish claim capsule handoff pause resume"),
           ("A person's words, kept as said", "rule lesson decide"),
           ("What agents read", "kernel policy control atoms mcp"),
-          ("Evidence before a change", "anchor change replay bank hpc"),
+          ("Evidence before a change", "anchor change replay bank hpc" + (" workspace" if workspace_mod is not None else "")),
           ("Looking back", "brief retro events event journal panel usage label"),
           ("Upkeep of the system itself", "doctor selftest version bootstrap propose proposals burn"))
 LAYERS = "Everything below is optional: a layer to add when the work calls for it."
@@ -122,7 +131,7 @@ class Verbs(object):
         return self.subparsers.add_parser(name, **said)
 
 
-def guide(does: Dict[str, str]) -> str:
+def guide(does: Dict[str, str], program: str = "taos") -> str:
     """The commands in their groups: the core, a line saying the rest is optional, then each layer. A verb no group
     names is listed last, so none can go missing from the help."""
     named = {verb for _, verbs in GROUPS for verb in verbs.split()}
@@ -130,13 +139,13 @@ def guide(does: Dict[str, str]) -> str:
     wide = max(len(verb) for verb in does)
     blocks = ["{0}\n{1}".format(title, "\n".join("  {0}  {1}".format(verb.ljust(wide), does[verb])
                                                  for verb in verbs.split() if verb in does)) for title, verbs in groups]
-    return "\n\n".join(blocks[:1] + [LAYERS] + blocks[1:] + [EPILOG])
+    return "\n\n".join(blocks[:1] + [LAYERS] + blocks[1:] + [EPILOG.format(program=program)])
 
 
 def _welcome(args: argparse.Namespace, paths: Paths) -> int:
     """`taos welcome`: the front door as a page, served on this computer only until Ctrl-C."""
     server, address = welcome_mod.serve(paths, port=args.port, open_browser=not args.no_open)
-    print("TAOS is open at {0}\nIt answers only on this computer. Press Ctrl-C to close it.".format(address), flush=True)
+    print("What Still Holds is open at {0}\nIt answers only on this computer. Press Ctrl-C to close it.".format(address), flush=True)
     try:
         WAIT()
     except KeyboardInterrupt:
@@ -159,21 +168,21 @@ def register_welcome(verbs: Any) -> None:
 
 def build_parser(agents: Optional[List[str]] = None) -> argparse.ArgumentParser:
     parser = plain.Parser(
-        prog="taos",
+        prog="wsh" if os.path.basename(sys.argv[0]) == "wsh" else "taos",
         description="{0}. {1}\n{2}".format(page.NAME, *page.PROMISE),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--home", help="the copy of TAOS to use (default: the one found from the folder you are in)")
-    parser.add_argument("--version", action="version", version="taos {0}".format(__version__))
+    parser.add_argument("--home", help="the copy of What Still Holds to use (default: the one found from the folder you are in)")
+    parser.add_argument("--version", action="version", version="%(prog)s {0}".format(__version__))
     verbs = Verbs(parser.add_subparsers(dest="command", required=True, metavar="<command>", help=argparse.SUPPRESS),
                   list(config_mod.DEFAULT_AGENTS) if agents is None else agents)
     for module in MODULES:
         module.register(verbs)
     register_welcome(verbs)
-    parser.epilog = guide(verbs.does)
+    parser.epilog = guide(verbs.does, parser.prog)
     if verbs.agents and "codex" not in verbs.agents:
         parser.epilog = parser.epilog.replace("--agent codex", "--agent " + verbs.agents[0])
-    parser.usage = "taos [--home HOME] <command> ..."               # set last, so no command's own usage line inherits it
+    parser.usage = "%(prog)s [--home HOME] <command> ..."               # set last, so no command's own usage line inherits it
     parser.set_defaults(verbs=tuple(verbs.does))
     return parser
 
@@ -263,15 +272,15 @@ def run(parser: argparse.ArgumentParser, argv: List[str], me: str) -> int:
     home, verb = command_target(argv)
     verbs = parser.get_default("verbs")
     if verb is None and not any(word.startswith("-") and not "--home".startswith(word) for word in argv):
-        page.greet(sys.stdout, FRESH if fresh(home) else START, me if page.terminal(sys.stdout) else "taos")
+        page.greet(sys.stdout, FRESH if fresh(home) else START, me if page.terminal(sys.stdout) else parser.prog)
         return 0
     if verb == "help":
         parser.print_help()
         return 0
     if verb is not None and verb not in verbs:
         near = nearest(verb, verbs)
-        sys.stderr.write("taos has no command '{0}'.{1} Every command: taos --help\n".format(
-            verb, " Did you mean '{0}'?".format(near) if near else ""))
+        sys.stderr.write("{2} has no command '{0}'.{1} Every command: {2} --help\n".format(
+            verb, " Did you mean '{0}'?".format(near) if near else "", parser.prog))
         return 2
     args = parser.parse_args(argv)
     try:

@@ -1,0 +1,111 @@
+<div class="made">
+  <p class="pub-overline">How it was made</p>
+  <h2>One person directing a team of AI agents</h2>
+  <p class="made-lede">One author set the question and directed the work. Two AI systems, Codex and Claude, proposed arguments and challenged each other’s. Eleven AI referees examined the claims. A separate review of the manuscript recorded at least 44 objections, and reviewers confirmed repairs for at least 37 of them.</p>
+  <svg class="made-svg" viewBox="0 0 1140 480" role="img" aria-label="The author, at the top, directs two AI systems, Codex and Claude, which challenge each other. Their work goes to eleven AI referees. The verdicts return to the two systems and then to the author, and all three write the paper.">
+    <g class="made-lines">
+      <line class="made-flow" x1="570" y1="44" x2="290" y2="262"/>
+      <line class="made-flow" x1="570" y1="44" x2="850" y2="262"/>
+      <line x1="290" y1="262" x2="60" y2="404"/>
+      <line x1="290" y1="262" x2="162" y2="404"/>
+      <line x1="290" y1="262" x2="264" y2="404"/>
+      <line x1="290" y1="262" x2="366" y2="404"/>
+      <line x1="290" y1="262" x2="468" y2="404"/>
+      <line x1="290" y1="262" x2="570" y2="404"/>
+      <line x1="290" y1="262" x2="672" y2="404"/>
+      <line x1="290" y1="262" x2="774" y2="404"/>
+      <line x1="290" y1="262" x2="876" y2="404"/>
+      <line x1="290" y1="262" x2="978" y2="404"/>
+      <line x1="290" y1="262" x2="1080" y2="404"/>
+      <line x1="850" y1="262" x2="60" y2="404"/>
+      <line x1="850" y1="262" x2="162" y2="404"/>
+      <line x1="850" y1="262" x2="264" y2="404"/>
+      <line x1="850" y1="262" x2="366" y2="404"/>
+      <line x1="850" y1="262" x2="468" y2="404"/>
+      <line x1="850" y1="262" x2="570" y2="404"/>
+      <line x1="850" y1="262" x2="672" y2="404"/>
+      <line x1="850" y1="262" x2="774" y2="404"/>
+      <line x1="850" y1="262" x2="876" y2="404"/>
+      <line x1="850" y1="262" x2="978" y2="404"/>
+      <line x1="850" y1="262" x2="1080" y2="404"/>
+      <line class="made-into" x1="570" y1="64" x2="570" y2="146"/>
+      <line class="made-into" x1="290" y1="262" x2="492" y2="168"/>
+      <line class="made-into" x1="850" y1="262" x2="648" y2="168"/>
+    </g>
+    <line class="made-pair" x1="338" y1="262" x2="802" y2="262"/>
+    <g class="made-pulses" aria-hidden="true">
+      <circle class="made-pulse made-pulse-author" r="4.5" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.11;1" path="M570 44 L290 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.012;0.098;0.11;1"/></circle>
+      <circle class="made-pulse made-pulse-author" r="4.5" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.11;1" path="M570 44 L850 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.012;0.098;0.11;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3.6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.14;0.24;1" path="M330 262 L810 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.14;0.152;0.228;0.24;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3.6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.14;0.24;1" path="M810 262 L330 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.14;0.152;0.228;0.24;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M290 262 L60 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M60 404 L290 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M290 262 L162 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M162 404 L290 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M290 262 L264 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M264 404 L290 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M290 262 L366 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M366 404 L290 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M290 262 L468 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M468 404 L290 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M290 262 L570 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M570 404 L290 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M850 262 L570 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M570 404 L850 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M850 262 L672 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M672 404 L850 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M850 262 L774 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M774 404 L850 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M850 262 L876 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M876 404 L850 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M850 262 L978 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M978 404 L850 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.4;1" path="M850 262 L1080 404"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.27;0.282;0.388;0.4;1"/></circle>
+      <circle class="made-pulse made-pulse-ref" r="3.2" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.6;1" path="M1080 404 L850 262"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.482;0.588;0.6;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3.6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.64;0.74;1" path="M290 262 L570 44"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.64;0.652;0.728;0.74;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3.6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.64;0.74;1" path="M850 262 L570 44"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.64;0.652;0.728;0.74;1"/></circle>
+      <circle class="made-pulse made-pulse-author" r="4.5" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.81;0.89;1" path="M570 64 L570 146"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.81;0.822;0.878;0.89;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3.6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.79;0.89;1" path="M290 262 L492 168"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.79;0.802;0.878;0.89;1"/></circle>
+      <circle class="made-pulse made-pulse-lead" r="3.6" opacity="0"><animateMotion dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.79;0.89;1" path="M850 262 L648 168"/><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.79;0.802;0.878;0.89;1"/></circle>
+    </g>
+    <text class="made-t made-quiet" x="570" y="248" text-anchor="middle">challenge each other</text>
+    <circle class="made-lead" cx="290" cy="262" r="34"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="34;34;37.5;34;34;37.5;34;34" keyTimes="0;0.1;0.132;0.19;0.59;0.621;0.68;1"/></circle>
+    <circle class="made-lead" cx="850" cy="262" r="34"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="34;34;37.5;34;34;37.5;34;34" keyTimes="0;0.1;0.132;0.19;0.59;0.621;0.68;1"/></circle>
+    <text class="made-t" x="240" y="268" text-anchor="end">Codex</text>
+    <text class="made-t" x="900" y="268">Claude</text>
+    <g class="made-refg"><circle class="made-hit" cx="60" cy="404" r="32"/><circle class="made-ref" cx="60" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="47" y="446" text-anchor="start">Claude Haiku 5.5</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="162" cy="404" r="32"/><circle class="made-ref" cx="162" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="162" y="446" text-anchor="middle">Claude Sonnet 5.5</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="264" cy="404" r="32"/><circle class="made-ref" cx="264" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="264" y="446" text-anchor="middle">Claude Opus 5.5</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="366" cy="404" r="32"/><circle class="made-ref" cx="366" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="366" y="446" text-anchor="middle">GPT-6.2 Astra</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="468" cy="404" r="32"/><circle class="made-ref" cx="468" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="468" y="446" text-anchor="middle">GPT-6.2 Sol</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="570" cy="404" r="32"/><circle class="made-ref" cx="570" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="570" y="446" text-anchor="middle">GPT-6.1 Terra</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="672" cy="404" r="32"/><circle class="made-ref" cx="672" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="672" y="446" text-anchor="middle">Gemini 4 Hydrogen</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="774" cy="404" r="32"/><circle class="made-ref" cx="774" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="774" y="446" text-anchor="middle">Grok 4.7</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="876" cy="404" r="32"/><circle class="made-ref" cx="876" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="876" y="446" text-anchor="middle">MAI Code 2</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="978" cy="404" r="32"/><circle class="made-ref" cx="978" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="978" y="446" text-anchor="middle">Copilot CLI</text></g>
+    <g class="made-refg"><circle class="made-hit" cx="1080" cy="404" r="32"/><circle class="made-ref" cx="1080" cy="404" r="13"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="13;13;16.5;13;13" keyTimes="0;0.39;0.425;0.49;1"/></circle><text class="made-t made-name" x="1093" y="446" text-anchor="end">GPT-6</text></g>
+    <text class="made-t made-quiet made-count" x="47" y="452">11 AI referees</text>
+    <circle class="made-halo" cx="570" cy="44" r="20"/>
+    <circle class="made-author" cx="570" cy="44" r="20"><animate attributeName="r" dur="9s" repeatCount="indefinite" values="20;20;23.5;20;20" keyTimes="0;0.73;0.758;0.81;1"/></circle>
+    <text class="made-t" x="604" y="50">Author</text>
+    <a class="made-paperlink" href="materials/wsh_main.pdf"><rect class="made-glow" x="492" y="146" width="156" height="44" rx="6" opacity="0"><animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.87;0.91;0.99;1"/></rect><rect class="made-paper" x="492" y="146" width="156" height="44" rx="6"/><text class="made-t" x="570" y="174" text-anchor="middle">The paper</text></a>
+  </svg>
+  <details class="made-refs">
+    <summary>Who were the eleven referees?</summary>
+    <p class="made-refs-note">Eleven referees, integrated by TAOS: Claude, GPT, Gemini, Grok and MAI models, and one chosen automatically by Copilot CLI.</p>
+    <ul>
+      <li><b>Claude Haiku 5.5</b></li>
+      <li><b>Claude Sonnet 5.5</b></li>
+      <li><b>Claude Opus 5.5</b></li>
+      <li><b>GPT-6.2 Astra</b> <span>in Codex CLI</span></li>
+      <li><b>GPT-6.2 Sol</b> <span>in OpenHands</span></li>
+      <li><b>GPT-6.1 Terra</b> <span>in OpenCode</span></li>
+      <li><b>Gemini 4 Hydrogen</b> <span>in OpenCode</span></li>
+      <li><b>Grok 4.7</b> <span>in OpenCode</span></li>
+      <li><b>MAI Code 2</b> <span>in OpenCode</span></li>
+      <li><b>Copilot CLI</b> <span>model chosen automatically</span></li>
+      <li><b>GPT-6</b> <span>Codex primary agent</span></li>
+    </ul>
+  </details>
+  <p class="made-foot"><span>12 hours 51 minutes from the first request to the first complete edition.</span> <span class="made-links"><a href="materials/beyond-rh.mp4">Watch the film</a> <a href="#investigation">Trace the investigation</a> <a href="materials/wsh_main.pdf">Read the paper</a></span></p>
+</div>

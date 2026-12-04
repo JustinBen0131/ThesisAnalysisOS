@@ -866,9 +866,10 @@ def register(subparsers: Any) -> None:
     transition.add_argument("--waive", help="close without a holding check; the reason is recorded and shown")
     transition.set_defaults(func=_cmd_transition)
 
-    accept = sub.add_parser("accept", help="the human accepts the result as it is now")
+    accept = sub.add_parser("accept", help="record a human-attributed review of the current result")
     accept.add_argument("task_id")
-    accept.add_argument("--by", default="human", choices=subparsers.actors)
+    accept.add_argument("--by", required=True, choices=subparsers.actors,
+                        help="explicit reviewer attribution; the acceptance store permits only human")
     accept.add_argument("--note")
     accept.set_defaults(func=_cmd_accept)
 

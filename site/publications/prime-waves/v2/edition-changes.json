@@ -1,0 +1,24 @@
+{
+  "edition": "independent-public-reading-v2",
+  "historicalStudy": "v2",
+  "date": "2026-12-02",
+  "editorialNote": "Public reading edition of the finite-wave study, 2 December 2026. The revised manuscript and public source materials focus on the independent number-theory investigation. Its mathematical results and the native evidence for those results keep their original scope. The archived project identifiers in this edition refer to the earlier investigation.",
+  "materials": {
+    "paper.pdf": {
+      "archivedOriginalSha256": "ce8b39b83ff81cc6636274bade9ce54acf2c985f2c097503e743685ca2a7fe28",
+      "currentPublicSha256": "2f30dad935ab6aa8dbe99c77dfc136fe3bf017093805a6ea4504116d97189f3c"
+    },
+    "evidence.zip": {
+      "archivedOriginalSha256": "480cf8743bda2aa79dc47cb08c48d07a4d18bf120ba6b8f97a78e7d04ca48617",
+      "currentPublicSha256": "e51306d14fc25779757b49d7286277fd0bda8561ff34a4bd577bff5e94cf2512"
+    },
+    "source.zip": {
+      "archivedOriginalSha256": "e9479f67b27d324b488731e139487859cb7f8121c749318bc30edc6fd9371e6d",
+      "currentPublicSha256": "511ffeba42b1ff068ee823df9af2bb8ac5bca3e9ac81f48059e8c7691adb6399"
+    },
+    "paper.tex": {
+      "archivedOriginalSha256": "c72ec3eb2f41265011368f285d7e733f309173af5b9dae4051dac7a30a1e98e6",
+      "currentPublicSha256": "c37ee826f87b86161b73e358bfb8b642bb13a4ac16437d517d50bd4d16ebb4bc"
+    }
+  }
+}

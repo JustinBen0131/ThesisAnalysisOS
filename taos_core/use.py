@@ -165,7 +165,7 @@ def _refusal(paths: Paths, folder: Path, given: List[str], typed: Optional[str],
     where = _primary(paths) or paths.home
     copy = paths.home.parent / "taos-{0}".format(re.sub(r"[^\w.-]+", "-", folder.name).strip("-.") or "project")
     again = "".join(" --check " + shell(text) for text in given) + "".join(" --reads " + shell(read) for read in reads)
-    return ("This copy of TAOS already keeps the record for {0}, whose work is in {1}. One copy keeps one project.\n"
+    return ("This copy of What Still Holds already keeps the record for {0}, whose work is in {1}. One copy keeps one project.\n"
             "To add {2} to {0} as one more folder:\n"
             "  {8} bootstrap link-workspace {3}\n"
             "To keep it as a project of its own, start it from a new copy:\n"
@@ -261,7 +261,7 @@ def _reserve(paths: Paths, folder: Path) -> bool:
     except FileExistsError:
         return False
     except OSError as exc:
-        raise TaosError("TAOS cannot write in {0} ({1}). It adds AGENTS.md, CLAUDE.md and .taos-link.json there and "
+        raise TaosError("What Still Holds cannot write in {0} ({1}). It adds AGENTS.md, CLAUDE.md and .taos-link.json there and "
                         "nothing else. Nothing was set up. Make the folder writable, then run this again.".format(
                             shell(str(folder)), exc.strerror or exc))
     finally:
@@ -289,19 +289,19 @@ def _owned(paths: Paths, folder: Path, typed: Optional[str], given: List[str], r
     linked = read_json(pointer)
     owner = linked.get("taos_home") if _sound(linked) else None
     if not isinstance(owner, str):
-        return ("{0} has a .taos-link.json that does not say which copy of TAOS keeps it. Nothing was set up. "
+        return ("{0} has a .taos-link.json that does not say which copy of What Still Holds keeps it. Nothing was set up. "
                 "Look at that file before using the folder here.".format(shown(folder, typed)))
     if owner == str(paths.home):
         return None
     if not Paths._is_home(Path(owner)):                            # the copy that kept it is gone: say how to go on
-        return ("{0} was kept by a copy of TAOS that is no longer there ({1}). Nothing was set up here.\n"
+        return ("{0} was kept by a copy of What Still Holds that is no longer there ({1}). Nothing was set up here.\n"
                 "To keep it with this copy, remove that copy's link file and run this again:\n"
                 "  rm {2}\n"
                 "The block that copy left in AGENTS.md and CLAUDE.md is not this copy's to change; it stays until you "
                 "take it out by hand.\n").format(shown(folder, typed), shown(owner), shell(str(pointer)))
     again = "".join(" --check " + shell(text) for text in given) + "".join(" --reads " + shell(read) for read in reads)
     other = shell(str(Path(owner) / "taos"))
-    return ("{0} is already kept by another copy of TAOS, in {1}. Nothing was set up here.\n"
+    return ("{0} is already kept by another copy of What Still Holds, in {1}. Nothing was set up here.\n"
             "Use that copy:\n"
             "  {2} use {3}{4}\n"
             "Or take the folder out of that copy, then run this again:\n"
@@ -556,9 +556,9 @@ def _set_up(paths: Paths, folder: Path, gates: List[Dict[str, str]], read: Optio
 # --------------------------------------------------------------------------
 
 
-SAID = {"created": "a new file holding only the TAOS block",
-        "appended": "the TAOS block added at the end, between <!-- taos:begin --> and <!-- taos:end -->",
-        "updated": "the TAOS block brought up to date"}
+SAID = {"created": "a new file holding only the What Still Holds block",
+        "appended": "the What Still Holds block added at the end, between <!-- taos:begin --> and <!-- taos:end -->",
+        "updated": "the What Still Holds block brought up to date"}
 
 
 def lines(result: Dict[str, Any], runner: str = "taos") -> List[str]:
@@ -570,7 +570,7 @@ def lines(result: Dict[str, Any], runner: str = "taos") -> List[str]:
     if result["written"]:
         wide = max(len(item) for item in result["written"])
         said += ["", "In {0} it wrote only this:".format(where)]
-        said += ["  {0}  {1}".format(item.ljust(wide), "a new file: where this copy of TAOS is" if item == ".taos-link.json"
+        said += ["  {0}  {1}".format(item.ljust(wide), "a new file: where this copy of What Still Holds is" if item == ".taos-link.json"
                  else SAID.get(action, "left as it was: " + action)) for item, action in result["written"].items()]
         said.append("To take that out again and leave the folder as it was: {1} bootstrap unlink-workspace {0}".format(folder, runner))
     else:

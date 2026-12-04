@@ -1,0 +1,55 @@
+/* The Understanding Riemann showcase and the picture for the one-prime test. Pairs with staircase.js and prime-lens.js. */
+.ins-show,.ins-lens{
+  --ins-count:#126052;
+  --ins-wave:#b0481f;
+  --ins-gold:#a8740a;
+}
+@supports (color:light-dark(black,white)){
+.ins-show,.ins-lens{--ins-count:light-dark(#126052,#63d3b6); --ins-wave:light-dark(#b0481f,#ffa468); --ins-gold:light-dark(#a8740a,#ffd24a)}
+}
+/* Browsers without light-dark() (Safari before 17.5): the same colours, chosen by the same switches. */
+@supports not (color:light-dark(black,white)){
+:where(:root[data-reader-theme="dark"]) .ins-show,:where(:root[data-reader-theme="dark"]) .ins-lens{--ins-count:#63d3b6; --ins-wave:#ffa468; --ins-gold:#ffd24a}
+}
+.ins-show{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
+.ins-words p{max-width:34rem}
+.ins-links a{font-weight:600}
+.ins-fig{margin:0}
+.ins-fig svg{display:block;width:100%;height:auto;overflow:visible}
+.ins-fig text,.ins-lens text{font:500 13px/1 inherit;font-family:inherit;fill:currentColor;opacity:.72}
+.ins-axes line{stroke:currentColor;stroke-width:1;opacity:.55}
+.ins-axes .ins-grid{opacity:.1}
+.ins-primes line{stroke:var(--ins-count);stroke-width:1.4}
+.ins-primes .ins-power{opacity:.4}
+.ins-count{fill:none;stroke:var(--ins-count);stroke-width:2.6;stroke-linejoin:round}
+.ins-wave{fill:none;stroke:var(--ins-wave);stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
+.ins-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:.4rem 0 .7rem;font-size:.95rem}
+.ins-ctl label{font-weight:600}
+.ins-ctl input[type=range]{flex:1 1 12rem;min-width:9rem;accent-color:var(--ins-wave)}
+.ins-ctl output{min-width:1.6rem;font-variant-numeric:tabular-nums;font-weight:700}
+.ins-ctl button{appearance:none;-webkit-appearance:none;font:inherit;font-weight:600;color:inherit;background:none;border:1.5px solid currentColor;border-radius:999px;padding:.3rem .95rem;cursor:pointer}
+.ins-ctl button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.ins-ctl button:focus-visible,.ins-ctl input:focus-visible{outline:2px solid var(--ins-wave);outline-offset:3px}
+.ins-fig figcaption{font-size:.88rem;line-height:1.5;opacity:.85}
+.ins-key{display:inline-block;width:1.1rem;height:.22rem;border-radius:2px;margin:0 .4rem .2rem 0;vertical-align:middle}
+.ins-key-count{background:var(--ins-count)}
+.ins-key-wave{background:var(--ins-wave);margin-left:.5rem}
+@media (max-width:900px){.ins-show{grid-template-columns:minmax(0,1fr)}}
+
+.ins-lens{margin:1.1rem 0 .4rem;max-width:46rem}
+.ins-lens svg{display:block;width:100%;height:auto;overflow:visible}
+.lens-scale line{stroke:currentColor;stroke-width:1.2;opacity:.6}
+.ins-lens .lens-strong{opacity:1;font-weight:700}
+.ins-lens .lens-note{font-size:12.5px}
+.ins-lens .lens-good{fill:var(--ins-count);opacity:1;font-weight:600}
+.lens-fan{fill:currentColor;opacity:.05}
+.lens-band{fill:currentColor;opacity:.05}
+.lens-yes{fill:var(--ins-count);opacity:.14}
+.lens-target{stroke:currentColor;stroke-width:1.6;stroke-dasharray:5 4}
+.lens-ring{fill:none;stroke:currentColor;stroke-width:2;opacity:.75}
+.lens-dot{fill:var(--ins-gold)}
+.lens-push{stroke:var(--ins-gold);stroke-width:3.5;stroke-linecap:round}
+.ins-lens .lens-num{font-size:13px;font-variant-numeric:tabular-nums;opacity:.9}
+.ins-lens .lens-on-only{opacity:0;transition:opacity .35s ease}
+.ins-lens.is-on .lens-on-only{opacity:1;fill:var(--ins-gold);font-weight:700}
+.ins-lens .lens-say{font-size:15px;font-weight:650;opacity:1}

@@ -1,0 +1,158 @@
+<section class="wsh-thm" id="the-theorem" aria-labelledby="wsh-thm-h">
+  <div class="wsh-thm__top">
+    <h2 class="wsh-thm__h" id="wsh-thm-h">The conductor bound</h2>
+    <span class="wsh-thm__rule" aria-hidden="true"></span>
+    <span class="wsh-thm__tag">Unconditional</span>
+  </div>
+  <div class="wsh-thm__lead"><math displaystyle="true" alttext="The upper limit, as y tends to infinity, of the square root of y times the absolute value of R_d(y) is greater than 9.1199.">
+    <mrow>
+      <munder><mi>lim&#x2009;sup</mi><mrow><mi>y</mi><mo>→</mo><mi mathvariant="normal">∞</mi></mrow></munder>
+      <mspace width="0.38em"/>
+      <msqrt><mi>y</mi></msqrt>
+      <mspace width="0.2em"/>
+      <mrow><mo fence="true" stretchy="false" lspace="0" rspace="0">|</mo><msub><mi>R</mi><mi>d</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo fence="true" stretchy="false" lspace="0" rspace="0">|</mo></mrow>
+      <mo>&gt;</mo>
+      <mn class="wsh-thm__num">9.1199</mn>
+    </mrow>
+  </math></div>
+  <p class="wsh-thm__def"><var>R<sub>d</sub></var>(<var>y</var>) is the error of the smoothed prime count on which the computer-checked proof of the Riemann hypothesis turns.</p>
+  <dl class="wsh-thm__spec">
+    <div class="wsh-thm__row--math"><dt>Theorem 2</dt><dd><math displaystyle="true" alttext="at least (log d minus (2/h) log Y) times (root Y minus 1) over (root Y plus 1)">
+      <mrow>
+        <mo form="prefix">≥</mo><mspace width="0.3em"/>
+        <mrow><mo>(</mo><mi>log</mi><mspace width="0.17em"/><mi>d</mi><mo>−</mo><mfrac><mn>2</mn><mi>h</mi></mfrac><mspace width="0.17em"/><mi>log</mi><mspace width="0.17em"/><mi>Y</mi><mo>)</mo></mrow>
+        <mspace width="0.22em"/>
+        <mfrac><mrow><msqrt><mi>Y</mi></msqrt><mo>−</mo><mn>1</mn></mrow><mrow><msqrt><mi>Y</mi></msqrt><mo>+</mo><mn>1</mn></mrow></mfrac>
+      </mrow>
+    </math><span class="wsh-thm__q">, &nbsp;every <var>Y</var> ≥ 1</span></dd></div>
+    <div><dt>Input</dt><dd><span class="wsh-thm__nw"><var>d</var> = 9239,</span> <span class="wsh-thm__nw"><var>h</var> = 3840,</span> and one sign</dd></div>
+    <div><dt>Computed</dt><dd>no zero, no <var>L</var>-value, no constant</dd></div>
+    <div><dt>Extends to</dt><dd>every finite extension of number fields</dd></div>
+    <div><dt>Priority</dt><dd>none claimed; not found in the literature</dd></div>
+  </dl>
+</section>
+<details class="wsh-thm__more" id="the-proof">
+  <summary class="wsh-thm__sum"><span class="wsh-thm__chev" aria-hidden="true"></span><span class="wsh-thm__lbl"><span class="wsh-thm__when-closed"><b>The one-paragraph proof</b><span class="wsh-thm__aside">and what is modest about it</span></span><span class="wsh-thm__when-open"><b>Close the proof</b></span></span></summary>
+  <div class="wsh-thm__body">
+   <div class="wsh-thm__grid">
+    <div>
+      <h3 class="wsh-thm__sub">The count</h3>
+      <p>Let <var>Q</var> = 18480, <var>h</var> = φ(<var>Q</var>) = 3840 and <var>d</var> = 9239, a prime. Give each prime power <var>n</var> ≡ 1 (mod <var>Q</var>) the weight <span class="wsh-thm__nw">λ(<var>n</var>) = Λ(<var>n</var>)(1 − (<var>n</var>/<var>d</var>))</span>, where (<var>n</var>/<var>d</var>) is the Legendre symbol. No weight is negative. The constant <var>c<sub>d</sub></var> and the error <var>R<sub>d</sub></var> are defined by</p>
+      <div class="wsh-thm__eq"><math display="block" alttext="The sum over n at most y with n congruent to 1 modulo Q of lambda(n) times (1/n minus 1/y) equals (log y)/h plus c_d plus R_d(y), where R_d(y) tends to 0.">
+        <mrow>
+          <munder><mo>∑</mo><mrow><mi>n</mi><mo>≤</mo><mi>y</mi><mo>,</mo><mspace width="0.3em"/><mi>n</mi><mo>≡</mo><mn>1</mn><mspace width="0.3em"/><mi>mod</mi><mspace width="0.25em"/><mi>Q</mi></mrow></munder>
+          <mrow><mi>λ</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow>
+          <mrow><mo>(</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>−</mo><mfrac><mn>1</mn><mi>y</mi></mfrac><mo>)</mo></mrow>
+          <mo>=</mo>
+          <mfrac><mrow><mi>log</mi><mspace width="0.17em"/><mi>y</mi></mrow><mi>h</mi></mfrac>
+          <mo>+</mo><msub><mi>c</mi><mi>d</mi></msub><mo>+</mo>
+          <mrow><msub><mi>R</mi><mi>d</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo></mrow>
+          <mo>,</mo><mspace width="1.2em"/>
+          <mrow><msub><mi>R</mi><mi>d</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo></mrow><mo>→</mo><mn>0</mn>
+        </mrow>
+      </math></div>
+    </div>
+    <div>
+      <h3 class="wsh-thm__sub">Theorem 2 of the paper</h3>
+      <p>With no unproved hypothesis, for every <var>Y</var> ≥ 1,</p>
+      <div class="wsh-thm__eq wsh-thm__key"><math display="block" alttext="The upper limit as y tends to infinity of the square root of y times the absolute value of R_d(y) is at least (log d minus (2/h) log Y) times (root Y minus 1) over (root Y plus 1).">
+        <mrow>
+          <munder><mi>lim&#x2009;sup</mi><mrow><mi>y</mi><mo>→</mo><mi mathvariant="normal">∞</mi></mrow></munder>
+          <mspace width="0.4em"/>
+          <msqrt><mi>y</mi></msqrt>
+          <mspace width="0.22em"/>
+          <mrow><mo fence="true" stretchy="false" lspace="0" rspace="0">|</mo><msub><mi>R</mi><mi>d</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo fence="true" stretchy="false" lspace="0" rspace="0">|</mo></mrow>
+          <mo>≥</mo>
+          <mrow><mo>(</mo><mi>log</mi><mspace width="0.17em"/><mi>d</mi><mo>−</mo><mfrac><mn>2</mn><mi>h</mi></mfrac><mspace width="0.17em"/><mi>log</mi><mspace width="0.17em"/><mi>Y</mi><mo>)</mo></mrow>
+          <mspace width="0.3em"/>
+          <mfrac><mrow><msqrt><mi>Y</mi></msqrt><mo>−</mo><mn>1</mn></mrow><mrow><msqrt><mi>Y</mi></msqrt><mo>+</mo><mn>1</mn></mrow></mfrac>
+        </mrow>
+      </math></div>
+      <p>At <var>Y</var> = 17,500² the right side is more than 9.11996955, and its best value over all <var>Y</var> is 9.1199695544…. The theorem makes no assumption about the zeros, so it does not rest on the proof of the Riemann hypothesis.</p>
+    </div>
+    <div>
+      <h3 class="wsh-thm__sub">Why it holds</h3>
+      <p>Put <var>u</var> = log <var>y</var>. The explicit formula of Weil, in the form Ihara gave it, writes the scaled error as <span class="wsh-thm__nw"><math><msqrt><mi>y</mi></msqrt><mspace width="0.17em"/><msub><mi>R</mi><mi>d</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>+</mo><mi>E</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></math></span>. The term <span class="wsh-thm__nw"><var>E</var>(<var>u</var>) = <var>e</var><sup>−<var>u</var>/2</sup>(log <var>d</var> + <var>c<sub>d</sub></var> − <var>u</var>/<var>h</var>)</span> tends to zero, and</p>
+      <div class="wsh-thm__eq"><math display="block" alttext="P(u) equals the sum over zeros rho of m(rho) times e to the (rho minus one half) u, divided by h rho (1 minus rho).">
+        <mrow>
+          <mrow><mi>P</mi><mo>(</mo><mi>u</mi><mo>)</mo></mrow><mo>=</mo>
+          <munder><mo>∑</mo><mi>ρ</mi></munder>
+          <mfrac><mrow><mrow><mi>m</mi><mo>(</mo><mi>ρ</mi><mo>)</mo></mrow><mspace width="0.17em"/><msup><mi>e</mi><mrow><mo>(</mo><mi>ρ</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>u</mi></mrow></msup></mrow><mrow><mi>h</mi><mspace width="0.17em"/><mi>ρ</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo>)</mo></mrow></mrow></mfrac>
+        </mrow>
+      </math></div>
+      <p>is a sum over the zeros of the Dirichlet <var>L</var>-functions of modulus <var>Q</var> and of their twists by the Legendre symbol, where <var>m</var>(ρ) is the difference of the two multiplicities. Solved for <var>P</var>, the same formula reads</p>
+      <div class="wsh-thm__eq"><math display="block" alttext="P(u) equals P(0) cosh(u/2) plus (log d minus 2u/h) sinh(u/2) plus J(u).">
+        <mrow>
+          <mrow><mi>P</mi><mo>(</mo><mi>u</mi><mo>)</mo></mrow><mo>=</mo>
+          <mrow><mi>P</mi><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mspace width="0.17em"/><mi>cosh</mi><mspace width="0.17em"/><mfrac><mi>u</mi><mn>2</mn></mfrac>
+          <mo>+</mo>
+          <mrow><mo>(</mo><mi>log</mi><mspace width="0.17em"/><mi>d</mi><mo>−</mo><mfrac><mrow><mn>2</mn><mi>u</mi></mrow><mi>h</mi></mfrac><mo>)</mo></mrow><mspace width="0.17em"/><mi>sinh</mi><mspace width="0.17em"/><mfrac><mi>u</mi><mn>2</mn></mfrac>
+          <mo>+</mo><mrow><mi>J</mi><mo>(</mo><mi>u</mi><mo>)</mo></mrow>
+        </mrow>
+      </math></div>
+      <div class="wsh-thm__eq"><math display="block" alttext="J(u) equals 2 times the sum over n at most e to the u with n congruent to 1 modulo Q of lambda(n) over root n times sinh((u minus log n)/2), which is at least 0.">
+        <mrow>
+          <mrow><mi>J</mi><mo>(</mo><mi>u</mi><mo>)</mo></mrow><mo>=</mo><mn>2</mn>
+          <munder><mo>∑</mo><mrow><mi>n</mi><mo>≤</mo><msup><mi>e</mi><mi>u</mi></msup><mo>,</mo><mspace width="0.3em"/><mi>n</mi><mo>≡</mo><mn>1</mn><mspace width="0.3em"/><mi>mod</mi><mspace width="0.25em"/><mi>Q</mi></mrow></munder>
+          <mfrac><mrow><mi>λ</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><msqrt><mi>n</mi></msqrt></mfrac>
+          <mspace width="0.17em"/><mi>sinh</mi><mspace width="0.17em"/>
+          <mfrac><mrow><mi>u</mi><mo>−</mo><mi>log</mi><mspace width="0.17em"/><mi>n</mi></mrow><mn>2</mn></mfrac>
+          <mo>≥</mo><mn>0</mn>
+        </mrow>
+      </math></div>
+      <p>No term of <var>J</var> is negative, because no weight is. So</p>
+      <div class="wsh-thm__eq wsh-thm__key"><math display="block" alttext="The larger of the absolute values of P(0) and P(u) is at least (log d minus 2u/h) times tanh(u/4).">
+        <mrow>
+          <mi>max</mi>
+          <mrow><mo>(</mo>
+            <mrow><mo fence="true" stretchy="false" lspace="0" rspace="0">|</mo><mi>P</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo fence="true" stretchy="false" lspace="0" rspace="0">|</mo></mrow>
+            <mo>,</mo>
+            <mrow><mo fence="true" stretchy="false" lspace="0" rspace="0">|</mo><mi>P</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo fence="true" stretchy="false" lspace="0" rspace="0">|</mo></mrow>
+          <mo>)</mo></mrow>
+          <mo>≥</mo>
+          <mrow><mo>(</mo><mi>log</mi><mspace width="0.17em"/><mi>d</mi><mo>−</mo><mfrac><mrow><mn>2</mn><mi>u</mi></mrow><mi>h</mi></mfrac><mo>)</mo></mrow>
+          <mspace width="0.17em"/><mi>tanh</mi><mspace width="0.17em"/><mfrac><mi>u</mi><mn>4</mn></mfrac>
+        </mrow>
+      </math></div>
+      <p>With <var>u</var> = log <var>Y</var> the right side is the bound of the theorem, and the constant <var>c<sub>d</sub></var> does not occur in it. If every zero with <var>m</var>(ρ) ≠ 0 lies on the critical line, <var>P</var> is an absolutely convergent sum of pure oscillations, and by Bohr's theorem it comes back within any margin of its supremum for ever. If one of them lies off the line, Landau's theorem makes the scaled error unbounded. Either way the upper limit is at least the bound.</p>
+    </div>
+    <div>
+      <h3 class="wsh-thm__sub">What is modest about it</h3>
+      <p>With the constant <var>c<sub>d</sub></var> computed, the conclusion is immediate and stronger. The formula gives <span class="wsh-thm__nw"><var>P</var>(0) = −(log <var>d</var> + 2<var>c<sub>d</sub></var>)</span>, and the enclosure <span class="wsh-thm__nw"><var>c<sub>d</sub></var> = −0.0037217…</span> then gives <span class="wsh-thm__nw"><math><mi>lim&#x2009;inf</mi><mspace width="0.25em"/><msqrt><mi>y</mi></msqrt><mspace width="0.17em"/><msub><mi>R</mi><mi>d</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>&lt;</mo><mo form="prefix">−</mo><mn>9.1237</mn></math></span> (Corollary 3 of the paper).</p>
+      <figure class="wsh-thm__scale" role="img" aria-label="A number line. Theorem 2, with nothing computed, gives 9.11997. With the constant computed, Corollary 3 gives 9.12375, which is 0.0038 more. The logarithm of d is 9.13119, which is twice the size of the constant, 0.0074, above that.">
+        <svg viewBox="0 0 520 104" aria-hidden="true" focusable="false">
+          <path class="dim" d="M77.9 30v-7H208.1v7M208.1 23H464.8v7"/>
+          <text x="143" y="15" text-anchor="middle">0.0038</text>
+          <text x="336.5" y="15" text-anchor="middle">2|<tspan class="it">c</tspan><tspan class="it" dy="3" font-size="9">d</tspan><tspan dy="-3">| = 0.0074</tspan></text>
+          <path class="tk" d="M10 40v6M44.5 40v6M79 40v6M113.4 40v6M147.9 40v6M182.4 40v6M216.9 40v6M251.4 40v6M285.9 40v6M320.3 40v6M354.8 40v6M389.3 40v6M423.8 40v6M458.3 40v6M492.8 40v6"/>
+          <line class="ax" x1="4" y1="40" x2="516" y2="40"/>
+          <circle class="a" cx="77.9" cy="40" r="5.5"/>
+          <circle class="b" cx="208.1" cy="40" r="4.8"/>
+          <path class="c" d="M464.8 32v16"/>
+          <text class="v" x="77.9" y="66" text-anchor="middle">9.11997</text>
+          <text x="77.9" y="82" text-anchor="middle">Theorem 2</text>
+          <text x="77.9" y="96" text-anchor="middle">nothing computed</text>
+          <text class="v" x="208.1" y="66" text-anchor="middle">9.12375</text>
+          <text x="208.1" y="82" text-anchor="middle">Corollary 3</text>
+          <text x="208.1" y="96" text-anchor="middle">constant computed</text>
+          <text class="v" x="464.8" y="66" text-anchor="middle">9.13119</text>
+          <text x="464.8" y="82" text-anchor="middle">log <tspan class="it">d</tspan></text>
+        </svg>
+      </figure>
+      <p>The theorem is the part that needs no such computation. It uses two integers and one sign, and no zero or <var>L</var>-value. For that reason the same proof runs for every finite extension <var>L</var>/<var>K</var> of number fields of degree <var>n</var> ≥ 2 with relative discriminant 𝔡. For every <var>Y</var> ≥ 1 the upper limit of its scaled error is at least</p>
+      <div class="wsh-thm__eq"><math display="block" alttext="(log of the norm of the relative discriminant minus 2 (n minus 1) log Y) times (root Y minus 1) over (root Y plus 1).">
+        <mrow>
+          <mrow><mo>(</mo><mi>log</mi><mspace width="0.17em"/><mi>N</mi><mi>𝔡</mi><mo>−</mo><mn>2</mn><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mspace width="0.17em"/><mi>log</mi><mspace width="0.17em"/><mi>Y</mi><mo>)</mo></mrow>
+          <mspace width="0.3em"/>
+          <mfrac><mrow><msqrt><mi>Y</mi></msqrt><mo>−</mo><mn>1</mn></mrow><mrow><msqrt><mi>Y</mi></msqrt><mo>+</mo><mn>1</mn></mrow></mfrac>
+        </mrow>
+      </math></div>
+      <p>(Theorem 3). Theorem 3 adds a term <var>a</var> β(<var>Y</var>) for the real places that become complex, and that term is never negative. For the count of the proof itself, the best value 9.1199695544… is the exact answer to the relaxed problem that keeps only this structure (Proposition 3).</p>
+      <h3 class="wsh-thm__sub wsh-thm__gap">What is inherited</h3>
+      <p>The explicit formula is Weil's and Ihara's. Recurrence is Bohr's, and the alternative for a zero off the line is Landau's. The positivity argument is that of Stark, Odlyzko, Serre and Mestre, and Ihara's Main Lemma contains the factor <span class="wsh-thm__nw"><math><mrow><mo>(</mo><msqrt><mi>x</mi></msqrt><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mo>/</mo><mrow><mo>(</mo><msqrt><mi>x</mi></msqrt><mo>+</mo><mn>1</mn><mo>)</mo></mrow></math></span>.</p>
+      <p>We have not found the combination above in the literature. The search was made by AI assistants, and Section 8 of the paper lists the nearest results we know. The tools are standard, so an earlier equivalent statement would not surprise us. No number theorist has reviewed the proofs, and no priority is claimed.</p>
+    </div>
+   </div>
+   <p class="wsh-thm__foot"><a href="materials/wsh_main.pdf#page=6">Read the proof (Theorem 2, page 6 of the paper)</a> · <a href="https://doi.org/10.5281/zenodo.24765207">doi:10.5281/zenodo.24765207</a></p>
+  </div>
+</details>

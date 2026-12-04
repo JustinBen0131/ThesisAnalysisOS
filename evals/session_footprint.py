@@ -46,7 +46,7 @@ def normalized(text, root):
     for suffix in ("os/taos", "os"):
         text = text.replace(shlex.quote(str(root / suffix)), "<DEMO>/" + suffix)
     text = text.replace(str(root), "<DEMO>").replace(sys.executable, "<PYTHON>")
-    return re.sub(r"^(TAOS Pendulum \| )\d{4}-\d{2}-\d{2}( \| constructed )\d{4}-\d{2}-\d{2}$",
+    return re.sub(r"^([^|\n]+ \| )\d{4}-\d{2}-\d{2}( \| constructed )\d{4}-\d{2}-\d{2}$",
                   r"\g<1>YYYY-MM-DD\g<2>YYYY-MM-DD", text, flags=re.MULTILINE)
 
 

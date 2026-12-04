@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TAOS: start here</title>
+<title>What Still Holds: start here</title>
 <style>
   :root { --bg:#f7f6f2; --card:#fff; --ink:#1c1b19; --soft:#5d5a54; --line:#e2dfd7; --go:#1f7a3d; --go-bg:#e3f3e7;
           --warn:#8a5a00; --warn-bg:#fbefd2; --bad:#a3271b; --bad-bg:#fbe6e3; --dim:#55524c; --dim-bg:#ebe8e0; --accent:#b4441b; --on-accent:#fff; }
@@ -71,14 +71,14 @@
 
   <section id="try" hidden>
     <p class="lede">A result holds until a file under it changes.</p>
-    <p class="label">Try it on a practice result</p>
+    <p class="label">Try a practice result</p>
     <div class="result"><span id="t-result">average = 4.0</span><span id="t-word" class="word big holds">holds</span></div>
     <p class="file">made from data.csv: <span id="t-data">3, 4, 5</span></p>
     <p id="t-means" aria-live="polite">It matches its data, so it holds.</p>
     <button class="main" id="t-go" type="button">Change the data</button>
-    <p id="t-take" hidden>TAOS keeps that word for every result in your folder. Your assistants read it first.</p>
+    <p id="t-take" hidden>What Still Holds keeps that word for every result in your folder. Your assistants read it first.</p>
     <button class="main" id="t-next" type="button" hidden>Now your folder</button>
-    <details id="t-real"><summary>These are real files</summary><p class="soft" id="t-where"></p></details>
+    <details id="t-real"><summary>Inspect the files</summary><p class="soft" id="t-where"></p></details>
   </section>
 
   <section id="done" hidden>
@@ -96,7 +96,7 @@
       <p class="soft">A command that passes when your work is right.</p>
       <div class="add"><input type="text" id="mine" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="python3 analysis/check.py" aria-label="A check of your own"><button class="small" id="add" type="button">Add it</button></div>
     </details>
-    <details><summary>What TAOS wrote, and undo</summary>
+    <details><summary>What What Still Holds wrote, and undo</summary>
       <ul class="plain" id="written"></ul>
       <p class="soft" id="undo"></p>
     </details>
@@ -286,7 +286,7 @@ function show(got) {
   steps(got.next);
   const wrote = Object.entries(got.written || {});
   $("written").replaceChildren(...(wrote.length ? wrote : [["AGENTS.md", ""], ["CLAUDE.md", ""], [".taos-link.json", ""]]).map(([name, what]) => { const li = el("li"); li.append(el("code", name), what ? " " + what : ""); return li; }));
-  $("undo").textContent = "In " + got.folder_short + ", task " + got.task + ". To take TAOS out again: " + got.undo;
+  $("undo").textContent = "In " + got.folder_short + ", task " + got.task + ". To take What Still Holds out again: " + got.undo;
   watching = got.task; drawn = ""; standing();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

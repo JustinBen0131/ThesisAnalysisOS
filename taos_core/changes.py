@@ -346,7 +346,7 @@ def _cmd_list(args: argparse.Namespace, paths: Paths) -> int:
 
 
 def register(subparsers: Any) -> None:
-    change = subparsers.add_parser("change", help="say what a change to TAOS should do, then have it graded")
+    change = subparsers.add_parser("change", help="say what a change to What Still Holds should do, then have it graded")
     sub = change.add_subparsers(dest="change_cmd", required=True)
     agents = subparsers.actors
 

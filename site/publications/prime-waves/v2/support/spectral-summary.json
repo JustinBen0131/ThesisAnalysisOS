@@ -1,0 +1,427 @@
+{
+  "Q": 18480,
+  "audit_source_sha256": {
+    "arithmetic.py": "113d2cd58fbb9e1dafe5e8fa22fc601545b2d4eb02184e007060f0e5fb5432ed",
+    "audit.py": "8404a0a4dafbd256e6cf1b024f799cd72f7719080948ebc76dc95835d6b5ab59"
+  },
+  "budgets": [
+    {
+      "k": 0,
+      "mean_square_floor_outward": [
+        "4.7708835699080027250841621E-12",
+        "4.7708835699080027250841622E-12"
+      ],
+      "rms_floor_outward": [
+        "0.0000021842352368524784709492349",
+        "0.0000021842352368524784709492350"
+      ],
+      "worst_case_missed_zero_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "k": 1,
+      "mean_square_floor_outward": [
+        "1.3814128993773173850613934E-12",
+        "1.3814128993773173850613935E-12"
+      ],
+      "rms_floor_outward": [
+        "0.0000011753352285102822463860521",
+        "0.0000011753352285102822463860522"
+      ],
+      "worst_case_missed_zero_indices": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "k": 2,
+      "mean_square_floor_outward": [
+        "6.8770455611137330769244110E-13",
+        "6.8770455611137330769244111E-13"
+      ],
+      "rms_floor_outward": [
+        "8.2927954039115984191496819E-7",
+        "8.2927954039115984191496820E-7"
+      ],
+      "worst_case_missed_zero_indices": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "k": 3,
+      "mean_square_floor_outward": [
+        "3.4136176746438087662009076E-13",
+        "3.4136176746438087662009077E-13"
+      ],
+      "rms_floor_outward": [
+        "5.8426172856381828616215616E-7",
+        "5.8426172856381828616215617E-7"
+      ],
+      "worst_case_missed_zero_indices": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "k": 4,
+      "mean_square_floor_outward": [
+        "1.8315767243929681652965291E-13",
+        "1.8315767243929681652965292E-13"
+      ],
+      "rms_floor_outward": [
+        "4.2796924239867614174327772E-7",
+        "4.2796924239867614174327773E-7"
+      ],
+      "worst_case_missed_zero_indices": [
+        5,
+        6
+      ]
+    },
+    {
+      "k": 5,
+      "mean_square_floor_outward": [
+        "6.7936188896402926883350547E-14",
+        "6.7936188896402926883350548E-14"
+      ],
+      "rms_floor_outward": [
+        "2.6064571528494944143270178E-7",
+        "2.6064571528494944143270179E-7"
+      ],
+      "worst_case_missed_zero_indices": [
+        6
+      ]
+    }
+  ],
+  "canonical_rows_jsonl_sha256": "01271f41a021bdd2ee36b8b3f0c8caeb6d2e482236a16e4c1a307787b98b2cb5",
+  "d": 9239,
+  "direct": {
+    "both_twist_parities": [
+      0,
+      1
+    ],
+    "by_zero_index": {
+      "3": 2,
+      "4": 2,
+      "5": 2,
+      "6": 5
+    },
+    "complex_rectangle_overlap_and_direct_excludes_zero": 11,
+    "method": "FLINT primitive-modulus Dirichlet L versus theta/DFT, one arithmetic library",
+    "prespecified": 11
+  },
+  "elapsed_seconds": 193.862,
+  "improvements": {
+    "first_mode_weight_factor": [
+      "1.6180339887498948482045868",
+      "1.6180339887498948482045869"
+    ],
+    "four_vertex_first_mode_2cos_pi_over_5_times_C1": [
+      "0.0000021063890214440720459739393",
+      "0.0000021063890214440720459739394"
+    ],
+    "joint_peak_K": [
+      "0.0000026953322883492740776625786",
+      "0.0000026953322883492740776625787"
+    ],
+    "joint_peak_K_minus_two_C1": [
+      "9.1692270785138795606171264E-8",
+      "9.1692270785138795606171265E-8"
+    ],
+    "joint_peak_K_over_original_C1": [
+      "2.0704339080414984029771949",
+      "2.0704339080414984029771950"
+    ],
+    "joint_peak_K_over_two_C1": [
+      "1.0352169540207492014885974",
+      "1.0352169540207492014885975"
+    ],
+    "one_wave_rms_gain_over_two_ordinates": [
+      "3.4244367298462794791460231E-7",
+      "3.4244367298462794791460232E-7"
+    ],
+    "one_wave_rms_ratio_over_two_ordinates": [
+      "1.4111503721135760435162113",
+      "1.4111503721135760435162114"
+    ],
+    "original_peak_C1": [
+      "0.0000013018200087820676410282037",
+      "0.0000013018200087820676410282038"
+    ],
+    "peak_gain_from_first_mode_weight": [
+      "8.0456901266200440494573567E-7",
+      "8.0456901266200440494573568E-7"
+    ],
+    "peak_gain_from_second_ordinate_C2": [
+      "5.8894326690520203168863930E-7",
+      "5.8894326690520203168863931E-7"
+    ],
+    "second_ordinate_gain_in_units_C1": [
+      "0.45239991929160355477260813",
+      "0.45239991929160355477260814"
+    ],
+    "six_ordinate_one_wave_rms": [
+      "0.0000011753352285102822463860521",
+      "0.0000011753352285102822463860522"
+    ],
+    "sqrt_two_pair_weight": [
+      "1.4142135623730950488016887",
+      "1.4142135623730950488016888"
+    ],
+    "two_C1_comparator": [
+      "0.0000026036400175641352820564074",
+      "0.0000026036400175641352820564075"
+    ],
+    "two_ordinate_one_wave_rms_sqrt2_C2": [
+      "8.3289155552565429847144980E-7",
+      "8.3289155552565429847144981E-7"
+    ]
+  },
+  "new_combined": {
+    "minimum_abs_endpoints_dyadic": [
+      [
+        21408981780842441185307093320765997529661,
+        -149
+      ],
+      [
+        21408981780842441185307093320766881053645,
+        -149
+      ]
+    ],
+    "minimum_abs_outward": [
+      "0.000030000373292252500212493902",
+      "0.000030000373292252500212493903"
+    ],
+    "positive": 15360,
+    "possible_minimizers": [
+      {
+        "c": 4620,
+        "label": [
+          1,
+          1,
+          3,
+          1,
+          9
+        ],
+        "zero_index": 6
+      }
+    ],
+    "rows": 15360
+  },
+  "new_ordinate_count": 4,
+  "new_ordinate_results": [
+    {
+      "minimum_abs_endpoints_dyadic": [
+        [
+          868075257274659915343081291597152434516554159,
+          -160
+        ],
+        [
+          108509407159332489417885161449644054326655599,
+          -157
+        ]
+      ],
+      "minimum_abs_outward": [
+        "0.00059396119381706612690524797",
+        "0.00059396119381706612690524798"
+      ],
+      "positive": 3840,
+      "possible_minimizers": [
+        {
+          "c": 6160,
+          "label": [
+            1,
+            3,
+            2,
+            3,
+            3
+          ],
+          "zero_index": 3
+        }
+      ],
+      "rows": 3840,
+      "zero_index": 3
+    },
+    {
+      "minimum_abs_endpoints_dyadic": [
+        [
+          25355305998217023765405231553158724278383903,
+          -158
+        ],
+        [
+          12677652999108511882702615776579362320307153,
+          -157
+        ]
+      ],
+      "minimum_abs_outward": [
+        "0.000069395217495678395249667133",
+        "0.000069395217495678395249667134"
+      ],
+      "positive": 3840,
+      "possible_minimizers": [
+        {
+          "c": 1155,
+          "label": [
+            1,
+            1,
+            3,
+            2
+          ],
+          "zero_index": 4
+        }
+      ],
+      "rows": 3840,
+      "zero_index": 4
+    },
+    {
+      "minimum_abs_endpoints_dyadic": [
+        [
+          166801546118519682501090985821002475341409845,
+          -157
+        ],
+        [
+          166801546118519682501090985821002476088280877,
+          -157
+        ]
+      ],
+      "minimum_abs_outward": [
+        "0.00091304199383940149483716185",
+        "0.00091304199383940149483716186"
+      ],
+      "positive": 3840,
+      "possible_minimizers": [
+        {
+          "c": 385,
+          "label": [
+            1,
+            4,
+            6
+          ],
+          "zero_index": 5
+        }
+      ],
+      "rows": 3840,
+      "zero_index": 5
+    },
+    {
+      "minimum_abs_endpoints_dyadic": [
+        [
+          21408981780842441185307093320765997529661,
+          -149
+        ],
+        [
+          21408981780842441185307093320766881053645,
+          -149
+        ]
+      ],
+      "minimum_abs_outward": [
+        "0.000030000373292252500212493902",
+        "0.000030000373292252500212493903"
+      ],
+      "positive": 3840,
+      "possible_minimizers": [
+        {
+          "c": 4620,
+          "label": [
+            1,
+            1,
+            3,
+            1,
+            9
+          ],
+          "zero_index": 6
+        }
+      ],
+      "rows": 3840,
+      "zero_index": 6
+    }
+  ],
+  "new_rows": 15360,
+  "nonzero_theta_weights_times_ordinates": 2065448,
+  "numerical_source_sha256": {
+    "certify.py": "ca49470cce14ef64ce341a570e47a24452eecda938698542eba4a3e19f50360e",
+    "design.json": "bae0c384601960bb2664d94bcfa3e8f45cbbd2ec26a05b5f149af5083fc8fef2",
+    "released/characters.py": "5d2b075a8b53faca6b106f5d9a7d8faaec76810db0788ce095fb288fb89910df",
+    "released/compute.py": "8f356d33148788f61bff974285c1375ce5d86dfea5c5b2b5c7cf51df9d036ae9",
+    "released/first-zero-extension.json": "81bfa2caad36ee7df867817fdb466b9e2ec31af6cd526d69b6839ec5d4b60fca",
+    "released/frequencies.json": "3c4acb27cdc2b337ad6fff15423e66fba6164cd570da3345c16929b9d836aef4",
+    "released/gamma2-summary.json": "d3b0d9ecb8cda0482fe210dec98f36930a6ef9cdef5d69b9cb4f7f1a02fcac0a",
+    "released/gamma2-twists.jsonl.gz": "351f539b4066d439938c2b3441935da913911a98407d2dd25974642f0cedb9e0",
+    "released/sample.json": "238645bdbe3740959d721436507dd0d5d75f69a837e15a0556b7d852740f03d2",
+    "released/verify.py": "c7a2f57ea26736acfac790693512fb99a07f175da70d725d1562cdabae9c4ceb"
+  },
+  "payload_sha256": {
+    "direct-checks.json": "6f3e2d7a2828bb77758f0418d865eb4e806d6b37cb0dfa58be23186a3085627c",
+    "ordinates.json": "5a696f60b945681a86ae44601211f9f971a730a63d7eb50dd8bb06150a5fe426",
+    "rows.jsonl.gz": "a70f03917ae3aaa822b0da83037cb6651cd1523de00856d5d90231409ad00b1f",
+    "runtime.json": "9c9956ee0c5e6734df6afb74806f8c38060942fc729298381a0bd6e8bbdbd408",
+    "work.json": "3ef19b2a63087448f0ff50714aa178ec107f023a133757664eaa60c830fd9316"
+  },
+  "primitive_base_conductors": 64,
+  "primitive_representatives": 3840,
+  "residue_lower_constants_outward": [
+    [
+      "0.0000013018200087820676410282037",
+      "0.0000013018200087820676410282038"
+    ],
+    [
+      "5.8894326690520203168863930E-7",
+      "5.8894326690520203168863931E-7"
+    ],
+    [
+      "4.1613867198747128161164771E-7",
+      "4.1613867198747128161164772E-7"
+    ],
+    [
+      "2.8125086224319745193540761E-7",
+      "2.8125086224319745193540762E-7"
+    ],
+    [
+      "2.4002237764726634926250534E-7",
+      "2.4002237764726634926250535E-7"
+    ],
+    [
+      "1.8430435276520591021132042E-7",
+      "1.8430435276520591021132043E-7"
+    ]
+  ],
+  "reused_ordinate_count": 2,
+  "reused_ordinate_results": [
+    {
+      "minimum_abs_outward": [
+        "0.00011552460813577656599",
+        "0.00011552460813577657401"
+      ],
+      "minimum_source": "released/first-zero-extension.json (printed decimal ball)",
+      "positive": 3840,
+      "rows": 3840,
+      "zero_index": 1
+    },
+    {
+      "minimum_abs_outward": [
+        "0.000062341830593221249927854948",
+        "0.000062341830593221249927854949"
+      ],
+      "minimum_source": "released/gamma2-summary.json (exact dyadic rows)",
+      "positive": 3840,
+      "rows": 3840,
+      "zero_index": 2
+    }
+  ],
+  "reused_rows": 7680,
+  "schema": "six-ordinate-twists-certificate-v1",
+  "six_ordinate_character_values": 23040,
+  "verdict": "all_prescribed_twists_exclude_zero"
+}

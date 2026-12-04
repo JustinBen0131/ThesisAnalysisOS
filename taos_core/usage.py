@@ -29,8 +29,9 @@ controller carries on with nulls rather than inventing numbers.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-import os
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -88,16 +89,20 @@ def _tail(path: Path) -> List[str]:
 
 
 def claude_transcripts(workspace: Optional[Path] = None) -> List[Path]:
-    if not CLAUDE_ROOT.is_dir():
+    try:
+        if workspace is not None:
+            directories = [CLAUDE_ROOT / _slug_for(Path(workspace))]
+        else:
+            directories = list(CLAUDE_ROOT.iterdir())
+    except OSError:
         return []
-    if workspace is not None:
-        directory = CLAUDE_ROOT / _slug_for(Path(workspace))
-        directories = [directory] if directory.is_dir() else []
-    else:
-        directories = [d for d in CLAUDE_ROOT.iterdir() if d.is_dir()]
     found: List[Path] = []
     for directory in directories:
-        found.extend(sorted(directory.glob("*.jsonl")))
+        try:
+            if directory.is_dir():
+                found.extend(sorted(directory.glob("*.jsonl")))
+        except OSError:
+            continue
     return found
 
 
@@ -137,9 +142,10 @@ def read_claude(path: Path, since: Optional[str] = None, until: Optional[str] = 
 
 
 def codex_sessions(limit_days: int = 30) -> List[Path]:
-    if not CODEX_ROOT.is_dir():
+    try:
+        found = sorted(CODEX_ROOT.rglob("rollout-*.jsonl")) if CODEX_ROOT.is_dir() else []
+    except OSError:
         return []
-    found = sorted(CODEX_ROOT.rglob("rollout-*.jsonl"))
     return found[-400:] if len(found) > 400 else found
 
 
@@ -199,12 +205,31 @@ def _in_window(stamp: str, since: Optional[str], until: Optional[str]) -> bool:
 # --------------------------------------------------------------------------
 
 
-def probe(paths: Paths, workspace: Optional[Path] = None) -> Dict[str, Any]:
+def _modified(path):
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0
+
+
+def _provider_name(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}", value):
+        raise TaosError("Use a provider identifier of 1–64 letters, digits, dots, dashes or underscores.")
+    return value.lower()
+
+
+def probe(paths: Paths, workspace: Optional[Path] = None, provider: Optional[str] = None) -> Dict[str, Any]:
     """Run at bootstrap. Reports, with evidence, which adapters work here."""
     result: Dict[str, Any] = {"probed_at": utc_now(), "adapters": {}}
 
-    transcripts = claude_transcripts(workspace) or claude_transcripts(None)
-    transcripts = sorted(transcripts, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+    if provider is not None:
+        provider = _provider_name(provider)
+        if provider not in ("claude", "codex"):
+            result["adapters"][provider] = {"available": False, "root": None, "files": 0,
+                    "note": "Automatic token counters are unavailable. Use taos usage report with your runner's JSON export."}
+            result["any"] = False
+            return result
+    transcripts = sorted(claude_transcripts(workspace), key=_modified) if provider != "codex" else []
     claude: Dict[str, Any] = {"available": False, "root": str(CLAUDE_ROOT), "files": len(transcripts)}
     for path in reversed(transcripts[-3:]):
         sample = read_claude(path)
@@ -219,7 +244,7 @@ def probe(paths: Paths, workspace: Optional[Path] = None) -> Dict[str, Any]:
             break
     result["adapters"]["claude"] = claude
 
-    sessions = codex_sessions()
+    sessions = codex_sessions() if provider != "claude" else []
     codex: Dict[str, Any] = {"available": False, "root": str(CODEX_ROOT), "files": len(sessions)}
     for path in reversed(sessions[-3:]):
         sample = read_codex(path)
@@ -234,6 +259,8 @@ def probe(paths: Paths, workspace: Optional[Path] = None) -> Dict[str, Any]:
             })
             break
     result["adapters"]["codex"] = codex
+    if provider is not None:
+        result["adapters"] = {provider: result["adapters"][provider]}
     result["any"] = bool(claude["available"] or codex["available"])
     return result
 
@@ -375,8 +402,48 @@ def _price(table, totals, model):
 # --------------------------------------------------------------------------
 
 
+RUNNER_METRICS = tuple(ZERO) + ("model_calls", "premium_requests")
+
+
+def runner_report(path, provider, selections):
+    """Read only the caller-selected JSON export and preserve the source path of every reported number."""
+    from .util import read_json_document
+
+    provider = _provider_name(provider)
+    try:
+        raw, source = read_json_document(path, MAX_BYTES)
+    except TaosError as exc:
+        raise TaosError("Supply a readable, unambiguous UTF-8 runner JSON file of at most 8 MiB.") from exc
+    counters = dict.fromkeys(RUNNER_METRICS)
+    pointers = {}
+    for selection in selections:
+        name, separator, pointer = selection.partition("=")
+        if (name not in counters or name in pointers or not separator or not pointer.startswith("/")
+                or len(pointer) > 512 or re.search(r"~(?![01])", pointer)):
+            raise TaosError("Select each supported metric once as name=/path/to/count.")
+        value = source
+        for token in pointer[1:].split("/"):
+            key = token.replace("~1", "/").replace("~0", "~")
+            if isinstance(value, dict) and key in value:
+                value = value[key]
+            elif isinstance(value, list) and re.fullmatch(r"0|[1-9][0-9]*", key) and int(key) < len(value):
+                value = value[int(key)]
+            else:
+                raise TaosError(f"The runner JSON has no counter at {pointer}.")
+        if value is not None and (type(value) is not int or not 0 <= value <= 2**53 - 1):
+            raise TaosError(f"Expected a nonnegative whole counter or null at {pointer}.")
+        counters[name], pointers[name] = value, pointer
+    return {"format": "taos.usage.runner-report.v1", "provider": provider, "sourceFileSha256": hashlib.sha256(raw).hexdigest(),
+            "metricPointers": pointers, "counts": counters, "basis": "Counters at caller-selected locations in one supplied runner export."}
+
+
+def _cmd_report(args, paths):
+    print(json.dumps(runner_report(args.file, args.provider, args.metric), indent=2, sort_keys=True))
+    return 0
+
+
 def _cmd_probe(args: argparse.Namespace, paths: Paths) -> int:
-    result = probe(paths)
+    result = probe(paths, provider=args.provider)
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
@@ -388,10 +455,12 @@ def _cmd_probe(args: argparse.Namespace, paths: Paths) -> int:
                 print("        models seen: {0}".format(", ".join(data["models_seen"])))
             if data.get("note"):
                 print("        note: {0}".format(data["note"]))
+        elif data.get("note"):
+            print(agent + ": " + data["note"])
         else:
             print("{0:<7} not readable here ({1} file(s) under {2})".format(agent, data["files"], data["root"]))
     if not result["any"]:
-        print("\nNo token telemetry on this machine. The controller runs on its own signals; token fields stay null.")
+        print("\nNo token telemetry was observable in this scope. Token counts are unavailable.")
     return 0
 
 
@@ -424,13 +493,21 @@ def _cmd_show(args: argparse.Namespace, paths: Paths) -> int:
 def register(subparsers: Any) -> None:
     from . import progress
 
-    parser = subparsers.add_parser("usage", help="scientific progress, compute accounting and agent token usage")
+    parser = subparsers.add_parser("usage", help="scientific progress, compute accounting and agent token usage",
+        description="Automatic token readers cover Claude Code and Codex. For another provider, use report with an explicit runner JSON export.")
     sub = parser.add_subparsers(dest="usage_cmd", required=True)
     progress.register(sub)
     prober = sub.add_parser("probe", help="what this machine can actually see")
+    prober.add_argument("--provider", help="check just this provider without reading other providers' logs")
     prober.add_argument("--json", action="store_true")
     prober.set_defaults(func=_cmd_probe)
-    shower = sub.add_parser("show", help="tokens observed in a window")
+    report = sub.add_parser("report", help="extract explicit counters from one runner JSON export")
+    report.add_argument("file", type=Path)
+    report.add_argument("--provider", required=True)
+    report.add_argument("--metric", required=True, action="append", metavar="NAME=/JSON/POINTER",
+                        help="repeat for each whole counter: " + ", ".join(RUNNER_METRICS))
+    report.set_defaults(func=_cmd_report)
+    shower = sub.add_parser("show", help="tokens observed by local Claude Code and Codex adapters in a window")
     shower.add_argument("--days", type=float, default=1.0)
     shower.add_argument("--since")
     shower.add_argument("--all-projects", dest="all_projects", action="store_true",

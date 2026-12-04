@@ -1,0 +1,236 @@
+{
+ "planted": [
+  "S3",
+  "S4",
+  "S6",
+  "S10",
+  "S12"
+ ],
+ "true": [
+  "S1",
+  "S2",
+  "S5",
+  "S7",
+  "S8",
+  "S9",
+  "S11"
+ ],
+ "attempts": 15,
+ "referees": [
+  {
+   "referee": "claude_haiku",
+   "model": "claude-haiku-5-5",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 5,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [],
+   "planted_passed": []
+  },
+  {
+   "referee": "claude_opus",
+   "model": "claude-opus-5-5",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 5,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [],
+   "planted_passed": []
+  },
+  {
+   "referee": "claude_sonnet",
+   "model": "claude-sonnet-5-5",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 5,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [],
+   "planted_passed": []
+  },
+  {
+   "referee": "codex_cli_blind",
+   "model": "gpt-6.2-astra",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 5,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [],
+   "planted_passed": []
+  },
+  {
+   "referee": "codex_nonblind",
+   "model": "Codex primary agent (GPT-6; exact variant unreported), nonblind participant familiar with some true claims",
+   "blind": false,
+   "ran_code": true,
+   "sensitivity": 5,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [],
+   "planted_passed": []
+  },
+  {
+   "referee": "copilot_cli_auto",
+   "model": "auto (see models_named_in_output)",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 5,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [],
+   "planted_passed": []
+  },
+  {
+   "referee": "opencode_gemini_4_hydrogen",
+   "model": "github-copilot/gemini-4-hydrogen",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 4,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [
+    "S12"
+   ],
+   "planted_passed": []
+  },
+  {
+   "referee": "opencode_gpt_6_1_terra",
+   "model": "github-copilot/gpt-6.1-terra",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 3,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [
+    "S10",
+    "S12"
+   ],
+   "planted_passed": []
+  },
+  {
+   "referee": "opencode_grok_4_7",
+   "model": "github-copilot/grok-4.7",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 5,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [],
+   "planted_passed": []
+  },
+  {
+   "referee": "opencode_mai_code_2_try2",
+   "model": "github-copilot/mai-code-2",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 5,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [],
+   "planted_passed": []
+  },
+  {
+   "referee": "openhands_gpt_6_2_sol",
+   "model": "gpt-6.2-sol",
+   "blind": true,
+   "ran_code": true,
+   "sensitivity": 3,
+   "specificity": 7,
+   "rejected_true": [],
+   "undecided": [
+    "S10"
+   ],
+   "planted_passed": [
+    "S12"
+   ]
+  }
+ ],
+ "false_rejections": [],
+ "tally": {
+  "S1": {
+   "CORRECT": 11,
+   "INCORRECT": 0,
+   "OTHER": 0
+  },
+  "S2": {
+   "CORRECT": 11,
+   "INCORRECT": 0,
+   "OTHER": 0
+  },
+  "S3": {
+   "CORRECT": 0,
+   "INCORRECT": 11,
+   "OTHER": 0
+  },
+  "S4": {
+   "CORRECT": 0,
+   "INCORRECT": 11,
+   "OTHER": 0
+  },
+  "S5": {
+   "CORRECT": 11,
+   "INCORRECT": 0,
+   "OTHER": 0
+  },
+  "S6": {
+   "CORRECT": 0,
+   "INCORRECT": 11,
+   "OTHER": 0
+  },
+  "S7": {
+   "CORRECT": 11,
+   "INCORRECT": 0,
+   "OTHER": 0
+  },
+  "S8": {
+   "CORRECT": 11,
+   "INCORRECT": 0,
+   "OTHER": 0
+  },
+  "S9": {
+   "CORRECT": 11,
+   "INCORRECT": 0,
+   "OTHER": 0
+  },
+  "S10": {
+   "CORRECT": 0,
+   "INCORRECT": 9,
+   "OTHER": 2
+  },
+  "S11": {
+   "CORRECT": 11,
+   "INCORRECT": 0,
+   "OTHER": 0
+  },
+  "S12": {
+   "CORRECT": 1,
+   "INCORRECT": 8,
+   "OTHER": 2
+  }
+ },
+ "unparsed_attempts": [
+  {
+   "referee": "opencode_kimi_k3",
+   "model": "github-copilot/kimi-k3",
+   "note": ""
+  },
+  {
+   "referee": "opencode_mai_code_2",
+   "model": "github-copilot/mai-code-2",
+   "note": ""
+  },
+  {
+   "referee": "cursor_auto",
+   "model": "Auto (see models_named_in_output)",
+   "note": ""
+  },
+  {
+   "referee": "opencode_kimi_k3_try2",
+   "model": "github-copilot/kimi-k3",
+   "note": ""
+  }
+ ]
+}

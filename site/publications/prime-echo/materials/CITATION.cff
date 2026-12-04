@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite this mathematics preprint using its version DOI."
+type: dataset
+title: "Reproducibility materials for The Primes Remember: A conductor bound beyond the proof of the Riemann hypothesis"
+authors:
+  - family-names: Bennett
+    given-names: Justin
+    orcid: "https://orcid.org/0009-0006-3640-2919"
+version: "2026.12.02"
+license: CC-BY-4.0
+date-released: "2026-12-02"
+doi: 10.5281/zenodo.24765207
+url: https://doi.org/10.5281/zenodo.24765207
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Bennett
+      given-names: Justin
+      orcid: "https://orcid.org/0009-0006-3640-2919"
+  title: "The Primes Remember: A conductor bound beyond the proof of the Riemann hypothesis"
+  year: 2026
+  doi: 10.5281/zenodo.24765207
+  notes: "Mathematics preprint. Zenodo, version 2026.12.02."

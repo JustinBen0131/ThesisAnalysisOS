@@ -5,8 +5,10 @@ Standard library only. Python 3.9 compatible.
 
 from __future__ import annotations
 
+import json
 import re
 import secrets
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 
@@ -140,3 +142,58 @@ def validate_json_schema(value: Any, schema: Dict[str, Any], path: str = "$") ->
                     validate_json_schema(item, item_schema, "{0}[{1}]".format(path, index))
                 )
     return problems
+
+
+# --------------------------------------------------------------------------
+# One bounded, strict JSON read
+# --------------------------------------------------------------------------
+
+
+def _quoted(key):
+    return ascii(key[:60] + ("…" if len(key) > 60 else ""))
+
+
+def _unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise TaosError(f"Duplicate JSON field {_quoted(key)}.")
+        fields[key] = value
+    return fields
+
+
+def _reject_constant(value):
+    raise TaosError(f"Expected a finite JSON number, received {value}.")
+
+
+def _json_number(text):
+    # All version 1.0 numeric fields are bounded safe integers. Parsing long
+    # integer literals as doubles also avoids unbounded decimal conversion.
+    number = float(text)
+    if number.is_integer() and abs(number) <= (2**53 - 1):
+        return int(number)
+    return number
+
+
+def read_json_document(path, max_bytes, *, parse_constant=_reject_constant):
+    """Return the original bytes and the parsed value from one bounded UTF-8 JSON read."""
+    try:
+        filename = Path(path)
+        if not filename.is_file():
+            raise TaosError("Select a regular workspace JSON file.")
+        with filename.open("rb") as stream:
+            data = stream.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            raise TaosError(f"Select a workspace JSON file of at most {max_bytes // 1024} KiB.")
+        text = data.decode("utf-8-sig")
+        value = json.loads(text, object_pairs_hook=_unique_fields,
+                           parse_constant=parse_constant, parse_int=_json_number, parse_float=_json_number)
+    except UnicodeDecodeError as exc:
+        raise TaosError("Workspace configuration must be UTF-8 JSON.") from exc
+    except json.JSONDecodeError as exc:
+        raise TaosError(f"Invalid workspace JSON at line {exc.lineno}, column {exc.colno}.") from exc
+    except RecursionError as exc:
+        raise TaosError("Workspace JSON is nested too deeply.") from exc
+    except (OSError, TypeError, ValueError) as exc:
+        raise TaosError("Could not read the workspace JSON file.") from exc
+    return data, value

@@ -1,0 +1,41 @@
+<figure class="echo" data-echo data-echo-site="What Still Holds" data-echo-record="/api/echo-record">
+  <div class="echo-intro">
+    <p class="pub-overline">Interactive diagram</p>
+    <h2 class="echo-head">A quiet beginning can conceal a large return.</h2>
+    <p class="echo-deck">Play the simplified model studied in the paper. You are the blue circle. Eat a smaller circle to add its area to yours. Every other form swells and fades on the paper’s extremal wave, so what begins small comes back large.</p>
+  </div>
+  <div class="echo-stage">
+    <svg class="echo-svg" viewBox="0 0 1000 750" role="img" aria-labelledby="echo-svg-title">
+      <title id="echo-svg-title">A quiet field of ten circular forms. One is blue. The others swell and fade on the same wave, each at a different point in its cycle.</title>
+      <g class="echo-field"><g class="echo-c" transform="translate(583.04 357.32)"><circle class="echo-c-ink" r="11.32"/><circle class="echo-c-vio" r="11.32" opacity="1"/></g><g class="echo-c" transform="translate(402.84 447.68)"><circle class="echo-c-ink" r="7.38"/><circle class="echo-c-vio" r="7.38" opacity="1"/></g><g class="echo-c" transform="translate(658.33 511.93)"><circle class="echo-c-ink" r="7.04"/><circle class="echo-c-vio" r="7.04" opacity="1"/></g><g class="echo-c" transform="translate(833.43 243.54)"><circle class="echo-c-ink" r="20.7"/><circle class="echo-c-vio" r="20.7" opacity="0"/></g><g class="echo-c" transform="translate(171.57 223.55)"><circle class="echo-c-ink" r="70.69"/><circle class="echo-c-vio" r="70.69" opacity="0"/></g><g class="echo-c" transform="translate(288.03 591.42)"><circle class="echo-c-ink" r="9.18"/><circle class="echo-c-vio" r="9.18" opacity="1"/></g><g class="echo-c" transform="translate(875.11 589.55)"><circle class="echo-c-ink" r="38.26"/><circle class="echo-c-vio" r="38.26" opacity="0"/></g><g class="echo-c" transform="translate(568.07 118.51)"><circle class="echo-c-ink" r="24.57"/><circle class="echo-c-vio" r="24.57" opacity="0"/></g><g class="echo-c" transform="translate(120.55 511.69)"><circle class="echo-c-ink" r="7.1"/><circle class="echo-c-vio" r="7.1" opacity="1"/></g></g>
+      <g class="echo-player" transform="translate(500 400)"><circle class="echo-p-body" r="15"/></g>
+    </svg>
+    <div class="echo-title">
+      <p class="echo-word">ECHO</p>
+      <button type="button" class="echo-enter" data-echo-action="enter">Play the diagram</button>
+    </div>
+  </div>
+  <figcaption class="echo-caption">
+    <p class="echo-label">ECHO</p>
+    <p class="echo-hint">Click the field to play. The pointer or the arrow keys steer the blue circle.</p>
+  </figcaption>
+  <details class="echo-why" id="echo-why">
+    <summary>Why does it pulse?</summary>
+    <div class="echo-why-body">
+      <p class="echo-lede">This wave reaches the bound exactly. Within the simplified model studied in the paper, every allowed motion must reach at least this amplitude.</p>
+      <p>Each creature follows that shape at a different point in its cycle. Its displayed area follows the magnitude of the wave, with a small minimum size to keep it visible. The conversion from mathematical coordinates to screen size and seconds is a gameplay choice.</p>
+      <table class="echo-table">
+        <thead><tr><th scope="col">In the game</th><th scope="col">What it is</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The pulsing creature</th><td>A rendering of the explicit extremal model</td></tr>
+          <tr><th scope="row">The rhythm in seconds</th><td>A chosen pace for play</td></tr>
+          <tr><th scope="row">The waveform revealed afterward</th><td>The mathematical construction used to attain the bound</td></tr>
+          <tr><th scope="row">The paper’s result about the prime count</th><td>The separate arithmetic theorem, with its stated assumptions and evidence</td></tr>
+        </tbody>
+      </table>
+      <p>The extremal wave is not the actual sum over zeros of an L-function. The paper does not locate the actual prime-count error’s future returns. The creature’s predictable cycle therefore belongs to the model.</p>
+      <p>One verified prime, 258,721, supplies additional information and raises the certified bound beyond that limit. <a href="#claim-prime-breaks-limit">See the one-prime result</a>.</p>
+      <p class="echo-source">The paper keeps three questions apart: what a finite observation shows, what the structure forces eventually, and how much verified evidence is sufficient. The wave is the extremal function of Proposition 3 in the paper and Proposition S4 in the supplement. <a href="#claim-relaxed-limit">Read the exact statement</a>.</p>
+    </div>
+  </details>
+</figure>

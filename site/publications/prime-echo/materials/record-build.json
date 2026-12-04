@@ -1,0 +1,31 @@
+{
+  "tar_sha256": "bf59b5180d1a6dcd5e4923f7b2f6e0916e31fcf481ca74cd83f86e84a5bacc05",
+  "sources": {
+    "fig_clock.pdf": "47f4121cebad56fe9a4753a7e7d9833dbc515e359cc4628c122660a5967300c6",
+    "fig_count.pdf": "48261a537981eee2a6fb1834bc312bf9295a7c09895c777bd5647573647850b1",
+    "fig_evidence.pdf": "07c653a0b285da1185ff3687b24e74c164bb8682f0b0ff75d982f693d59a70cb",
+    "fig_signature.pdf": "583f209b0767f2db5798a6da659d12a2c4846be0d576a3a8f1ce8ba87ce8c30f",
+    "fig_timeline.pdf": "d44f211b1c94383dc7201a87e4806dc9a6f0d82025f91cc66eca545dd7dd5370",
+    "witness.pdf": "46b2aa49510a921f1f3f2a406a8524ebe75bd578a121b937345f89a925dcd22c",
+    "wsh_main.tex": "4d77df5746042cf0cc0ad2c10ab655351809f90e02b47b90c756ecac4f78eea1",
+    "wsh_supplement.tex": "1289570332c8cfe4ba0e1bdecf9f3c1e13c8d23490670a193c988104ce6f0e6d"
+  },
+  "verified": "Clean, mutually linked build from source. Every page matched text and pixels at verification scale. Every relative external named destination resolved in its sibling PDF.",
+  "compiler_pass_order": [
+    "wsh_supplement.tex",
+    "wsh_main.tex",
+    "wsh_supplement.tex",
+    "wsh_main.tex",
+    "wsh_supplement.tex",
+    "wsh_main.tex"
+  ],
+  "entry": "wsh_supplement.tex",
+  "pages": 45,
+  "paper_sha256": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9",
+  "other_document": {
+    "pages": 16,
+    "sha256": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+    "named_destinations": 92,
+    "cross_document_links": 20
+  }
+}

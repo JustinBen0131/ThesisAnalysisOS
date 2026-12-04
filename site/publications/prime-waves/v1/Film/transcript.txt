@@ -1,0 +1,88 @@
+Why one wave cannot fit this prime count
+
+
+Two notes in one count
+
+00:00:00.300 – 00:00:02.122  Listen to these two notes together.
+00:00:02.327 – 00:00:04.477  [Two notes sound together.]
+00:00:04.682 – 00:00:05.984  If you hum the lower note,
+00:00:06.044 – 00:00:08.270  you can still hear what your voice leaves out.
+00:00:08.475 – 00:00:11.568  Something similar happens in a weighted count of primes.
+00:00:11.773 – 00:00:14.381  Here we can put a number on what one wave misses.
+
+The count and its smooth reference
+
+00:00:15.063 – 00:00:18.767  We start with Michael Rubinstein’s count of selected prime powers.
+00:00:18.972 – 00:00:24.402  It uses the fixed numbers 18,480 and 9,239.
+00:00:24.607 – 00:00:27.675  Subtract the smooth reference, smooth the difference,
+00:00:27.735 – 00:00:30.055  and multiply by the square root of the cutoff.
+00:00:30.260 – 00:00:33.889  We follow that scaled error as the logarithm of the cutoff increases.
+
+Two frequencies survive
+
+00:00:34.563 – 00:00:37.867  A zero of the zeta function can leave an oscillation in this error.
+00:00:38.072 – 00:00:41.216  A zero in a second family of functions could cancel it.
+00:00:41.421 – 00:00:45.342  At the first two zeta zeros, every function in that second family
+00:00:45.402 – 00:00:48.543  stays away from zero. Both frequencies survive.
+
+The error a single wave leaves
+
+00:00:49.230 – 00:00:53.666  Give a single wave any fixed frequency, phase, amplitude and offset.
+00:00:53.871 – 00:00:56.589  It can match at most one of the two frequencies.
+00:00:56.794 – 00:00:59.061  Over ever longer intervals of log y,
+00:00:59.121 – 00:01:02.584  the root-mean-square error has a limit. That limit can be infinite.
+00:01:02.789 – 00:01:07.403  Even when finite, it is at least 0.83289 millionths.
+
+The two-sided excursion
+
+00:01:08.063 – 00:01:12.399  The first zero alone guaranteed a swing of about 1.30 millionths.
+00:01:12.604 – 00:01:16.572  Using Diamond’s coefficient method, two zeros raise the guarantee
+00:01:16.632 – 00:01:22.069  to 2.695 millionths, about 2.07 times the earlier height.
+00:01:22.274 – 00:01:25.968  For every smaller positive threshold, the error rises above it
+00:01:26.028 – 00:01:29.224  and falls below its negative, arbitrarily far out.
+
+Which checks support each claim
+
+00:01:29.897 – 00:01:34.422  All 65,280 new interval checks had distinct labels
+00:01:34.482 – 00:01:36.686  and strictly positive lower endpoints.
+00:01:36.891 – 00:01:42.401  Given the earlier first-zero evidence, 3,840 checks at the second zero
+00:01:42.461 – 00:01:44.277  suffice for the one-wave result.
+00:01:44.482 – 00:01:49.409  The peak bound needs 61,440 further checks at eight differences,
+00:01:49.469 – 00:01:51.992  together with the earlier real-axis evidence.
+
+Four readers, two matched pairs
+
+00:01:52.688 – 00:01:56.983  We also tested four fresh AI sessions on eight constructed cases each.
+00:01:57.188 – 00:02:01.923  In two matched pairs, ordinary files and files with added review reports tied.
+00:02:02.128 – 00:02:04.089  All four readers got eight out of eight.
+
+What changed when the software checked the rows
+
+00:02:04.772 – 00:02:07.251  A separate software test found a difference.
+00:02:07.456 – 00:02:11.488  Trusting the producer’s pass flag accepted two of five unsupported uses.
+00:02:11.693 – 00:02:14.689  Computing that flag from the rows accepted zero of five.
+00:02:14.894 – 00:02:18.481  One case repeated a label. Another interval included zero.
+00:02:18.686 – 00:02:21.314  Both versions kept all eleven supported uses.
+
+A finite example with four primes
+
+00:02:21.980 – 00:02:25.077  Here is an example you can check with just four primes.
+00:02:25.282 – 00:02:28.468  Compare two cutoffs, half a million and one million.
+00:02:28.673 – 00:02:32.588  Subtracting the two smoothed counts cancels their unknown common offset.
+00:02:32.793 – 00:02:38.595  Choose any offset. At least one scaled error has magnitude above 0.0578.
+00:02:38.800 – 00:02:41.524  This result concerns two specific cutoffs.
+00:02:41.729 – 00:02:45.293  The earlier theorem tells us what recurs arbitrarily far out.
+
+How long the work took
+
+00:02:45.980 – 00:02:49.304  The new brief to the scientific manuscript and figures took
+00:02:49.364 – 00:02:51.608  57 minutes and 20 seconds.
+00:02:51.813 – 00:02:56.159  The numerical certificate finished 20 minutes and 12 seconds into the revision.
+00:02:56.364 – 00:02:59.050  From the original brief, the project spanned
+00:02:59.110 – 00:03:02.495  12 hours and 51 minutes, including idle time.
+
+What remains for a reviewer
+
+00:03:03.188 – 00:03:06.037  The arithmetic result concerns this one prime count.
+00:03:06.242 – 00:03:10.117  Rubinstein supplied the observable, and Diamond described the weights.
+00:03:10.322 – 00:03:13.391  Independent human mathematical review remains open.

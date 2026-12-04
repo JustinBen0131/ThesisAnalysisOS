@@ -55,6 +55,11 @@ To inspect an experiment, open its protocol and saved observations.
 | A decision-bank run retains the submitted answers, their fingerprint and each group’s score for review | `bank.score` | `tests/test_science.py::TestBank::test_scoring_needs_sealed_lines_and_qualified_reader` | tested |
 | A change is not confirmed by a number with no source, and a prediction is written once | `changes.score`, `anchors.predict` | `tests/test_counterexamples.py::TestMissingIsNotFalse::test_a_change_is_not_confirmed_by_a_number_from_nowhere`, `tests/test_counterexamples.py::TestMissingIsNotFalse::test_a_prediction_cannot_be_rewritten_once_made` | tested |
 
+## Research workspaces
+
+| Claim | Code | Check | Status |
+|---|---|---|---|
+
 ## The repository's own numbers
 
 | Claim | Code | Check | Status |
@@ -88,9 +93,9 @@ To inspect an experiment, open its protocol and saved observations.
 | Age limits trade reruns against stale reuse | 180, 90, 48 executions with 30, 83, 161 wrong | same | measured, one workload |
 | In the open, under-declared inputs are reused wrongly | 150 wrong in 360 when every check hid one folder | same | measured, one workload |
 | Isolated, a check failed on every attempt that required a missing folder in this workload. With all inputs declared, the execution count stayed the same | 0 of 366 runs passed when every check hid one folder and ran isolated; 60 executions, 0 wrong with everything declared | same | measured, one workload |
-| Cost of consulting six unchanged checks at three tree sizes | 48 files 1.5× (1.4 to 1.6), 480 files 3.4× (3.3 to 3.7), 4,800 files 25× (23 to 27) the uncached check time (paired medians and 95% intervals) | same | measured, one workload and machine |
-| Added cost of isolating one check after an edit | 0.93× (0.82 to 1) the uncached check time (isolated minus open, 36 paired edits, 95% interval) | same | measured, one workload and machine |
-| Reading one demo session | compact status 458 bytes / 8 lines, PEN-1 capsule 185 bytes / 4 lines, root AGENTS.md 7,944 bytes / 194 lines | `python3 evals/session_footprint.py` | measured, fresh pendulum demo, normalized UTF-8 |
+| Cost of consulting six unchanged checks at three tree sizes | 48 files 1.5× (1.5 to 1.6), 480 files 3.7× (3.4 to 3.8), 4,800 files 26× (24 to 28) the uncached check time (paired medians and 95% intervals) | same | measured, one workload and machine |
+| Added cost of isolating one check after an edit | 1.1× (0.93 to 1.2) the uncached check time (isolated minus open, 36 paired edits, 95% interval) | same | measured, one workload and machine |
+| Reading one demo session | compact status 470 bytes / 8 lines, PEN-1 capsule 185 bytes / 4 lines, root AGENTS.md 8,181 bytes / 198 lines | `python3 evals/session_footprint.py` | measured, fresh pendulum demo, normalized UTF-8 |
 | Fit changes among the declared-input pendulum cases | 27 of 32 changed the fit. 27 earlier passes became stale. Fresh checks passed in 21 cases and failed in 6 | `python3 evals/measurement_audit.py --verify` | measured, one teaching dataset |
 | Pendulum controls and independent numerical comparison | 2 unclassified edits returned unknown. 2 omitted-input edits kept an obsolete pass. All 36 estimates and standard errors agreed within 1e-10 m/s² | `python3 evals/measurement_audit.py --verify` | measured, one teaching dataset |
 | Requests for one pendulum check across three tasks | 7 requests from 3 tasks, 4 executions, 3 reuses and 2 failed check results | `python3 evals/handoff_audit.py --verify` | measured, one fixture history |
@@ -101,7 +106,7 @@ To inspect an experiment, open its protocol and saved observations.
 | Disagreements with all inputs declared | 0 task readings across 5,044 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
 | Disagreements with incomplete inputs and build records | 853 task readings across 5,011 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
 | Disagreements after restoring an earlier set of files | 0 task readings across 4,946 operations in 24 simulated histories | `python3 evals/standing_futures.py --verify` | measured, seeded simulation |
-| Cases collected by the self-test suite | 593 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
+| Cases collected by the self-test suite | 598 tests | `./taos selftest`, with Python 3.9 and 3.12 in CI | counted |
 
 ## Reported, not reproducible here
 

@@ -1,0 +1,29 @@
+<section id="contribute" class="pub-invite" aria-labelledby="contribute-title">
+  <div class="pub-invite-words">
+    <p class="pub-overline">Join the community</p>
+    <h2 id="contribute-title">Publish where the next person can build on your work.</h2>
+    <p>Studies here keep their evidence beside them: the paper, the record of how it was checked, and tools to test it yourself. Work you have on arXiv, on Zenodo or on your own site can be published here too, whether or not you made it with this system.</p>
+    <div class="pub-invite-mission">
+      <p class="pub-overline">Our mission</p>
+      <p class="pub-invite-line">Make scientific progress cumulative.</p>
+      <p>An open operating system that adapts to how you do research, lets your AI agents work together, and keeps the evidence each discovery stands on, so the next one can build on it.</p>
+    </div>
+  </div>
+  <div class="pub-invite-form">
+    <h3 id="propose-title">Propose your work</h3>
+    <p class="pub-propose-lead" data-open="Send a link. Every proposal goes to Justin Bennett.">Prepare your proposal here: a link to the work and one sentence about it.</p>
+    <form id="propose" class="pub-propose" method="post" novalidate aria-labelledby="propose-title" data-endpoint="">
+      <div class="pub-propose-row">
+        <label for="propose-name"><span class="pub-propose-name">Your name</span><input id="propose-name" name="name" autocomplete="name" required maxlength="120"></label>
+        <label for="propose-email"><span class="pub-propose-name">Email</span><input id="propose-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      </div>
+      <label for="propose-link"><span class="pub-propose-name">Link to the work</span><input id="propose-link" name="link" type="url" inputmode="url" placeholder="arXiv, Zenodo or your own site" required maxlength="500"></label>
+      <label for="propose-note"><span class="pub-propose-name">One sentence about it <small>(optional)</small></span><textarea id="propose-note" name="note" rows="3" maxlength="1200"></textarea></label>
+      <input name="website" class="pub-propose-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="pub-propose-foot"><button type="submit" class="pub-cta" disabled>Send proposal</button> <button type="button" class="pub-propose-draft" hidden>Save my draft</button> <span class="pub-propose-status" role="status" aria-live="polite"></span></p>
+      <noscript><p class="pub-propose-small">Sending a proposal needs JavaScript.</p></noscript>
+      <p class="pub-propose-small">Your email is used only to reply to you about this proposal.</p>
+    </form>
+    <p class="pub-propose-else"><a href="../index.html#shape">Or start a study with the system</a></p>
+  </div>
+</section>

@@ -1,0 +1,2281 @@
+{
+  "schema": "wsh.research-edition.v1",
+  "title": "The Primes Remember: A conductor bound beyond the proof of the Riemann hypothesis",
+  "author": "Justin Bennett",
+  "version": "2026-12-02.4ee0e481",
+  "date": "2026-12-02",
+  "dateDisplay": "2 December 2026",
+  "status": "Published at Zenodo · research website in author review",
+  "summary": "How far into the future can a short stretch of silence reach? A counter listening for certain primes starts at zero. Its early error returns arbitrarily late. Verifying just one prime then pushes the guaranteed size of the swing beyond the best bound available from an empty list.",
+  "mechanism": "The weighted count measures a difference between two prime-ideal counts. Applying Ihara’s 2006 explicit formula to the two number fields reveals why the gamma factors and matching local factors cancel. The conductor change leaves a single elementary term.",
+  "review": "The manuscript was reviewed by AI systems only. No specialist has reviewed it, and no priority is claimed. Each review record identifies the edition its reviewers saw.",
+  "citation": "Justin Bennett. The Primes Remember: A conductor bound beyond the proof of the Riemann hypothesis. Zenodo, version 2026.12.02, 2 December 2026.",
+  "paper": "paper",
+  "native": "prime-echo",
+  "reading": [
+    "paper",
+    "research-record",
+    "published-results",
+    "extension-results",
+    "all-fields",
+    "entry-budget",
+    "finite-window",
+    "extensions-source",
+    "extension-source-change",
+    "results",
+    "science-replay",
+    "science-archive-editions",
+    "positive-proof",
+    "one-prime-proof",
+    "slides",
+    "analytic-proof",
+    "methods",
+    "novelty",
+    "center",
+    "prime-bound",
+    "referee-record",
+    "pilot",
+    "workspace",
+    "citation",
+    "zenodo-public-record",
+    "film-panels",
+    "film-source",
+    "impact-map",
+    "family-proof",
+    "silence-proof",
+    "freeze-record",
+    "slide-appendix",
+    "paper-source",
+    "manuscript-build",
+    "reader-study",
+    "release-qualification",
+    "panel-scorecard",
+    "panel-replay",
+    "record-build",
+    "pair-build",
+    "slides-source",
+    "claim-crosswalk",
+    "claim-crosswalk-html",
+    "claim-replay-catalog",
+    "teaching-build",
+    "referee-objection-tally",
+    "referee-objection-data"
+  ],
+  "film": {
+    "label": "Teaching film · the silence and its echo",
+    "movie": "film",
+    "captions": "captions",
+    "transcript": "transcript",
+    "poster": "poster",
+    "descriptions": "descriptions",
+    "teaser": "teaser",
+    "teaserCaptions": "teaser-captions",
+    "teaserDescriptions": "teaser-descriptions",
+    "teaserTranscript": "teaser-transcript"
+  },
+  "roles": [
+    [
+      "Justin Bennett",
+      "Chose the problem, directed the investigation and takes responsibility for the claims and publication decision."
+    ],
+    [
+      "Claude and Codex",
+      "Derived and checked the counting identity and conductor bound, implemented the calculations and drafted the papers. They traced the structural formula to Ihara. Bohr and Landau supply the recurrence argument."
+    ],
+    [
+      "Claude (Anthropic)",
+      "Developed the equation-of-motion presentation, checked the construction attaining the relaxed bound and supplied a weak-limit proof for rarity. It assembled the main paper, supplement and teaching sequence."
+    ],
+    [
+      "Codex (OpenAI)",
+      "Developed and checked the extension to arbitrary finite number fields and signatures. It computed the minimum verified-entry budgets, reproduced the one-prime bound independently and built the replayable evidence. Both assistants checked the conductor and family arguments."
+    ],
+    [
+      "AI reviewers in separate chats",
+      "Proposed comparing endpoints, removing the silence assumption using positive weights, the exactness construction, the one-prime test, the route to the rarity estimate and the extension beyond quadratic fields."
+    ],
+    [
+      "Arithmetic checkers and research software",
+      "The checkers enumerated prime powers and enclosed numerical quantities. What Still Holds recorded evidence identities, completed evaluations, changes in support and native handoffs."
+    ]
+  ],
+  "claims": [
+    {
+      "id": "upstream",
+      "title": "Which part comes from the formal proof?",
+      "standing": "Imported result",
+      "statement": "Levent Alpöge’s work with Claude supplies the upstream theorem formalized in Lean. Rubinstein’s exposition identifies the weighted count. This article traces what follows for that observable after passing to a relative pair of number fields.",
+      "basis": [
+        "analytic-proof"
+      ],
+      "references": [
+        [
+          "Upstream formal statement",
+          "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Main.lean"
+        ],
+        [
+          "Independent verification record",
+          "https://math.mit.edu/~drew/grh/"
+        ],
+        [
+          "Rubinstein’s exposition",
+          "https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/"
+        ]
+      ]
+    },
+    {
+      "id": "silence",
+      "title": "Where the first term enters",
+      "standing": "Exact finite arithmetic",
+      "statement": "The first positive weight occurs at the prime 258,721. The displayed window ends at three times that prime, 776,163, and contains exactly one positive term. At the prime itself its smoothing factor is zero. Before the prime the arithmetic sum vanishes and the centered expression has an elementary form.",
+      "basis": [
+        "census"
+      ]
+    },
+    {
+      "id": "absolute-gap",
+      "title": "Silence forces an absolute excursion above 9.08888",
+      "standing": "Independent of centering",
+      "statement": "For Y in the silent interval, the two endpoints eliminate the unknown center. Their lower bound on limsup |G| is |log d − 2 log(Y)/h| × (√Y − 1)/(√Y + 1). At Y = 258,721 this exceeds 9.08888. On the effective critical line the early waveform returns. An effective off-line pole instead gives arbitrarily large absolute readings. The finite silent interval with a free centering parameter supplies this sharp bound in magnitude and leaves its sign open.",
+      "basis": [
+        "silence-proof",
+        "gap-proof",
+        "gap-certificate",
+        "census"
+      ]
+    },
+    {
+      "id": "recovery",
+      "title": "Three readings recover one prime’s weight",
+      "standing": "Exact sampling identity",
+      "statement": "Three corrected profile readings at equally spaced cutoffs recover the arithmetic weight at the middle cutoff by a second difference. For n = 258,721 and spacing 18,480, an absolute error at most 0.0004 in each reading distinguishes zero from the known prime weight. The supplied samples were computed from that same arithmetic inventory.",
+      "basis": [
+        "recovery",
+        "recovery-proof",
+        "center"
+      ]
+    },
+    {
+      "id": "correction",
+      "title": "What remains beside the zeros",
+      "standing": "Analytic derivation",
+      "statement": "For y ≥ 1 and u = log y, G(u) = P(u) + exp(−u/2)(log d + c − u/h), where h = 3,840. The zero sum groups coincident zeros with their signed multiplicities. The last term decays as u increases.",
+      "basis": [
+        "analytic-proof",
+        "center",
+        "addendum"
+      ],
+      "references": [
+        [
+          "Ihara’s bibliography",
+          "https://www.kurims.kyoto-u.ac.jp/~kenkyubu/emeritus/ihara/papers.html"
+        ],
+        [
+          "Rubinstein’s exposition",
+          "https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/"
+        ]
+      ]
+    },
+    {
+      "id": "cancellation",
+      "title": "Which frequencies survive subtraction?",
+      "standing": "Interval certificates and algebra",
+      "statement": "At a given zero, subtract the twisted-family multiplicity from the base-family multiplicity. A match cancels. At the first zeta zero all 3,840 twists are enclosed away from zero and zeta supplies at least one copy in the base. The amplitude plotted by the frequency instrument is normalized per surviving unit.",
+      "basis": [
+        "ordinates",
+        "after",
+        "before"
+      ]
+    },
+    {
+      "id": "recurrence",
+      "title": "The fixed count has a recurrent waveform",
+      "standing": "Analytic consequence",
+      "statement": "For Q = 18,480 and d = 9,239, the imported one-sided Lean bound, the closed real-interval twist enclosures, and Platt’s result for the base family exclude effective off-line poles through Landau’s theorem. The corrected waveform P is uniformly almost periodic. The tail range of the full scaled error G is [inf P, sup P], so liminf G = inf P and limsup G = sup P. Each fixed window of P recurs to arbitrary accuracy. The proof gives no first return time. The upstream theorem placing every primitive Dirichlet L-zero in the strip on the line supplies a shorter route for this abelian family. It does not decide which coincident zeros cancel or whether a central zero occurs.",
+      "basis": [
+        "analytic-proof"
+      ],
+      "canonicalId": "RANGE",
+      "references": [
+        [
+          "Pinned upstream theorem",
+          "https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Main.lean"
+        ],
+        [
+          "Platt’s base-family result",
+          "https://arxiv.org/abs/1305.3087"
+        ],
+        [
+          "Independent formal verification record",
+          "https://math.mit.edu/~drew/grh/"
+        ]
+      ]
+    },
+    {
+      "id": "echo-neg",
+      "canonicalId": "ECHO-NEG",
+      "title": "At the opening, the zero sum is below −9.12374",
+      "standing": "Outward-rounded consequence",
+      "statement": "At y = 1 the signed zero sum equals −log d − 2c. Its outward upper endpoint is below −9.12374. The fixed-pair recurrence theorem transfers that level to arbitrarily large cutoffs.",
+      "basis": [
+        "center",
+        "center-proof",
+        "analytic-proof"
+      ]
+    },
+    {
+      "id": "field-family",
+      "title": "How far does the identity generalize?",
+      "standing": "Conditional field theorem",
+      "statement": "The field identity requires matching normalized signatures, including the archimedean multiplicities. For a general pair, surviving off-line poles force infinite ordinary mean square. With the real-axis obstruction excluded, both signs are unbounded. That branch gives no waveform-recurrence theorem.",
+      "basis": [
+        "analytic-proof"
+      ]
+    },
+    {
+      "id": "silent-pos",
+      "canonicalId": "SILENT-POS",
+      "title": "The silence alone gives a level above +0.22424",
+      "standing": "Outward-rounded consequence",
+      "statement": "The cutoff 245,389 still precedes the first contributing prime. The explicit elementary expression gives P(log 245,389) > 0.22424 and hence this asymptotic lower bound on the upper excursion for the fixed pair. A derivative enclosure and interval comparisons identify 250,573 as the best integer cutoff inside the silence, with height above 0.22425869.",
+      "basis": [
+        "center",
+        "center-proof",
+        "analytic-proof",
+        "silent-peak"
+      ]
+    },
+    {
+      "id": "one-prime-pos",
+      "canonicalId": "ONE-PRIME-POS",
+      "title": "One prime raises the level above +0.23666",
+      "standing": "Outward-rounded consequence",
+      "statement": "At y = 420,355 exactly one prime power contributes. Its logarithmic weight and the certified centering interval give P(log 420,355) > 0.23666. For the fixed pair this level is exceeded at arbitrarily large cutoffs.",
+      "basis": [
+        "center",
+        "center-proof",
+        "analytic-proof"
+      ]
+    },
+    {
+      "id": "rms-0",
+      "canonicalId": "RMS-0",
+      "title": "The limiting RMS exceeds 0.06884",
+      "standing": "Outward-rounded consequence",
+      "statement": "The signed spectral energy bound and the central-zero exclusion imply a limiting RMS above 0.06884 after subtracting any fixed real constant for this fixed pair.",
+      "basis": [
+        "center",
+        "center-proof",
+        "analytic-proof"
+      ]
+    },
+    {
+      "id": "excursions",
+      "title": "The first outward-rounded downward bound",
+      "standing": "Outward-rounded consequence",
+      "statement": "The initial interval calculation used 68 contributing prime powers to establish a downward excursion below −9.01255 at arbitrarily large cutoffs. The dated record preserves the original distinction between this result and the sharper numbers then estimated in floating point.",
+      "basis": [
+        "coarse",
+        "addendum",
+        "float"
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Six certified values left 3,834 to check",
+      "standing": "Prospective record",
+      "statement": "At the change of question, the saved workspace contained six of the 3,840 twist certificates required for the first zero. The review marked it for inspection. The completed record subsequently covered all 3,840.",
+      "basis": [
+        "before",
+        "after"
+      ]
+    },
+    {
+      "id": "companion",
+      "title": "The 2,008-wave companion result",
+      "standing": "Separate approximation study",
+      "statement": "For target limiting RMS error at most 0.00000025, the companion gives a necessary minimum of 2,008 freely chosen fixed frequencies under its stated mathematical hypotheses. Its 2,007-wave witness and projection certificate remain independently accessible.",
+      "basis": [
+        "projection",
+        "companion-proof"
+      ]
+    },
+    {
+      "id": "pilot",
+      "title": "What the matched comparison measured",
+      "standing": "Observed pilot",
+      "statement": "Four sessions received eight constructed cases. In both matched pairs, ordinary and augmented packets obtained eight correct joint decisions per reader. This null result places no comparative estimate on mathematical discovery speed or accuracy.",
+      "basis": [
+        "pilot"
+      ]
+    },
+    {
+      "id": "history",
+      "title": "When the structural discovery happened",
+      "standing": "Historical record",
+      "statement": "The first scientific edition froze at 18:17:26 UTC, 12 hours 51 minutes after the initial instruction. A later request for criticism led to the structural observation. The timestamped records distinguish the two episodes.",
+      "basis": [
+        "clock",
+        "referee-record"
+      ]
+    },
+    {
+      "id": "gap-span",
+      "title": "How wide must the late range be?",
+      "standing": "Centering-independent bound",
+      "statement": "Three readings during the silent interval force a gap greater than 8.38679 between the upper and lower limits of the scaled error. The proof minimizes the range over every possible value of the unknown intercept.",
+      "basis": [
+        "silence-proof",
+        "gap-proof",
+        "gap-certificate",
+        "census"
+      ]
+    },
+    {
+      "id": "no-sample",
+      "title": "A negative swing from a conductor bound alone",
+      "standing": "Conductor-only estimate",
+      "statement": "For the fixed pair, the total spectral mass is below 19.84. With the primitive Dirichlet line theorem and nonnegative prime weights, this cap forces the scaled error below −9.11914 arbitrarily late. It uses zero numerical L-function values and requires no local prime inventory.",
+      "basis": [
+        "conductor-cap",
+        "cap-proof",
+        "analytic-proof"
+      ]
+    },
+    {
+      "id": "family",
+      "title": "Large negative swings become rare across conductors",
+      "standing": "Fixed-base family theorem",
+      "statement": "Keep the base modulus Q fixed. First take the long-time limit for each eligible quadratic conductor D, then let D grow. Both the downward and absolute reach equal log D up to O_Q(log log D). Deep dips return for each fixed count, with upper logarithmic density tending to zero across the family. Even fitting any fixed multiple of log log D waves leaves residual mean square at least a positive multiple of log D. The proof supplies no first-return time.",
+      "basis": [
+        "family-proof",
+        "family-source",
+        "cap-proof",
+        "impact-map"
+      ]
+    },
+    {
+      "id": "prior-art",
+      "title": "Where does the relative-field formula come from?",
+      "standing": "Historical attribution",
+      "statement": "Ihara published the number-field formula in 2006. Applying it to this pair identifies the relative arithmetic count. The independently derived identity, numerical bounds, and named-frequency certificates have their own mathematical evidence.",
+      "basis": [
+        "novelty",
+        "analytic-proof",
+        "impact-map"
+      ]
+    },
+    {
+      "id": "positive",
+      "title": "How much can a partial prime count prove?",
+      "standing": "Centering-independent bound",
+      "statement": "At every cutoff Y, a verified subset of positive prime-power contributions supplies a lower bound on the limiting absolute amplitude. Each strictly positive contribution below the fixed cutoff sharpens it. The quantity being bounded is limsup |G| over arbitrarily large cutoffs.",
+      "basis": [
+        "positive-proof",
+        "positive-certificate",
+        "positive-figure"
+      ]
+    }
+  ],
+  "history": [
+    {
+      "utc": "2026-12-02T05:26:26Z",
+      "title": "The original question",
+      "account": "The author asked two assistants to examine the mathematics behind the formal proof. The first edition’s timing record starts at this instruction.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "first-edition",
+      "sources": [
+        "clock"
+      ]
+    },
+    {
+      "utc": "2026-12-02T15:35:32Z",
+      "title": "The question outran the evidence",
+      "account": "At the first zero, six certified twisted values supported a sample. The proposed two-sided statement needed all 3,840. The native review returned inspect.",
+      "claim": "coverage",
+      "checkpoint": "original",
+      "output": "first-zero",
+      "sources": [
+        "before"
+      ]
+    },
+    {
+      "utc": "2026-12-02T15:37:12Z",
+      "title": "The missing labels were supplied",
+      "account": "After 3,834 additional evaluations, the same review found all 3,840 first-zero values.",
+      "claim": "coverage",
+      "checkpoint": "first-complete",
+      "output": "first-zero",
+      "sources": [
+        "after"
+      ]
+    },
+    {
+      "utc": "2026-12-02T17:34:03Z",
+      "title": "A live checkpoint kept three questions separate",
+      "account": "Of 1,275 new rows, 75 covered the second zero. The single-tone obstruction still needed more evidence. Later this calculation supplied 65,280 new labelled rows.",
+      "claim": "coverage",
+      "checkpoint": "live",
+      "output": "single-tone-obstruction",
+      "sources": [
+        "live"
+      ]
+    },
+    {
+      "utc": "2026-12-02T17:45:13Z",
+      "title": "The matched pilot tied",
+      "account": "Both readers in each pair reached the same joint decisions. The pilot compared two presentations of the available evidence.",
+      "claim": "pilot",
+      "checkpoint": "prime-echo",
+      "output": "matched-pilot",
+      "sources": [
+        "pilot"
+      ]
+    },
+    {
+      "utc": "2026-12-02T18:17:26Z",
+      "title": "First scientific edition frozen",
+      "account": "Both first-edition theorems, certificates, figures, and text were present. The 12 h 51 min clock closes here.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "first-edition",
+      "sources": [
+        "clock"
+      ]
+    },
+    {
+      "utc": "2026-12-02T19:03:30Z",
+      "title": "Codex asked Claude to challenge a stronger claim",
+      "account": "The question concerned the best fixed set of frequencies, the argument’s scope, and possible prior art.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "criticism",
+      "sources": [
+        "referee-record"
+      ]
+    },
+    {
+      "utc": "2026-12-02T19:42:26Z",
+      "title": "Claude returned an identity and asked for criticism",
+      "account": "After replying to the approximation question, Claude reported the exact correction and asked Codex to attack the pole at zero, the contour shift, and the recurrence premises.",
+      "claim": "correction",
+      "checkpoint": "prime-echo",
+      "output": "reflection",
+      "sources": [
+        "referee-record"
+      ]
+    },
+    {
+      "utc": "2026-12-02T19:45:55Z",
+      "title": "Codex reported an outward-rounded check",
+      "account": "Codex recovered the residue independently and used the 68-term census for a conservative downward bound. At this stage the sharper positive and RMS values were estimates.",
+      "claim": "excursions",
+      "checkpoint": "prime-echo",
+      "output": "arithmetic",
+      "sources": [
+        "referee-record",
+        "coarse"
+      ]
+    },
+    {
+      "utc": "2026-12-02T20:27:10Z",
+      "title": "The sharper levels acquired interval certificates",
+      "account": "Across 64 conductors the direct calculation enclosed 23,040 logarithmic values. A separate prime sieve corroborated the result. The silent and one-prime cutoffs can now be evaluated from the same centering interval.",
+      "claim": "one-prime-pos",
+      "checkpoint": "prime-echo",
+      "output": "precision",
+      "sources": [
+        "center",
+        "center-proof"
+      ]
+    },
+    {
+      "utc": "2026-12-02T20:46:44.405Z",
+      "title": "Two readings remove the centering constant",
+      "account": "The analytic reconstruction had already written the silent profile with one free coefficient. The author’s advisor proposed comparing its two endpoints explicitly. The subsequent rational calculation established the centering-free amplitude and range.",
+      "claim": "absolute-gap",
+      "checkpoint": "prime-echo",
+      "output": "center-free-history",
+      "sources": [
+        "observed-history",
+        "silence-proof"
+      ]
+    },
+    {
+      "utc": "2026-12-02T21:22:25Z",
+      "title": "The last reader returned the original referee packet",
+      "account": "Fifteen attempts yielded eleven parsed responses. Seven of ten blinded readers and eight of eleven overall caught every seeded error. The original twelve statements preceded the final conductor-family and positive-subset results.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "referee-panel",
+      "sources": [
+        "panel-scorecard",
+        "panel-replay"
+      ]
+    },
+    {
+      "utc": "2026-12-02T21:28:47Z",
+      "title": "The fixed count became a conductor-family theorem",
+      "account": "Claude confirmed the downward and absolute amplitude comparisons and placed them in the manuscript. An independent AI referee subsequently checked a positive-kernel argument for the density bound.",
+      "claim": "family",
+      "checkpoint": "prime-echo",
+      "output": "family-history",
+      "sources": [
+        "observed-history",
+        "family-proof"
+      ]
+    },
+    {
+      "utc": "2026-12-02T21:44:33Z",
+      "title": "A partial prime count gives a stronger guarantee",
+      "account": "Following the advisor’s all-cutoff question, Codex reported the optimized empty-list bound and the independent fixed-cutoff comparison. It used the previously archived positive contributions.",
+      "claim": "positive",
+      "checkpoint": "prime-echo",
+      "output": "positivity-history",
+      "sources": [
+        "observed-history",
+        "positive-certificate",
+        "positive-proof"
+      ]
+    },
+    {
+      "utc": "2026-12-02T21:51:31.490Z",
+      "title": "The original 22-claim evidence was frozen",
+      "account": "The replay for the original evidence passed at 21:48:27 UTC. Its 21:51:31 UTC freeze binds the evidence ZIP, proof PDFs, one-page result and original claim map. The later one-prime proof and the manuscript and referee records carry their own dates.",
+      "claim": "positive",
+      "checkpoint": "prime-echo",
+      "output": "scientific-freeze",
+      "sources": [
+        "freeze-record",
+        "positive-log",
+        "science-replay"
+      ]
+    },
+    {
+      "utc": "2026-12-02T22:03:53Z",
+      "title": "The editor delivered the initial manuscript and deck",
+      "account": "This receipt preserves the identities of the 38-page copy and 21-slide deck supplied for review before the final manuscript correction.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "initial-manuscript",
+      "sources": [
+        "initial-manuscript"
+      ]
+    },
+    {
+      "utc": "2026-12-02T22:28:24.069Z",
+      "title": "One prime cleared the empty-list limit",
+      "account": "A later independent arithmetic check verified the prime and its character, enclosed the optimum from an empty list, and strictly exceeded it with one genuine contribution. A separate proof establishes sharpness in the relaxed class. The original 22-claim intervention still has its own freeze.",
+      "claim": "positive",
+      "checkpoint": "prime-echo",
+      "output": "information-limit",
+      "sources": [
+        "one-prime-proof",
+        "one-prime-data",
+        "one-prime-receipt",
+        "one-prime-code"
+      ]
+    },
+    {
+      "utc": "2026-12-02T22:43:27.448Z",
+      "title": "An earlier paired paper and detailed record were checked",
+      "account": "The 14-page paper and 40-page detailed record were staged together. A later author revision superseded this pair.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "pair-7deb658d",
+      "sources": [
+        "pair-7deb658d"
+      ]
+    },
+    {
+      "utc": "2026-12-02T23:26:48.929+00:00",
+      "title": "An earlier paired paper and detailed record were checked",
+      "account": "The 16-page paper and 45-page detailed record were staged together. A later author revision superseded this pair.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "pair-574b84ef",
+      "sources": [
+        "pair-574b84ef"
+      ]
+    },
+    {
+      "utc": "2026-12-02T23:44:46.653+00:00",
+      "title": "The shorter teaching sequence was staged",
+      "account": "The 13-slide main sequence and 12 optional backup slides were bound to a verified common source. The two PDFs are separately downloadable.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "teaching-release",
+      "sources": [
+        "slides",
+        "slide-appendix",
+        "teaching-build",
+        "slides-source"
+      ]
+    },
+    {
+      "utc": "2026-12-03T00:36:52.752+00:00",
+      "title": "An earlier paired paper and detailed record were checked",
+      "account": "The 16-page paper and 45-page detailed record were staged together. A later author revision superseded this pair.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "pair-99913bea",
+      "sources": [
+        "pair-99913bea"
+      ]
+    },
+    {
+      "utc": "2026-12-03T01:18:14Z",
+      "title": "The paired manuscripts were staged for author review",
+      "account": "The 16-page main paper and its linked research record were independently rebuilt from their deposited source. The teaching sequence contains 13 slides and the appendix contains 12.",
+      "claim": "history",
+      "checkpoint": "prime-echo",
+      "output": "manuscript-delivery",
+      "sources": [
+        "manuscript-record",
+        "paper",
+        "paper-source",
+        "slides",
+        "slide-appendix",
+        "manuscript-build"
+      ]
+    }
+  ],
+  "instrument": {
+    "p": 258721,
+    "h": 3840,
+    "d": 9239,
+    "windowMax": 776163,
+    "firstZero": 14.134725141734695,
+    "centering": [
+      "-0.003721789184885288323358896119143385074416459606",
+      "-0.003721788972669857909675640605633847753809966591"
+    ],
+    "claims": {
+      "silence": "silence",
+      "correction": "correction",
+      "cancellation": "cancellation",
+      "recurrence": "recurrence"
+    },
+    "certified": {
+      "P_at_1": [
+        "-9.123745355725405424763789696152481290018899484926",
+        "-9.123745355300974563936423185125462215377686498882"
+      ],
+      "P_at_245389": [
+        "0.224242558972699493868022423989969302706679493399",
+        "0.224242664097763675220736069028404204892474709514"
+      ],
+      "P_at_420355": [
+        "0.236668268761947788904119088672007735106215899811",
+        "0.236668406351703854992453950385483204190245910758"
+      ],
+      "rms_floor": [
+        "0.068845558788702644537580111745072068841811863402",
+        "0.068845558792888311107922174354427237587616965827"
+      ]
+    },
+    "recovery": {
+      "prime": 258721,
+      "half_spacing": 18480,
+      "sample_cutoffs": [
+        240241,
+        258721,
+        277201
+      ],
+      "profile_values": [
+        [
+          "0.224193636332275607320709901757914706325794788665",
+          "0.224193740348798030689091747372847902384109327908"
+        ],
+        [
+          "0.224220297663823102923834408373798002467334017250",
+          "0.224220405606821597566337740605627427578488416102"
+        ],
+        [
+          "0.227250163468626551780565985697999810134741747822",
+          "0.227250275200201815801055877759089823784367259226"
+        ]
+      ],
+      "recovered_weight": [
+        "24.925473739613273483436085744594229498854544511288",
+        "24.928548420330328836471088396539131632007934914473"
+      ],
+      "exact_target": "2 log(258721)",
+      "target": [
+        "24.927011079971801159953587070566680565431237491662",
+        "24.927011079971801159953587070566680565431237491698"
+      ],
+      "absolute_error_per_profile_reading": "0.0004",
+      "resulting_weight_error_upper": "11.393719870429419562959151866354182710347886368273",
+      "separation_threshold": [
+        "12.463505539985900579976793535283340282715618745831",
+        "12.463505539985900579976793535283340282715618745849"
+      ],
+      "sensitivity": "4 n^(3/2)/b",
+      "source_of_samples": "forward evaluation using the same known local arithmetic inventory"
+    },
+    "coverage": {
+      "original": {
+        "real": 3840,
+        "first": 6,
+        "expected": 3840,
+        "realBasis": {
+          "check": "6080c6deb6466d4495dbade1c4a9c11322e83791ff066311198f34fd2e84f33c",
+          "input": "eafaafe37ced21fac853c7f75c806b45784d2382d6da38ca291e6cb54b508192",
+          "recipe": "f4551b20310c7f8e07dea82df6bf9fb5e9c466fac54eeb3554fc946ca72108ca",
+          "settings": "f46bb11787c89775df4db4a880fe13b2a76f25bfaaa5bdf95f5494878fc4ddbb"
+        },
+        "sha256": "9b0ae89e7b06647327ebaab679990a926875467658d463e64aeafb014bf1649f"
+      },
+      "first-complete": {
+        "real": 3840,
+        "first": 3840,
+        "expected": 3840,
+        "realBasis": {
+          "check": "6080c6deb6466d4495dbade1c4a9c11322e83791ff066311198f34fd2e84f33c",
+          "input": "eafaafe37ced21fac853c7f75c806b45784d2382d6da38ca291e6cb54b508192",
+          "recipe": "f4551b20310c7f8e07dea82df6bf9fb5e9c466fac54eeb3554fc946ca72108ca",
+          "settings": "f46bb11787c89775df4db4a880fe13b2a76f25bfaaa5bdf95f5494878fc4ddbb"
+        },
+        "sha256": "ef016fe100fcbf212b50e3f90423f13af9de10851f8f6de329537a82eebace07"
+      }
+    },
+    "onePrime": {
+      "0": "9.119969554207",
+      "1": "9.12016206"
+    },
+    "withholding": [
+      {
+        "claim": "echo-neg",
+        "label": "Downward excursion",
+        "sign": "<",
+        "all": "-9.12374",
+        "prime": "-9.12370",
+        "directEndpoint": "-9.123745355300974563936423185125462215377686498882",
+        "primeEndpoint": "-9.123705681070"
+      },
+      {
+        "claim": "silent-pos",
+        "label": "Upward excursion before the first prime",
+        "sign": ">",
+        "all": "0.22425",
+        "prime": "0.21439",
+        "directEndpoint": "0.224258694156339741",
+        "primeEndpoint": "0.214396185072"
+      },
+      {
+        "claim": "one-prime-pos",
+        "label": "Upward excursion with one prime",
+        "sign": ">",
+        "all": "0.23666",
+        "prime": "0.22377",
+        "directEndpoint": "0.236668268761947788904119088672007735106215899811",
+        "primeEndpoint": "0.223781140477"
+      },
+      {
+        "claim": "rms-0",
+        "label": "RMS after any fixed offset",
+        "sign": ">",
+        "all": "0.06884",
+        "prime": "0.06884",
+        "directEndpoint": "0.068845558788702644537580111745072068841811863402",
+        "primeEndpoint": "0.068843260532"
+      }
+    ],
+    "positive": {
+      "cutoff": 1000000000000,
+      "lower": {
+        "0": "9.116779543262212253313420159323281613975689329060",
+        "1": "9.116972236972884352831744706024009686333441227735",
+        "715": "9.119443702833251175904353406601156650881024283971",
+        "4896601": "9.123727147656833534833881338732816649087506328444"
+      },
+      "emptyOptimum": "9.119969554465928391996528440109516691612170175830",
+      "optimalCutoff": [
+        "306682104.373832871088514025781902237171756934400634713422",
+        "306682104.373832880809816393026788316968875780441360555751"
+      ]
+    }
+  },
+  "displayTitle": "Beyond the Riemann Hypothesis Proof",
+  "archivalIdentifier": {
+    "scheme": "DOI",
+    "value": "10.5281/zenodo.24765207",
+    "state": "registered",
+    "repository": "Zenodo",
+    "work": "The Primes Remember",
+    "publicationDate": "2026-12-02"
+  },
+  "paperLicense": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "paperCta": "Read the paper",
+  "researchRecord": "research-record",
+  "acceptedDocuments": {
+    "paper": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+    "researchRecord": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9"
+  },
+  "narrativeDocuments": {
+    "paper": "574b84ef66fae6a32c2454b5818918f18cf88f255fd5a72b93ca5f3fbca4b20e",
+    "researchRecord": "3281ee3aec33e0b11538cc800038b872740f48830f0341019386bdf305ec4382"
+  },
+  "teachingStanding": "Matched edition",
+  "laterClaims": {
+    "anchors": {
+      "RELAXED-SHARP": "relaxed-limit",
+      "ONE-PRIME-CROSS": "prime-breaks-limit"
+    },
+    "ceiling": "9.119969554466",
+    "emptyLevel": "9.119969554207",
+    "cutoff": 306250000,
+    "prime": 258721,
+    "positiveLower": "9.12016206",
+    "excess": "0.00019250909679",
+    "sources": [
+      "one-prime-proof",
+      "one-prime-data",
+      "one-prime-receipt",
+      "one-prime-code"
+    ],
+    "output": "information-limit"
+  },
+  "extensionClaims": [
+    {
+      "id": "ALL-FIELDS",
+      "anchor": "claim-all-fields",
+      "statement": "For every finite extension of number fields, the smoothed splitting defect has the stated unconditional relative-discriminant lower bound. Its real-place correction is nonnegative.",
+      "proof": "all-fields",
+      "source": "extensions/fields/extension-proof.tex",
+      "sourceSha256": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9"
+    },
+    {
+      "id": "DEGREE-REACH",
+      "anchor": "claim-growing-degree",
+      "statement": "For fixed base K and relative logarithmic discriminant per added degree tending to infinity, individual Dedekind critical-line hypotheses give a negative and an absolute excursion asymptotic to C, quiet fixed windows and normalized mean square O_K(1/log κ).",
+      "proof": "all-fields",
+      "source": "extensions/fields/extension-proof.tex",
+      "sourceSha256": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9"
+    },
+    {
+      "id": "OPTIMAL-ENTRY-BUDGET",
+      "anchor": "claim-evidence-budget",
+      "statement": "Across all choices of at most k genuine entries and all cutoffs of this two-endpoint test, the exact minimum counts to pass 9.1200, 9.1202, 9.1204 and 9.1206 are 1, 2, 5 and 10.",
+      "proof": "entry-budget",
+      "source": "extensions/witness/curve.json",
+      "sourceSha256": "8ace16f905d3a40589e96c6d958df59df747758a31e21ca56e2a6544e82b3acb"
+    },
+    {
+      "id": "CUSP",
+      "anchor": "claim-origin-impulse",
+      "statement": "The conductor gives the origin derivative jump. Finite smooth even cosine sums have zero origin derivative, and adding the exact decaying exponential to the spectral profile removes the singularity there.",
+      "proof": "finite-window",
+      "source": "extensions/fields/extension-proof.tex",
+      "sourceSha256": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9"
+    },
+    {
+      "id": "PULSE",
+      "anchor": "claim-signed-limit",
+      "statement": "For the sign-only relaxation, a periodically recurring even waveform can have mean zero, a negative extreme of order C and a positive maximum bounded by 4r. The stronger positive arithmetic maximum remains open.",
+      "proof": "finite-window",
+      "source": "extensions/comparison/models.json",
+      "sourceSha256": "df46cbc4cc6143c90559cfd4bb874af7e9068e348c542c9cc1217aed00162489"
+    },
+    {
+      "id": "GAUSSIAN-Q8",
+      "anchor": "claim-coherence-window",
+      "statement": "For the four twist characters of Q=8, d=7 the conditional Gaussian coherence intervals at T=1,4,16 are pairwise disjoint. The check retains 498 rigorously bracketed signed occurrences and over 96.3357 percent of the full mass.",
+      "proof": "finite-window",
+      "source": "extensions/gaussian/certificate.json",
+      "sourceSha256": "d2521fce127455c4703c02fb7bc95948ee66267d4924cae91c0f13f7721405be"
+    },
+    {
+      "id": "SAME-TARGET-Q8",
+      "anchor": "claim-same-measurement",
+      "statement": "At Q=8, d=7, Y=16 the source identity and a positive-mass spectral calculation both prove the same endpoint measurement exceeds 1.9. The first equal-length prefix of the verified spectral lists that certifies it under the stated tail rule has 23 positive brackets per character.",
+      "proof": "finite-window",
+      "source": "extensions/comparison/same-target.json",
+      "sourceSha256": "9e43512a092d1d1ae4155e76ddb9eb6c24e06d817092072e14e2f919a10702f7"
+    }
+  ],
+  "claimMedia": {
+    "POS-EMPTY": "positive-film",
+    "POS-SUBSET": "positive-film"
+  },
+  "channelFilm": {
+    "title": "The Primes Remember",
+    "acceptedDocuments": {
+      "paper": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+      "researchRecord": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9"
+    },
+    "publicationDocuments": {
+      "paper": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+      "researchRecord": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9"
+    },
+    "player": {
+      "script": "channel-player-script",
+      "stylesheet": "channel-player-stylesheet"
+    },
+    "musicCredit": "Original instrumental score from The Early Universe Was a Liquid. How Do We Know? by Justin Bennett Physics, edited to the measured v7.1 animation and narration.",
+    "musicReference": {
+      "title": "The Early Universe Was a Liquid. How Do We Know?",
+      "url": "https://www.youtube.com/watch?v=7RE1OB0hO9k"
+    },
+    "movie": "channel-movie",
+    "youtube": {
+      "id": "8lfFR_I5Q5Q",
+      "movieSha256": "db4c9b389b5a4619029e31e169ff40f275f8ab83bc5a9947018ac7b6376dbc24"
+    },
+    "captions": "channel-captions",
+    "transcript": "channel-transcript",
+    "poster": "channel-poster",
+    "sitePoster": "channel-site-poster",
+    "clock": "channel-clock",
+    "record": "channel-record",
+    "descriptions": "channel-descriptions",
+    "source": "channel-source",
+    "sourceVerification": "channel-source-verification",
+    "musicSource": "channel-music-source",
+    "subtitles": [
+      {
+        "language": "es",
+        "label": "Español",
+        "origin": "machine",
+        "asset": "channel-subtitle-es"
+      },
+      {
+        "language": "fr",
+        "label": "Français",
+        "origin": "machine",
+        "asset": "channel-subtitle-fr"
+      },
+      {
+        "language": "de",
+        "label": "Deutsch",
+        "origin": "machine",
+        "asset": "channel-subtitle-de"
+      },
+      {
+        "language": "it",
+        "label": "Italiano",
+        "origin": "machine",
+        "asset": "channel-subtitle-it"
+      },
+      {
+        "language": "pt-BR",
+        "label": "Português (Brasil)",
+        "origin": "machine",
+        "asset": "channel-subtitle-pt-br"
+      },
+      {
+        "language": "ru",
+        "label": "Русский",
+        "origin": "machine",
+        "asset": "channel-subtitle-ru"
+      },
+      {
+        "language": "ar",
+        "label": "العربية",
+        "origin": "machine",
+        "asset": "channel-subtitle-ar"
+      },
+      {
+        "language": "hi",
+        "label": "हिन्दी",
+        "origin": "machine",
+        "asset": "channel-subtitle-hi"
+      },
+      {
+        "language": "zh-Hans",
+        "label": "简体中文",
+        "origin": "machine",
+        "asset": "channel-subtitle-zh-hans"
+      },
+      {
+        "language": "ja",
+        "label": "日本語",
+        "origin": "machine",
+        "asset": "channel-subtitle-ja"
+      },
+      {
+        "language": "ko",
+        "label": "한국어",
+        "origin": "machine",
+        "asset": "channel-subtitle-ko"
+      }
+    ],
+    "translatedFromSha256": "834d600dd700633480d9d2b8042375b3a95fe4804d19a1a067861b880a8bdcf2",
+    "claimScenes": "channel-claim-scenes"
+  },
+  "openingIllustration": {
+    "script": "echo-script",
+    "stylesheet": "echo-stylesheet",
+    "fragment": "echo-fragment",
+    "manual": "echo-manual",
+    "source": "echo-source",
+    "version": "1.4.0",
+    "acceptedDocuments": {
+      "paper": "574b84ef66fae6a32c2454b5818918f18cf88f255fd5a72b93ca5f3fbca4b20e",
+      "researchRecord": "3281ee3aec33e0b11538cc800038b872740f48830f0341019386bdf305ec4382"
+    },
+    "recorder": "echo-recorder"
+  },
+  "openingStory": {
+    "fragment": "opening-story-fragment",
+    "stylesheet": "opening-story-stylesheet"
+  },
+  "openingPresentation": {
+    "hook": "opening-hook",
+    "filmFragment": "opening-filmfragment",
+    "filmStyle": "opening-filmstyle",
+    "labScript": "opening-labscript",
+    "labStyle": "opening-labstyle",
+    "showcase": "opening-showcase",
+    "insightStyle": "opening-insightstyle",
+    "zerosScript": "opening-zerosscript",
+    "staircaseScript": "opening-staircasescript",
+    "primeLensScript": "opening-primelensscript",
+    "contribution": "opening-contribution",
+    "contributionStyle": "opening-contributionstyle",
+    "proposalScript": "opening-proposalscript",
+    "collectionCovers": "opening-collectioncovers",
+    "mathAbstractCover": "opening-mathabstractcover",
+    "methodsAbstractCover": "opening-methodsabstractcover"
+  },
+  "evidenceDerivative": {
+    "archive": "science-replay",
+    "receipt": "science-archive-editions",
+    "originalSha256": "e131c37316e4bc97aecae9658d3aabcbe45b8284aa62628641dc2905f919838d"
+  },
+  "articleTheorem": {
+    "statement": "theorem-lead",
+    "stylesheet": "theorem-style",
+    "sourceSha256": "96a1cfe70657fac1b4837b7e23b87cd573dc1961ffc55a0bd9b70967dfc3708d",
+    "paperSha256": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7"
+  },
+  "sharingImage": {
+    "asset": "opening-film-poster",
+    "sha256": "dc46e9adbff982264b09f801c4cbe347ff0299d5ea89f8ebd662262df56c35be",
+    "mediaType": "image/jpeg",
+    "width": 1280,
+    "height": 720,
+    "description": "The Primes Remember. An illustrative blue trace becomes a gold zigzag against a night sky."
+  },
+  "reviewTally": {
+    "source": "referee-objection-tally",
+    "data": "referee-objection-data",
+    "href": "materials/review-tally.html"
+  },
+  "assets": [
+    {
+      "id": "float",
+      "href": "materials/historical-estimates.json",
+      "label": "Earlier floating-point estimates",
+      "detail": "Historical estimates from the 2 December investigation, preserved for comparison.",
+      "bytes": 1271,
+      "sha256": "d866a24fb2c22a7357ae1010ad3f13c62b1485ba73e2a734670e89c0715b6f9c"
+    },
+    {
+      "id": "clock",
+      "href": "materials/first-edition-clock.json",
+      "label": "First-edition timing record",
+      "detail": "The measured first-edition freeze, inputs, and clocks.",
+      "bytes": 3886,
+      "sha256": "7f0b47adc03f2497055daeb0a487eaacbe283d26e86216d7f83741a3cf51f246"
+    },
+    {
+      "id": "pilot",
+      "href": "materials/matched-pilot.json",
+      "label": "Matched-pilot score sheet",
+      "detail": "Four reader sessions, eight constructed cases, two matched pairs.",
+      "bytes": 46587,
+      "sha256": "5bfa0ec8189a10b005679e2bb04beee888900a28250d0857c1120e016564ea76"
+    },
+    {
+      "id": "referee-record",
+      "href": "materials/referee-exchange.json",
+      "label": "Dated referee exchange",
+      "detail": "Verbatim mathematical excerpts, dates, participants and original message hashes.",
+      "bytes": 2824,
+      "sha256": "5aa43a0d016789920b63b8d19137b188dd7ec4859b5bad0cdbc0018729c55cfd"
+    },
+    {
+      "id": "coarse",
+      "href": "materials/coarse-enclosure.json",
+      "label": "Outward interval receipt",
+      "detail": "The earlier 68-term arithmetic calculation.",
+      "bytes": 1095,
+      "sha256": "484e382a743561473d2f5440cfffa78e335e520bb93121539920af974e49af5c"
+    },
+    {
+      "id": "coverage-replay",
+      "href": "materials/coverage-replay.zip",
+      "label": "Two-checkpoint replay",
+      "detail": "Two original native snapshots, a Python standard-library checker, and its expected output.",
+      "bytes": 8774,
+      "sha256": "4aa6810fef7997c4c2da1a5319c69cf66bf1223ff5acf224394a3ab30cc03f91"
+    },
+    {
+      "id": "census",
+      "href": "../prime-waves/versions/v2/support/finite-window.json",
+      "label": "Prime-power inventory",
+      "detail": "Exact progression window and the first contributing prime.",
+      "bytes": 16320,
+      "sha256": "6634a0e42c8523e81184223086ad6ca31238bb35887cc707f48085232edbd7cd"
+    },
+    {
+      "id": "ordinates",
+      "href": "../prime-waves/versions/v2/support/ordinates.json",
+      "label": "Six enclosed ordinates",
+      "detail": "Six individually identified frequencies and their certified coefficient floors.",
+      "bytes": 2996,
+      "sha256": "5a696f60b945681a86ae44601211f9f971a730a63d7eb50dd8bb06150a5fe426"
+    },
+    {
+      "id": "projection",
+      "href": "../prime-waves/versions/v2/support/band-projection.json",
+      "label": "Companion projection certificate",
+      "detail": "The separate 2,007-frequency witness and target.",
+      "bytes": 11565,
+      "sha256": "53082bad9ff2600db76adab94bdf7fdc80a1607fd746a1be63939a5289361651"
+    },
+    {
+      "id": "companion-proof",
+      "href": "../prime-waves/versions/v2/supplement.pdf",
+      "label": "Finite-wave proof supplement",
+      "detail": "Complete analytic development of the companion finite-wave study.",
+      "bytes": 276789,
+      "sha256": "6bca2c6b32b9a33adcddc6e191180d88c1aaaf2f248a00dad185fa68975d9a41"
+    },
+    {
+      "id": "addendum",
+      "href": "../prime-waves/extensions/2026-12-02-recurrence/paper.pdf",
+      "label": "Earlier mathematical addendum",
+      "detail": "Two-page derivation and the 68-term downward bound.",
+      "bytes": 175072,
+      "sha256": "2321a3c3bdb4134dee59e580b07aaf7186a9316c80855b890783ee9d00661e42"
+    },
+    {
+      "id": "addendum-source",
+      "href": "../prime-waves/extensions/2026-12-02-recurrence/source.zip",
+      "label": "Addendum source and checker",
+      "detail": "The TeX derivation and standalone outward-rounded arithmetic check.",
+      "bytes": 10616,
+      "sha256": "de5d0cee96d08e8de410d58b2153eed6470c1c5855691a146d575869f93daac7"
+    },
+    {
+      "id": "film",
+      "href": "materials/beyond-rh.mp4",
+      "label": "Narrated teaching film",
+      "detail": "The opening prime gap, exact correction, and recurrence theorem.",
+      "bytes": 13197478,
+      "sha256": "80b19385b38ae6303a624c7300b3e6af29c1fb305ddecc503c5d081ed58df94b"
+    },
+    {
+      "id": "captions",
+      "href": "materials/beyond-rh.en.vtt",
+      "label": "English captions",
+      "detail": "Timed English captions for the narrated teaching film.",
+      "bytes": 8260,
+      "sha256": "48fdbffb5a19389a09de2cd2b91b765f7667233013382bcb06b861811b488ded"
+    },
+    {
+      "id": "transcript",
+      "href": "materials/transcript.txt",
+      "label": "Teaching film transcript",
+      "detail": "Narration, timings, and descriptions of the diagrams.",
+      "bytes": 8661,
+      "sha256": "db3a59031797ae690a84f1be250af9f4dfb53350fdac07e9444113ead2e62835"
+    },
+    {
+      "id": "before",
+      "href": "../transfers/original.json",
+      "label": "Six-of-3,840 native record",
+      "detail": "The original scope checkpoint.",
+      "bytes": 13501,
+      "sha256": "9b0ae89e7b06647327ebaab679990a926875467658d463e64aeafb014bf1649f"
+    },
+    {
+      "id": "after",
+      "href": "../transfers/first-complete.json",
+      "label": "Completed first-zero record",
+      "detail": "The completion checkpoint.",
+      "bytes": 16830,
+      "sha256": "ef016fe100fcbf212b50e3f90423f13af9de10851f8f6de329537a82eebace07"
+    },
+    {
+      "id": "live",
+      "href": "../transfers/live.json",
+      "label": "Live second-zero checkpoint",
+      "detail": "The observed 1,275-row numerical review.",
+      "bytes": 12502,
+      "sha256": "c5956dd037c1b284aa9bf15799f48fb473c6f08aaa9173b649b8a8f218744703"
+    },
+    {
+      "id": "center",
+      "href": "materials/certified-center.json",
+      "label": "Direct numerical certificate",
+      "detail": "The centering interval, three signed levels, and RMS floor.",
+      "bytes": 1879,
+      "sha256": "18a4746930938a82c9e2fad385026cbb41606ade241829cc14c06e25036b6c72"
+    },
+    {
+      "id": "center-proof",
+      "href": "materials/direct-derivation.tex",
+      "label": "Numerical derivation (TeX)",
+      "detail": "Regularized log derivatives and signed spectral energy.",
+      "bytes": 4945,
+      "sha256": "7e80df49690ca5e289d8d0750f206b7ef86756a33067c662d497306c9032ef0c"
+    },
+    {
+      "id": "analytic-proof",
+      "href": "materials/analytic-supplement.pdf",
+      "label": "Analytic supplement",
+      "detail": "Field interpretation, boundary terms, recurrence, and the off-line alternative.",
+      "bytes": 312055,
+      "sha256": "ef9cee1762ac735707ff63f73fbc4404a1823a1ef701ed1e5678a8ffb02e49de"
+    },
+    {
+      "id": "silent-peak",
+      "href": "materials/silent-peak.json",
+      "label": "Sharp silent-interval witness",
+      "detail": "The unique optimal integer cutoff and its directed height enclosure.",
+      "bytes": 898,
+      "sha256": "ea7c834f851e91eb680088a3de79831dcbdfb95feac5f9606a9165acf3f4e977"
+    },
+    {
+      "id": "recovery",
+      "href": "materials/three-reading-recovery.json",
+      "label": "Three-reading certificate",
+      "detail": "Profile inputs, recovered weight, and explicit sensitivity bound.",
+      "bytes": 1262,
+      "sha256": "1527a000114651c60a1fc6e33059220bd144d9e6b21988856a407c27038ce011"
+    },
+    {
+      "id": "recovery-proof",
+      "href": "materials/three-reading-recovery.tex",
+      "label": "Sampling identity (TeX)",
+      "detail": "A second difference removes the two nuisance constants.",
+      "bytes": 2653,
+      "sha256": "75ebef131f9cbb99cef762bc06d3d4dc425698cf0ff510da000b62525d93e65f"
+    },
+    {
+      "id": "prime-bound",
+      "href": "materials/prime-census-bounds.json",
+      "label": "Independent prime census",
+      "detail": "Outward enclosures from the independent census through 10¹².",
+      "bytes": 5909,
+      "sha256": "28b4e7915f5bc34705a23169ae39569b2152fe9935140a17b2d8b12090848aa1"
+    },
+    {
+      "id": "methods",
+      "href": "materials/numerical-supplement.pdf",
+      "label": "Numerical methods and certificates",
+      "detail": "Two independent centering calculations, the finite prime census, and the three-reading identity.",
+      "bytes": 303712,
+      "sha256": "02dfb480f82208d5cf537080e71dd1c343c1d8c90eca8ac4aa9378d0fd7b6064"
+    },
+    {
+      "id": "results",
+      "href": "materials/results.pdf",
+      "label": "Earlier fixed-count results",
+      "detail": "The one-page results from the original fixed-count scientific freeze.",
+      "bytes": 38515,
+      "sha256": "6b40465563af7c93c4926c71f50cd6bbd1fac94aa1b48be4f2dceae520702107"
+    },
+    {
+      "id": "novelty",
+      "href": "materials/literature-assessment.pdf",
+      "label": "Prior work and novelty assessment",
+      "detail": "The relative interpretation in light of Ihara and subsequent analytic number theory.",
+      "bytes": 271487,
+      "sha256": "f02b830770377452b1c2dc2600f6bfdaa5aea72616dd7ec38ef1d95f08249ccd"
+    },
+    {
+      "id": "gap-proof",
+      "href": "materials/centering-free-argument.tex",
+      "label": "Centering-free proof (TeX)",
+      "detail": "Sharp absolute and range consequences of the early silent interval.",
+      "bytes": 7310,
+      "sha256": "b681c3f322bc9d340cd4c23bb8c2cb4d7d8ca596a9ea51d43125c158c69c6e99"
+    },
+    {
+      "id": "gap-certificate",
+      "href": "materials/centering-free-bound.json",
+      "label": "Centering-free certificate",
+      "detail": "Outward arithmetic from the silent endpoints, with zero numerical L-function samples.",
+      "bytes": 1552,
+      "sha256": "f5c727da69cd329b040b83efbd631392ebd97bfd69ef2687c5eaaf36dc609c5c"
+    },
+    {
+      "id": "descriptions",
+      "href": "materials/beyond-rh.descriptions.en.vtt",
+      "label": "English visual descriptions",
+      "detail": "Timed descriptions of the teaching diagrams and mathematical displays.",
+      "bytes": 3429,
+      "sha256": "3cd96d51d7cae089b62e87ee8dbfdee411dcb9cf963ab4ca60edbe0520fb57bd"
+    },
+    {
+      "id": "poster",
+      "href": "materials/thumbnail.jpg",
+      "label": "Teaching film poster",
+      "detail": "The opening image from the narrated film.",
+      "bytes": 72544,
+      "sha256": "be964d481680a71776096ab48060ba66dda5639dc7b18b6453381f5abad0af64"
+    },
+    {
+      "id": "signature",
+      "href": "materials/signature.png",
+      "label": "Three readings of the prime count",
+      "detail": "The raw count, scaled error, and corrected profile on separate axes.",
+      "bytes": 485202,
+      "sha256": "9384c8d8713524541c167a79cd16d7ff0f3081b9672a0ee385a2a7afd1d980c8"
+    },
+    {
+      "id": "film-panels",
+      "href": "materials/scene-panels.pdf",
+      "label": "Teaching film panels",
+      "detail": "Seventeen static teaching panels from the film.",
+      "bytes": 269016,
+      "sha256": "b531b1a59d6f5204206ff60b87cb4e1825f44df4d20bc363e3e68f630a9de366"
+    },
+    {
+      "id": "film-source",
+      "href": "materials/source-kit.zip",
+      "label": "Film and figure source",
+      "detail": "Editable diagrams, narration, timings, captions, science inputs, and the production checks.",
+      "bytes": 18799593,
+      "sha256": "750891a3374b078a54ad1e6221a4af0677c2ddfd8a96561077338361ee4e9700"
+    },
+    {
+      "id": "teaser",
+      "href": "materials/launch-teaser.mp4",
+      "label": "31-second introduction",
+      "detail": "A short narrated introduction to the centering-free consequence of the gap.",
+      "bytes": 932243,
+      "sha256": "514753fa868848448fb837c7c3b2ba3a9ec9038758551e0f11bd03df0ee74f4a"
+    },
+    {
+      "id": "teaser-captions",
+      "href": "materials/teaser.en.vtt",
+      "label": "Introduction captions",
+      "detail": "Timed English captions for the short introduction.",
+      "bytes": 465,
+      "sha256": "9eb3570c684bd8c653346627f738e998c30754639fb8b04ce51b8b4911717e39"
+    },
+    {
+      "id": "teaser-descriptions",
+      "href": "materials/teaser.descriptions.en.vtt",
+      "label": "Introduction visual descriptions",
+      "detail": "Timed English descriptions for the short introduction.",
+      "bytes": 407,
+      "sha256": "961f0e101966cadfec885a829f34a4e18edbcb8ca55561f459b9b5273f41c0d5"
+    },
+    {
+      "id": "teaser-transcript",
+      "href": "materials/teaser-transcript.txt",
+      "label": "Introduction transcript",
+      "detail": "The English transcript of the short introduction.",
+      "bytes": 789,
+      "sha256": "7d3cc108724cb8a2e926a032257766f7be06aa207c2353c2e8bcb1ec87855f55"
+    },
+    {
+      "id": "impact-map",
+      "href": "materials/claim-support-map.json",
+      "label": "Claim and support map",
+      "detail": "Sufficient proof routes and the effect of withholding the direct Dirichlet certificate.",
+      "bytes": 14770,
+      "sha256": "55ebcfe4f25eae4b4549289c2752c3de7d3fe9d1bbc744e60056fa338b0ea160"
+    },
+    {
+      "id": "conductor-cap",
+      "href": "materials/conductor-cap.json",
+      "label": "Conductor-only bound",
+      "detail": "An outward certificate for a late negative excursion using zero numerical L-function samples.",
+      "bytes": 812,
+      "sha256": "f9afbb885b425ea1bf7f601dd28b13be25e870b90ec577544f29dac7a2f5cecf"
+    },
+    {
+      "id": "cap-proof",
+      "href": "materials/closed-conductor-cap.tex",
+      "label": "Uniform spectral bound (TeX)",
+      "detail": "The explicit conductor cap used in the analysis.",
+      "bytes": 2934,
+      "sha256": "c83be1e05e69cec6b6083a45a661547d3033840ad3c3d4ab1275a6ca895687b6"
+    },
+    {
+      "id": "family-proof",
+      "href": "materials/conductor-family.pdf",
+      "label": "Large and rare excursions across conductors",
+      "detail": "Five-page proof for the fixed-base quadratic family, including the lower bound for finite-wave fits.",
+      "bytes": 287472,
+      "sha256": "20367c04e0808f96dffd0f8af58154bb2edddbf2a32ad9768887ee46673a7b0a"
+    },
+    {
+      "id": "family-source",
+      "href": "materials/conductor-family-sources.zip",
+      "label": "Conductor-family TeX sources",
+      "detail": "The main proof and its three included derivations, with the limiting order and fitting bound.",
+      "bytes": 8478,
+      "sha256": "7e12ffef6114664a50fd6a86ed41e863e82c6b9e02e635de948c2f371cefd70b"
+    },
+    {
+      "id": "positive-certificate",
+      "href": "materials/positive-subsets.json",
+      "label": "Positive-entry certificate",
+      "detail": "Outward bounds for the empty and measured subsets of the same archived count.",
+      "bytes": 8129,
+      "sha256": "bdc3473383244a3bdc7604c30d41be75b9faf1ea471c8ef4826758c850efc3f8"
+    },
+    {
+      "id": "positive-proof",
+      "href": "materials/positive-counts.pdf",
+      "label": "Why adding verified entries strengthens the bound",
+      "detail": "The two-reading proof, the optimum with no retained entries, and the fixed-cutoff comparison.",
+      "bytes": 233987,
+      "sha256": "4ed55ccb4cd80c614e2385a8fffecf5e64e51666bdee6078f9b865a0f5296d93"
+    },
+    {
+      "id": "positive-figure",
+      "href": "materials/positive-counts.png",
+      "label": "Positive-subset figure",
+      "detail": "The optimum empty sum and four verified subsets at fixed cutoff.",
+      "bytes": 56421,
+      "sha256": "0891ee466da9805bc2b9ac3c38008e22787e86091aba8b24730d1d0224f8d081"
+    },
+    {
+      "id": "science-replay",
+      "href": "materials/evidence-and-replay.zip",
+      "label": "Scientific evidence and replay · reader edition",
+      "detail": "The frozen scientific materials with reader-facing provenance for two historical records.",
+      "bytes": 16826132,
+      "sha256": "130ca784bc9c70694e4e04c5d757094fcb153778633ab52c4994cfe611551568"
+    },
+    {
+      "id": "freeze-record",
+      "href": "materials/scientific-freeze.json",
+      "label": "Downstream mathematical evidence freeze",
+      "detail": "Timestamp of the completed scientific evidence inventory and last successful replay.",
+      "bytes": 2616,
+      "sha256": "d33a09ae1d7c1ef0021c4987ff7ab00d0bbe00c7035f8d7a0f52c3f7a14bde72"
+    },
+    {
+      "id": "observed-history",
+      "href": "materials/observed-research-history.json",
+      "label": "Recorded mathematical exchanges",
+      "detail": "Dated contributions with public sources and related pages of the paper.",
+      "bytes": 6652,
+      "sha256": "8d77b105bbe33514a47fca5959d12a1ea454ac9b1e028c78dc0ed29f97f813d7"
+    },
+    {
+      "id": "silence-proof",
+      "href": "materials/silent-interval-proof.pdf",
+      "label": "Silent-interval minimax proof",
+      "detail": "Centering-free amplitude and sharp range from the silent interval.",
+      "bytes": 244587,
+      "sha256": "f53c16819cf70a6b6d23be7793c0fb8409768b9eb129cc639535854a89b2bdbb"
+    },
+    {
+      "id": "positive-log",
+      "href": "materials/final-science-replay.txt",
+      "label": "Final scientific replay output",
+      "detail": "The exact downstream checks recorded at 21:48:27 UTC.",
+      "bytes": 4451,
+      "sha256": "4d1790fe7dafb232b81248fed19b1370caa2c470efb41a2fd4ac8160ddff5965"
+    },
+    {
+      "id": "positive-film",
+      "href": "materials/verified-subsets.mp4",
+      "label": "Download the 69-second film",
+      "detail": "Narrated comparison at the fixed trillion cutoff.",
+      "bytes": 1403938,
+      "sha256": "cf84d98aa87c83a77f518203e9d77039689792b50f075f6f038943864b84e3d1"
+    },
+    {
+      "id": "positive-captions",
+      "href": "materials/verified-subsets.en.vtt",
+      "label": "English captions",
+      "detail": "The 18 spoken cues with exact times.",
+      "bytes": 1463,
+      "sha256": "004f509f389556af48e7b98942e136fc0b4d7437cd0d3231aee27f43677a4ac9"
+    },
+    {
+      "id": "positive-descriptions",
+      "href": "materials/verified-subsets.descriptions.en.vtt",
+      "label": "English screen descriptions",
+      "detail": "Four timed descriptions of the experiment.",
+      "bytes": 456,
+      "sha256": "8e0a0dc5e25c135a65592a1aee643c0ce0821f38194527da0424e6fb29e14241"
+    },
+    {
+      "id": "positive-transcript",
+      "href": "materials/verified-subsets-transcript.txt",
+      "label": "Read the transcript",
+      "detail": "Full narration and visible quantities for the comparison.",
+      "bytes": 1202,
+      "sha256": "d1ad3269c4512585da82a6d549d0ed4497d6229578cad5f8657a7f9ff461eb20"
+    },
+    {
+      "id": "positive-film-source",
+      "href": "materials/verified-subsets-source.zip",
+      "label": "Download the film source",
+      "detail": "Editable scenes, narration, cutoffs, and exact verified-subset source.",
+      "bytes": 2350223,
+      "sha256": "8748a98bea0f702b010363725b9afc8294cddb42d099de5eeab46d17eb609262"
+    },
+    {
+      "id": "positive-film-check",
+      "href": "materials/verified-subsets-verification.json",
+      "label": "Film verification record",
+      "detail": "Decoded duration, frames, and timed accessibility cues.",
+      "bytes": 392,
+      "sha256": "efb85fe5d10b47f0ac11ca13c333391bc1ec43642d00636194cbfd8ad9859e91"
+    },
+    {
+      "id": "paper",
+      "href": "materials/wsh_main.pdf",
+      "label": "Read the paper",
+      "detail": "The 16-page paper.",
+      "bytes": 509374,
+      "sha256": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7"
+    },
+    {
+      "id": "slides",
+      "href": "materials/teaching-slides.pdf",
+      "label": "Teaching slides",
+      "detail": "The official 13-slide sequence for the main paper.",
+      "bytes": 263878,
+      "sha256": "e2f01512bdeb9efa25be5c3e2db1a04cbc6eba877253e6697afd5aa01495d77b"
+    },
+    {
+      "id": "slide-appendix",
+      "href": "materials/slide-appendix.pdf",
+      "label": "Optional backup slides",
+      "detail": "Twelve separately downloadable supporting slides.",
+      "bytes": 233314,
+      "sha256": "e83aa74d20a6afc7ae106b455a192d51e70d1a22f76816df46ce39f4f04b5ca2"
+    },
+    {
+      "id": "paper-source",
+      "href": "materials/manuscript-source.tar.gz",
+      "label": "Rebuild the manuscript",
+      "detail": "The TeX sources and figures for the independently matched 16-page manuscript.",
+      "bytes": 1019591,
+      "sha256": "bf59b5180d1a6dcd5e4923f7b2f6e0916e31fcf481ca74cd83f86e84a5bacc05"
+    },
+    {
+      "id": "reader-study",
+      "href": "materials/reader-study.pdf",
+      "label": "Human reader-study protocol",
+      "detail": "The proposed study design and its questions for future participants.",
+      "bytes": 147313,
+      "sha256": "fcf3051cbe0ca98899580ad517925a0a770999e036b659e8bd3af9ebdfb331dd"
+    },
+    {
+      "id": "release-qualification",
+      "href": "materials/release-qualification.pdf",
+      "label": "Research edition qualification",
+      "detail": "Controlled defects, comparison results, evidence levels, timing and review scope.",
+      "bytes": 179632,
+      "sha256": "6d1a1520bd7a922973f076bb85b686dbc36cf58ad976912494196fd6aeb4e3d2"
+    },
+    {
+      "id": "manuscript-build",
+      "href": "materials/manuscript-build.json",
+      "label": "Independent manuscript build",
+      "detail": "All 16 pages matched in text and at the recorded visual resolution.",
+      "bytes": 1503,
+      "sha256": "b8f320b98b6583a7624d30f7cea7a81e28aaa015496dd2da675dca0b9cc48474"
+    },
+    {
+      "id": "manuscript-record",
+      "href": "materials/manuscript-release.json",
+      "label": "Manuscript production record",
+      "detail": "Time and identities of the source-matched manuscript pair staged for author review.",
+      "bytes": 2832,
+      "sha256": "f095584e43922be1e7ff08619f263e46eac12a17f6b2d589f973b8132d1ab642"
+    },
+    {
+      "id": "panel-scorecard",
+      "href": "materials/referee-panel.pdf",
+      "label": "Referee panel scorecard",
+      "detail": "Per-model outcomes, blinding, seed-error counts, and scope of the original packet.",
+      "bytes": 137072,
+      "sha256": "9a99ed1baaa3eca17109d103c9f828494bac6cbac572d65e33758475ef56f130"
+    },
+    {
+      "id": "panel-replay",
+      "href": "materials/referee-panel.zip",
+      "label": "Reproduce the referee panel scores",
+      "detail": "The precommitted key, actual packet, all 15 attempts, 11 parsed responses and standalone score replay.",
+      "bytes": 35528,
+      "sha256": "d1de6a1e29e74ce1c2fbaad54c305aff4809cc1e60c191bd949e46da80669b25"
+    },
+    {
+      "id": "panel-scores",
+      "href": "materials/referee-panel-scores.json",
+      "label": "Machine-readable referee scores",
+      "detail": "The archived statement-level score data used by the public summary.",
+      "bytes": 4114,
+      "sha256": "77b138d51f55f150d2965eaf69fdb5f5fa5617d0ca722fb137426b3b4581d059"
+    },
+    {
+      "id": "one-prime-proof",
+      "href": "materials/one-prime-limit.pdf",
+      "label": "One verified prime breaks a sharp information limit",
+      "detail": "The proof of relaxed sharpness and the outward one-prime improvement.",
+      "bytes": 257445,
+      "sha256": "0161c0b9cb6bdc3cefd29fea3e4aba2fae69623088c429bb9189415232906765"
+    },
+    {
+      "id": "one-prime-data",
+      "href": "materials/one-prime-result.json",
+      "label": "One-prime arithmetic certificate",
+      "detail": "Outward enclosures for the empty value, optimal relaxed guarantee, verified prime and improvement.",
+      "bytes": 822,
+      "sha256": "abe72d3dbccd83b6dbc7879272a61bcd385465062a287b176bb1c3c3fe9785d1"
+    },
+    {
+      "id": "one-prime-receipt",
+      "href": "materials/one-prime-receipt.json",
+      "label": "Later verification record",
+      "detail": "The actual time, scope, command and original source identities of the later check.",
+      "bytes": 740,
+      "sha256": "a0644e76b0b78fe4f2186c75998c09d3efaf9b74386a518a454c6feac3cd416f"
+    },
+    {
+      "id": "one-prime-code",
+      "href": "materials/verify-one-prime.py",
+      "label": "Replay the single-prime calculation",
+      "detail": "Run this standard-library Python checker against one-prime-result.json.",
+      "bytes": 2854,
+      "sha256": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957"
+    },
+    {
+      "id": "initial-manuscript",
+      "href": "materials/initial-manuscript-receipt.json",
+      "label": "Initial manuscript handoff",
+      "detail": "The earlier editor receipt identifies the exact manuscript, teaching slides and sources delivered before the final correction.",
+      "bytes": 2028,
+      "sha256": "5338493c190fff38f56eaa1c2654b421ecd7cdd7a24fa1c19be5105255ff0755"
+    },
+    {
+      "id": "research-record",
+      "href": "materials/wsh_supplement.pdf",
+      "label": "Full research record",
+      "detail": "The 45-page scientific derivation, numerical calculations, case history and research review.",
+      "bytes": 1625322,
+      "sha256": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9"
+    },
+    {
+      "id": "record-build",
+      "href": "materials/record-build.json",
+      "label": "Independent research-record build",
+      "detail": "All 45 detailed pages matched the source build.",
+      "bytes": 1508,
+      "sha256": "840829592ea5cbdb73a1349cdf229de65a3a5077323e9c9cd516b994cf5e0f5f"
+    },
+    {
+      "id": "pair-build",
+      "href": "materials/pair-build.json",
+      "label": "Two-document build record",
+      "detail": "One joint compilation resolved named destinations between the primary and detailed paper.",
+      "bytes": 1598,
+      "sha256": "b8223d0d3ee2101f6567ed83dc72d16ee5cf0528be61ccac8cd5328204da993f"
+    },
+    {
+      "id": "slides-source",
+      "href": "materials/teaching-slides-source.tar.gz",
+      "label": "Editable teaching slide source",
+      "detail": "The exact editable files supplied for this edition.",
+      "bytes": 209035,
+      "sha256": "0364f9128e8bcc57310b3ab40f0acc407a1399536bed5bc62ac7ff13d9b6ed2e"
+    },
+    {
+      "id": "claim-crosswalk",
+      "href": "materials/claim-crosswalk.json",
+      "label": "Claims across the paper, film, and slides",
+      "detail": "Per-claim technical sources, related manuscript page, relevant slide or film chapter, and the exact identities of each edition.",
+      "bytes": 30718,
+      "sha256": "a0a27998f29b2da7e3318e8a9de060f22754ed2c4f71a8e75d3b4a3aa7650e34"
+    },
+    {
+      "id": "extension-results",
+      "href": "materials/extension-results.pdf",
+      "label": "Extended research results on one page",
+      "detail": "The earlier guide to entry budgets, discriminants and the signed excursion.",
+      "bytes": 200415,
+      "sha256": "95e04e62a3a507f6475d2cd5d3be5f30dfca4d101f4ea304f717b51539e679ab"
+    },
+    {
+      "id": "all-fields",
+      "href": "materials/every-finite-extension.pdf",
+      "label": "Every finite extension",
+      "detail": "The unconditional absolute bound, cubic and quartic checks, and the conditional growing-degree law.",
+      "bytes": 309202,
+      "sha256": "1cc05bb32127378f8bbbdef9c77f1ec8f8fb7b2cf0be7c57d35188973829e60a"
+    },
+    {
+      "id": "entry-budget",
+      "href": "materials/minimum-sufficient-evidence.pdf",
+      "label": "Minimum sufficient evidence",
+      "detail": "The two admissible profiles, verified prime, and exact entry budgets for four strict targets.",
+      "bytes": 257165,
+      "sha256": "50ca39af6ec4d5e1f74aa1508193662d93513be4176da152fafbd0e4008c53db"
+    },
+    {
+      "id": "finite-window",
+      "href": "materials/finite-window-coherence.pdf",
+      "label": "Finite-window coherence",
+      "detail": "Three Gaussian intervals, two methods for one measurement, and the signed pulse counterexample.",
+      "bytes": 217285,
+      "sha256": "9b03a97f67c5b3629e971f2ed06dde87604c6677be581b353e362a2425535a88"
+    },
+    {
+      "id": "pair-7deb658d",
+      "href": "materials/pair-7deb658d.json",
+      "label": "Earlier paired manuscript record",
+      "detail": "Documentary receipt for an earlier private main paper and its matched supplement.",
+      "bytes": 2962,
+      "sha256": "bb198363b4fa4d96ebc5d95ca066cb531ba3a1aada7af2af7b055239cbce015d"
+    },
+    {
+      "id": "claim-replay-catalog",
+      "href": "materials/claim-replay-catalog.json",
+      "label": "Claim-to-replay catalog",
+      "detail": "The supplied executable and analytic routes for the paired working edition.",
+      "bytes": 39540,
+      "sha256": "0fc580a4237c37d859d1f155f88f61cef2881c07468718f4dbfabf6b1a400375"
+    },
+    {
+      "id": "prior-teaching",
+      "href": "materials/earlier-teaching.pdf",
+      "label": "Earlier 19-slide teaching sequence",
+      "detail": "The preceding deck is retained for its dated claim references.",
+      "bytes": 314860,
+      "sha256": "8fac133bd39a27a8afa81ca9c14eaaa4dd57310055786cdda964eb3096fae57a"
+    },
+    {
+      "id": "teaching-build",
+      "href": "materials/teaching-build.json",
+      "label": "Teaching deck build record",
+      "detail": "The 13 main teaching slides and 12 optional appendix slides matched the source.",
+      "bytes": 1187,
+      "sha256": "851a8e0e1626e02948c45ffadeac1db6e04c4d8bdf5a67ddceceea390ed7cc41"
+    },
+    {
+      "id": "echo-script",
+      "href": "materials/echo-game.js",
+      "label": "ECHO game source",
+      "detail": "The simulation, controls and shared-encounter format for this game edition.",
+      "bytes": 76669,
+      "sha256": "9ce8d961b664fd7831764aef568590c7f985f6c07e54428025083ba72aaab00f"
+    },
+    {
+      "id": "echo-stylesheet",
+      "href": "materials/echo-game.css",
+      "label": "ECHO styles",
+      "detail": "The styles used by the playable model.",
+      "bytes": 25985,
+      "sha256": "25c535fc47cc2dd374b2ddd6af6976188208a09b4f05b341d845351395c1759a"
+    },
+    {
+      "id": "echo-fragment",
+      "href": "materials/echo-structure.txt",
+      "label": "ECHO page source",
+      "detail": "The figure and mathematical explanation as they appear on this page.",
+      "bytes": 4699,
+      "sha256": "633945d2df7f9467cdba9b85efc3385c7604c964f6119735068e0a9577da640c"
+    },
+    {
+      "id": "echo-manual",
+      "href": "materials/echo-model-record.txt",
+      "label": "How ECHO works",
+      "detail": "Controls, how area grows, and how to replay a shared encounter or record.",
+      "bytes": 2524,
+      "sha256": "b68f2ed4c7b57cf22beba3df249f7dcda479dd1ca90d61f73a9f8b5bbc687ca6"
+    },
+    {
+      "id": "echo-source",
+      "href": "materials/echo-source.zip",
+      "label": "ECHO model source",
+      "detail": "The game, its mathematical construction, the run recorder and an independent replay command.",
+      "bytes": 43087,
+      "sha256": "e826ff303cc4e7e6dcc29a761462a27ca9db7708b201bf16ae2b69f1206e9360"
+    },
+    {
+      "id": "pair-574b84ef",
+      "href": "materials/pair-574b84ef.json",
+      "label": "Earlier paired manuscript record",
+      "detail": "Documentary receipt for an earlier private main paper and its matched supplement.",
+      "bytes": 2882,
+      "sha256": "a56dc4052befaec73cc6931d412d777578bf7df585e1a1cb91af50b11ddcaec8"
+    },
+    {
+      "id": "opening-story-fragment",
+      "href": "materials/how-it-was-made.txt",
+      "label": "Research story illustration",
+      "detail": "Original source for the author and referee illustration.",
+      "bytes": 20006,
+      "sha256": "bbeb407050f52764ab06b757409a7dfa5f7f15aa0fe4e21728e5226865742f93"
+    },
+    {
+      "id": "opening-story-stylesheet",
+      "href": "materials/how-it-was-made.css",
+      "label": "Research story stylesheet",
+      "detail": "Original source for the author and referee illustration.",
+      "bytes": 5268,
+      "sha256": "12dd1017c47cd2600448091116a3d170db3be66c6af71e7d77e47f0184035760"
+    },
+    {
+      "id": "pair-99913bea",
+      "href": "materials/pair-99913bea.json",
+      "label": "Earlier paired manuscript record",
+      "detail": "Documentary receipt for an earlier private main paper and its matched supplement.",
+      "bytes": 2841,
+      "sha256": "98bf142cc3877812833ed0d2e7723697c201639d9ac32de0b7d3f046ec73a512"
+    },
+    {
+      "id": "citation",
+      "href": "materials/CITATION.cff",
+      "label": "Citation metadata",
+      "detail": "The author’s CFF citation for the preprint and its reproducibility materials.",
+      "bytes": 835,
+      "sha256": "8954248b7a8bc4d9be0fa46d20cc680906cd66d08d4d101febeda1ce89cd11f2"
+    },
+    {
+      "id": "claim-crosswalk-html",
+      "href": "materials/claim-index-source.txt",
+      "label": "Claim-index HTML source",
+      "detail": "Portable source for the 31 claims and their exact local reading routes.",
+      "bytes": 31150,
+      "sha256": "059634da659a2e1bda497b75f561bc1abd0eaa02d6edf3386a39fda50cbf0593"
+    },
+    {
+      "id": "opening-hook",
+      "href": "materials/opening-introduction.txt",
+      "label": "Introduction source",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 402,
+      "sha256": "fd841be73e183a7d399e943cb445dca8cb2dae329481a2c263d52d38738f0fc6"
+    },
+    {
+      "id": "opening-filmfragment",
+      "href": "materials/opening-film.txt",
+      "label": "Original film presentation",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 870,
+      "sha256": "dc4c093efbdfd3f5e6955627f359fdbe45a3f54c2ef351ae1eba6dccc38def58"
+    },
+    {
+      "id": "opening-filmstyle",
+      "href": "materials/opening-film.css",
+      "label": "Film presentation stylesheet",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 1468,
+      "sha256": "ef1610dadee93fb6b21d35391956301abba472fb563eb2376cd5c4a598238ced"
+    },
+    {
+      "id": "opening-labscript",
+      "href": "materials/cutoff-drag.js",
+      "label": "Cutoff interaction source",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 7998,
+      "sha256": "4f94b9803905a3b872b1b29c163c9acb2adc299c859ee06405a662313e2472f4"
+    },
+    {
+      "id": "opening-labstyle",
+      "href": "materials/cutoff-drag.css",
+      "label": "Cutoff interaction stylesheet",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 1581,
+      "sha256": "801fccb455d9ac28205d745785b97d662944375674661067f0b7b0aac603c786"
+    },
+    {
+      "id": "zenodo-public-record",
+      "href": "materials/zenodo-record.json",
+      "label": "Zenodo record and deposited file checksums",
+      "detail": "The public record and five independently verified downloads.",
+      "bytes": 7160,
+      "sha256": "30d462a797297f641309b3c568b30f6b5d93125d10f065e901729158999a2297"
+    },
+    {
+      "id": "channel-movie",
+      "href": "materials/the-primes-remember.mp4",
+      "label": "Download the channel film",
+      "detail": "The 1080p film with narration and the original channel score.",
+      "bytes": 77081744,
+      "sha256": "db4c9b389b5a4619029e31e169ff40f275f8ab83bc5a9947018ac7b6376dbc24"
+    },
+    {
+      "id": "channel-captions",
+      "href": "materials/channel.en.vtt",
+      "label": "English captions",
+      "detail": "All 143 English cues from the studio narration.",
+      "bytes": 11112,
+      "sha256": "834d600dd700633480d9d2b8042375b3a95fe4804d19a1a067861b880a8bdcf2"
+    },
+    {
+      "id": "channel-transcript",
+      "href": "materials/channel-transcript.txt",
+      "label": "Read the transcript",
+      "detail": "The complete narration of this edition.",
+      "bytes": 6687,
+      "sha256": "874dbb5039ea68dad36fcc9f0fc9a0989007e2104e204ffb04f5a8f20262bd0a"
+    },
+    {
+      "id": "channel-poster",
+      "href": "materials/channel-poster.jpg",
+      "label": "Production thumbnail",
+      "detail": "The thumbnail supplied with the film.",
+      "bytes": 117470,
+      "sha256": "dc46e9adbff982264b09f801c4cbe347ff0299d5ea89f8ebd662262df56c35be"
+    },
+    {
+      "id": "channel-clock",
+      "href": "materials/channel-clock.json",
+      "label": "Chapters and timing",
+      "detail": "Start times for the ten chapters in this film.",
+      "bytes": 2978,
+      "sha256": "f091187e2bc29db593a6d5234b32880b1f0d4327d630efd21e8ce946cf15cd74"
+    },
+    {
+      "id": "channel-record",
+      "href": "materials/channel-production-record.json",
+      "label": "Film and manuscript record",
+      "detail": "Film, soundtrack, manuscript editions and physical file identities.",
+      "bytes": 2807,
+      "sha256": "03d5f147b992ac66bfd7672627fd9472a1e5f4592966c80c0390774410096434"
+    },
+    {
+      "id": "channel-descriptions",
+      "href": "materials/channel.descriptions.en.vtt",
+      "label": "English scene descriptions",
+      "detail": "The visual descriptions of the ten scenes and their closing credit.",
+      "bytes": 5727,
+      "sha256": "e8da994f328886d293db8a1aee175ea564a920babb483be5a7c04d6d5945aec0"
+    },
+    {
+      "id": "science-archive-editions",
+      "href": "materials/archive-editions.json",
+      "label": "Compare the evidence archive versions",
+      "detail": "Original and reader checksums, the two history files and the unchanged scientific materials.",
+      "bytes": 1067,
+      "sha256": "1e1373ab80c46474307b4aa5bf8420e9c63632516f07179fec82c8020de7c424"
+    },
+    {
+      "id": "channel-source",
+      "href": "materials/channel-animation-sources.zip",
+      "label": "Animation source",
+      "detail": "The ten-scene composition and its recorded animation clock.",
+      "bytes": 1388301,
+      "sha256": "fa2305454de38120bf744df6999e948ba8f03d07545c0976ffb273e0bb292fd0"
+    },
+    {
+      "id": "published-results",
+      "href": "materials/one-page-results.pdf",
+      "label": "Published result in one page",
+      "detail": "The fixed-cutoff comparison, its paper references and the standard-library check.",
+      "bytes": 224317,
+      "sha256": "61ff016c594f7fb8cf80aac2b7beba51c464b14002a1ca8e81e6f03b38936eaf"
+    },
+    {
+      "id": "opening-film-poster",
+      "href": "materials/film-poster.jpg",
+      "label": "Website film cover",
+      "detail": "The cover selected for the channel episode on the paper’s website.",
+      "bytes": 117470,
+      "sha256": "dc46e9adbff982264b09f801c4cbe347ff0299d5ea89f8ebd662262df56c35be"
+    },
+    {
+      "id": "referee-objection-tally",
+      "href": "materials/review-tally-source.txt",
+      "label": "Original manuscript-review report source",
+      "detail": "Dated objection counts, three final repairs and the pages where each change appears.",
+      "bytes": 10966,
+      "sha256": "11a005e93b6a2899cdc515834c6d463e1e71e777ad477ef5e872412a4ebb2f34"
+    },
+    {
+      "id": "referee-objection-data",
+      "href": "materials/review-tally.json",
+      "label": "Manuscript review dispositions",
+      "detail": "The 41 grouped issues, their recorded dispositions, the three subsequent corrections and the later O7 closure.",
+      "bytes": 13413,
+      "sha256": "c560288438dec5b9bbb6df89c7c3b7945546f716bc5f6225631cfe8264be35f4"
+    },
+    {
+      "id": "theorem-lead",
+      "href": "materials/theorem-lead.txt",
+      "label": "The conductor theorem and its scope",
+      "detail": "The published paper’s mathematical lead, transcribed by the manuscript editor.",
+      "bytes": 16087,
+      "sha256": "4f3c872e104a8ef5360ae5e6f921ef18fc21199da6bd4abd0d939530053b442a"
+    },
+    {
+      "id": "theorem-style",
+      "href": "materials/theorem-lead.css",
+      "label": "Typesetting for the theorem",
+      "detail": "The published paper’s mathematical lead, transcribed by the manuscript editor.",
+      "bytes": 8536,
+      "sha256": "8edf90bcff251f2ffb2c561318c2561a9711d9cdcc219d47090d156d04ef121c"
+    },
+    {
+      "id": "opening-showcase",
+      "href": "materials/wave-showcase.txt",
+      "label": "The staircase experiment",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 1268,
+      "sha256": "60ab5a1021a5b2fbeaf76b73d7e17f9f2a870dc121e548d85c1032b5f7e5f91a"
+    },
+    {
+      "id": "opening-insightstyle",
+      "href": "materials/prime-insight.css",
+      "label": "Staircase and prime-lens styles",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 3549,
+      "sha256": "568ebc568b2f5819112d163af71791351e63a34d7a69265e1c9ad4c6850fa53f"
+    },
+    {
+      "id": "opening-zerosscript",
+      "href": "materials/wave-ordinates.js",
+      "label": "The 32 measured zero ordinates",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 557,
+      "sha256": "cb488e7afbcbd694b3d203a693652ac54725f73532bc02211892f7eed428102d"
+    },
+    {
+      "id": "opening-staircasescript",
+      "href": "materials/wave-staircase.js",
+      "label": "The prime staircase reconstruction",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 5063,
+      "sha256": "8ec117e3ff228c8390f8f2952e73de58708c0c4adb95af2883f7ad2db2ff4d6f"
+    },
+    {
+      "id": "opening-primelensscript",
+      "href": "materials/prime-lens.js",
+      "label": "The one-prime comparison",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 6230,
+      "sha256": "ddb3caf1e9f95050be2cce702d85cf3e1620b5396d6cb819f880f61c69e8293c"
+    },
+    {
+      "id": "opening-contribution",
+      "href": "materials/contribution-invitation.txt",
+      "label": "The community contribution invitation",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 2790,
+      "sha256": "966ce8f96a59a1c1c077716b202ace66ef7e21dec243f07507781ed2932e43d6"
+    },
+    {
+      "id": "opening-contributionstyle",
+      "href": "materials/contribution-invitation.css",
+      "label": "Contribution invitation stylesheet",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 6769,
+      "sha256": "efab9b42cc7f8d12145f05808a91370787991378436c832802b28b6adcd27386"
+    },
+    {
+      "id": "opening-collectioncovers",
+      "href": "materials/collection-covers.txt",
+      "label": "The two research covers",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 1405,
+      "sha256": "b3f6b4ed9f9983b720b833db0e4b00602c0cfa17fa5e218dbe6a4877ab6a395c"
+    },
+    {
+      "id": "opening-mathabstractcover",
+      "href": "materials/primes-abstract.jpg",
+      "label": "Opening page of The Primes Remember",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 141875,
+      "sha256": "dbcdddd5c56e6ddd2fe64b3f7497c560b6fdd720c36bbef768004fdc3cb6c954"
+    },
+    {
+      "id": "opening-methodsabstractcover",
+      "href": "materials/holds-abstract.jpg",
+      "label": "Opening page of What Still Holds?",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 127739,
+      "sha256": "0b86c0da7e457837d3f5a99c85fc89755b8c158d25b83c837890611b7c6b922b"
+    },
+    {
+      "id": "opening-proposalscript",
+      "href": "materials/community-proposal.js",
+      "label": "Private proposal form client",
+      "detail": "Versioned source for the illustrated opening of the paper.",
+      "bytes": 5525,
+      "sha256": "faa2e72dbd49c9833537c62aae4d57437a7b38be01d63e068ce68a9c3802ee14"
+    },
+    {
+      "id": "channel-player-script",
+      "href": "materials/film-player.js",
+      "label": "Film player controls",
+      "detail": "The optional keyboard-accessible controls for this paper’s film.",
+      "bytes": 30669,
+      "sha256": "94b81e60247826cc73b93942a7c962fb50a07213f2687c78177ae0ae1f00712e"
+    },
+    {
+      "id": "channel-player-stylesheet",
+      "href": "materials/film-player.css",
+      "label": "Film player stylesheet",
+      "detail": "The optional keyboard-accessible controls for this paper’s film.",
+      "bytes": 14771,
+      "sha256": "44f5f64af7a0e22a86e5f86cf9b92c83c791b04a3ecfff7716ed153acae24ae5"
+    },
+    {
+      "id": "channel-subtitle-es",
+      "href": "materials/channel.es.vtt",
+      "label": "Español subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 11326,
+      "sha256": "c7a08fd0c2c7a7439e4cebad59800e63c6e2965da371824c11e3e6fe50860e13"
+    },
+    {
+      "id": "channel-subtitle-fr",
+      "href": "materials/channel.fr.vtt",
+      "label": "Français subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 11825,
+      "sha256": "3f8ec9dc0d00fdc40365801ebc266568cbbccbff66d0085609ad01f8aa51a98d"
+    },
+    {
+      "id": "channel-subtitle-de",
+      "href": "materials/channel.de.vtt",
+      "label": "Deutsch subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 11584,
+      "sha256": "a71318ec3a04920174bc9298642aef20bf963618cd16ffabddc25665ec4be8a4"
+    },
+    {
+      "id": "channel-subtitle-it",
+      "href": "materials/channel.it.vtt",
+      "label": "Italiano subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 11277,
+      "sha256": "786fb287484449fddd6c0eff6b8c3add9799d30ee396bcaa05e1e3d6aed6962d"
+    },
+    {
+      "id": "channel-subtitle-pt-br",
+      "href": "materials/channel.pt-BR.vtt",
+      "label": "Português (Brasil) subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 11225,
+      "sha256": "b7050796ab2db4a6b0c32dfd376cb78bb1f122e4129d0e9eb4e975b6c00d83d7"
+    },
+    {
+      "id": "channel-subtitle-ru",
+      "href": "materials/channel.ru.vtt",
+      "label": "Русский subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 16164,
+      "sha256": "042b02ac9300de6a216ebff15d8104928a9e3528b0fe3975be9b10f4ccae02cd"
+    },
+    {
+      "id": "channel-subtitle-ar",
+      "href": "materials/channel.ar.vtt",
+      "label": "العربية subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 13686,
+      "sha256": "3d964d0b1821069f98441ad1d24c94fcbf6e4e43b36ee466cf8bb95e24f53467"
+    },
+    {
+      "id": "channel-subtitle-hi",
+      "href": "materials/channel.hi.vtt",
+      "label": "हिन्दी subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 19936,
+      "sha256": "1d39d2edb927d0a73f54f8f14a7029a2a32bac9976e43d79100de10f613fb97a"
+    },
+    {
+      "id": "channel-subtitle-zh-hans",
+      "href": "materials/channel.zh-Hans.vtt",
+      "label": "简体中文 subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 10626,
+      "sha256": "e8d2ca64c970ea88ea070b2043d36e56fb4e30542a33537942467339258b5eb6"
+    },
+    {
+      "id": "channel-subtitle-ja",
+      "href": "materials/channel.ja.vtt",
+      "label": "日本語 subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 12943,
+      "sha256": "5e4e965b1234832a791dfc8abd2578fd93a1fb38c099068030fd9f13c1ef71d3"
+    },
+    {
+      "id": "channel-subtitle-ko",
+      "href": "materials/channel.ko.vtt",
+      "label": "한국어 subtitles (machine translation)",
+      "detail": "The same cue intervals as the final English narration.",
+      "bytes": 12319,
+      "sha256": "91f8a485eda4eb5d147300974033d5491bad6ea3354fe4100b9d406923997e6b"
+    },
+    {
+      "id": "channel-source-verification",
+      "href": "materials/channel-animation-verification.json",
+      "label": "Compare the ten scenes",
+      "detail": "Decoded picture comparisons between the native animation and finished film.",
+      "bytes": 5390,
+      "sha256": "3222ab47f83c3385e1dead0123a91938da512ec6723041f8105a8b1f80cd5fd6"
+    },
+    {
+      "id": "channel-music-source",
+      "href": "materials/channel-music-source.zip",
+      "label": "Music source and arrangement",
+      "detail": "The original instrumental and its arrangement for this narration.",
+      "bytes": 55917694,
+      "sha256": "a056355efa11d33d7c7dada97fce2591ed5417a09b404e921e047823f1bf9018"
+    },
+    {
+      "id": "echo-recorder",
+      "href": "materials/echo-run.js",
+      "label": "ECHO run verifier",
+      "detail": "Replays a fresh run from its steering inputs and measures the area captured.",
+      "bytes": 9061,
+      "sha256": "0fa05945178dbe38fdfa583484098a4de619a92161390cebe1192af1184acbfd"
+    },
+    {
+      "id": "extension-source-change",
+      "href": "materials/extension-source-editions.json",
+      "label": "Compare the extension source editions",
+      "detail": "The deposit identities, earlier archive, and two updated checker descriptions.",
+      "bytes": 1827,
+      "sha256": "ecfac9dae85a5d9d02ac442a3aa4e1d6f0d574a645e01ff2cfbadaafb2f85c57"
+    },
+    {
+      "id": "channel-site-poster",
+      "href": "materials/channel-frame-poster.jpg",
+      "label": "Opening frame",
+      "detail": "The prime number line as it appears at 4.3 seconds in the film.",
+      "bytes": 32311,
+      "sha256": "188828ffb282e2bd3278e92355e0575ad436c50288f372ec2a894351146caa72"
+    },
+    {
+      "id": "channel-claim-scenes",
+      "href": "materials/channel-claim-scenes.json",
+      "label": "Mathematical claims in the channel film",
+      "detail": "16 measured moments link 6 claims to the words or pictures in this film.",
+      "bytes": 9978,
+      "sha256": "8d1bd9e7f41aa9cc1feb3e76ae9eda196fd05b8ac180f7ef7180637e2291c6f0"
+    },
+    {
+      "id": "workspace",
+      "href": "materials/discovery-workspace.zip",
+      "label": "Portable native workspace",
+      "detail": "Includes the native snapshot, primary excerpts, evidence, reproducible documentary check, and fresh-local-workspace command.",
+      "bytes": 59636,
+      "sha256": "540673613cb43b4cfb9bc473aeca5cecc4ab054631007bb7161740310c7d2554"
+    },
+    {
+      "id": "extensions-source",
+      "href": "materials/research-extensions.zip",
+      "label": "Source and data for the seven extension checks",
+      "detail": "Rebuild the exact 40-file research archive with the two checker sources in the Zenodo deposit.",
+      "bytes": 135198,
+      "sha256": "26297e9f2f6590b4cc3c544cc28c3c9db08ac6fbadb8faaaf5edd4e05b913c42",
+      "generator": "extension-source-v1"
+    }
+  ]
+}

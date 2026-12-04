@@ -1,0 +1,523 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:01.620
+Deux. Trois.
+
+00:00:01.800 --> 00:00:03.420
+Cinq. Sept.
+
+00:00:03.655 --> 00:00:04.680
+Onze.
+
+00:00:04.740 --> 00:00:07.740
+Les nombres premiers sont les
+briques de l'arithmétique.
+
+00:00:07.800 --> 00:00:11.400
+Tout entier supérieur à un se
+décompose en nombres premiers.
+
+00:00:11.700 --> 00:00:15.420
+Et pourtant, quand on regarde où ils
+apparaissent, leur répartition semble
+
+00:00:15.420 --> 00:00:16.440
+remarquablement irrégulière.
+
+00:00:17.240 --> 00:00:20.940
+En 1859, Bernhard Riemann découvre
+une manière profondément différente
+
+00:00:20.940 --> 00:00:21.620
+de les regarder.
+
+00:00:22.085 --> 00:00:25.380
+Comptons les nombres premiers et leurs
+puissances, en donnant à chacun un poids
+
+00:00:25.380 --> 00:00:27.000
+mathématique précis. On
+obtient un escalier.
+
+00:00:27.470 --> 00:00:30.780
+Imaginez maintenant qu'on veuille
+reconstruire cet escalier sans compter
+
+00:00:30.780 --> 00:00:31.520
+ses marches une à une.
+
+00:00:31.900 --> 00:00:33.300
+Partons d'une courbe lisse.
+
+00:00:33.790 --> 00:00:35.100
+Ajoutons une onde. Puis une autre.
+
+00:00:35.809 --> 00:00:36.440
+Et encore une.
+
+00:00:36.745 --> 00:00:37.645
+Regardez ce qui se passe.
+
+00:00:38.710 --> 00:00:41.820
+C'est presque comme reconstruire
+un son à partir de ses notes.
+
+00:00:42.410 --> 00:00:45.840
+Sauf qu'ici, les ondes reconstruisent
+la répartition des nombres premiers.
+
+00:00:46.720 --> 00:00:47.760
+D'où viennent ces ondes ?
+
+00:00:48.825 --> 00:00:51.720
+Riemann a étudié une fonction mathématique
+qui encode de l'information sur
+
+00:00:51.720 --> 00:00:55.020
+les nombres premiers. En certains
+points, cette fonction vaut zéro.
+
+00:00:55.460 --> 00:00:58.440
+La position de chaque zéro
+nous renseigne sur l'onde
+
+00:00:58.440 --> 00:01:02.220
+associée : à quelle vitesse elle
+oscille, et comment son amplitude change
+
+00:01:02.220 --> 00:01:06.060
+quand on compte plus loin. L'hypothèse de
+Riemann dit une chose étonnamment simple
+
+00:01:06.060 --> 00:01:06.960
+sur ces positions.
+
+00:01:07.690 --> 00:01:10.502
+Tout zéro non trivial se
+trouve sur cette seule droite.
+
+00:01:11.702 --> 00:01:15.526
+Cet énoncé géométrique pèse lourd sur
+la façon dont les nombres premiers
+
+00:01:15.526 --> 00:01:17.266
+s'écartent de leur répartition attendue.
+
+00:01:17.926 --> 00:01:22.246
+Mais savoir que les ondes suivent des
+règles laisse une question fascinante.
+
+00:01:22.929 --> 00:01:24.586
+Que se passe-t-il quand beaucoup
+d'entre elles se combinent ?
+
+00:01:25.324 --> 00:01:28.546
+Peuvent-elles se masquer si bien
+qu'une mesure paraisse presque
+
+00:01:28.546 --> 00:01:29.446
+immobile ?
+
+00:01:29.850 --> 00:01:33.346
+Et les mathématiques peuvent-elles dire
+ce qui doit arriver au-delà de tout
+
+00:01:33.346 --> 00:01:34.366
+ce que nous avons calculé ?
+
+00:01:35.230 --> 00:01:36.466
+C'est là que commence notre enquête.
+
+00:01:37.081 --> 00:01:39.295
+Cette ligne vient d'un
+comptage de nombres premiers.
+
+00:01:40.495 --> 00:01:41.395
+Elle bouge à peine.
+
+00:01:41.932 --> 00:01:43.362
+Je suis physicien expérimentateur.
+
+00:01:43.887 --> 00:01:45.222
+Quand je vois une trace aussi calme,
+
+00:01:45.837 --> 00:01:47.202
+je veux savoir ce qui la maintient calme.
+
+00:01:48.282 --> 00:01:50.742
+Ici, cette question m'a mené
+là où je ne m'y attendais pas.
+
+00:01:51.517 --> 00:01:55.302
+Peut-on prouver que cette ligne doit
+s'écarter bien davantage, quelque part
+
+00:01:55.302 --> 00:01:56.262
+où nous n'avons pas calculé ?
+
+00:01:57.267 --> 00:01:58.242
+Construisons la ligne.
+
+00:01:59.042 --> 00:02:00.777
+Nous avons déjà construit un escalier.
+
+00:02:01.407 --> 00:02:03.117
+Le comptage de cet article
+a des règles en plus.
+
+00:02:03.897 --> 00:02:07.317
+Il sélectionne une collection précise
+de nombres premiers et de puissances,
+
+00:02:07.317 --> 00:02:08.937
+leur donne des poids, et lisse le total.
+
+00:02:09.837 --> 00:02:12.477
+Les mathématiques fournissent une
+référence lisse à laquelle le comparer.
+
+00:02:12.917 --> 00:02:15.177
+Soustrayons cette référence,
+et observons la différence.
+
+00:02:16.137 --> 00:02:20.097
+On agrandit aussi la différence en
+comptant plus loin, à l'échelle fixée
+
+00:02:20.097 --> 00:02:20.997
+par les mathématiques.
+
+00:02:21.672 --> 00:02:23.697
+Voilà notre ligne :
+l'erreur mise à l'échelle.
+
+00:02:24.497 --> 00:02:27.852
+Ce comptage apparaît dans le récent
+travail vérifié par ordinateur sur
+
+00:02:27.852 --> 00:02:28.872
+l'hypothèse de Riemann.
+
+00:02:29.832 --> 00:02:31.632
+Je l'ai abordé avec une
+question de physicien :
+
+00:02:32.337 --> 00:02:33.912
+que fait réellement cette quantité ?
+
+00:02:35.142 --> 00:02:39.672
+Le premier nombre premier qui
+contribue à ce comptage est 258 721.
+
+00:02:40.762 --> 00:02:43.932
+Sur tout ce début, l'erreur mise à
+l'échelle reste à moins d'un quart
+
+00:02:43.932 --> 00:02:44.492
+de zéro.
+
+00:02:45.192 --> 00:02:47.832
+Regardez maintenant ce que permet
+une formule exacte classique.
+
+00:02:48.787 --> 00:02:50.832
+Séparons la ligne en
+ses deux contributions.
+
+00:02:51.542 --> 00:02:53.712
+Au départ, l'une vaut un
+peu plus de plus neuf.
+
+00:02:54.337 --> 00:02:56.532
+L'autre, un peu moins de moins neuf.
+
+00:02:56.847 --> 00:03:00.246
+Additionnez leurs valeurs réelles : le
+résultat est d'environ quatre millièmes.
+
+00:03:01.446 --> 00:03:04.068
+Ce début si calme est une
+annulation presque complète.
+
+00:03:04.460 --> 00:03:05.988
+Les deux contributions se
+comportent différemment.
+
+00:03:06.468 --> 00:03:08.508
+L'orange s'éteint quand
+on compte plus loin.
+
+00:03:08.868 --> 00:03:11.448
+La bleue est faite d'ondes,
+comme celles du début.
+
+00:03:12.448 --> 00:03:13.788
+Chaque onde vient d'un zéro.
+
+00:03:14.224 --> 00:03:15.648
+Sa hauteur donne le rythme.
+
+00:03:15.833 --> 00:03:18.588
+Sa position latérale décide
+si l'onde croît ou décroît.
+
+00:03:19.550 --> 00:03:22.908
+Notre comptage utilise deux familles de
+fonctions apparentées à celle de Riemann.
+
+00:03:22.908 --> 00:03:26.328
+Si les zéros qui survivent à l'annulation
+sont sur la droite centrale,
+
+00:03:26.328 --> 00:03:27.888
+leurs ondes gardent leur amplitude.
+
+00:03:28.100 --> 00:03:32.208
+Et leur motif combiné peut revenir,
+d'aussi près qu'on veut, arbitrairement
+
+00:03:32.208 --> 00:03:32.828
+loin.
+
+00:03:33.468 --> 00:03:36.228
+L'article justifie ce retour
+pour la somme infinie complète.
+
+00:03:36.888 --> 00:03:39.888
+À ce moment-là, la contribution orange
+peut être arbitrairement petite.
+
+00:03:40.348 --> 00:03:42.048
+L'image reposait sur un calcul détaillé.
+
+00:03:42.978 --> 00:03:46.068
+Je voulais savoir quelle part de ce
+calcul une preuve exige vraiment.
+
+00:03:47.053 --> 00:03:49.128
+Mettons de côté la valeur
+initiale calculée.
+
+00:03:49.848 --> 00:03:53.328
+L'arithmétique donne une équation
+reliant deux lectures du signal bleu :
+
+00:03:54.018 --> 00:03:55.728
+l'une au départ, l'autre plus loin.
+
+00:03:56.868 --> 00:03:59.568
+Imaginez qu'on veuille garder les
+deux lectures dans une bande étroite.
+
+00:04:00.228 --> 00:04:03.228
+Choisissez une autre valeur de
+départ, et l'équation modifie l'autre
+
+00:04:03.228 --> 00:04:03.788
+lecture.
+
+00:04:04.248 --> 00:04:06.288
+On ne peut pas garder
+les deux près de zéro.
+
+00:04:06.938 --> 00:04:10.308
+Chaque puissance de premier retenue
+contribue avec un signe qui renforce
+
+00:04:10.308 --> 00:04:10.868
+cet argument.
+
+00:04:11.464 --> 00:04:14.148
+Au moins une lecture doit être
+à plus de neuf unités de zéro.
+
+00:04:14.928 --> 00:04:17.569
+La récurrence emporte cette
+taille arbitrairement loin.
+
+00:04:18.288 --> 00:04:20.088
+L'article traite aussi
+l'autre possibilité :
+
+00:04:20.933 --> 00:04:25.548
+un zéro survivant hors de la droite
+centrale rend l'erreur non bornée.
+
+00:04:26.293 --> 00:04:28.068
+La même garantie
+inférieure tient toujours.
+
+00:04:28.555 --> 00:04:30.828
+Ainsi, la trace du début
+tient dans un quart d'unité.
+
+00:04:31.628 --> 00:04:35.228
+Pourtant, au-delà de tout point choisi,
+il existe des endroits où elle dépasse
+
+00:04:35.228 --> 00:04:35.908
+neuf.
+
+00:04:36.700 --> 00:04:38.845
+Plus de trente-six fois
+cette limite du début.
+
+00:04:40.045 --> 00:04:43.224
+On a une preuve de cette distance, mais
+aucun endroit à placer sur le graphe.
+
+00:04:44.214 --> 00:04:45.164
+Je trouve cela remarquable :
+
+00:04:45.824 --> 00:04:48.584
+on peut savoir qu'une chose
+doit être là avant de savoir où
+
+00:04:48.584 --> 00:04:49.024
+la chercher.
+
+00:04:49.194 --> 00:04:51.584
+Jusqu'où ce plus petit ensemble
+d'informations peut-il nous mener ?
+
+00:04:52.184 --> 00:04:55.664
+Gardons seulement la symétrie miroir, un
+mouvement qui reste dans un intervalle
+
+00:04:55.664 --> 00:04:59.144
+fini, et la même équation avec ses
+contributions en plus, jamais négatives.
+
+00:04:59.624 --> 00:05:03.104
+On peut construire un mouvement
+périodique qui obéit à toutes ces règles,
+
+00:05:03.104 --> 00:05:05.984
+avec un déplacement maximal
+juste en dessous de 9,12.
+
+00:05:06.764 --> 00:05:09.824
+Ces règles autorisent cet exemple,
+même s'il n'a pas à venir
+
+00:05:09.824 --> 00:05:10.724
+des nombres premiers.
+
+00:05:11.024 --> 00:05:14.444
+Ces règles seules ne peuvent donc
+pas imposer une garantie de 9,12.
+
+00:05:15.059 --> 00:05:18.404
+Pour franchir cette limite, l'argument a
+besoin d'un autre fait sur l'arithmétique
+
+00:05:18.454 --> 00:05:19.354
+réelle.
+
+00:05:20.104 --> 00:05:22.889
+Vous vous souvenez de 258 721 ?
+
+00:05:23.419 --> 00:05:24.809
+On peut vérifier trois faits à son sujet.
+
+00:05:25.529 --> 00:05:26.429
+Il est premier.
+
+00:05:26.819 --> 00:05:28.769
+Il est dans la classe de restes requise.
+
+00:05:29.249 --> 00:05:31.769
+Et il remplit la condition qui
+lui donne un poids positif.
+
+00:05:32.504 --> 00:05:36.089
+Admettez cette seule contribution
+dans le calcul, et la garantie passe
+
+00:05:36.089 --> 00:05:37.581
+au-dessus de 9,12.
+
+00:05:38.781 --> 00:05:40.855
+L'article obtient des bornes plus
+fortes avec plus d'éléments vérifiés.
+
+00:05:41.440 --> 00:05:44.575
+Ici, on voit exactement ce
+qu'apporte un seul fait vérifié.
+
+00:05:44.815 --> 00:05:45.715
+Essayez l'interrupteur ci-dessous.
+
+00:05:46.320 --> 00:05:48.055
+Retirez ce nombre premier
+de ce certificat :
+
+00:05:48.415 --> 00:05:50.635
+la garantie la plus forte
+disparaît de cet argument.
+
+00:05:51.295 --> 00:05:53.635
+Admettez-le de nouveau :
+la garantie revient.
+
+00:05:54.175 --> 00:05:56.455
+Le comptage des nombres premiers
+reste exactement où il était.
+
+00:05:56.865 --> 00:05:58.795
+Vous changez ce que l'argument
+a le droit d'utiliser.
+
+00:05:59.545 --> 00:06:01.315
+J'ai travaillé là-dessus
+avec Claude et Codex.
+
+00:06:01.635 --> 00:06:02.935
+Ils pouvaient proposer
+des arguments très vite.
+
+00:06:03.385 --> 00:06:05.875
+Il me fallait comprendre quelles étapes
+un autre pourrait vraiment vérifier.
+
+00:06:06.835 --> 00:06:08.475
+C'est devenu une partie de
+la recherche elle-même.
+
+00:06:09.159 --> 00:06:10.955
+Une question. Les
+éléments dont on dispose.
+
+00:06:10.955 --> 00:06:12.815
+Une conclusion qu'on peut justifier.
+
+00:06:12.815 --> 00:06:14.435
+Quelque chose qui reste ouvert.
+
+00:06:15.300 --> 00:06:17.695
+C'est l'expérience que je
+construis avec What Still Holds.
+
+00:06:18.840 --> 00:06:22.095
+Vous pouvez ouvrir ce résultat, examiner
+ce qui le soutient, et essayer de changer
+
+00:06:22.095 --> 00:06:24.675
+les éléments. Ou partir
+d'une question à vous.
+
+00:06:25.350 --> 00:06:27.155
+Pas besoin de savoir comment
+mettre en œuvre la solution.
+
+00:06:27.960 --> 00:06:29.195
+Dites-moi ce que vous
+cherchez à accomplir.
+
+00:06:30.055 --> 00:06:33.115
+J'ai commencé avec une ligne calme et une
+question sur ce qu'il y avait dessous.
+
+00:06:34.080 --> 00:06:36.495
+Je veux que la prochaine personne puisse
+repartir de là où nous en sommes.

@@ -1,0 +1,35 @@
+{
+  "title": "Beyond the Riemann Hypothesis Proof: From Machine-Verified Mathematics to Human Understanding",
+  "byline": "Justin Bennett",
+  "version": "2",
+  "status": "Private author-review preprint · independent specialist review open",
+  "date": "2026-12-02",
+  "abstract": "A machine-verified proof supplies a weighted prime count. How much of its fluctuation can a listener recover with a chosen set of notes? The first contributing prime, 258,721, leaves a bend in one observation window and gives a way to test arbitrary lists of frequencies over the long run. Even 2,007 freely tuned frequencies cannot reach the specified long-run accuracy.",
+  "findings": [
+    "On the explicit cutoff window from 258721/3 to 776163, every three-wave fit leaves RMS error greater than 0.000112599776. Four waves are necessary for a target of 0.0001.",
+    "For limiting root-mean-square error at most 0.00000025, at least 2,008 freely chosen fixed frequencies are necessary. A signed explicit-formula argument gives the collective bound; 15,360 new twist checks identify four more of the six individually certified frequencies.",
+    "Forty controlled handoff decisions agreed across all three workflows. Caching saved 49,920 scientific row checks. Ordinary saved checks and the OS-assisted version tied."
+  ],
+  "limitations": [
+    "The local window is fixed. It establishes no universal observation length for the global asymptote.",
+    "Logarithmic factors in the global rate, independent specialist review and priority remain open. The new proof is written mathematics and is not formalized in Lean."
+  ],
+  "figures": [
+    {
+      "file": "prime-window.png",
+      "caption": "At left, the exact new contribution at the prime. At right, lower bounds for fitting the fixed window.",
+      "alt": "The isolated prime introduces a change in slope, while certified RMS floors decrease as more waves are allowed."
+    },
+    {
+      "file": "spectra-and-recovery.png",
+      "caption": "Six surviving frequencies bound global fit error. In a separate recovery study cache-equipped workflows inspected the same number of rows.",
+      "alt": "Long-run error floors decrease with the wave budget. The three recovery workflows perform 73,035, 23,115 and 23,115 scientific row checks."
+    },
+    {
+      "file": "global-wave-budget.png",
+      "caption": "The collective lower bound crosses the requested accuracy just after a budget of 2,007. The curve is a lower bound on the optimal error.",
+      "alt": "A logarithmic plot of the mathematical error floor, with the 2,007-frequency witness above the horizontal accuracy target."
+    }
+  ],
+  "reader_headline": "Even 2,000 waves miss this prime fluctuation"
+}

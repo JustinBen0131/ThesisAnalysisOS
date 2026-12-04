@@ -1,20 +1,24 @@
-# ThesisAnalysisOS
+# What Still Holds
 
 <a name="who-it-is-for"></a>
 <a name="the-idea"></a>
 
-**When your data or code changes, which results can you still use?** ThesisAnalysisOS (TAOS)
+**When your data or code changes, which results can you still use?** What Still Holds
 keeps each result with the inputs and checks it depended on. You or your research agent can
 see what still holds, what went stale, what failed and where the evidence is missing.
 
-[Try it in your browser](https://whatstillholds.com/) · [Use it on your project](#use-taos-on-your-project) · [Check the evidence](#reproduce-or-challenge-a-result) · [Documentation](docs/README.md)
+[Open What Still Holds](https://whatstillholds.com/) · [Start a research workspace](#shape-a-research-workspace) · [First task for an agent](https://whatstillholds.com/hpc/workspace/FIRST_TASK.md)
+
+**Work locally or in the browser.** This repository contains the Python research engine, worked examples, and replayable evidence. In the web workspace, choose **Compile** to organize a question into tasks and prepare a handoff for your agent.
+
+**Explore a real study.** In *The Primes Remember*, trace a mathematical claim to its computation and change one input in the example. Check what one prime contributes to the bound with `python3 research/publications/the-primes-remember/replay.py --check one-prime`. [Paper, source and claim map](research/publications/the-primes-remember/README.md) · [Publication board](research/publications/README.md)
 
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/story-dark-still.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/story-light-still.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/story-dark.svg">
-    <img src="docs/story-light.svg" width="880" alt="A twenty-second film. Day 19: nineteen pieces of work each say finished. Back on day 1 an AI agent changed one setting, and with no record nothing says which of the nineteen stood on it, so all nineteen are in question. The same day with ThesisAnalysisOS: asked why, the engine answers that the result is stale because model/settings.json changed, and says what to run next.">
+    <img src="docs/story-light.svg" width="880" alt="A twenty-second film. Day 19: nineteen pieces of work each say finished. Back on day 1 an AI agent changed one setting, and with no record nothing says which of the nineteen stood on it, so all nineteen are in question. The same day with What Still Holds: asked why, the engine answers that the result is stale because model/settings.json changed, and says what to run next.">
   </picture>
 </p>
 
@@ -26,7 +30,8 @@ see what still holds, what went stale, what failed and where the evidence is mis
 | See which results survive an edit | [Check a measurement after an edit](#check-a-measurement-after-an-edit) |
 | Reproduce a published result, or challenge one | [Reproduce or challenge a result](#reproduce-or-challenge-a-result) |
 | Read the rule that decides, in the code | [Follow the record into the code](#follow-the-record-into-the-code) |
-| Record a check in my existing work | [Use TAOS on your project](#use-taos-on-your-project) |
+| Record a check in my existing work | [Use What Still Holds on your project](#use-what-still-holds-on-your-project) |
+| Let another person or agent pick up where I stopped | [Shape a research workspace](#shape-a-research-workspace) |
 | Find my way around the files | [What is in this repository](#what-is-in-this-repository) |
 
 ## Check a compute campaign
@@ -165,7 +170,7 @@ python3 evals/measurement_audit.py --case row-6-1.05
 
 The terminal demo makes a **smaller edit to the same swing**, from 2.19 to
 2.21 s. Here the revised fit gives **9.75 ± 0.02 m/s²** and the fresh check
-passes. In both examples TAOS flags the old pass as soon as its input changes.
+passes. In both examples What Still Holds flags the old pass as soon as its input changes.
 
 ```sh
 ./taos demo
@@ -180,9 +185,9 @@ experiment in a browser. [Inspect the six readings](https://whatstillholds.com/e
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│  ╺┳╸ ┏━┓ ┏━┓ ┏━╸   ThesisAnalysisOS 4.0.0                whatstillholds.com  │
-│   ┃  ┣━┫ ┃ ┃ ┗━┓   Every result is kept with what it stood on.               │
-│   ╹  ╹ ╹ ┗━┛ ╺━┛   Ask it later: holds, stale, fails or unknown, and why.    │
+│  ┏━┓ ┏━┓ ┏━┓ ┏━┓   What Still Holds 5.0.0rc1             whatstillholds.com  │
+│  ┃✓┃ ┃~┃ ┃×┃ ┃?┃   Every result is kept with what it stood on.               │
+│  ┗━┛ ┗━┛ ┗━┛ ┗━┛   Ask it later: holds, stale, fails or unknown, and why.    │
 └──────────────────────────────────────────────────────────────────────────────┘
 Here: six pendulum swings, a fit for g, and a check that g is 9.6 to 10.0.
 
@@ -309,7 +314,7 @@ and independent count are linked from the study. [Instrument comparison](docs/MO
 | Remove 40 protections individually | 40 of 40 removals are caught by the tests | `python3 evals/mutations.py` |
 | Request six results after each of 60 edits | With all inputs declared, 60 executions and 0 wrong reuses. Rerunning every check took 360 executions. | `python3 evals/reuse_frontier.py` |
 | Omit one input from each check | 150 wrong reuses in 360 requests in the open run. With inputs isolated, 0 of 366 runs passed, including the six initial runs. | Same reuse experiment |
-| Cases in the self-test suite | 593 tests. CI exercises Python 3.9 and 3.12 on Linux and macOS. | `./taos selftest` |
+| Cases in the self-test suite | 598 tests. CI exercises Python 3.9 and 3.12 on Linux and macOS. | `./taos selftest` |
 
 Age limits on the same workload used 48–180 executions and relied on stale
 results 30–161 times. These counts describe the constructed workload. Timing
@@ -320,6 +325,8 @@ depends on the checks, inputs and machine. [Reuse study](https://whatstillholds.
 `python3 evals/claims.py` checks the public claim register against the named
 evidence. To challenge a result, identify the case, what the record says and an
 observation that would change the conclusion. [Report a counterexample](CONTRIBUTING.md)
+
+Ask a question or share an idea with other researchers in the [What Still Holds community discussion](https://github.com/JustinBen0131/ThesisAnalysisOS/discussions/18).
 
 <a name="what-it-does-not-do"></a>
 
@@ -354,9 +361,9 @@ task. [Definition and limits of standing](docs/FOUNDATION.md) · [Trace one resu
 <a name="use-it-for-your-own-work"></a>
 <a name="what-a-day-looks-like"></a>
 
-## Use TAOS on your project
+## Use What Still Holds on your project
 
-From your TAOS copy, name your work folder, a check you trust, and the files it reads.
+From your What Still Holds checkout, name your work folder, a check you trust, and the files it reads.
 In this example the check reads the code under `analysis/` and the measurements under
 `data/`. Include both, even when the data is ignored by Git.
 
@@ -369,10 +376,18 @@ In this example the check reads the code under `analysis/` and the measurements 
 Change a measurement and run `./taos why` again. The earlier pass names the changed file.
 Use the gate command printed at setup to check the new result.
 
-TAOS keeps the task record in this copy’s Git-ignored `.taos/` directory.
+What Still Holds keeps the task record in this copy’s Git-ignored `.taos/` directory.
 In the work folder it adds marked instructions to `AGENTS.md` and `CLAUDE.md`
 and a `.taos-link.json` pointer. It prints the command to unlink them.
 [Work with one folder](MANUAL.md#record-a-check-in-your-own-folder) · [Daily commands](MANUAL.md#4-the-daily-loop) · [Register a prediction and grade it from observations](MANUAL.md#8a-changing-the-system-like-an-experiment)
+
+<a name="shape-a-research-workspace"></a>
+
+## Shape a research workspace
+
+In the [web workspace](https://whatstillholds.com/), describe an investigation and choose **Compile**. The guest board stays in your browser. Open a task to prepare context for your agent, then review its contribution before applying it.
+
+For a local project, use the commands in the [manual](MANUAL.md). The public software includes the [workspace configuration schema](taos_core/workspace_assets/workspace.schema.json) and the [reviewed pilot evidence](examples/hpc/aws_array/reviewed_pilot.json).
 
 <a name="the-full-setup-with-an-agent"></a>
 
@@ -387,7 +402,7 @@ Read BOOTSTRAP.md in this repo and follow it exactly. Ask me the ten bootstrap q
 ```
 
 The agent validates the answers, constructs the project and runs the doctor.
-To review TAOS itself, start with the [agent instructions](AGENTS.md) and run
+To review What Still Holds, start with the [agent instructions](AGENTS.md) and run
 the temporary demo directly.
 
 </details>
@@ -413,7 +428,7 @@ the temporary demo directly.
 | [`docs/`](docs/README.md) | The documentation map, the method, the specification and each study. |
 | [`evals/`](evals/README.md) | The experiments you can run again, with their saved results. The [claim register](docs/CLAIMS.md) keeps them apart from the findings it marks [reported, not reproducible here](docs/CLAIMS.md#reported-not-reproducible-here). |
 | [`tests/`](tests/README.md) | The self-test suite. |
-| [`site/`](site/README.md) | The source of the public page. |
+| [`site/`](site/README.md) | The public examples and the renderer for the standalone research site. |
 | [`policies/`](policies/) | The rules an assistant works under, one topic per file. [`ROUTING.yaml`](policies/ROUTING.yaml) says which to read first. |
 | [`kernels/`](kernels/), [`atoms/`](atoms/) | What an assistant reads first, and the corrections it keeps, each with a check a machine can run. |
 | [`bootstrap/`](bootstrap/) | What [`BOOTSTRAP.md`](BOOTSTRAP.md) asks and reads when it sets up a private copy. |
@@ -421,7 +436,7 @@ the temporary demo directly.
 | [`AGENTS.md`](AGENTS.md) | The one instruction every assistant reads: the contract a set-up copy gives it. |
 | [`CLAUDE.md`](CLAUDE.md) | Imports `AGENTS.md` for Claude Code and adds only what is specific to that runtime. |
 | [`.claude/`](.claude/), [`.codex/`](.codex/), [`.agents/`](.agents/), [`hooks/`](hooks/) | The settings, skills and guard those assistants run under. They are live in this checkout too. |
-| [`.github/`](.github/) | The checks run on every push and pull request, starting with the self-test suite and the claim check. Also the workflow that publishes the site and the feedback form. |
+| [`.github/`](.github/) | The checks run on every push and pull request, starting with the self-test suite and the claim check. A separate workflow publishes the reviewed website. |
 
 ## Lineage
 

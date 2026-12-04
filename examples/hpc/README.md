@@ -10,6 +10,7 @@ root with Python 3.9 or later.
 | The jobs came back. What can I keep, and what needs another run? | [After the batch](#after-the-batch) |
 | Where did the GPU time go? | [GPU time](#gpu-time) |
 | Can I start from what my scheduler already saved? | [Four saved export formats](#four-saved-export-formats) |
+| What evidence did the four-job pilot preserve? | [Inspect the reviewed AWS Batch pilot](aws_array/reviewed_pilot.json) |
 
 ## Before a rerun
 

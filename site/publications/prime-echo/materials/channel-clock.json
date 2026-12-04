@@ -1,0 +1,108 @@
+{
+  "schema": "wsh.channel-film-clock.v1",
+  "movieSha256": "db4c9b389b5a4619029e31e169ff40f275f8ab83bc5a9947018ac7b6376dbc24",
+  "captionsSha256": "834d600dd700633480d9d2b8042375b3a95fe4804d19a1a067861b880a8bdcf2",
+  "durationSeconds": 401.8,
+  "fps": 30,
+  "nativeClockSha256": "e1234c792724dd2ad8035a84c3d688ac4733eaac9421335cc42a968d69d2d88d",
+  "chapters": [
+    {
+      "scene": "WAVES",
+      "title": "The primes are hidden in a sum of waves",
+      "start": 0.0,
+      "spokenStart": 0.06,
+      "firstPictureFrame": 0,
+      "lastPictureFrameExclusive": 2912
+    },
+    {
+      "scene": "QUIET_LINE",
+      "title": "A question I recognize",
+      "start": 97.06666666666666,
+      "spokenStart": 97.08113,
+      "firstPictureFrame": 2912,
+      "lastPictureFrameExclusive": 3550
+    },
+    {
+      "scene": "BUILD_LINE",
+      "title": "Build the line",
+      "start": 118.33333333333333,
+      "spokenStart": 119.04222,
+      "firstPictureFrame": 3550,
+      "lastPictureFrameExclusive": 4313
+    },
+    {
+      "scene": "QUIET_HIDES",
+      "title": "What the quiet hides",
+      "start": 143.76666666666668,
+      "spokenStart": 144.49723,
+      "firstPictureFrame": 4313,
+      "lastPictureFrameExclusive": 5533
+    },
+    {
+      "scene": "RETURN",
+      "title": "The part that can return",
+      "start": 184.43333333333334,
+      "spokenStart": 184.45977,
+      "firstPictureFrame": 5533,
+      "lastPictureFrameExclusive": 6610
+    },
+    {
+      "scene": "HOW_MUCH",
+      "title": "How much do we need to know?",
+      "start": 220.33333333333334,
+      "spokenStart": 220.34853,
+      "firstPictureFrame": 6610,
+      "lastPictureFrameExclusive": 8056
+    },
+    {
+      "scene": "NO_PLACE",
+      "title": "A place we cannot point to",
+      "start": 268.53333333333336,
+      "spokenStart": 268.55454,
+      "firstPictureFrame": 8056,
+      "lastPictureFrameExclusive": 8675
+    },
+    {
+      "scene": "RULES_LIMIT",
+      "title": "The limit of those rules",
+      "start": 289.1666666666667,
+      "spokenStart": 289.19449,
+      "firstPictureFrame": 8675,
+      "lastPictureFrameExclusive": 9582
+    },
+    {
+      "scene": "ONE_PRIME",
+      "title": "One prime, three checks",
+      "start": 319.4,
+      "spokenStart": 320.10449,
+      "firstPictureFrame": 9582,
+      "lastPictureFrameExclusive": 10786
+    },
+    {
+      "scene": "CONTINUE",
+      "title": "Leave something another person can continue",
+      "start": 359.53333333333336,
+      "spokenStart": 359.54524,
+      "firstPictureFrame": 10786,
+      "lastPictureFrameExclusive": 11904
+    }
+  ],
+  "predictions": [],
+  "experiments": [
+    {
+      "control": "one",
+      "value": "0",
+      "label": "Start with the prime evidence withheld"
+    },
+    {
+      "control": "one",
+      "value": "1",
+      "label": "Include the prime at the same cutoff"
+    },
+    {
+      "control": "subset",
+      "value": "0",
+      "label": "Compare the four subsets at one trillion"
+    }
+  ]
+}

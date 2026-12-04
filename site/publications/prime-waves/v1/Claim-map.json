@@ -1,0 +1,122 @@
+{
+  "source_sha256": {
+    "anc/spectral/rows.jsonl.gz": "c38f7bd73c0d95e71ba7998cbad29d6114d9d0e5e17281fa0db7159bdf78a39f",
+    "anc/spectral/gamma2-twists.jsonl.gz": "351f539b4066d439938c2b3441935da913911a98407d2dd25974642f0cedb9e0",
+    "anc/earlier/first-zero-extension.json": "81bfa2caad36ee7df867817fdb466b9e2ec31af6cd526d69b6839ec5d4b60fca",
+    "anc/earlier/methods/whole-segment.json": "eafaafe37ced21fac853c7f75c806b45784d2382d6da38ca291e6cb54b508192",
+    "anc/supplement-source/background.tex": "ea22cee4d83f51a50db0b6759667d0bebb0e51cc104c1943456a0435f8ecd8f2",
+    "anc/earlier/methods/sample.json": "238645bdbe3740959d721436507dd0d5d75f69a837e15a0556b7d852740f03d2",
+    "anc/supplement-source/ordinary-limit.tex": "84d5a2ca0b5bfcb047889283efc7aaed1f0e3dc83875c7ec05c8cbaf65d5e045",
+    "anc/figures/finite-anchor.json": "d8843522294847c2509b5e18b93d90f68924675ad6d849bc9ab362c6f033bd7e",
+    "anc/figures/verify_anchor.py": "9454d1710ff20eb38c5d886e7160fa89c6659d849ac321d8e37b699bb47a3a58",
+    "anc/scope/records/live/public-review.json": "5ab426d185d2d54f4102bc98aa706e1b3d2704a69e45f8d5e9ead48707b3aa9f",
+    "anc/scope/records/second-only/public-review.json": "12bdb0e4aa3ab7f99510fd4abd03edc0bc38561a3685dab0201f598835f7e616",
+    "anc/scope/records/complete/public-review.json": "193fd524f64c0bd18ff59dd815d24a393edf30dfb22a816d7d3de1943dc3ad4a",
+    "anc/pilot/observed-scores.json": "5bfa0ec8189a10b005679e2bb04beee888900a28250d0857c1120e016564ea76",
+    "anc/pilot/administration.json": "8dfa8a9a2981cf762c192bacbc23386296f9b3d3ba09d79dbbf7ad00949db6d4",
+    "anc/challenge/result.json": "156f13923d57a628bb57a104dabe15adc5085ac5fec5ada870ea717478bf2427",
+    "anc/timing/events.json": "7f0b47adc03f2497055daeb0a487eaacbe283d26e86216d7f83741a3cf51f246",
+    "anc/timing/verify.py": "81b9a9de986f0d92b68cb71086e3baefad7534af7f7d1de4eaf2ed131a4a3009"
+  },
+  "claims": [
+    {
+      "id": "peak",
+      "claim": "Two-sided excursion",
+      "assumptions": "Fixed Q=18480 and d=9239, the real test and the ten difference heights required by the positive matrix.",
+      "sources": [
+        "anc/spectral/rows.jsonl.gz",
+        "anc/spectral/gamma2-twists.jsonl.gz",
+        "anc/earlier/first-zero-extension.json",
+        "anc/earlier/methods/whole-segment.json",
+        "anc/supplement-source/background.tex"
+      ],
+      "explanations": [
+        "Paper.pdf#page=5",
+        "Film/briefing.mp4#t=67.833,89.667",
+        "Research.html#theorems",
+        "Teaching-slides.pdf#page=6",
+        "Teaching-slides.pdf#page=8"
+      ]
+    },
+    {
+      "id": "one-wave",
+      "claim": "Every fixed wave leaves a limiting RMS residual",
+      "assumptions": "The chosen sinusoid is fixed before taking the increasing logarithmic mean. Only the two named nonreal heights supply the quantitative floor.",
+      "sources": [
+        "anc/spectral/gamma2-twists.jsonl.gz",
+        "anc/earlier/first-zero-extension.json",
+        "anc/earlier/methods/sample.json",
+        "anc/supplement-source/ordinary-limit.tex"
+      ],
+      "explanations": [
+        "Paper.pdf#page=6",
+        "Film/briefing.mp4#t=49.000,67.833",
+        "Research.html#theorems",
+        "Teaching-slides.pdf#page=7"
+      ]
+    },
+    {
+      "id": "four-primes",
+      "claim": "Finite error at cutoffs 500,000 and 1,000,000",
+      "assumptions": "The offset is common, the progression and quadratic character are fixed, and both cutoffs are fixed.",
+      "sources": [
+        "anc/figures/finite-anchor.json",
+        "anc/figures/verify_anchor.py"
+      ],
+      "explanations": [
+        "Paper.pdf#page=4",
+        "Film/briefing.mp4#t=152.917,176.917",
+        "Research.html#four-primes",
+        "Teaching-slides.pdf#page=9"
+      ]
+    },
+    {
+      "id": "scope",
+      "claim": "Which numerical work was still missing?",
+      "assumptions": "The numerical checker names the family, evaluation domain and independent rows. The operational reviewer compares the recorded use with its evidence.",
+      "sources": [
+        "anc/scope/records/live/public-review.json",
+        "anc/scope/records/second-only/public-review.json",
+        "anc/scope/records/complete/public-review.json"
+      ],
+      "explanations": [
+        "Paper.pdf#page=2",
+        "Film/briefing.mp4#t=89.667,112.458",
+        "Research.html#coverage",
+        "Teaching-slides.pdf#page=11",
+        "Teaching-slides.pdf#page=12"
+      ]
+    },
+    {
+      "id": "reader-study",
+      "claim": "Tied reader accuracy and a measured producer-flag failure",
+      "assumptions": "Four fresh sessions, two pairs, the same eight constructed cases and the two uses per case. Human comprehension and generalized efficacy remain unmeasured.",
+      "sources": [
+        "anc/pilot/observed-scores.json",
+        "anc/pilot/administration.json",
+        "anc/challenge/result.json"
+      ],
+      "explanations": [
+        "Paper.pdf#page=3",
+        "Film/briefing.mp4#t=135.708,152.917",
+        "Research.html#readers",
+        "Teaching-slides.pdf#page=14"
+      ]
+    },
+    {
+      "id": "time",
+      "claim": "Elapsed calendar time for this project",
+      "assumptions": "The original and focused briefs have separate clocks. The shared scientific endpoint precedes final editorial export and public release.",
+      "sources": [
+        "anc/timing/events.json",
+        "anc/timing/verify.py"
+      ],
+      "explanations": [
+        "Paper.pdf#page=3",
+        "Film/briefing.mp4#t=176.917,194.125",
+        "Research.html#elapsed",
+        "Teaching-slides.pdf#page=15"
+      ]
+    }
+  ]
+}

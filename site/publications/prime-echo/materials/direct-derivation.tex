@@ -1,0 +1,50 @@
+\section{A local evaluation of the centering constant and the mean square}
+The two numbers used in the excursion and energy bounds can both be recovered in a small neighbourhood of \(s=1\). This avoids integrating the observed prime count to a remote cutoff. The price is the evaluation of two finite families of Dirichlet functions. Their values and the subsequent arithmetic can be tested separately.
+
+Put \(h=3840\), \(d=9239\), \(C=\log d\), and write \(A(1+t)=1/(ht)+a_0+a_1t+O(t^2)\), so \(c=a_0-1/h\). For real \(s\) near \(1\) define
+\[
+ H(s)=h^{-1}\left(\sum_{\chi\ {\rm twisted}}\log|L(s,\chi)|
+ -\sum_{\substack{\psi\ {\rm base}\\\psi\ne{\bf1}}}\log|L(s,\psi)|
+ -\log|(s-1)\zeta(s)|\right).
+\]
+The last factor is interpreted as \(1\) at \(s=1\). Complex characters occur in conjugate pairs. On the effective critical-line branch the relative logarithm is regular near \(1\), and \(H'(s)=A(s)-1/[h(s-1)]\). The individual real-axis nonvanishing inputs also ensure that the finite evaluations are well-defined. Thus \(a_0=H'(1)\) and \(a_1=H''(1)\).
+
+\paragraph{A signed spectral identity.}
+Write \(\sigma=\tfrac12+a\). The real logarithmic derivative of the completed primitive functions, summed over the twisted family minus the base family, gives
+\[
+ T(a)=\frac12C+A(\sigma)
+ -\frac{1}{h}\left(\frac1\sigma+\frac1{\sigma-1}\right)
+ =\frac1h\sum_\gamma(-m_\gamma)\frac{a}{a^2+\gamma^2}.
+\]
+The conductor ratio supplies \(C/2\), the two parity counts remove the gamma derivatives, and the two rational terms remove the poles of the completed principal factor. The equality holds for \(a>1/2\) on the effective-line branch and extends across \(a=1/2\) by cancellation at \(1\). Differentiation and subtraction give
+\[
+ \frac{1}{h^2}\sum_\gamma\frac{-m_\gamma}{(a^2+\gamma^2)^2}
+   =\frac{T(a)-aT'(a)}{2ha^3}.
+\]
+At \(a=1/2\) this is \(2(C+2c-1/h-a_1)/h\).
+Each multiplicity difference is an integer. Therefore \(m_\gamma^2\ge |m_\gamma|\), and the mean square of \(P\) is at least the absolute value of this signed sum. The central coefficient vanishes by the closed-interval twist certificate, Platt's Theorem~7.2 for the nonprincipal base functions, and \(\zeta(1/2)\ne0\). Subtracting any constant consequently preserves this lower bound. If an effective off-line zero survives, the separate divergence proof applies.
+
+\paragraph{A short check without computing any \(L\)-values.}
+Take \(\sigma=511/500\), \(a=\sigma-1/2\). Since \(A(\sigma)-aA'(\sigma)\ge0\) by nonnegativity of the prime-power coefficients, and \((a^2+\gamma^2)^{-2}\le(1/4+\gamma^2)^{-2}\), the mean square is at least
+\[
+ \frac{C/2-h^{-1}\bigl(\sigma^{-1}+(\sigma-1)^{-1}
+       +a(\sigma^{-2}+(\sigma-1)^{-2})\bigr)}{2ha^3}.
+\]
+Its square root exceeds \(0.062539\). The integer inequality is used before replacing the kernel by the smaller positive kernel. The estimate needs only \(h\) and \(d\), together with the stated analytic premises.
+
+\paragraph{Outward bounds for a three-point calculation.}
+Let \(\delta=2^{-20}\). A separate Hadamard estimate supplies \(h^{-1}\sum |m_\gamma|/(1/4+\gamma^2)<168\). For \(|s-1|\le\delta\), differentiating the regular logarithm gives, for \(r\ge2\),
+\[
+ |H^{(r)}(s)|\le (r-1)!\left[
+   \frac1{h(1-\delta)^r}
+   +\frac{168(1/2-\delta)^{2-r}}{(1-2\delta)^2}\right].
+\]
+Indeed \(|s-\rho|\ge1/2-\delta\) and \(|s-\rho|^2\ge(1-2\delta)^2(1/4+\gamma^2)\). In particular the third derivative is bounded by \(700\) and the fourth by \(4500\). The central first difference of the three values of \(H\) gives \(a_0\) to within \(700\delta^2/6\) plus its arithmetic enclosure. The second difference gives \(a_1\) to within \(4500\delta^2/12\) plus its arithmetic enclosure.
+
+\paragraph{Character values and tails.}
+For primitive nonprincipal \(\chi\) of conductor \(q\), parity \(b\) and root number \(\epsilon_\chi\), put \(z_n=\pi n^2/q\) and \(K(\alpha,z)=\int_1^\infty e^{-zx}x^{\alpha-1}\,dx=z^{-\alpha}\Gamma(\alpha,z)\). The theta transformation, splitting the Mellin integral at \(1\), expresses the completed \(L\)-value at each real \(s\) as
+\[
+ \sum_{n\ge1}\chi(n)n^b K((s+b)/2,z_n)
+ +\epsilon_\chi\sum_{n\ge1}\overline{\chi(n)}n^b K((1-s+b)/2,z_n).
+\]
+Divide by \((q/\pi)^{(s+b)/2}\Gamma((s+b)/2)\). Truncate each sum at \(N=\lfloor\sqrt{40q}\rfloor+1\). Every exponent used is at most \(2\). For \(n>N\), \(K(\alpha,z_n)\le e^{-z_n}(1/z_n+1/z_n^2)\le e^{-z_n}\). Each absolute tail is bounded by \(\int_N^\infty x e^{-\pi x^2/q}\,dx=q e^{-\pi N^2/q}/(2\pi)\). Finite transforms evaluate all characters of each primitive conductor, using the existing character enumeration and Gauss root numbers. The producer encloses logs of positive moduli with 160-bit ball arithmetic. The verifier reconstructs the primitive labels independently, matches all signed terms, and uses rational arithmetic for the difference formulas, truncation bounds and finite witnesses. The principal factor uses its removable limit separately.

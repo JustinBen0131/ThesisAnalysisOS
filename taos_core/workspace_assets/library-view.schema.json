@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research library arrangement v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "workspaceId", "snapshotSha256", "groups"],
+  "properties": {
+    "format": {"const": "taos.library.view.v1"},
+    "workspaceId": {"type": "string", "format": "uuid"},
+    "snapshotSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "groups": {
+      "type": "array", "maxItems": 16,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name","members"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 80},
+          "members": {"type": "array", "maxItems": 256, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1, "maxLength": 1100}}
+        }
+      }
+    }
+  },
+  "$comment": "The runtime additionally checks exact workspace and snapshot identity, current source keys, trimmed printable unique group names and at most 256 memberships across all groups."
+}

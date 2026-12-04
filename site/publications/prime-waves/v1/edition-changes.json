@@ -1,0 +1,40 @@
+{
+  "edition": "independent-public-reading-v1",
+  "historicalStudy": "v1",
+  "date": "2026-12-02",
+  "editorialNote": "Public reading edition of the two-frequency study, 2 December 2026. The revised manuscript and public source materials focus on the independent number-theory investigation. Its mathematical results and the native evidence for those results keep their original scope. The archived project identifiers in this edition refer to the earlier investigation.",
+  "materials": {
+    "Paper.pdf": {
+      "archivedOriginalSha256": "bd57dee03c3dd41d78c3ca3cd0d4380f03efc75fe0b6e1f48c68186d79b8ddbe",
+      "currentPublicSha256": "fc4bd45f94f5971fed06b45040b39958e61a5c3b92fe6be825a6fac761dc953e"
+    },
+    "Evidence-and-replay.zip": {
+      "archivedOriginalSha256": "4be7bf183f16c642dff74a46ff578e3e951a4b8c493e3d055b33d0177b250761",
+      "currentPublicSha256": "b19d9ff39e741acd2cc48af941ab2134dee353d324e1dd2b52ffcaf3711113f3"
+    },
+    "Arxiv-source.tar.gz": {
+      "archivedOriginalSha256": "a1b8c2108e8c3c17738d38c03516d41e58b3aed6ac46a8c459bbf6a13a3086a0",
+      "currentPublicSha256": "0e289995a2efb698fcff00c6b45e5156b1d95d0d65104e588d8ffb62d193d19d"
+    },
+    "Teaching-slides.pdf": {
+      "archivedOriginalSha256": "b9bda351ab165fd1f1615c657bee438a923b64860251dcf7fb0a52dec3b178c1",
+      "currentPublicSha256": "65ee3e439bdca961950f36491e212438c798d7dc3584c5b7bf5b4082891fd8a9"
+    },
+    "Results.pdf": {
+      "archivedOriginalSha256": "ef9bba4952bb3e1eec3531310343bcae385f3453f139af3f29259166d8eae233",
+      "currentPublicSha256": "8576d3621989f8cb2a4acba5df4c8035499473c26eb3cd3b05073879a29c9e5d"
+    },
+    "Film/briefing.mp4": {
+      "archivedOriginalSha256": "492bbc99e47ad6d0302dab1ef68a28fb3ed0243db7c8d62480364cdfcaf6a77a",
+      "currentPublicSha256": "746ac0cce8ad524472ec2ea19d47dfb684b88958f2e54a9b5ff93d7288108d2c"
+    },
+    "Film/briefing.en.vtt": {
+      "archivedOriginalSha256": "44977db8ca6454de7d2e5f38effee4a37b297a4478ffa683c50083651184ebda",
+      "currentPublicSha256": "340318c98f278fbce32eda0b4ad381f2982089614505885d6c18936731db51fc"
+    },
+    "Film/transcript.txt": {
+      "archivedOriginalSha256": "1948434d9bce08b129cf2eaf2a20f5c436904b88d401296937a5b5a1ffe28b03",
+      "currentPublicSha256": "c5ea1f4d77d9b7aee04f2452b880f4d3b9f9a2cb47ed6dd01cd62b97a9e47e14"
+    }
+  }
+}

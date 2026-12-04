@@ -45,6 +45,26 @@ class Home(unittest.TestCase):
 
 
 class TestWhy(Home):
+    def test_cli_acceptance_requires_explicit_human_attribution(self) -> None:
+        self.close()
+        with redirect_stderr(io.StringIO()) as missing:
+            with self.assertRaises(SystemExit) as invalid:
+                self.say("task", "accept", "CMP-1")
+        self.assertEqual(invalid.exception.code, 2)
+        self.assertIn("--by", missing.getvalue())
+        with redirect_stderr(io.StringIO()) as denied:
+            self.say("task", "accept", "CMP-1", "--by", "codex")
+        self.assertNotEqual(self.code, 0)
+        self.assertIn("only the human accepts", denied.getvalue())
+        self.assertNotIn("acceptance", self.store.load()["tasks"]["CMP-1"])
+        self.assertFalse((self.paths.state / "acceptance").exists())
+
+        self.say("task", "accept", "CMP-1", "--by", "human", "--note", "Reviewed the exact fixture evidence.")
+        self.assertEqual(self.code, 0)
+        decision = self.store.load()["tasks"]["CMP-1"]["acceptance"]
+        self.assertEqual(decision["by"], "human")
+        self.assertEqual(part(standing.of_task(self.paths, "CMP-1"), "acceptance")["state"], basis.HOLDS)
+
     def test_an_open_task_claims_nothing(self) -> None:
         view = standing.of_task(self.paths, "CMP-1")
         self.assertFalse(view["closed"])

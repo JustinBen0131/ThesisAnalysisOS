@@ -1,0 +1,75 @@
+{
+  "schema": "relative-discriminant-independent-check-1",
+  "precision_bits": 160,
+  "gaussian_integer_cubic_Y25_over_9": [
+    "1.151697820144563993346853840689320046",
+    "1.151697820144563993346853840689320047"
+  ],
+  "cyclotomic9_over_3": [
+    {
+      "s": [
+        "0.37",
+        "1.17"
+      ],
+      "corrected_abs_upper": "1e-41",
+      "uncorrected_abs": "[+/- 2.76e-45]"
+    },
+    {
+      "s": [
+        "-0.31",
+        "2.09"
+      ],
+      "corrected_abs_upper": "1e-41",
+      "uncorrected_abs": "[+/- 2.32e-44]"
+    },
+    {
+      "s": [
+        "0.5",
+        "4.3"
+      ],
+      "corrected_abs_upper": "1e-41",
+      "uncorrected_abs": "[+/- 1.51e-44]"
+    }
+  ],
+  "cyclotomic5_over_Q": [
+    {
+      "s": [
+        "0.37",
+        "1.17"
+      ],
+      "corrected_abs_upper": "1e-41",
+      "uncorrected_abs": "[0.318198947078452849 +/- 2.47e-19]"
+    },
+    {
+      "s": [
+        "-0.31",
+        "2.09"
+      ],
+      "corrected_abs_upper": "1e-41",
+      "uncorrected_abs": "[0.0176873580628317900 +/- 3.03e-20]"
+    },
+    {
+      "s": [
+        "0.5",
+        "4.3"
+      ],
+      "corrected_abs_upper": "1e-41",
+      "uncorrected_abs": "[1.70762121808619866e-5 +/- 3.28e-23]"
+    }
+  ],
+  "per_complex_pair_bonus": {
+    "2": "[0.0583001324916783782791610 +/- 8.71e-27]",
+    "3": "[0.140203917562794586936538 +/- 3.06e-25]",
+    "5": "[0.277978787979152469773223 +/- 2.25e-25]",
+    "17": "[0.656444038679926794245796 +/- 4.91e-25]"
+  },
+  "quartic_Y2": {
+    "universal": "[0.1148561420799751173880991723 +/- 4.31e-29]",
+    "archimedean_gain": "[0.1166002649833567565583220174 +/- 3.46e-30]",
+    "all_signature_bound": "[0.2314564070633318739464211897 +/- 3.96e-29]"
+  },
+  "local": {
+    "cyclotomic_local_coefficients": 296,
+    "ramification_profiles": 122
+  }
+}

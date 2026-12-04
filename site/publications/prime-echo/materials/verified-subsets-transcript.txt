@@ -1,0 +1,20 @@
+What does one verified entry buy?
+
+00:00:00.480   Imagine a ledger where every deposit is positive.
+00:00:03.963   If a page goes missing, the deposits you can verify
+00:00:07.431   still give you a lower bound.
+00:00:09.686   The same idea works for this prime count.
+00:00:12.612   Hold the cutoff fixed at one trillion.
+00:00:15.923   With no entries, the formula gives a bound just above nine point one one six seven.
+00:00:22.935   Verify one prime, and the bound rises.
+00:00:26.522   We are measuring how far the count must stray arbitrarily late.
+00:00:32.048   Now include seven hundred and fifteen entries.
+00:00:35.450   One is a prime squared.
+00:00:37.261   With just under four point nine million entries,
+00:00:40.738   the lower bound passes nine point one two three seven.
+00:00:45.406   Every step reuses the same arithmetic ledger.
+00:00:49.507   The cutoff stays fixed. The theorem leaves the time of a future swing open.
+00:00:54.545   A missing positive deposit can only weaken this bound.
+00:00:58.005   In the earlier test for cancellation, one missing character
+00:01:01.684   can overturn the conclusion.
+00:01:03.775   What counts as enough evidence depends on the question.

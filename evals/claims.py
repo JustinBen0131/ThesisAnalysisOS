@@ -330,7 +330,7 @@ def run_standing(name, run):
         saved = run.get("sources")
         if not isinstance(saved, dict) or not saved:
             return basis.verdict(basis.UNKNOWN, "no recorded source fingerprints")
-        # The handoff and model generators read their relative paths from the checkout root.
+        # Audit generators that use relative paths run from their checkout root.
         previous = Path.cwd()
         try:
             os.chdir(REPO)

@@ -1,0 +1,136 @@
+{
+  "state": "Published",
+  "version_doi": "10.5281/zenodo.24765207",
+  "concept_doi": "10.5281/zenodo.24765206",
+  "record_url": "https://zenodo.org/records/24765207",
+  "resolved_url": "https://zenodo.org/records/24765207",
+  "zenodo_metadata": {
+    "title": "The Primes Remember: A conductor bound beyond the proof of the Riemann hypothesis",
+    "doi": "10.5281/zenodo.24765207",
+    "publication_date": "2026-12-02",
+    "description": "<p>The computer-checked proof of the Riemann hypothesis turns on one weighted count of primes, and it shows that the error R_d(y) of this count stays small. We show that on its natural scale the error cannot stay small. With no unproved hypothesis, for every Y &ge; 1,</p>\n<p>lim sup (y &rarr; &infin;) &radic;y &middot; |R_d(y)| &ge; (log d &minus; (2/h) log Y) &middot; (&radic;Y &minus; 1)/(&radic;Y + 1).</p>\n<p>For the count of the proof, with d = 9239 and h = 3840, the right side exceeds 9.1199, and one verified prime raises the bound above 9.1201. The proof takes one paragraph. It reads the explicit formula of Weil and Ihara as an equation of motion: the conductor kicks the sum over the zeros once, at the origin, and every prime power then pushes it the same way. No zero is computed and no constant of the count is used. The bound is the exact answer to the relaxed problem that keeps only this structure. A bound of the same form holds for every finite extension of number fields: the logarithm of the relative discriminant takes the place of log d, the degree enters the second term, and real places that become complex add a term that only helps. In the family of counts that the proof may use, with the zeros on the critical line, the largest excursion is asymptotic to log d. Yet on every fixed range of y the error divided by log d tends to zero, and large excursions occupy a vanishing share of the logarithmic scale. The excursion is forced, rare, and invisible in any fixed window, and a certificate of a few lines still proves it. The explicit formula, recurrence and the alternative for zeros off the line are inherited. Two AI assistants did the derivations and the checks under the direction of a PhD candidate in physics, and the paper records where each numbered statement came from and which checks it has had. No specialist has reviewed it, and no priority is claimed.</p>",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Bennett, Justin",
+        "affiliation": null,
+        "orcid": "0009-0006-3640-2919"
+      }
+    ],
+    "keywords": [
+      "Analytic number theory",
+      "Prime counting",
+      "Riemann hypothesis",
+      "Explicit formulas",
+      "Number fields",
+      "Reproducible research"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "10.5281/zenodo.24672640",
+        "relation": "references",
+        "resource_type": "publication-preprint",
+        "scheme": "doi"
+      },
+      {
+        "identifier": "https://github.com/JustinBen0131/ThesisAnalysisOS",
+        "relation": "references",
+        "resource_type": "software",
+        "scheme": "url"
+      },
+      {
+        "identifier": "https://whatstillholds.com/",
+        "relation": "references",
+        "resource_type": "other",
+        "scheme": "url"
+      }
+    ],
+    "version": "2026.12.02",
+    "language": "eng",
+    "resource_type": {
+      "title": "Preprint",
+      "type": "publication",
+      "subtype": "preprint"
+    },
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 0,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "24765206"
+          }
+        }
+      ]
+    },
+    "notes": "<p><strong>Research record.</strong> Justin Bennett, a PhD candidate in experimental physics, directed this investigation with Claude and Codex using What Still Holds. The technical supplement records the assumptions, computations and evidence behind each result.</p>\n<p><strong>Reading and reproduction.</strong> The main paper is <em>wsh_main.pdf</em> (16 pages). Save <em>wsh_supplement.pdf</em> (45 pages) in the same folder to follow links between the documents. The supplementary archive includes editable sources, arithmetic certificates, figures and a 13-slide introduction. The <a href=\"https://doi.org/10.5281/zenodo.24672640\">framework paper</a> describes the research infrastructure. Its <a href=\"https://whatstillholds.com/\">project website</a> and <a href=\"https://github.com/JustinBen0131/ThesisAnalysisOS\">public source repository</a> provide documentation and software.</p>"
+  },
+  "creation_time_utc": "2026-12-03T01:32:45.388789+00:00",
+  "datacite": {
+    "state": "findable",
+    "publisher": "Zenodo",
+    "publicationYear": 2026,
+    "registered": "2026-12-03T01:32:47.000Z",
+    "url": "https://zenodo.org/doi/10.5281/zenodo.24765207",
+    "types": {
+      "ris": "GEN",
+      "bibtex": "misc",
+      "citeproc": "article",
+      "schemaOrg": "CreativeWork",
+      "resourceType": "",
+      "resourceTypeGeneral": "Preprint"
+    },
+    "rightsList": [
+      {
+        "rights": "Creative Commons Attribution 4.0 International",
+        "rightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "schemeUri": "https://spdx.org/licenses/",
+        "rightsIdentifier": "cc-by-4.0",
+        "rightsIdentifierScheme": "SPDX"
+      },
+      {
+        "rights": "© 2026 Justin Bennett.",
+        "rightsUri": "http://rightsstatements.org/vocab/InC/1.0/"
+      }
+    ],
+    "version": "2026.12.02"
+  },
+  "verified_utc": "2026-12-03T01:33:13.871491+00:00",
+  "files": {
+    "README.md": {
+      "bytes": 2820,
+      "sha256": "c86eaf6dcfee0feb7accc723cc783864c183e94e850f09a39fdd2a3c295f5807",
+      "zenodo_md5": "md5:1ab5966d489547da3e86f61652606f7e",
+      "public_download": "https://zenodo.org/records/24765207/files/README.md?download=1"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 334,
+      "sha256": "cc0ab75e5ef599ee693529402bc1c06e76157202b04255fc1ee45ac3e3c64159",
+      "zenodo_md5": "md5:29928c5aeea6309f0ff85b6b72d62746",
+      "public_download": "https://zenodo.org/records/24765207/files/SHA256SUMS.txt?download=1"
+    },
+    "supplementary-materials.zip": {
+      "bytes": 21132819,
+      "sha256": "496aeefc27257fe08e538f1071f56e63e37fe957acaac18ef61d60e14bbb8ef0",
+      "zenodo_md5": "md5:c1a2a8600c140009c23cdf526f891c0c",
+      "public_download": "https://zenodo.org/records/24765207/files/supplementary-materials.zip?download=1"
+    },
+    "wsh_main.pdf": {
+      "bytes": 509374,
+      "sha256": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+      "zenodo_md5": "md5:79a80309515afb14eda3b715790f8101",
+      "public_download": "https://zenodo.org/records/24765207/files/wsh_main.pdf?download=1"
+    },
+    "wsh_supplement.pdf": {
+      "bytes": 1625322,
+      "sha256": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9",
+      "zenodo_md5": "md5:8e7d5c7bfff88d2f47f4b7c134c20656",
+      "public_download": "https://zenodo.org/records/24765207/files/wsh_supplement.pdf?download=1"
+    }
+  },
+  "default_preview": "wsh_main.pdf"
+}

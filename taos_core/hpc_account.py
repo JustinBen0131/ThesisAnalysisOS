@@ -174,6 +174,7 @@ def _aws(text):
         asked = {item.get("type"): item.get("value") for item in container.get("resourceRequirements") or [] if isinstance(item, dict)}
         attempts = [item for item in job.get("attempts") or [] if isinstance(item, dict)]
         unstarted += not attempts
+        job_id = job.get("jobId")
         for index, attempt in enumerate(attempts, 1):
             ran = attempt.get("container") if isinstance(attempt.get("container"), dict) else {}
             code, why = ran.get("exitCode"), attempt.get("statusReason")
@@ -191,7 +192,8 @@ def _aws(text):
                 state, reported = "failed", f"exit {code}"
             else:
                 state, reported = None, "no exit code"
-            row = {"id": f'{job.get("jobId", "")}#{index}', "name": job.get("jobName", ""), "state": state, "reported": reported}
+            attempt_id = f"{job_id}#{index}" if hpc._text(job_id) and job_id == job_id.strip() else ""
+            row = {"id": attempt_id, "job_id": job_id, "name": job.get("jobName", ""), "state": state, "reported": reported}
             rows.append(_times(row, seconds, _amount(asked.get("VCPU", container.get("vcpus"))), _amount(asked.get("GPU"))))
     return rows, ({"jobs with no attempt yet": unstarted} if unstarted else {})
 
@@ -224,10 +226,10 @@ def convert(source, text, listed=None, names=None):
 
     for row in rows:
         ident, name = row["id"], row["name"]
-        output = names.get(ident, names.get(name, name))
         if not hpc._text(ident) or ident != ident.strip():
             leave("no job id")
             continue
+        output = names.get(ident, names.get(row.get("job_id"), names.get(name, name)))
         # The same row saved twice is one attempt. Rows that disagree are all left out, because nothing in the
         # export says which is right, and the order they were saved in must not decide a final state.
         differ = differs.get(ident)
@@ -318,6 +320,6 @@ def register(sub):
     parser.add_argument("export", type=Path, help="the saved export file")
     parser.add_argument("--from", dest="source", choices=READERS, required=True, help="which scheduler wrote the export")
     parser.add_argument("--packet", type=Path, help="keep only attempts for outputs this packet lists")
-    parser.add_argument("--names", type=Path, help="JSON object from job id or job name to output id")
+    parser.add_argument("--names", type=Path, help="map an attempt ID, AWS child job ID or job name to an output ID")
     parser.add_argument("--out", type=Path, help="write the record here and print the lines that cite it")
     parser.set_defaults(func=command)

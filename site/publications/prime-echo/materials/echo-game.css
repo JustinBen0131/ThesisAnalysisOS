@@ -1,0 +1,306 @@
+/* ECHO: an interactive model for the What Still Holds research archive. Pairs with echo-game.js. */
+.echo{
+  --echo-field:#fcfbf6;
+  --echo-field-2:#f2f0e7;
+  --echo-edge:#dedccf;
+  --echo-ink:#25283a;
+  --echo-violet:#7a56b0;
+  --echo-blue:#0f67e6;
+  --echo-on:#23263a;
+  --echo-on-quiet:#6a6d80;
+  --echo-card:#fffefb;
+  --echo-text:var(--ef-ink,#14392f);
+  --echo-quiet:var(--ef-secondary,#45564a);
+  --echo-rule:var(--ef-rule,#b8c4ad);
+  --echo-sans:"Welcome Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* at rest: one band across the full measure of the article header, then one line of caption with its link at the far end */
+  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.5rem;row-gap:.7rem;align-items:baseline;
+  margin:0;padding:0 0 clamp(1.6rem,3vw,2.6rem);color:var(--echo-text);
+}
+@supports (color:light-dark(black,white)){
+.echo{--echo-field:light-dark(#fcfbf6,#101218); --echo-field-2:light-dark(#f2f0e7,#0a0b10); --echo-edge:light-dark(#dedccf,#242836); --echo-ink:light-dark(#25283a,#e6e4f1); --echo-violet:light-dark(#7a56b0,#a78bf2); --echo-blue:light-dark(#0f67e6,#5aa5ff); --echo-on:light-dark(#23263a,#ecebf5); --echo-on-quiet:light-dark(#6a6d80,#9a9db0); --echo-card:light-dark(#fffefb,#181b25); --echo-text:var(--ef-ink,light-dark(#14392f,#daebc9)); --echo-quiet:var(--ef-secondary,light-dark(#45564a,#bdcdbb)); --echo-rule:var(--ef-rule,light-dark(#b8c4ad,#5c7060))}
+}
+/* Browsers without light-dark() (Safari before 17.5): the same colours, chosen by the same switches. */
+@supports not (color:light-dark(black,white)){
+:where(:root[data-reader-theme="dark"]) .echo{--echo-field:#101218; --echo-field-2:#0a0b10; --echo-edge:#242836; --echo-ink:#e6e4f1; --echo-violet:#a78bf2; --echo-blue:#5aa5ff; --echo-on:#ecebf5; --echo-on-quiet:#9a9db0; --echo-card:#181b25; --echo-text:var(--ef-ink,#daebc9); --echo-quiet:var(--ef-secondary,#bdcdbb); --echo-rule:var(--ef-rule,#5c7060)}
+:where(.echo .echo-stage){--echo-field:#101218; --echo-field-2:#0a0b10; --echo-edge:#242836; --echo-ink:#e6e4f1; --echo-violet:#a78bf2; --echo-blue:#5aa5ff; --echo-on:#ecebf5; --echo-on-quiet:#9a9db0; --echo-card:#181b25; --echo-text:var(--ef-ink,#daebc9); --echo-quiet:var(--ef-secondary,#bdcdbb); --echo-rule:var(--ef-rule,#5c7060)}
+.echo:where(.echo-stage,.echo-stage *){--echo-field:#101218; --echo-field-2:#0a0b10; --echo-edge:#242836; --echo-ink:#e6e4f1; --echo-violet:#a78bf2; --echo-blue:#5aa5ff; --echo-on:#ecebf5; --echo-on-quiet:#9a9db0; --echo-card:#181b25; --echo-text:var(--ef-ink,#daebc9); --echo-quiet:var(--ef-secondary,#bdcdbb); --echo-rule:var(--ef-rule,#5c7060)}
+}
+section:has(>.echo){scroll-margin-top:1.2rem}
+.echo-stage{grid-column:1/-1;position:relative;aspect-ratio:4/3;container-type:inline-size;border:1px solid var(--echo-edge);border-radius:6px;overflow:hidden;
+  background:radial-gradient(125% 125% at 50% 42%,var(--echo-field) 45%,var(--echo-field-2) 100%);
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.echo-stage:focus-visible{outline:2px solid var(--echo-blue);outline-offset:3px}
+.echo-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.echo-caption{grid-column:1;display:flex;flex-wrap:wrap;gap:.15rem 1.1rem;align-items:baseline}
+.echo-why{grid-column:2;justify-self:end}
+.echo-why[open]{grid-column:1/-1;justify-self:stretch}
+.echo.is-open{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.echo.is-open .echo-stage,.echo.is-open .echo-caption,.echo.is-open .echo-why{grid-column:1}
+.echo.is-open .echo-why{width:100%;justify-self:center}
+.echo.is-open .echo-why-body{margin-inline:auto}
+@media (min-width:761px){
+  /* the resting field is a wide cut through the middle of the 4:3 arena, framed by the band's own edge */
+  .echo:not(.is-open) .echo-stage{aspect-ratio:2.2/1}
+  .echo:not(.is-open) .echo-svg{inset:auto;left:0;top:50%;width:100%;height:auto;aspect-ratio:4/3;transform:translateY(-50%)}
+}
+.echo.is-open .echo-stage{width:min(100%,calc((100svh - 4.5rem)*4/3));margin-inline:auto}
+.echo.is-open.is-tall .echo-stage{aspect-ratio:3/4;width:min(100%,calc((100svh - 4.5rem)*3/4))}
+.echo.is-open .echo-caption{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;align-items:baseline;justify-content:center}
+.echo[data-echo-state="rest"] .echo-stage{cursor:pointer}
+.echo[data-echo-state="play"] .echo-stage{cursor:none;touch-action:none}
+.echo[data-echo-state="lead"] .echo-stage{touch-action:none}
+
+/* the field: flat forms with exact edges, so what is seen is what collides */
+.echo-c-ink{fill:var(--echo-ink)}
+.echo-c-vio{fill:var(--echo-violet)}
+.echo-p-body,.echo-p-ghost{fill:var(--echo-blue)}
+.echo-p-ghost{opacity:0}
+.echo-p-ring{fill:none;stroke:var(--echo-field);stroke-width:2.2}
+.echo-p-pulse{fill:none;stroke:var(--echo-blue);stroke-width:1.5;opacity:0}
+.echo-aim{fill:none;stroke:var(--echo-blue);stroke-width:1.2;opacity:0}
+.echo-mark-ring{fill:none;stroke:var(--echo-on);stroke-width:1.4;stroke-dasharray:2 6;stroke-linecap:round;opacity:0}
+.echo-fx-eat{fill:var(--echo-violet);opacity:.85}
+.echo-fx-echo,.echo-fx-turn{fill:none;stroke:var(--echo-violet);stroke-width:1.5}
+.echo-fx-turned{stroke:var(--echo-blue);stroke-width:2}
+.echo-field,.echo-fx,.echo-player{transition:opacity .35s ease}
+.echo[data-echo-state="why"] .echo-field,.echo[data-echo-state="why"] .echo-fx,.echo[data-echo-state="why"] .echo-player{opacity:0}
+.echo[data-echo-state="over"] .echo-c{transition:opacity .5s ease}
+.echo[data-echo-state="over"] .echo-c:not(.is-killer){opacity:.28}
+
+/* the score: one labelled plate at the top of the field. Each number carries its name, and nothing is drawn across the forms. */
+.echo-plate{display:flex;align-items:stretch;margin:.05rem 0 0;padding:.42rem .25rem .46rem;border-radius:10px;
+  background:color-mix(in srgb,#080a18 58%,transparent);border:1px solid color-mix(in srgb,var(--echo-on) 13%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .25s ease}
+.echo-stat{display:grid;justify-items:center;align-content:center;gap:.14rem;margin:0;padding:0 .95rem}
+.echo-plate .echo-stat+.echo-stat{border-left:1px solid color-mix(in srgb,var(--echo-on) 14%,transparent)}
+.echo-stat-k{font:650 .66rem/1.2 var(--echo-sans);letter-spacing:.13em;text-transform:uppercase;color:var(--echo-on-quiet);white-space:nowrap}
+.echo-stat-v{font:650 1.02rem/1.15 var(--echo-sans);font-variant-numeric:tabular-nums;color:var(--echo-on);white-space:nowrap}
+.echo-stat-main .echo-stat-v{font-size:1.4rem;font-weight:700;letter-spacing:-.01em}
+.echo-stat-tag{font:650 .66rem/1.2 var(--echo-sans);letter-spacing:.13em;text-transform:uppercase;color:var(--echo-violet)}
+.echo-stat-note{margin-left:.45rem;font:500 .8rem/1.2 var(--echo-sans);letter-spacing:0;text-transform:none;color:var(--echo-on-quiet)}
+.echo-n{display:block}
+.echo-n.is-bump{animation:echo-bump .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes echo-bump{from{transform:scale(1.22);color:var(--echo-blue)}}
+/* a card that states the same numbers takes the plate's place */
+.echo[data-echo-card="paused"] .echo-plate,.echo[data-echo-card="over"] .echo-plate,.echo[data-echo-card="share"] .echo-plate{opacity:0}
+@container (max-width:520px){.echo-plate .echo-stat:not(.echo-stat-main){display:none}}
+.echo[data-echo-state="over"] .echo-rule,.echo[data-echo-state="paused"] .echo-rule{display:none}
+/* each catch names what it added, where it happened */
+.echo-fx-gain{fill:var(--echo-on);font-family:var(--echo-sans);font-weight:650;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:rgb(8 10 24 / .6);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+
+/* the wave, shown by Why does it pulse? */
+.echo-wave{fill:none;stroke:var(--echo-ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.echo-level,.echo-rim,.echo-now{fill:none;stroke:var(--echo-on-quiet);stroke-width:1.2;stroke-dasharray:3 7}
+.echo-axis{stroke:var(--echo-edge);stroke-width:1.2}
+.echo-bar{stroke:var(--echo-violet);stroke-width:5;stroke-linecap:round}
+.echo-dot{fill:var(--echo-violet)}
+.echo-t{fill:var(--echo-on-quiet);font-family:var(--echo-sans);font-weight:500}
+
+/* words on the field */
+.echo-title{position:absolute;left:clamp(.9rem,3.4%,1.6rem);bottom:clamp(.8rem,3.2%,1.4rem);display:grid;gap:.15rem;justify-items:start}
+.echo-word,.echo-mark,.echo-label{font:650 .8rem/1.3 var(--echo-sans);letter-spacing:.18em;text-transform:uppercase;margin:0}
+.echo-word,.echo-mark{color:var(--echo-on)}
+.echo-label{color:var(--echo-quiet);letter-spacing:.09em}
+.echo[data-echo-state]:not([data-echo-state="rest"]) .echo-title,.echo:not([data-echo-ready]) .echo-enter{display:none}
+.echo[data-echo-state="rest"] .echo-hud,.echo[data-echo-state="why"] .echo-hud,.echo[data-echo-state="invite"] .echo-tools [data-echo-action="pause"]{display:none}
+.echo-hud{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;column-gap:.5rem;
+  padding:.55rem .6rem 0 clamp(.9rem,3.4%,1.6rem);pointer-events:none}
+.echo-score{margin:.5rem 0 0;justify-self:start}
+.echo-tools{display:flex;gap:.1rem;pointer-events:auto;justify-self:end}
+.echo-rule{position:absolute;left:50%;bottom:clamp(.9rem,4.5%,1.8rem);transform:translateX(-50%);margin:0;max-width:calc(100% - 2rem);text-align:center;
+  pointer-events:none;font:500 1rem/1.35 var(--echo-sans);color:var(--echo-on);animation:echo-in .35s ease both}
+.echo-live{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes echo-in{from{opacity:0}to{opacity:1}}
+
+/* buttons: the site styles every button as a call to action, so each ECHO button is set back to plain first */
+.echo.echo button{appearance:none;-webkit-appearance:none;background:none;border:0;border-radius:0;box-shadow:none;color:inherit;font:inherit;
+  letter-spacing:normal;text-transform:none;margin:0;padding:0;min-width:0;min-height:0;width:auto;cursor:pointer;transform:none}
+.echo.echo button:focus-visible,.echo .echo-link:focus-visible,.echo-why summary:focus-visible{outline:2px solid var(--echo-blue);outline-offset:2px}
+/* the way in: one filled control that says what the field is, and a slow ring that keeps calling */
+.echo.echo .echo-enter{display:inline-flex;align-items:center;gap:.6rem;font:600 1.05rem/1.2 var(--echo-sans);
+  color:#fff;
+  color:light-dark(#fff,#0b1524);background:var(--echo-blue);padding:.72rem 1.2rem .72rem 1.05rem;border-radius:999px;margin-top:.35rem;
+  transition:transform .15s ease,filter .15s ease;animation:echo-call 2.8s ease-out infinite}
+@supports not (color:light-dark(black,white)){
+:where(:root[data-reader-theme="dark"]) .echo.echo .echo-enter{color:#0b1524}
+.echo.echo .echo-enter:where(.echo-stage,.echo-stage *){color:#0b1524}
+}
+.echo.echo .echo-enter::before{content:"";width:0;height:0;border-style:solid;border-width:.42rem 0 .42rem .7rem;
+  border-color:transparent transparent transparent currentColor}
+.echo.echo .echo-enter:hover,.echo[data-echo-state="rest"] .echo-stage:hover .echo-enter{filter:brightness(1.12);transform:translateY(-1px)}
+.echo[data-echo-state="rest"] .echo-stage{transition:border-color .2s ease}
+.echo[data-echo-state="rest"] .echo-stage:hover{border-color:var(--echo-blue)}
+.echo[data-echo-state="rest"] .echo-p-body{stroke:var(--echo-blue);animation:echo-you 2.8s ease-out infinite}
+@keyframes echo-call{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--echo-blue) 60%,transparent)}75%,100%{box-shadow:0 0 0 1.05rem transparent}}
+@keyframes echo-you{0%{stroke-width:0;stroke-opacity:.55}75%,100%{stroke-width:58px;stroke-opacity:0}}
+
+/* the words above the field: the same overline, heading and sentence as the piece before it on the page */
+.echo-intro{grid-column:1/-1;text-align:left}
+.echo .echo-head{margin:.25rem 0 .7rem;text-wrap:balance}
+.echo .echo-deck{max-width:46rem;margin:0 0 .75rem;font-size:1.15rem;line-height:1.5;color:var(--echo-text)}
+.echo.is-open .echo-intro{display:none}
+.echo-caption .echo-hint{margin:0;color:var(--echo-quiet);font:500 1rem/1.4 var(--echo-sans)}
+.echo.is-open .echo-hint{display:none}
+/* the field is always the dark one, on a light page too: its colours resolve as dark wherever the page stands */
+.echo .echo-stage{color-scheme:dark;
+  background:
+    radial-gradient(58% 48% at 80% 20%,rgba(128,104,232,.30),transparent 72%),
+    radial-gradient(52% 44% at 14% 88%,rgba(64,136,255,.22),transparent 72%),
+    radial-gradient(34% 26% at 46% 58%,rgba(210,150,255,.08),transparent 75%),
+    radial-gradient(125% 125% at 50% 42%,#1c2044 0%,#12152f 48%,#080a18 100%)}
+/* A night sky behind the model. Decoration only: the stars are a pixel wide, far smaller than anything that plays,
+   and they leave when the page shows the reasoning ("why") so nothing sits behind a curve. */
+.echo .echo-stage::before,.echo .echo-stage::after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .35s ease}
+.echo .echo-stage::before{opacity:.75;
+  background-image:
+    radial-gradient(circle at 23px 31px,rgba(255,255,255,.80) 0 .7px,transparent 1.3px),
+    radial-gradient(circle at 97px 12px,rgba(214,222,255,.70) 0 .6px,transparent 1.2px),
+    radial-gradient(circle at 61px 143px,rgba(255,255,255,.60) 0 .6px,transparent 1.2px),
+    radial-gradient(circle at 188px 77px,rgba(232,214,255,.75) 0 .7px,transparent 1.3px),
+    radial-gradient(circle at 140px 201px,rgba(255,255,255,.50) 0 .5px,transparent 1.1px),
+    radial-gradient(circle at 9px 119px,rgba(200,226,255,.65) 0 .6px,transparent 1.2px);
+  background-size:211px 173px,157px 197px,283px 241px,239px 181px,307px 263px,131px 229px}
+.echo .echo-stage::after{
+  background-image:
+    radial-gradient(circle at 71px 47px,#fff 0 1px,rgba(255,255,255,.22) 1.6px,transparent 3.4px),
+    radial-gradient(circle at 252px 168px,#dfe6ff 0 1.1px,rgba(190,206,255,.22) 1.8px,transparent 3.8px),
+    radial-gradient(circle at 164px 305px,#f3e6ff 0 .9px,rgba(226,200,255,.20) 1.5px,transparent 3.2px);
+  background-size:419px 337px,523px 389px,461px 431px;
+  animation:echo-twinkle 4.6s ease-in-out infinite alternate}
+@keyframes echo-twinkle{from{opacity:.35}to{opacity:1}}
+/* words and controls sit above the sky, so no star is ever read as a mark of punctuation */
+.echo-hud,.echo-card,.echo.echo .echo-whychip,.echo-rule,.echo.echo .echo-chip,.echo-whybar{z-index:1}
+.echo[data-echo-state="why"] .echo-stage::before,.echo[data-echo-state="why"] .echo-stage::after{opacity:0;animation:none}
+@media (prefers-reduced-motion:reduce){.echo .echo-stage::after{animation:none;opacity:.8}}
+.echo.echo .echo-tool{display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;color:var(--echo-on-quiet)}
+.echo.echo .echo-tool:hover{color:var(--echo-on);background:color-mix(in srgb,var(--echo-on) 9%,transparent)}
+.echo-tool svg{width:1rem;height:1rem;fill:currentColor}
+.echo-stroke{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.echo.echo .echo-btn{font:600 1rem/1.2 var(--echo-sans);background:var(--echo-on);color:var(--echo-card);padding:.66rem 1.7rem;border-radius:999px}
+.echo.echo .echo-btn:hover{background:var(--echo-blue);color:#fff}
+.echo.echo .echo-btn-quiet{background:transparent;color:var(--echo-on);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--echo-on) 55%,transparent)}
+.echo.echo .echo-btn-quiet:hover{background:transparent;color:var(--echo-blue);box-shadow:inset 0 0 0 1.5px var(--echo-blue)}
+.echo.echo .echo-linkbtn{font:500 .95rem/1.3 var(--echo-sans);color:var(--echo-on);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;padding:.2rem .1rem}
+.echo.echo .echo-linkbtn:hover{color:var(--echo-blue)}
+.echo.echo .echo-chip{position:absolute;right:.8rem;bottom:.8rem;font:500 .9rem/1.2 var(--echo-sans);color:var(--echo-on);
+  background:color-mix(in srgb,var(--echo-card) 86%,transparent);border:1px solid var(--echo-edge);border-radius:999px;padding:.42rem .95rem;animation:echo-in .35s ease both}
+.echo.echo .echo-chip:hover{border-color:var(--echo-blue);color:var(--echo-blue)}
+.echo [hidden]{display:none!important}
+
+/* the card shown when the arena is paused, lost, shared or opened from a link: one column, read from the top down */
+.echo-card{position:absolute;left:50%;bottom:clamp(.9rem,5%,2rem);transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(34rem,calc(100% - 1.6rem));
+  display:grid;justify-items:center;gap:.72rem;padding:1.15rem 1.6rem 1.2rem;text-align:center;
+  background:color-mix(in srgb,var(--echo-card) 96%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid color-mix(in srgb,var(--echo-on) 14%,var(--echo-edge));border-radius:14px;box-shadow:0 1.4rem 2.6rem -1.4rem rgb(0 0 0 / .6);animation:echo-in .25s ease both}
+.echo-card>*{margin:0}
+.echo-card-eyebrow{font:650 .72rem/1.2 var(--echo-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--echo-on-quiet)}
+.echo-card-title{font:600 1.3rem/1.25 var(--echo-sans);letter-spacing:-.01em;color:var(--echo-on);text-wrap:balance}
+.echo-card-eyebrow+.echo-card-title{margin-top:-.3rem}
+.echo-card-figure{font:700 3rem/1 var(--echo-sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--echo-on);margin-top:-.25rem}
+.echo-card-note,.echo-status,.echo-card-hint{font:500 .88rem/1.4 var(--echo-sans);color:var(--echo-on-quiet);text-wrap:balance}
+.echo-card-figure+.echo-card-note{margin-top:-.45rem}
+.echo-card-hint{max-width:27rem}
+.echo-card-flag{font:650 .7rem/1 var(--echo-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--echo-blue);
+  border:1px solid color-mix(in srgb,var(--echo-blue) 55%,transparent);border-radius:999px;padding:.36rem .72rem}
+.echo-status:empty{display:none}
+/* the scoreboard on a card: three numbers, each under its name */
+.echo-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);justify-self:stretch;padding:.75rem 0;
+  border-block:1px solid color-mix(in srgb,var(--echo-on) 13%,transparent)}
+.echo-stats-cell{display:grid;gap:.24rem;justify-items:center;align-content:start;padding:0 1rem}
+.echo-stats-cell+.echo-stats-cell{border-left:1px solid color-mix(in srgb,var(--echo-on) 13%,transparent)}
+.echo-stats dt,.echo-stats dd{margin:0}
+.echo-stats .echo-stat-v{font-size:1.2rem;white-space:normal}
+.echo-stats .echo-stat-note{display:block;margin:.14rem 0 0}
+.echo-card-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem 1.15rem}
+.echo .echo-link{box-sizing:border-box;width:min(27rem,100%);font:.85rem/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--echo-on);
+  background:var(--echo-field);border:1px solid var(--echo-edge);border-radius:6px;padding:.45rem .55rem;text-overflow:ellipsis}
+/* sharing: one round control for each way to send, laid out as a phone lays them out */
+.echo-card[data-kind="share"]{max-width:min(38rem,calc(100% - 1.6rem))}
+.echo-bubbles{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem .7rem;padding:.15rem 0 0}
+.echo.echo .echo-bubble{display:grid;justify-items:center;gap:.42rem;min-width:4.2rem;font:500 .8rem/1.2 var(--echo-sans);color:var(--echo-on-quiet);text-decoration:none;
+  animation:echo-pop .36s cubic-bezier(.2,.9,.3,1.3) both}
+.echo.echo .echo-bubble:nth-child(2){animation-delay:.05s}
+.echo.echo .echo-bubble:nth-child(3){animation-delay:.1s}
+.echo.echo .echo-bubble:nth-child(4){animation-delay:.15s}
+.echo.echo .echo-bubble:nth-child(5){animation-delay:.2s}
+.echo.echo .echo-bubble:nth-child(6){animation-delay:.25s}
+.echo.echo .echo-bubble:nth-child(7){animation-delay:.3s}
+@container (max-width:640px){.echo-bubbles{gap:.7rem 0}.echo.echo .echo-bubble{flex:0 0 25%;min-width:0}}   /* a narrow field: four to a row */
+.echo-bubble-disc{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;color:var(--echo-on);
+  background:color-mix(in srgb,var(--echo-on) 11%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--echo-on) 18%,transparent);
+  transition:transform .15s ease,background .15s ease,color .15s ease}
+.echo-bubble-disc svg{width:1.35rem;height:1.35rem;fill:currentColor}
+.echo.echo .echo-bubble:hover{color:var(--echo-on)}
+.echo.echo .echo-bubble:hover .echo-bubble-disc,.echo.echo .echo-bubble:focus-visible .echo-bubble-disc,.echo.echo .echo-bubble.is-done .echo-bubble-disc{background:var(--echo-blue);color:#0b1524}
+.echo.echo .echo-bubble:hover .echo-bubble-disc{transform:translateY(-2px)}
+.echo.echo a.echo-bubble:focus-visible{outline:2px solid var(--echo-blue);outline-offset:4px;border-radius:8px}
+@keyframes echo-pop{from{opacity:0;transform:translateY(.55rem) scale(.6)}to{opacity:1;transform:none}}
+/* Why does it pulse? beside a pause or a result: top right, beating slowly like the forms themselves */
+.echo.echo .echo-whychip{position:absolute;top:3.2rem;right:.8rem;display:none;align-items:center;gap:.6rem;font:600 .98rem/1.2 var(--echo-sans);color:var(--echo-on);
+  background:color-mix(in srgb,var(--echo-card) 82%,transparent);border:1px solid color-mix(in srgb,var(--echo-violet) 60%,var(--echo-edge));border-radius:999px;
+  padding:.56rem 1.05rem .56rem .85rem;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:echo-whycall 2.6s ease-out infinite}
+.echo[data-echo-card="paused"] .echo-whychip,.echo[data-echo-card="over"] .echo-whychip,.echo[data-echo-card="won"] .echo-whychip{display:inline-flex}
+.echo.echo .echo-whychip::before,.echo-why summary::before{content:"";flex:none;width:.62rem;height:.62rem;border-radius:50%;background:var(--echo-violet);
+  animation:echo-beat 1.5s ease-in-out infinite alternate}
+.echo.echo .echo-whychip:hover{border-color:var(--echo-blue);color:#fff}
+@keyframes echo-whycall{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--echo-violet) 55%,transparent)}70%,100%{box-shadow:0 0 0 .95rem transparent}}
+@keyframes echo-beat{from{transform:scale(.62);opacity:.65}to{transform:scale(1.18);opacity:1}}
+
+/* controls under the wave */
+.echo-whybar{position:absolute;inset:auto 0 0 0;display:flex;align-items:center;justify-content:center;gap:1.4rem;padding:.55rem .9rem .8rem;color:var(--echo-on)}
+.echo .echo-range{width:clamp(7rem,32cqw,18rem);accent-color:var(--echo-violet);margin:0}
+
+/* caption and explanation */
+.echo-caption p{margin:0}
+.echo-caption .echo-line{font-size:clamp(1.3rem,2.2vw,1.8rem);line-height:1.2;color:var(--echo-text);margin:0;text-wrap:balance}
+.echo-why summary{display:inline-flex;align-items:center;gap:.6rem;list-style:none;cursor:pointer;font:600 1rem/1.2 var(--echo-sans);color:var(--echo-text);
+  border:1px solid color-mix(in srgb,var(--echo-violet) 55%,var(--echo-rule));border-radius:999px;padding:.55rem 1.1rem .55rem .9rem;transition:border-color .15s ease,color .15s ease}
+.echo-why summary::-webkit-details-marker{display:none}
+.echo-why summary:hover{color:var(--echo-blue);border-color:var(--echo-blue)}
+.echo-why-body{max-width:40rem;padding:1rem 0 0;line-height:1.6;text-align:left}
+.echo-why-body p{margin:0 0 1rem}
+.echo-why-body .echo-lede{font-size:1.18rem;line-height:1.45;color:var(--echo-text)}
+.echo-table{width:100%;border-collapse:collapse;margin:1.2rem 0 1.3rem;font:.95rem/1.4 var(--echo-sans)}
+.echo-table th,.echo-table td{text-align:left;vertical-align:top;padding:.5rem .9rem .5rem 0;border-top:1px solid var(--echo-rule)}
+.echo-table thead th{border-top:0;font-weight:650;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--echo-quiet)}
+.echo-table tbody th{font-weight:600;color:var(--echo-text);width:42%}
+.echo-source{color:var(--echo-quiet);font-size:.95rem}
+
+@media (max-width:760px){
+  .echo{grid-template-columns:minmax(0,1fr);row-gap:.7rem}
+  .echo-stage,.echo-caption,.echo-why,.echo-why[open]{grid-column:1}
+  .echo-why{justify-self:start}
+  .echo-card{padding:.9rem 1rem .95rem;gap:.6rem}
+  .echo-card-title{font-size:1.12rem}
+  .echo-card-figure{font-size:2.4rem}
+  .echo-stats-cell{padding:0 .55rem}
+  .echo-stats .echo-stat-k{white-space:normal;text-wrap:balance;letter-spacing:.07em;min-height:2.4em}   /* a long label wraps inside its own column */
+  .echo-stats .echo-stat-v{font-size:1.05rem}
+  .echo.echo .echo-whychip{top:3rem;right:.6rem;font-size:.9rem;padding:.48rem .9rem .48rem .75rem}
+  .echo.echo .echo-bubble{min-width:0;font-size:.74rem}
+  .echo-bubble-disc{width:2.9rem;height:2.9rem}
+  .echo-table tbody th{width:46%}
+}
+@media (max-width:360px){                                                                                 /* the smallest phones: the card leaves room for the pill above it */
+  .echo-card{padding:.75rem .8rem .8rem;gap:.5rem;bottom:.6rem}
+  .echo-card-actions{gap:.5rem .6rem}
+  .echo.echo .echo-btn{padding:.6rem 1.05rem;font-size:.95rem}
+  .echo.echo .echo-bubble{font-size:.68rem}
+  .echo.echo .echo-whychip{top:2.75rem;font-size:.85rem;padding:.4rem .8rem .4rem .65rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .echo-rule,.echo-card,.echo.echo .echo-chip,.echo-n.is-bump,.echo.echo .echo-enter,.echo[data-echo-state="rest"] .echo-p-body{animation:none}
+  .echo.echo .echo-whychip,.echo.echo .echo-whychip::before,.echo-why summary::before,.echo.echo .echo-bubble{animation:none}
+  .echo-field,.echo-fx,.echo-player,.echo[data-echo-state="over"] .echo-c{transition:none}
+}
+@media (forced-colors:active){
+  .echo-c-ink,.echo-c-vio{fill:CanvasText}.echo-p-body{fill:Highlight}.echo-stage{border-color:CanvasText;background:Canvas}
+}
+
+/* above the field, before play: the numbers this page keeps, each with its name */
+.echo-record{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1.7rem;margin:.75rem 0 0;font:inherit}
+.echo-record-item{display:inline-flex;align-items:baseline;gap:.6rem}
+.echo-record .echo-stat-k{color:var(--echo-quiet);font-size:.72rem}
+.echo-record .echo-stat-v{color:var(--echo-text);font-size:1.12rem}
+.echo-record .echo-stat-note,.echo-record-note{margin:0;color:var(--echo-quiet);font:500 .9rem/1.3 var(--echo-sans)}

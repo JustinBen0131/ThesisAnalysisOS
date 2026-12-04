@@ -1,0 +1,21 @@
+WEBVTT
+
+00:00:00.480 --> 00:00:05.658
+A quarter of a million integers pass. This
+weighted prime count still reads zero.
+
+00:00:06.882 --> 00:00:13.430
+At 258,721, the first qualifying prime
+arrives at zero weight.
+
+00:00:14.632 --> 00:00:18.254
+That gap forces a result at arbitrarily large
+cutoffs.
+
+00:00:18.544 --> 00:00:25.046
+The absolute value of the normalized
+fluctuation exceeds 9.08888.
+
+00:00:26.257 --> 00:00:29.061
+Either sign can satisfy that bound.
+

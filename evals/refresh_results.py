@@ -96,19 +96,9 @@ def fingerprint(paths):
     return {path.as_posix(): digest(path) for path in sorted(paths)}
 
 
-def model_sources(saved):
-    # The study seals the Python modules actually loaded during its cases.
-    # Other engine modules can exist without participating in this study.
-    from taos_core import cli  # loaded by demo.scratch_home in the model study
-    paths = {Path(name) for name in saved if Path(name).parent == Path("taos_core")
-             and Path(name).suffix == ".py"}
-    paths.update(Path(module.__file__).resolve().relative_to(ROOT) for name, module in sys.modules.items()
-                 if name.startswith("taos_core") and getattr(module, "__file__", None))
-    paths.update(Path(name) for name in (".codex/hooks.json", "bootstrap/answers.example.json",
-                                         "bootstrap/answers.schema.json", "evals/model_evaluation.py"))
-    paths.update(Path("taos_core/templates").glob("*.tmpl"))
-    paths.update(p for p in Path("examples/model_evaluation").iterdir() if p.is_file())
-    return fingerprint(paths)
+def model_sources(_saved):
+    from model_evaluation import source_hashes
+    return source_hashes(ROOT)
 
 
 def replay_sources(_saved):
@@ -238,11 +228,18 @@ raise SystemExit(module.main())
 """, script, output_attribute, str(candidate), *args]
         elif not stdout:
             command += ["--output", str(candidate)]
-        if stdout:
-            with candidate.open("wb") as stream:
-                subprocess.run(command, stdout=stream, check=True)
-        else:
-            subprocess.run(command, check=True)
+        # An operator's TMPDIR may be inside an ignored directory of another
+        # checkout. Synthetic projects must see their own Git rules there.
+        with tempfile.TemporaryDirectory(prefix="taos-study-") as directory:
+            scratch = str(Path(directory).resolve())
+            env = dict(os.environ, TMPDIR=scratch, TEMP=scratch, TMP=scratch)
+            ceilings = env.get("GIT_CEILING_DIRECTORIES", "")
+            env["GIT_CEILING_DIRECTORIES"] = scratch + (os.pathsep + ceilings if ceilings else "")
+            if stdout:
+                with candidate.open("wb") as stream:
+                    subprocess.run(command, env=env, stdout=stream, check=True)
+            else:
+                subprocess.run(command, env=env, check=True)
     return write
 
 

@@ -1,0 +1,42 @@
+{
+ "Q": 18480,
+ "d": 9239,
+ "h": 3840,
+ "chi_d_is_1_on_primes_dividing_Q_and_odd": true,
+ "first_contributing_cutoff": 258721.98423055199,
+ "primes_of_class_below_1e11": 1071936,
+ "b0_prime": -0.0022007033487319557,
+ "avg_log_conductor_base": 7.615523656737428,
+ "S_base_over_h": 5.205353165457347,
+ "M_bound_on_AP": 19.534451722132644,
+ "D_at_1e13": -0.003721753116369528,
+ "c_d_estimate": -0.0037217712263996625,
+ "c_d_interval": [
+  -0.003727930453309949,
+  -0.0037155757812530415
+ ],
+ "c_d_halfwidth": 6.177336028453766e-06,
+ "liminf_bound_estimate": -9.123745391217946,
+ "liminf_bound_safe": -9.123733072764127,
+ "limsup_bound_safe": 0.23263994956825337,
+ "limsup_bound_at_y": 420355.43466297456,
+ "limsup_bound_estimate": 0.23667505910630948,
+ "G_at_that_y": 0.2507295959230124,
+ "remainder_at_that_y": 0.014072830869179901,
+ "silent_peak_AP_safe": 0.2211647330801621,
+ "silent_peak_y": 245388.50271730288,
+ "silent_peak_G": 0.24310065326232705,
+ "Phi1_estimate": 0.026961082115325444,
+ "a1_estimate": 0.023239310888925783,
+ "mean_square_floor": [
+  0.004739605612273931,
+  0.004739711283157476
+ ],
+ "rms_floor": [
+  0.06884479364682511,
+  0.0688455610998812
+ ],
+ "K_two_zero": 2.69533e-06,
+ "liminf_over_K": 3385015.219941205,
+ "limsup_over_K": 86312.23247923386
+}

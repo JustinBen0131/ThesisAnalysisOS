@@ -1,0 +1,35 @@
+{
+  "format": "wsh.editorial-editions.v1",
+  "editions": [
+    {
+      "version": "2026-12-02.7deb658d",
+      "pdf": "7deb658dec411924f5efdd49bf2d92f14bc9375b4f65cac007bda626b1fa8ca4",
+      "supplement": "3f5f635dcd36ae9b78ba2335a0fdd5d61520e9ce001677556f2102d172cf202d",
+      "status": "Superseded private working draft",
+      "note": "The author is preparing a revised manuscript and supplement. These files remain available for tracing earlier reviews.",
+      "publicReleaseApproved": false
+    },
+    {
+      "version": "2026-12-02.574b84ef",
+      "pdf": "574b84ef66fae6a32c2454b5818918f18cf88f255fd5a72b93ca5f3fbca4b20e",
+      "supplement": "3281ee3aec33e0b11538cc800038b872740f48830f0341019386bdf305ec4382",
+      "status": "Author-approved manuscript and supplement",
+      "note": "The author accepted this edition for the initial release and its accompanying film.",
+      "narrativeApproved": true,
+      "publicReleaseApproved": false,
+      "humanSpecialistReports": [],
+      "externalReproductions": []
+    },
+    {
+      "version": "2026-12-02.4ee0e481",
+      "pdf": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+      "supplement": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9",
+      "status": "Published at Zenodo · research website in author review",
+      "note": "The 16-page paper and 45-page supplement were published on Zenodo on 2 December 2026 (DOI 10.5281/zenodo.24765207). Justin Bennett approved the film based on this edition on 3 December for release with the v5 website.",
+      "narrativeApproved": true,
+      "publicReleaseApproved": false,
+      "humanSpecialistReports": [],
+      "externalReproductions": []
+    }
+  ]
+}

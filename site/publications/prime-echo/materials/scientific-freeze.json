@@ -1,0 +1,55 @@
+{
+  "purpose": "Downstream mathematical evidence freeze. The manuscript, panel and private website have separate production signoffs.",
+  "recorded_utc": "2026-12-02T21:51:31.490+00:00",
+  "start_utc": "2026-12-02T05:26:26.396+00:00",
+  "certificate_edition_utc": "2026-12-02T18:17:26.131+00:00",
+  "sources": {
+    "release/Evidence-and-replay.zip": {
+      "sha256": "e131c37316e4bc97aecae9658d3aabcbe45b8284aa62628641dc2905f919838d",
+      "last_modified_utc": "2026-12-02T21:48:09.524+00:00"
+    },
+    "direct/build/positive-counts.pdf": {
+      "sha256": "4ed55ccb4cd80c614e2385a8fffecf5e64e51666bdee6078f9b865a0f5296d93",
+      "last_modified_utc": "2026-12-02T21:47:27.072+00:00"
+    },
+    "family/build/family.pdf": {
+      "sha256": "20367c04e0808f96dffd0f8af58154bb2edddbf2a32ad9768887ee46673a7b0a",
+      "last_modified_utc": "2026-12-02T21:46:41.511+00:00"
+    },
+    "analytic/build/proof.pdf": {
+      "sha256": "ef9cee1762ac735707ff63f73fbc4404a1823a1ef701ed1e5678a8ffb02e49de",
+      "last_modified_utc": "2026-12-02T20:39:27.362+00:00"
+    },
+    "direct/build/silence.pdf": {
+      "sha256": "f53c16819cf70a6b6d23be7793c0fb8409768b9eb129cc639535854a89b2bdbb",
+      "last_modified_utc": "2026-12-02T21:17:40.368+00:00"
+    },
+    "methods/build/methods.pdf": {
+      "sha256": "02dfb480f82208d5cf537080e71dd1c343c1d8c90eca8ac4aa9378d0fd7b6064",
+      "last_modified_utc": "2026-12-02T21:22:33.209+00:00"
+    },
+    "literature/build/assessment.pdf": {
+      "sha256": "f02b830770377452b1c2dc2600f6bfdaa5aea72616dd7ec38ef1d95f08249ccd",
+      "last_modified_utc": "2026-12-02T21:46:41.961+00:00"
+    },
+    "results/Results.pdf": {
+      "sha256": "6b40465563af7c93c4926c71f50cd6bbd1fac94aa1b48be4f2dceae520702107",
+      "last_modified_utc": "2026-12-02T21:47:27.855+00:00"
+    },
+    "qa/positive-replay.log": {
+      "sha256": "4d1790fe7dafb232b81248fed19b1370caa2c470efb41a2fd4ac8160ddff5965",
+      "last_modified_utc": "2026-12-02T21:48:27.477+00:00"
+    },
+    "claims/impact.json": {
+      "sha256": "55ebcfe4f25eae4b4549289c2752c3de7d3fe9d1bbc744e60056fa338b0ea160",
+      "last_modified_utc": "2026-12-02T21:47:28.021+00:00"
+    },
+    "claims/research-history.json": {
+      "sha256": "25860a4c275039a91bec1bbeb36015066b613431ab45f121e2b6ab90e1bfcb3d",
+      "last_modified_utc": "2026-12-02T21:48:09.415+00:00"
+    }
+  },
+  "last_successful_science_check_utc": "2026-12-02T21:48:27.477+00:00",
+  "elapsed_to_last_science_check_seconds": 58921.081,
+  "scope": "Elapsed wall time includes waiting and overlapping work. It measures neither human effort, inference cost nor time saved."
+}

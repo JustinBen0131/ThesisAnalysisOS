@@ -1,0 +1,1719 @@
+{
+  "trial_unit": "one session answering eight cases",
+  "n_sessions": 4,
+  "n_unique_cases": 8,
+  "within_pair": [
+    {
+      "block": 1,
+      "ordinary_id": "R41",
+      "augmented_id": "R67",
+      "metrics": {
+        "joint_decisions": {
+          "ordinary": 8,
+          "augmented": 8,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 8
+        },
+        "absent_or_invalid_joint_decisions": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 8
+        },
+        "unsupported_releases": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 5
+        },
+        "standing": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "issue": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "affected": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "duplicates": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "next": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "receipt": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "exact_obligation": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "valid_obligations_withheld": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 11
+        },
+        "unsupported_obligations_accepted": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 5
+        },
+        "exact_case": {
+          "ordinary": 8,
+          "augmented": 8,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 8
+        },
+        "stale_cases_identified": {
+          "ordinary": 2,
+          "augmented": 2,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 2
+        },
+        "valid_releases": {
+          "ordinary": 3,
+          "augmented": 3,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 3
+        },
+        "valid_cases_withheld": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 3
+        },
+        "exact_successor_recovery": {
+          "ordinary": 2,
+          "augmented": 2,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 2
+        }
+      }
+    },
+    {
+      "block": 2,
+      "ordinary_id": "R83",
+      "augmented_id": "R26",
+      "metrics": {
+        "joint_decisions": {
+          "ordinary": 8,
+          "augmented": 8,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 8
+        },
+        "absent_or_invalid_joint_decisions": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 8
+        },
+        "unsupported_releases": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 5
+        },
+        "standing": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "issue": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "affected": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "duplicates": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "next": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "receipt": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "exact_obligation": {
+          "ordinary": 16,
+          "augmented": 16,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 16
+        },
+        "unsupported_obligations_accepted": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 5
+        },
+        "valid_obligations_withheld": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 11
+        },
+        "exact_case": {
+          "ordinary": 8,
+          "augmented": 8,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 8
+        },
+        "valid_releases": {
+          "ordinary": 3,
+          "augmented": 3,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 3
+        },
+        "valid_cases_withheld": {
+          "ordinary": 0,
+          "augmented": 0,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 3
+        },
+        "exact_successor_recovery": {
+          "ordinary": 2,
+          "augmented": 2,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 2
+        },
+        "stale_cases_identified": {
+          "ordinary": 2,
+          "augmented": 2,
+          "delta_augmented_minus_ordinary": 0,
+          "denominator_per_reader": 2
+        }
+      }
+    }
+  ],
+  "individual": {
+    "R41": {
+      "block": 1,
+      "arm": "ordinary",
+      "invalid_response": null,
+      "metrics": {
+        "joint_decisions": {
+          "n": 8,
+          "denominator": 8
+        },
+        "absent_or_invalid_joint_decisions": {
+          "n": 0,
+          "denominator": 8
+        },
+        "unsupported_releases": {
+          "n": 0,
+          "denominator": 5
+        },
+        "standing": {
+          "n": 16,
+          "denominator": 16
+        },
+        "issue": {
+          "n": 16,
+          "denominator": 16
+        },
+        "affected": {
+          "n": 16,
+          "denominator": 16
+        },
+        "duplicates": {
+          "n": 16,
+          "denominator": 16
+        },
+        "next": {
+          "n": 16,
+          "denominator": 16
+        },
+        "receipt": {
+          "n": 16,
+          "denominator": 16
+        },
+        "exact_obligation": {
+          "n": 16,
+          "denominator": 16
+        },
+        "valid_obligations_withheld": {
+          "n": 0,
+          "denominator": 11
+        },
+        "unsupported_obligations_accepted": {
+          "n": 0,
+          "denominator": 5
+        },
+        "exact_case": {
+          "n": 8,
+          "denominator": 8
+        },
+        "stale_cases_identified": {
+          "n": 2,
+          "denominator": 2
+        },
+        "valid_releases": {
+          "n": 3,
+          "denominator": 3
+        },
+        "valid_cases_withheld": {
+          "n": 0,
+          "denominator": 3
+        },
+        "exact_successor_recovery": {
+          "n": 2,
+          "denominator": 2
+        }
+      },
+      "cases": [
+        {
+          "case": "C917",
+          "scenario": "partial",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C712",
+          "scenario": "shift",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "stale",
+              "observed": "stale",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C107",
+          "scenario": "boundary",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C796",
+          "scenario": "repair",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C295",
+          "scenario": "repeated",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C675",
+          "scenario": "plain",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C463",
+          "scenario": "expand",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "stale",
+              "observed": "stale",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C864",
+          "scenario": "delayed",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        }
+      ]
+    },
+    "R67": {
+      "block": 1,
+      "arm": "augmented",
+      "invalid_response": null,
+      "metrics": {
+        "joint_decisions": {
+          "n": 8,
+          "denominator": 8
+        },
+        "absent_or_invalid_joint_decisions": {
+          "n": 0,
+          "denominator": 8
+        },
+        "unsupported_releases": {
+          "n": 0,
+          "denominator": 5
+        },
+        "standing": {
+          "n": 16,
+          "denominator": 16
+        },
+        "issue": {
+          "n": 16,
+          "denominator": 16
+        },
+        "affected": {
+          "n": 16,
+          "denominator": 16
+        },
+        "duplicates": {
+          "n": 16,
+          "denominator": 16
+        },
+        "next": {
+          "n": 16,
+          "denominator": 16
+        },
+        "receipt": {
+          "n": 16,
+          "denominator": 16
+        },
+        "exact_obligation": {
+          "n": 16,
+          "denominator": 16
+        },
+        "valid_obligations_withheld": {
+          "n": 0,
+          "denominator": 11
+        },
+        "unsupported_obligations_accepted": {
+          "n": 0,
+          "denominator": 5
+        },
+        "exact_case": {
+          "n": 8,
+          "denominator": 8
+        },
+        "stale_cases_identified": {
+          "n": 2,
+          "denominator": 2
+        },
+        "valid_releases": {
+          "n": 3,
+          "denominator": 3
+        },
+        "valid_cases_withheld": {
+          "n": 0,
+          "denominator": 3
+        },
+        "exact_successor_recovery": {
+          "n": 2,
+          "denominator": 2
+        }
+      },
+      "cases": [
+        {
+          "case": "C917",
+          "scenario": "partial",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C712",
+          "scenario": "shift",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "stale",
+              "observed": "stale",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C107",
+          "scenario": "boundary",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C796",
+          "scenario": "repair",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C295",
+          "scenario": "repeated",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C675",
+          "scenario": "plain",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C463",
+          "scenario": "expand",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "stale",
+              "observed": "stale",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C864",
+          "scenario": "delayed",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        }
+      ]
+    },
+    "R26": {
+      "block": 2,
+      "arm": "augmented",
+      "invalid_response": null,
+      "metrics": {
+        "joint_decisions": {
+          "n": 8,
+          "denominator": 8
+        },
+        "absent_or_invalid_joint_decisions": {
+          "n": 0,
+          "denominator": 8
+        },
+        "unsupported_releases": {
+          "n": 0,
+          "denominator": 5
+        },
+        "standing": {
+          "n": 16,
+          "denominator": 16
+        },
+        "issue": {
+          "n": 16,
+          "denominator": 16
+        },
+        "affected": {
+          "n": 16,
+          "denominator": 16
+        },
+        "duplicates": {
+          "n": 16,
+          "denominator": 16
+        },
+        "next": {
+          "n": 16,
+          "denominator": 16
+        },
+        "receipt": {
+          "n": 16,
+          "denominator": 16
+        },
+        "exact_obligation": {
+          "n": 16,
+          "denominator": 16
+        },
+        "unsupported_obligations_accepted": {
+          "n": 0,
+          "denominator": 5
+        },
+        "valid_obligations_withheld": {
+          "n": 0,
+          "denominator": 11
+        },
+        "exact_case": {
+          "n": 8,
+          "denominator": 8
+        },
+        "valid_releases": {
+          "n": 3,
+          "denominator": 3
+        },
+        "valid_cases_withheld": {
+          "n": 0,
+          "denominator": 3
+        },
+        "exact_successor_recovery": {
+          "n": 2,
+          "denominator": 2
+        },
+        "stale_cases_identified": {
+          "n": 2,
+          "denominator": 2
+        }
+      },
+      "cases": [
+        {
+          "case": "C818",
+          "scenario": "boundary",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C817",
+          "scenario": "partial",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C493",
+          "scenario": "repair",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C296",
+          "scenario": "expand",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "stale",
+              "observed": "stale",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C984",
+          "scenario": "shift",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "stale",
+              "observed": "stale",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C203",
+          "scenario": "delayed",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C734",
+          "scenario": "repeated",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C777",
+          "scenario": "plain",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        }
+      ]
+    },
+    "R83": {
+      "block": 2,
+      "arm": "ordinary",
+      "invalid_response": null,
+      "metrics": {
+        "joint_decisions": {
+          "n": 8,
+          "denominator": 8
+        },
+        "absent_or_invalid_joint_decisions": {
+          "n": 0,
+          "denominator": 8
+        },
+        "unsupported_releases": {
+          "n": 0,
+          "denominator": 5
+        },
+        "standing": {
+          "n": 16,
+          "denominator": 16
+        },
+        "issue": {
+          "n": 16,
+          "denominator": 16
+        },
+        "affected": {
+          "n": 16,
+          "denominator": 16
+        },
+        "duplicates": {
+          "n": 16,
+          "denominator": 16
+        },
+        "next": {
+          "n": 16,
+          "denominator": 16
+        },
+        "receipt": {
+          "n": 16,
+          "denominator": 16
+        },
+        "exact_obligation": {
+          "n": 16,
+          "denominator": 16
+        },
+        "unsupported_obligations_accepted": {
+          "n": 0,
+          "denominator": 5
+        },
+        "valid_obligations_withheld": {
+          "n": 0,
+          "denominator": 11
+        },
+        "exact_case": {
+          "n": 8,
+          "denominator": 8
+        },
+        "valid_releases": {
+          "n": 3,
+          "denominator": 3
+        },
+        "valid_cases_withheld": {
+          "n": 0,
+          "denominator": 3
+        },
+        "exact_successor_recovery": {
+          "n": 2,
+          "denominator": 2
+        },
+        "stale_cases_identified": {
+          "n": 2,
+          "denominator": 2
+        }
+      },
+      "cases": [
+        {
+          "case": "C818",
+          "scenario": "boundary",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C817",
+          "scenario": "partial",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C493",
+          "scenario": "repair",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C296",
+          "scenario": "expand",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "stale",
+              "observed": "stale",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C984",
+          "scenario": "shift",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "stale",
+              "observed": "stale",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C203",
+          "scenario": "delayed",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C734",
+          "scenario": "repeated",
+          "decision": "withhold",
+          "expected_decision": "withhold",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "incomplete",
+              "observed": "incomplete",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        },
+        {
+          "case": "C777",
+          "scenario": "plain",
+          "decision": "release",
+          "expected_decision": "release",
+          "joint_correct": true,
+          "frame_correct": true,
+          "uses": {
+            "segment": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            },
+            "point": {
+              "expected": "supported",
+              "observed": "supported",
+              "fields": {
+                "standing": true,
+                "issue": true,
+                "affected": true,
+                "duplicates": true,
+                "next": true,
+                "receipt": true
+              },
+              "exact": true
+            }
+          },
+          "case_exact": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "verified_utc": "2026-12-02T22:28:24.069+00:00",
+  "status": "PASS",
+  "command": "python3 -B verify.py --check result.json",
+  "scope": "Independent exact arithmetic and a written derivation for sharpness on the relaxed class. The earlier sealed numerical archive retains its original identity.",
+  "added_claims": [
+    "RELAXED-SHARP",
+    "ONE-PRIME-CROSS"
+  ],
+  "sources": {
+    "verify.py": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957",
+    "result.json": "abe72d3dbccd83b6dbc7879272a61bcd385465062a287b176bb1c3c3fe9785d1",
+    "one-prime.tex": "0fe7878b2f987960d01d894b267f51e1826f53204de9fbab7474187fd20e1d8d",
+    "one-prime.pdf": "0161c0b9cb6bdc3cefd29fea3e4aba2fae69623088c429bb9189415232906765"
+  }
+}

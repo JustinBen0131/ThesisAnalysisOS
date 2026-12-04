@@ -1,0 +1,106 @@
+\section*{Local defects give a bound for every finite extension}
+Write \(n=[L:K]\ge2,\ r=n-1,\ C=\log N_{K/\mathbb Q}\mathfrak d_{L/K}\), and
+\(a=r_2(L)-n r_2(K)=(n r_1(K)-r_1(L))/2\). Here \(a\ge0\) counts the new complex pairs above the real places of \(K\).
+At a prime ideal \(\mathfrak p\), let \(q=N\mathfrak p\) and \(e_i,f_i\) be the ramification indices and residue degrees in \(L\).
+Count \(\mathfrak p^k\) with weight \(b_{\mathfrak p,k}=(n-\sum_{f_i\mid k} f_i)\log q\).
+The identity \(\sum e_i f_i=n\) proves \(b_{\mathfrak p,k}\ge0\) even at ramified primes. At an unramified prime, the coefficient in parentheses counts the sheets moved by the Frobenius permutation \(U^k\). It equals \(\tfrac12\|I-U^k\|_{\rm HS}^2\). A fixed sheet contributes zero and a moved sheet contributes one. The construction also applies to a nonnormal extension by letting Frobenius act in its permutation representation.
+
+Define \(F(y)=\sum_{q^k\le y}b_{\mathfrak p,k}(q^{-k}-y^{-1})=r\log y+c+R(y)\), with the unique \(c\) for which \(R(y)\to0\).
+The prime ideal theorem for the two individual fields gives this normalization by partial summation. For \(u=\log Y\), set \(x=u/2\), \(X=\cosh x\), \(S=\sinh x\), and \(H(x)=x\tanh x-\log\cosh x\).
+
+\textbf{The bound.} For every \(Y\ge1\) and every verified subcollection \(I\) of the prime powers of norm at most \(Y\),
+\begin{equation}
+ \limsup_{y\to\infty}\sqrt y\,|R(y)|
+ \ \ge\ (C-2r\log Y)\frac{\sqrt Y-1}{\sqrt Y+1}
+ +\frac{2aX}{1+X}H(x)
+ +\frac{2}{(\sqrt Y+1)^2}\sum_{(\mathfrak p,k)\in I}b_{\mathfrak p,k}\frac{Y-q^k}{q^k}.
+ \tag{1}
+\end{equation}
+Each of the last two terms is nonnegative. The bound holds for every archimedean signature, without a zero-location hypothesis. The formula separates three independent inputs: the relative discriminant and degree, the known signature, and any verified local defects.
+
+\textbf{Derivation.} For \(\Re s>1\) the Euler products give
+\(A(s)=\zeta_L'(s)/\zeta_L(s)-n\zeta_K'(s)/\zeta_K(s)
+=\sum b_{\mathfrak p,k}q^{-ks}\). The discriminant relation is \(|D_L|=|D_K|^n e^C\).
+The completed zeta functions have gamma factors \(\Gamma_{\mathbb R}(s)^{r_1}\Gamma_{\mathbb C}(s)^{r_2}\). Using
+\(\Gamma_{\mathbb C}(s)=\Gamma_{\mathbb R}(s)\Gamma_{\mathbb R}(s+1)\), their quotient has gamma factor
+\([\Gamma_{\mathbb R}(s+1)/\Gamma_{\mathbb R}(s)]^a\). Logarithmic differentiation of the functional equations and digamma reflection give
+\[
+ A(s)+A(1-s)=-C-a\pi/\sin(\pi s).
+\]
+Write \(A(s)=r/(s-1)+a_0+O(s-1)\), so \(c=a_0-r\). In the Perron integral for \(F\), the integrand is
+\(A(s)y^{s-1}/[s(s-1)]\). At \(s=1\) its residue is \(r\log y+c\). At \(s=0\), use
+\(A(s)=(r-a)/s-a_0-C+O(s)\), giving the contribution \([C+c+a-(r-a)\log y]/y\).
+At \(-k\), \(k\ge1\), the residue of \(A\) is \(-a(-1)^k\).
+Their total contribution is \(a[(y+1)\log(1+1/y)-1]/y\). At a nontrivial zero \(\rho\), the residue of the integrand is
+\(m_\rho y^{\rho-1}/[\rho(1-\rho)]\), where \(m_\rho=n\,{\rm ord}_\rho\zeta_K-{\rm ord}_\rho\zeta_L\).
+The classical smoothed explicit formula for individual Dedekind zeta functions justifies summation of these residues; equivalently apply Ihara's formula separately to the two fields and subtract. The nontrivial series converges absolutely for each fixed \(y\) by the usual \(O_F(T\log T)\) zero count. The negative-integer sum is absolutely convergent at \(y=1\) as well.
+
+Put \(P(u)=\sum_\rho m_\rho e^{(\rho-1/2)u}/[\rho(1-\rho)]\). Symmetry gives \(P(-u)=P(u)\).
+For \(u\ge0\) the difference between \(G(u)=e^{u/2}R(e^u)\) and \(P(u)\) is the elementary term
+\[
+ E(u)=e^{-u/2}\{C+c-(r-a)u+a(e^u+1)\log(1+e^{-u})\}.
+\]
+\ifdefined\StandalonePages\newpage\fi
+It follows that \(P(0)=-(C+2c+2a\log2)\). Eliminate \(c\) between \(0\) and \(u\), and use
+\(\log(1+e^{-u})=\log2-x+\log\cosh x\), to obtain
+\[
+ P(u)-XP(0)=(C-2ru)S+2aXH(x)+J(u),\qquad
+ J(u)=\sum_{q^k\le e^u}2b_{\mathfrak p,k}\,q^{-k/2}
+                  \sinh\bigl((u-\log q^k)/2\bigr).
+ \tag{2}
+\]
+In particular \(H(0)=0\) and \(H'(x)=x\,{\rm sech}^2x\ge0\) for \(x\ge0\). Retaining just \(I\) lowers \(J\). Bounding the left side by \((1+X)\max(|P(0)|,|P(u)|)\) gives (1) for the profile.
+
+If every zero with \(m_\rho\ne0\) is on the critical line, \(P\) is an absolutely convergent Fourier series and hence uniformly almost periodic. Because \(E(u)\to0\), \(\limsup |G|=\sup|P|\). If a nonzero net multiplicity survives off the line, symmetry gives one with \(\Re\rho>1/2\). To see the obstruction explicitly,
+\[
+ \int_0^\infty e^{-zu}G(u)\,du=
+ \frac{A(z+1/2)}{(z-1/2)(z+1/2)}
+ -\frac r{(z-1/2)^2}-\frac c{z-1/2}
+ \quad(\Re z>1/2).
+\]
+A bounded \(G\) would make the left side holomorphic on \(\Re z>0\), while the right side has a pole at \(z=\rho-1/2\). Thus the absolute limsup is infinite on this branch. This completes the proof. Signed divergence requires separate hypotheses.
+
+\section*{Two independent arithmetic checks}
+For \(K=\mathbb Q(i)\), let \(L=K(\zeta_7+\zeta_7^{-1})\). The real cubic subfield has discriminant \(49\) and defining polynomial \(z^3+z^2-2z-1\). Its discriminant is coprime to \(D_K=-4\). The compositum has relative degree \(3\) and relative discriminant norm \(7^4\). Modulo \(2\) the cubic is \(z^3+z^2+1\), irreducible since it has no root in \(\mathbb F_2\). The norm-two prime \((1+i)\) therefore has defect \(3\). Taking \(Y=25/9\) in (1) with that single entry gives
+\[
+ \log(63/25)+\tfrac{21}{64}\log2
+ \ \in(1.15169782014456399334,1.15169782014456399335).
+\]
+For \(L=\mathbb Q(\zeta_5)\), \(K=\mathbb Q\), we instead have \(n=4,\ a=2,\ C=3\log 5\).
+At \(Y=2\) the signature-free part is \(0.1148561420799751\ldots\).
+The signature contributes \(0.1166002649833567\ldots\), giving \(0.2314564070633318\ldots\) with no prime entries.
+In this example the gamma correction is indispensable to the identity and strengthens the inequality.
+
+The independent checker uses rational logarithm bounds for the cubic and 160-bit Arb enclosures of the logarithmic derivatives of Dirichlet factors for the quartic and for \(\mathbb Q(\zeta_9)/\mathbb Q(\zeta_3)\).
+All six functional-equation residuals contain zero and have magnitude below \(10^{-41}\). Dropping the gamma term in the quartic misses zero at all three test points.
+
+\ifdefined\StandalonePages\newpage\fi
+\section*{Which family limit holds as degree grows?}
+Keep \(K\) fixed. Suppose the nontrivial zeros of the individual \(\zeta_K,\zeta_L\) lie on the critical line for all members of the chosen family. Put \(\kappa=C/r\to\infty\). The degrees may vary. Then
+\[
+ \frac{-\liminf_{u\to\infty}G(u)}C\to1,\qquad
+ \frac{\limsup_{u\to\infty}|G(u)|}C\to1,\qquad
+ \frac{P(u)}C\to-e^{-|u|/2}
+\]
+with uniform convergence of the profile on compact sets. On each \(0\le u\le U\) the actual \(G/C\) converges uniformly to zero. The mean square \(\sigma^2\) satisfies
+\(\sigma^2/C^2=O_K(1/\log\kappa)\); the upper logarithmic-time density of \(|G|\ge\theta C\) is \(O_K(1/(\theta^2\log\kappa))\). This leaves the positive maximum open.
+
+Indeed write \(P=T_B-T_L\) for the two positive spectral sums. Their total masses are \(B=n B_K=O_K(r)\) and \(B+w\), where \(w=-P(0)\). Thus \(|P|\le w+2B\). If \(F=(C-2ru)S\), \(V=2aXH(x)\), (2) yields
+\[
+ \frac{F-2B}{X+1}\le w\le\frac{F+V+J+2B}{X-1}\qquad(u>0).
+\]
+Each rational prime power \(p^j\) receives at most \(n[K:\mathbb Q]\log p\) before smoothing, since the sum of residue degrees above \(p\) is at most \([K:\mathbb Q]\). Hence \(J=O_K(r e^{u/2}u(1+u))\). Also \(a=O_K(r)\) and \(0\le H(x)<\log2\).
+Choose \(u=2\log\kappa\). The two displayed estimates give \(w=C+O_K(r(\log\kappa)^2)\).
+Inserting this in (2) gives
+\[
+ \sup_{|u|\le\log\kappa}|P(u)/C+e^{-|u|/2}|
+      =O_K((\log\kappa)^2/\sqrt\kappa).
+\]
+Recurrence, \(-\inf P\ge w\), and \(\sup|P|\le w+2B\) establish the first two limits. The elementary term has \(E(u)/C\to e^{-u/2}\) on every compact interval in \(u\ge0\), by the expression for \(P(0)\). This proves the finite-window assertion for \(G\).
+
+For the rate, a triangular window of half-width \(T=\log\kappa\) bounds the mass at any chosen frequency of \(T_L\) with a nonnegative squared-sinc kernel of height one. It equals one at the chosen frequency; its values at neighboring frequencies can also contribute. Therefore each exact-frequency mass is at most \(T^{-1}\int_{-T}^T(1-|v|/T)|T_L(v)|\,dv\). With \(|T_L|\le B+|P|\), \(\int_{\mathbb R}e^{-|v|/2}dv=4\), this is \(O_K(C/\log\kappa)\). The net Fourier coefficients of \(P\) satisfy \(\sum|b_\gamma|\le w+2B\). After combining identical frequencies, Parseval gives \(\sigma^2=\sum |b_\gamma|^2\le \sup |b_\gamma|\sum|b_\gamma|\). Chebyshev's inequality gives the density bound. No independence or simplicity assumption enters this argument.
+
+\textbf{Scope of the imported zero theorem.} The single-field bound (1) is unconditional. The general growing-degree upper law is conditional on individual Dedekind zero locations. A formal theorem about primitive Dirichlet functions supplies that input for the stated abelian cases; it does not automatically supply it for arbitrary nonabelian number fields.
+
+\smallskip
+{\small\textbf{Sources.} Y. Ihara, \emph{On the Euler--Kronecker constants of global fields and primes with small norms}, 2006, equations (1.2.1)--(1.2.6). H. Kisilevsky and M. Rubinstein, \href{https://arxiv.org/abs/1112.4945}{\emph{Chebotarev Sets}}, Theorems 1--3, establish oscillation for Frobenian counting functions. M. Tsfasman and S. Vl\u{a}du\c{t}, \href{https://arxiv.org/abs/math/0205129}{\emph{Infinite global fields and the generalized Brauer--Siegel theorem}}, study degree versus logarithmic discriminant in different observables. Priority for (1) remains open.}

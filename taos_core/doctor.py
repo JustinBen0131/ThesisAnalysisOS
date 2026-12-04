@@ -266,9 +266,16 @@ def _cmd_doctor(args: argparse.Namespace, paths: Paths) -> int:
 
 
 def _cmd_selftest(args: argparse.Namespace, paths: Paths) -> int:
-    # Host integrations in the suite see only the test account, including in child commands.
-    with tempfile.TemporaryDirectory(prefix="taos-selftest-account-") as account:
-        environment = dict(os.environ, HOME=account, USERPROFILE=account)
+    # Keep fixture discovery inside the test account even when TMPDIR belongs to an enclosing checkout.
+    with tempfile.TemporaryDirectory(prefix="taos-selftest-") as directory:
+        scratch = os.path.realpath(directory)
+        account = os.path.join(scratch, "account")
+        os.mkdir(account, 0o700)
+        ceilings = [scratch]
+        if os.environ.get("GIT_CEILING_DIRECTORIES"):
+            ceilings.append(os.environ["GIT_CEILING_DIRECTORIES"])
+        environment = dict(os.environ, HOME=account, USERPROFILE=account, TMPDIR=scratch,
+                           TEMP=scratch, TMP=scratch, GIT_CEILING_DIRECTORIES=os.pathsep.join(ceilings))
         return subprocess.run(
             [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "tests", "-p", "test_*.py"],
             cwd=str(paths.home), env=environment,
@@ -281,11 +288,11 @@ def _cmd_version(args: argparse.Namespace, paths: Paths) -> int:
 
 
 def register(subparsers: Any) -> None:
-    doctor = subparsers.add_parser("doctor", help="check that TAOS itself is set up and healthy")
+    doctor = subparsers.add_parser("doctor", help="check that What Still Holds itself is set up and healthy")
     doctor.add_argument("--json", action="store_true")
     doctor.set_defaults(func=_cmd_doctor)
 
-    selftest = subparsers.add_parser("selftest", help="run the tests of TAOS itself")
+    selftest = subparsers.add_parser("selftest", help="run the tests of What Still Holds itself")
     selftest.set_defaults(func=_cmd_selftest)
 
     version = subparsers.add_parser("version", help="print the version")

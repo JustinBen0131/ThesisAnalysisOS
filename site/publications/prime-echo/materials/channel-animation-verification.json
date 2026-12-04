@@ -1,0 +1,138 @@
+{
+  "source_archive_sha256": "fa2305454de38120bf744df6999e948ba8f03d07545c0976ffb273e0bb292fd0",
+  "master_sha256": "db4c9b389b5a4619029e31e169ff40f275f8ab83bc5a9947018ac7b6376dbc24",
+  "source_native_picture_sha256": "7706b3a318fceace2e7065d6e3e159147f4b94e9239dd6f141a7fd1c391707ec",
+  "fps": 30,
+  "verification_method": "The native animation and the completed film decode to identical RGB pixels at the listed frames.",
+  "frame_comparisons": [
+    {
+      "scene": "WAVES",
+      "source_cue": "s12",
+      "frame": 1212,
+      "seconds": 40.4,
+      "decoded_960x540_rgb_sha256": "ccdd9e64f69674f372e3b0b1dcedd17c8003f448bbbf1f2ca8def806c5b18801",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "QUIET_LINE",
+      "source_cue": "s3",
+      "frame": 3287,
+      "seconds": 109.56667,
+      "decoded_960x540_rgb_sha256": "85cbbcc4a510ae67213f3f432719c8a4258bad9e3fad5b43e4ebfe62298c9810",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "BUILD_LINE",
+      "source_cue": "s3",
+      "frame": 4147,
+      "seconds": 138.23333,
+      "decoded_960x540_rgb_sha256": "7d6c962ee599b99a4b31fbcdc3e5a3f480576863fb4357a24acb1e413b3dbba7",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "QUIET_HIDES",
+      "source_cue": "s6",
+      "frame": 5365,
+      "seconds": 178.83333,
+      "decoded_960x540_rgb_sha256": "1ad3b90cedf1366480d3dae872b0ee56860e3aa622be873d6adb84163e93f413",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "RETURN",
+      "source_cue": "s5",
+      "frame": 6446,
+      "seconds": 214.86667,
+      "decoded_960x540_rgb_sha256": "37d8debed136e08a8ea800434581a3ff7917fe72b15e6596e5219e2c8fe06dd8",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "HOW_MUCH",
+      "source_cue": "s6",
+      "frame": 7625,
+      "seconds": 254.16667,
+      "decoded_960x540_rgb_sha256": "35adfbc1313a1d79c187f0de8fd7bd2a34a6f7ff08b286907b9b49a5e17206b7",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "NO_PLACE",
+      "source_cue": "s2",
+      "frame": 8359,
+      "seconds": 278.63333,
+      "decoded_960x540_rgb_sha256": "ecf85d91081e91c27f8888b2cd61fd9639fc739071a6f19dcb42e66aca4271d5",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "RULES_LIMIT",
+      "source_cue": "s4",
+      "frame": 9377,
+      "seconds": 312.56667,
+      "decoded_960x540_rgb_sha256": "dd1d6ae8da33bb8725a231a6e82c30626490d4f3ee43ba475be6d0a14894dbc4",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "ONE_PRIME",
+      "source_cue": "s6",
+      "frame": 10462,
+      "seconds": 348.73333,
+      "decoded_960x540_rgb_sha256": "05c62c360793697d5c2c3523daa4ab0939cde05afa5264cce1715db01994f9c0",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "CONTINUE",
+      "source_cue": "s4",
+      "frame": 11425,
+      "seconds": 380.83333,
+      "decoded_960x540_rgb_sha256": "0bf0ef213b56d34b452d6688a477c4dd8e12c547d0672e14c8c9d1e5c0eaad42",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "ONE_PRIME",
+      "source_cue": "At cutoff 306,250,000, the gauge for the admitted prime reads 9.12016206, above the dashed 9.12 line.",
+      "frame": 10143,
+      "seconds": 338.1,
+      "decoded_960x540_rgb_sha256": "c8e5f0732ac5ff8551a45a71b857f1d26696eb2ad9172add0e0ddf1a4c5cd3a0",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "ONE_PRIME",
+      "source_cue": "Prime withheld. The gauge falls below 9.12 to 9.11996955.",
+      "frame": 10494,
+      "seconds": 349.8,
+      "decoded_960x540_rgb_sha256": "55262700ce5684a7c4ff33c0f352fcd994ed7bbdb0d96b6f8e00814a6d82ccee",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "ONE_PRIME",
+      "source_cue": "The prime is admitted again. The gauge returns to 9.12016206 while the count in the inset stays fixed.",
+      "frame": 10707,
+      "seconds": 356.9,
+      "decoded_960x540_rgb_sha256": "4dec7490c33a5eb74a3fbe27016d25975471d490136113f5d643e0e1d2ebd8b9",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "CONTINUE",
+      "source_cue": "Fixed Y = 17,500², after “examine” and before the recorded word “changing”.",
+      "frame": 11420,
+      "seconds": 380.66667,
+      "decoded_960x540_rgb_sha256": "d9e4e240bc288a50d9efa715ab13ebdc98a8a946e1a88278e2eece25bcf8b4e1",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "CONTINUE",
+      "source_cue": "At Y = 17,500², checking 258,721 moves the marker past 9.12. The readout rises from above 9.119969554207 to above 9.12016206.",
+      "frame": 11464,
+      "seconds": 382.13333,
+      "decoded_960x540_rgb_sha256": "c7769c4a0522ab7937bd920a83db8f1c1272cd616deeac84f9a241f55219a0b0",
+      "source_and_mux_decoded_rgb_equal": true
+    },
+    {
+      "scene": "CONTINUE",
+      "source_cue": "Justin Bennett, PhD candidate in experimental physics. Specialist review and priority remain open. Edmund narrates in Speechify Studio.",
+      "frame": 11979,
+      "seconds": 399.3,
+      "decoded_960x540_rgb_sha256": "d32ecf69b6ca3d6ffce95009bf2c3f026b072db0257f507babfe89a918904784",
+      "source_and_mux_decoded_rgb_equal": true
+    }
+  ],
+  "frame_map_sha256": "b006e08d1a4092b5da1ac4efa2183d5a3ad81b48d08a0ee76b1d6fc90ea94259"
+}

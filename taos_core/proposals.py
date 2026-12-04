@@ -168,7 +168,7 @@ def _cmd_decide(args: argparse.Namespace, paths: Paths) -> int:
 
 
 def register(subparsers: Any) -> None:
-    propose_parser = subparsers.add_parser("propose", help="suggest a change to TAOS itself")
+    propose_parser = subparsers.add_parser("propose", help="suggest a change to What Still Holds itself")
     propose_parser.add_argument("--agent", required=True, choices=subparsers.actors)
     propose_parser.add_argument("--kind", required=True, choices=list(KINDS))
     propose_parser.add_argument("--title", required=True)

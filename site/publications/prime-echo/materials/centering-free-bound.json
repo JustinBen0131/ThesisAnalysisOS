@@ -1,0 +1,43 @@
+{
+  "assumptions": "Quadratic relative formula, doubled archimedean signatures, primorial progression identified; absolute and tail diameter bounds survive an effective off-line pole.",
+  "h": 3840,
+  "d": 9239,
+  "Q": 18480,
+  "first_contribution": [
+    [
+      258721,
+      258721,
+      2
+    ]
+  ],
+  "center_inputs": 0,
+  "numerical_L_function_samples": 0,
+  "absolute_bounds": {
+    "250000": [
+      "9.088289374052979620894403109234188811783338917796",
+      "9.088289374052979620894403109234188811783338922377"
+    ],
+    "258721": [
+      "9.088889559073095708939253178398746163385021828344",
+      "9.088889559073095708939253178398746163385021833005"
+    ]
+  },
+  "endpoint_is_allowed": "The first arithmetic term has zero smoothed weight at its own arrival.",
+  "information_sharpness": "The endpoint pair attains the exact minimax absolute amplitude over the one free intercept of the early silent profile; realization of the extremal intercept by a field is not asserted.",
+  "midpoint_tail_diameter": [
+    "8.386409679535549184606528464044891291727435280107",
+    "8.386409679535549184606528464044891291727435280465"
+  ],
+  "optimal_intermediate_cutoff_between": [
+    "541.47165",
+    "541.47166"
+  ],
+  "sharp_early_range": [
+    "8.386799774679729588519712931896803439566145638307",
+    "8.386799774679729632658711550479053450220581998613"
+  ],
+  "lower_density_abs_gt_0_05_with_additional_spectral_inputs": [
+    "0.000005867422281066709456453266681586789625882395",
+    "0.000005867422281066709456453266681586789625882396"
+  ]
+}

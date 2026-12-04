@@ -1,0 +1,73 @@
+/* The closing invitation on the collection page: the pitch and the mission on the left, the proposal form on the right. */
+.pub-invite{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(1.5rem,4vw,4.5rem);align-items:start;
+  padding-block:clamp(2rem,5vw,3.5rem);border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.pub-invite h2{margin:.2rem 0 .9rem;max-width:20ch;text-wrap:balance}
+.pub-invite-words p{max-width:36rem}
+.pub-invite-mission{margin-top:1.9rem;padding-top:1.5rem;max-width:36rem;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.pub-invite-mission .pub-invite-line{font-family:"Welcome Serif",Georgia,serif;font-weight:400;font-size:clamp(1.7rem,2.6vw,2.3rem);line-height:1.08;letter-spacing:-.03em;margin:.3rem 0 .8rem;text-wrap:balance}
+
+/* The proposal form, on the same quiet ground as the study covers. */
+.pub-invite-form{padding:clamp(1.3rem,2.3vw,2rem);border-radius:14px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);
+  background:linear-gradient(155deg,color-mix(in srgb,currentColor 2%,transparent),color-mix(in srgb,currentColor 8%,transparent))}
+.pub-invite-form h3{font-size:clamp(1.5rem,2.1vw,1.95rem);margin:0 0 .4rem}
+.pub-propose-lead{margin:0;opacity:.85}
+.pub-propose{display:grid;gap:.85rem;margin-top:1.15rem}
+.pub-propose-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.85rem}
+.pub-propose label{display:grid;gap:.32rem}
+.pub-propose-name{font-size:.86rem;font-weight:600}
+.pub-propose-name small{font-size:inherit;font-weight:400;opacity:.7}
+.pub-propose input,.pub-propose textarea{box-sizing:border-box;width:100%;font:inherit;font-size:1rem;color:inherit;padding:.62rem .72rem;border-radius:8px;
+  border:1px solid color-mix(in srgb,currentColor 28%,transparent);background:color-mix(in srgb,Canvas 72%,transparent);resize:vertical}
+.pub-propose input::placeholder{color:inherit;opacity:.5}
+.pub-propose input:focus-visible,.pub-propose textarea:focus-visible{outline:2px solid var(--pub-green,#2d4a3c);outline-offset:2px}
+.pub-propose .pub-propose-trap{position:absolute;left:-200vw;width:1px;height:1px;opacity:0}
+.pub-propose-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:.25rem 0 0}
+.pub-propose button.pub-cta{cursor:pointer}
+.pub-propose button[disabled]{opacity:.55;cursor:not-allowed}
+.pub-main .pub-propose button.pub-propose-draft{background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 45%,transparent);cursor:pointer}
+.pub-propose-draft[hidden]{display:none}
+.pub-propose-status{font-size:.92rem}
+.pub-propose-status.is-bad{color:#a23b1f; color:light-dark(#a23b1f,#f0a58c)}
+/* Browsers without light-dark() (Safari before 17.5): the same colours, chosen by the same switches. */
+@supports not (color:light-dark(black,white)){
+:where(:root[data-reader-theme="dark"]) .pub-propose-status.is-bad{color:#f0a58c}
+}
+.pub-propose-small{font-size:.82rem;opacity:.8;margin:0}
+.pub-propose-else{font-size:.92rem;margin:1rem 0 0}
+.pub-propose-thanks{margin:1.15rem 0 0;padding:.95rem 1.1rem;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);font-weight:600}
+@media (max-width:560px){.pub-propose-row{grid-template-columns:minmax(0,1fr)}}
+#math-development[hidden],.instrument[hidden]{display:none}
+@media (max-width:860px){.pub-invite{grid-template-columns:minmax(0,1fr)}}
+
+/* A cover for each study, in the page's own paper and ink: the paper's first page shown straight, a short list of
+   what the study holds, and one large round button. The whole cover is one link. */
+.pub-cover{--go:clamp(64px,7vw,92px);position:relative;display:grid;grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);aspect-ratio:16/9;overflow:hidden;
+  margin:1.3rem 0 1.2rem;border-radius:14px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);
+  background:linear-gradient(155deg,color-mix(in srgb,currentColor 2%,transparent),color-mix(in srgb,currentColor 9%,transparent));
+  transition:border-color .3s ease,box-shadow .3s ease}
+a.pub-cover,a.pub-cover:hover{text-decoration:none}
+.pub-cover-page{display:block;margin:8.5% 0 0 9%;border-radius:4px 4px 0 0;overflow:hidden;background:#fff;
+  box-shadow:0 0 0 1px rgba(20,35,28,.08),0 22px 40px -20px rgba(20,35,28,.5);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.pub-cover-page img{display:block;width:100%;height:auto}
+.pub-cover-side{display:flex;flex-direction:column;gap:.65rem;padding:11% 8% 0 13%}
+.pub-cover-kicker{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.62}
+.pub-cover-list{display:grid;gap:.5rem;font-size:1.04rem;font-weight:600;line-height:1.25}
+.pub-cover-list span{display:flex;align-items:baseline;gap:.6rem}
+.pub-cover-list span::before{content:"";flex:none;width:.42rem;height:.42rem;border-radius:50%;background:currentColor;opacity:.5;translate:0 -.12em}
+.pub-cover-open{position:absolute;right:calc(6.5% + var(--go) + 1.05rem);bottom:calc(10% + var(--go) / 2);translate:0 50%;
+  font-size:.95rem;font-weight:600;white-space:nowrap;transition:translate .25s ease}
+.pub-cover:hover .pub-cover-open,.pub-cover:focus-visible .pub-cover-open{translate:-.25rem 50%}
+/* the round button is the one way in, so the row beneath keeps only its quiet links */
+.pub-cover~.pub-actions .pub-cta{display:none}
+.pub-cover~.pub-actions{margin-top:0}
+.pub-cover-go{position:absolute;right:6.5%;bottom:10%;width:var(--go);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:var(--pub-green,#2d4a3c);color:#fffdf7;box-shadow:0 16px 30px -14px rgba(20,40,30,.7);transition:scale .25s ease}
+.pub-cover-go svg{width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;transition:translate .25s ease}
+.pub-cover-go::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px solid var(--pub-green,#2d4a3c);opacity:.35;transition:inset .3s ease,opacity .3s ease}
+.pub-cover:hover,.pub-cover:focus-visible{border-color:color-mix(in srgb,currentColor 34%,transparent);box-shadow:0 22px 44px -30px rgba(20,35,28,.55)}
+.pub-cover:hover .pub-cover-page,.pub-cover:focus-visible .pub-cover-page{transform:translateY(-3%)}
+.pub-cover:hover .pub-cover-go,.pub-cover:focus-visible .pub-cover-go{scale:1.08}
+.pub-cover:hover .pub-cover-go svg,.pub-cover:focus-visible .pub-cover-go svg{translate:9% 0}
+.pub-cover:hover .pub-cover-go::after,.pub-cover:focus-visible .pub-cover-go::after{inset:-12px;opacity:.6}
+.pub-cover:focus-visible{outline:3px solid var(--pub-green,#2d4a3c);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.pub-cover-page,.pub-cover-open,.pub-cover-go,.pub-cover-go svg,.pub-cover-go::after{transition:none}}

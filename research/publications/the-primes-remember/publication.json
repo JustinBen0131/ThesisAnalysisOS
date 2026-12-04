@@ -1,0 +1,291 @@
+{
+  "schema": "wsh.research.publication.v1",
+  "id": "the-primes-remember",
+  "title": "The Primes Remember: A conductor bound beyond the proof of the Riemann hypothesis",
+  "edition": "2026-12-02.4ee0e481",
+  "standing": "Published at Zenodo · research website in author review",
+  "editionManifest": {
+    "path": "site/publications/prime-echo/edition.json",
+    "sha256": "6c53bfbaa22ed176d7f4b3c0f78c674897c249d71f2a271fd11272123d5b4b05"
+  },
+  "software": {
+    "name": "ThesisAnalysisOS",
+    "version": "5.0.0rc1",
+    "versionSource": "taos_core/__init__.py",
+    "versionSourceSha256": "cd074a305f7c15e87b6dfb355aabd8b288e336f67cd98f7260a8121a53b13e40"
+  },
+  "documents": {
+    "primary": "paper",
+    "detailed": "research-record",
+    "source": "paper-source",
+    "citation": "citation",
+    "evidence": "science-replay"
+  },
+  "claimMap": "claim-crosswalk",
+  "defaultCheck": "extensions",
+  "checks": {
+    "one-prime": {
+      "kind": "script",
+      "program": "one-prime-code",
+      "data": "one-prime-data",
+      "scope": "Check the prime, its character and the strict numerical improvement over the relaxed optimum using rational arithmetic."
+    },
+    "certificates": {
+      "kind": "archive",
+      "archive": "science-replay",
+      "entry": "replay.py",
+      "scope": "Recompute the consequences of the archived certified rows, independent prime moments, finite-window witnesses and original dependency experiment."
+    },
+    "coverage": {
+      "kind": "archive",
+      "archive": "coverage-replay",
+      "entry": "verify-coverage.py",
+      "scope": "Compare the six-row and complete 3,840-row checkpoints and verify the identical real-interval inputs and recipe."
+    },
+    "extensions": {
+      "kind": "source",
+      "entry": "extensions/replay.py",
+      "arguments": [],
+      "files": {
+        "extensions/files.json": "b5bacd5cd77fad00c65b0fc0c2e325c58911ce7a81561981a5ba9e7ab467cf92",
+        "extensions/README.txt": "9de3c2859a338da41c56e1e0466a4167ec3ff264c7e7b892f46b17f8823f6998",
+        "extensions/build_notes.py": "58c310b3c70efa406a3dd12223bbac0761b638adfe083af5c9a0233460810436",
+        "extensions/comparison/base-candidates.json": "5016b7a1da52eb89d13d5f9ad84b821d2972cb2ff516813005d4fa887bb10adc",
+        "extensions/comparison/benchmark_target.py": "1b74f48e342e3bcebb029d56710b11e4683902870863ceb459d1eb1b9cdf682c",
+        "extensions/comparison/compare_target.py": "130906a7d43b0e1e3987047a4a0b933467c314f1118dadc2a83eba345cc492f6",
+        "extensions/comparison/extract_base_candidates.py": "282ab4182673925418b32ac0e2bd7ce128a84aeeb04a3b3af81cd7aa89343240",
+        "extensions/comparison/models.json": "df46cbc4cc6143c90559cfd4bb874af7e9068e348c542c9cc1217aed00162489",
+        "extensions/comparison/same-target.json": "9e43512a092d1d1ae4155e76ddb9eb6c24e06d817092072e14e2f919a10702f7",
+        "extensions/comparison/source-inputs.json": "948cb168653af96ab831b075aad2d115dd1448e18e11c32f7315284dcbb0ca26",
+        "extensions/comparison/spectral-inputs.json": "1c665d8cc2d08c06a834d3525c782f37730d5ff560a73142dd8849cda61e19f3",
+        "extensions/comparison/target-timing.json": "3e0e6a2d1af0d96d2e0ee71e10bea23b128cd4eaf34446e185ba05d163562ebf",
+        "extensions/comparison/verify_models.py": "1181407246e74a94b3a73d888f59454303a97391ad5a4d9571c2eef744e8ef8c",
+        "extensions/fields/extension-proof.tex": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9",
+        "extensions/fields/extensions.json": "4eb8fdfe0355ef1ec8f6bba5ce8568e0076513bc467df2dc2214a47a89efc07e",
+        "extensions/fields/rational_base.py": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957",
+        "extensions/fields/verify_extensions.py": "abe76477e41ceca5824c524f4794ef75ff4a309024ce28275a649f5bf37f080e",
+        "extensions/gaussian/README.md": "8ee340e92392bcb40d50281a8d0e05623fbca7fef00c384f8b8cd97193578c59",
+        "extensions/gaussian/audit_readback.py": "38f9f347015bdca916452d2eeb9a9793d61ad2d316966a6777490110e1f94f89",
+        "extensions/gaussian/candidates.json": "3637cc4fa16481c3ed9d764d52d7f7a3825d0858a8923189ee53d09b71fc7e87",
+        "extensions/gaussian/certificate.json": "d2521fce127455c4703c02fb7bc95948ee66267d4924cae91c0f13f7721405be",
+        "extensions/gaussian/certificate.py": "626f5f5ebccf510aca4699fe58ab86c269fcdf20842f1760282003fc8a132253",
+        "extensions/gaussian/extract_candidates.py": "d683909127733d6912f679ba3e2cc23545b672ecdcb94acabba01db4b4dca4d6",
+        "extensions/proposal-inputs/echo_check.py": "fbbc63e695610dad7bc075673cf2ba450a38f738e5b82622391d6c8b95a1b969",
+        "extensions/proposal-inputs/echo_toy.json": "4193f77d2daa68ed71e34c5463a3b904f745d526de7215d25c338a4964caa899",
+        "extensions/proposal-inputs/echo_toy_zeros.npz": "33771feeed9464714921cb3ed3c81f4042e775251c8265e23e030fb8d66b8279",
+        "extensions/proposal-inputs/silence_principle.py": "7e87e31a018b4658f1147b0ef3b2f15811ed7a8ece200bde3fa22a1b8ef4bb09",
+        "extensions/replay.py": "4d884a36de272fe24471be30ccd135c573d0f66042ede9604abb2358caeccbeb",
+        "extensions/typesetting/budget-curve.pdf": "f22ea983c3e1913f1a8d0f330b8c93fdc8eaf9503398d7d1f6776fb26db46469",
+        "extensions/typesetting/extensions.tex": "ea6bbf4bcf7cbc3ac122ccbc8e9a88ecb5f23cf9d9f9f8edd4c6af643081bf0c",
+        "extensions/typesetting/finite-window.tex": "fa40fd2507bce6f2a9902fb96ba93524fddb2fbb99f0dde71a2992d7c9760213",
+        "extensions/typesetting/new-results.tex": "bd76bb500904d16fe97c43de6720683dacb907df0f5847c675977463465ce34b",
+        "extensions/typesetting/plot_budgets.py": "d98b06322b4d7e0316aed84f7f83c5b070996aedfdf436a55e5e33faddb28a23",
+        "extensions/typesetting/threshold.tex": "591f68a68a4d042ed11f5004acb7976b379ded46ae4171d9fc8c8f9e2b79e23e",
+        "extensions/witness/budget-section.tex": "7c0b13e3a659756fa073036ec47e17bf13f92f62d784271b4c5ab1bbf86e6757",
+        "extensions/witness/budget_curve.py": "9b3cc23830e530a48e5a9e30288d56928f733d4ac7dc22f7a1b5f52ded358ecf",
+        "extensions/witness/curve.json": "8ace16f905d3a40589e96c6d958df59df747758a31e21ca56e2a6544e82b3acb",
+        "extensions/witness/optimize.py": "5670496fc8b70f204be5b22085940c6d590c6aac6217078c854d4aa3fa778139",
+        "extensions/witness/rational_base.py": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957",
+        "extensions/witness/result.json": "187d94d47c331dc6d2554dad8caebdbc1c276936d0cb37c1a19b2447b6d8e490"
+      },
+      "scope": "Verify the 39 scientific inputs and reproduce the optimized prime witness and the complete two-endpoint entry budget using rational arithmetic."
+    },
+    "extensions-full": {
+      "kind": "source",
+      "entry": "extensions/replay.py",
+      "arguments": [
+        "--full"
+      ],
+      "files": {
+        "extensions/files.json": "b5bacd5cd77fad00c65b0fc0c2e325c58911ce7a81561981a5ba9e7ab467cf92",
+        "extensions/README.txt": "9de3c2859a338da41c56e1e0466a4167ec3ff264c7e7b892f46b17f8823f6998",
+        "extensions/build_notes.py": "58c310b3c70efa406a3dd12223bbac0761b638adfe083af5c9a0233460810436",
+        "extensions/comparison/base-candidates.json": "5016b7a1da52eb89d13d5f9ad84b821d2972cb2ff516813005d4fa887bb10adc",
+        "extensions/comparison/benchmark_target.py": "1b74f48e342e3bcebb029d56710b11e4683902870863ceb459d1eb1b9cdf682c",
+        "extensions/comparison/compare_target.py": "130906a7d43b0e1e3987047a4a0b933467c314f1118dadc2a83eba345cc492f6",
+        "extensions/comparison/extract_base_candidates.py": "282ab4182673925418b32ac0e2bd7ce128a84aeeb04a3b3af81cd7aa89343240",
+        "extensions/comparison/models.json": "df46cbc4cc6143c90559cfd4bb874af7e9068e348c542c9cc1217aed00162489",
+        "extensions/comparison/same-target.json": "9e43512a092d1d1ae4155e76ddb9eb6c24e06d817092072e14e2f919a10702f7",
+        "extensions/comparison/source-inputs.json": "948cb168653af96ab831b075aad2d115dd1448e18e11c32f7315284dcbb0ca26",
+        "extensions/comparison/spectral-inputs.json": "1c665d8cc2d08c06a834d3525c782f37730d5ff560a73142dd8849cda61e19f3",
+        "extensions/comparison/target-timing.json": "3e0e6a2d1af0d96d2e0ee71e10bea23b128cd4eaf34446e185ba05d163562ebf",
+        "extensions/comparison/verify_models.py": "1181407246e74a94b3a73d888f59454303a97391ad5a4d9571c2eef744e8ef8c",
+        "extensions/fields/extension-proof.tex": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9",
+        "extensions/fields/extensions.json": "4eb8fdfe0355ef1ec8f6bba5ce8568e0076513bc467df2dc2214a47a89efc07e",
+        "extensions/fields/rational_base.py": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957",
+        "extensions/fields/verify_extensions.py": "abe76477e41ceca5824c524f4794ef75ff4a309024ce28275a649f5bf37f080e",
+        "extensions/gaussian/README.md": "8ee340e92392bcb40d50281a8d0e05623fbca7fef00c384f8b8cd97193578c59",
+        "extensions/gaussian/audit_readback.py": "38f9f347015bdca916452d2eeb9a9793d61ad2d316966a6777490110e1f94f89",
+        "extensions/gaussian/candidates.json": "3637cc4fa16481c3ed9d764d52d7f7a3825d0858a8923189ee53d09b71fc7e87",
+        "extensions/gaussian/certificate.json": "d2521fce127455c4703c02fb7bc95948ee66267d4924cae91c0f13f7721405be",
+        "extensions/gaussian/certificate.py": "626f5f5ebccf510aca4699fe58ab86c269fcdf20842f1760282003fc8a132253",
+        "extensions/gaussian/extract_candidates.py": "d683909127733d6912f679ba3e2cc23545b672ecdcb94acabba01db4b4dca4d6",
+        "extensions/proposal-inputs/echo_check.py": "fbbc63e695610dad7bc075673cf2ba450a38f738e5b82622391d6c8b95a1b969",
+        "extensions/proposal-inputs/echo_toy.json": "4193f77d2daa68ed71e34c5463a3b904f745d526de7215d25c338a4964caa899",
+        "extensions/proposal-inputs/echo_toy_zeros.npz": "33771feeed9464714921cb3ed3c81f4042e775251c8265e23e030fb8d66b8279",
+        "extensions/proposal-inputs/silence_principle.py": "7e87e31a018b4658f1147b0ef3b2f15811ed7a8ece200bde3fa22a1b8ef4bb09",
+        "extensions/replay.py": "4d884a36de272fe24471be30ccd135c573d0f66042ede9604abb2358caeccbeb",
+        "extensions/typesetting/budget-curve.pdf": "f22ea983c3e1913f1a8d0f330b8c93fdc8eaf9503398d7d1f6776fb26db46469",
+        "extensions/typesetting/extensions.tex": "ea6bbf4bcf7cbc3ac122ccbc8e9a88ecb5f23cf9d9f9f8edd4c6af643081bf0c",
+        "extensions/typesetting/finite-window.tex": "fa40fd2507bce6f2a9902fb96ba93524fddb2fbb99f0dde71a2992d7c9760213",
+        "extensions/typesetting/new-results.tex": "bd76bb500904d16fe97c43de6720683dacb907df0f5847c675977463465ce34b",
+        "extensions/typesetting/plot_budgets.py": "d98b06322b4d7e0316aed84f7f83c5b070996aedfdf436a55e5e33faddb28a23",
+        "extensions/typesetting/threshold.tex": "591f68a68a4d042ed11f5004acb7976b379ded46ae4171d9fc8c8f9e2b79e23e",
+        "extensions/witness/budget-section.tex": "7c0b13e3a659756fa073036ec47e17bf13f92f62d784271b4c5ab1bbf86e6757",
+        "extensions/witness/budget_curve.py": "9b3cc23830e530a48e5a9e30288d56928f733d4ac7dc22f7a1b5f52ded358ecf",
+        "extensions/witness/curve.json": "8ace16f905d3a40589e96c6d958df59df747758a31e21ca56e2a6544e82b3acb",
+        "extensions/witness/optimize.py": "5670496fc8b70f204be5b22085940c6d590c6aac6217078c854d4aa3fa778139",
+        "extensions/witness/rational_base.py": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957",
+        "extensions/witness/result.json": "187d94d47c331dc6d2554dad8caebdbc1c276936d0cb37c1a19b2447b6d8e490"
+      },
+      "scope": "Run all seven extension checkers, including the field, Gaussian-window and same-measurement enclosures. Requires python-flint 0.9.0."
+    }
+  },
+  "claimChecks": {
+    "RANGE": [],
+    "SILENCE": [],
+    "DOWN-FINE": [
+      "certificates"
+    ],
+    "DOWN-COARSE": [
+      "certificates"
+    ],
+    "SILENT-ORIGINAL": [
+      "certificates"
+    ],
+    "SILENT-COARSE": [
+      "certificates"
+    ],
+    "SILENT-OPT": [
+      "certificates"
+    ],
+    "UP-FINE": [
+      "certificates"
+    ],
+    "UP-COARSE": [
+      "certificates"
+    ],
+    "RMS": [
+      "certificates"
+    ],
+    "RMS-FINE": [
+      "certificates"
+    ],
+    "GAP-ABS": [
+      "certificates"
+    ],
+    "GAP-SPAN": [
+      "certificates"
+    ],
+    "DOWN-NOSAMPLE": [
+      "certificates"
+    ],
+    "FAMILY-REACH": [],
+    "FAMILY-RARE": [],
+    "NAMED-ZEROS": [
+      "coverage",
+      "certificates"
+    ],
+    "IHARA-CREDIT": [],
+    "FAMILY-ENERGY": [],
+    "FAMILY-FIT": [],
+    "POS-EMPTY": [
+      "certificates"
+    ],
+    "POS-SUBSET": [
+      "certificates"
+    ],
+    "RELAXED-SHARP": [
+      "one-prime"
+    ],
+    "ONE-PRIME-CROSS": [
+      "one-prime"
+    ],
+    "ALL-FIELDS": [
+      "extensions-full"
+    ],
+    "DEGREE-REACH": [],
+    "OPTIMAL-ENTRY-BUDGET": [
+      "extensions"
+    ],
+    "CUSP": [],
+    "PULSE": [
+      "extensions-full"
+    ],
+    "GAUSSIAN-Q8": [
+      "extensions-full"
+    ],
+    "SAME-TARGET-Q8": [
+      "extensions-full"
+    ]
+  },
+  "archivalIdentifier": {
+    "scheme": "DOI",
+    "value": "10.5281/zenodo.24765207",
+    "state": "registered",
+    "repository": "Zenodo",
+    "work": "The Primes Remember",
+    "publicationDate": "2026-12-02"
+  },
+  "originalExtensionArchiveSha256": "a94d874bc660fb0ea17e2d12c6212350f4df52f2aefa36b5a4020cb7499e6cdc",
+  "readerExtensionArchiveSha256": "26297e9f2f6590b4cc3c544cc28c3c9db08ac6fbadb8faaaf5edd4e05b913c42",
+  "extensionSourceChange": "extension-source-change",
+  "additionalTechnicalClaims": {
+    "ALL-FIELDS": {
+      "id": "ALL-FIELDS",
+      "anchor": "claim-all-fields",
+      "statement": "For every finite extension of number fields, the smoothed splitting defect has the stated unconditional relative-discriminant lower bound. Its real-place correction is nonnegative.",
+      "proof": "all-fields",
+      "source": "extensions/fields/extension-proof.tex",
+      "sourceSha256": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9"
+    },
+    "DEGREE-REACH": {
+      "id": "DEGREE-REACH",
+      "anchor": "claim-growing-degree",
+      "statement": "For fixed base K and relative logarithmic discriminant per added degree tending to infinity, individual Dedekind critical-line hypotheses give a negative and an absolute excursion asymptotic to C, quiet fixed windows and normalized mean square O_K(1/log κ).",
+      "proof": "all-fields",
+      "source": "extensions/fields/extension-proof.tex",
+      "sourceSha256": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9"
+    },
+    "OPTIMAL-ENTRY-BUDGET": {
+      "id": "OPTIMAL-ENTRY-BUDGET",
+      "anchor": "claim-evidence-budget",
+      "statement": "Across all choices of at most k genuine entries and all cutoffs of this two-endpoint test, the exact minimum counts to pass 9.1200, 9.1202, 9.1204 and 9.1206 are 1, 2, 5 and 10.",
+      "proof": "entry-budget",
+      "source": "extensions/witness/curve.json",
+      "sourceSha256": "8ace16f905d3a40589e96c6d958df59df747758a31e21ca56e2a6544e82b3acb"
+    },
+    "CUSP": {
+      "id": "CUSP",
+      "anchor": "claim-origin-impulse",
+      "statement": "The conductor gives the origin derivative jump. Finite smooth even cosine sums have zero origin derivative, and adding the exact decaying exponential to the spectral profile removes the singularity there.",
+      "proof": "finite-window",
+      "source": "extensions/fields/extension-proof.tex",
+      "sourceSha256": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9"
+    },
+    "PULSE": {
+      "id": "PULSE",
+      "anchor": "claim-signed-limit",
+      "statement": "For the sign-only relaxation, a periodically recurring even waveform can have mean zero, a negative extreme of order C and a positive maximum bounded by 4r. The stronger positive arithmetic maximum remains open.",
+      "proof": "finite-window",
+      "source": "extensions/comparison/models.json",
+      "sourceSha256": "df46cbc4cc6143c90559cfd4bb874af7e9068e348c542c9cc1217aed00162489"
+    },
+    "GAUSSIAN-Q8": {
+      "id": "GAUSSIAN-Q8",
+      "anchor": "claim-coherence-window",
+      "statement": "For the four twist characters of Q=8, d=7 the conditional Gaussian coherence intervals at T=1,4,16 are pairwise disjoint. The check retains 498 rigorously bracketed signed occurrences and over 96.3357 percent of the full mass.",
+      "proof": "finite-window",
+      "source": "extensions/gaussian/certificate.json",
+      "sourceSha256": "d2521fce127455c4703c02fb7bc95948ee66267d4924cae91c0f13f7721405be"
+    },
+    "SAME-TARGET-Q8": {
+      "id": "SAME-TARGET-Q8",
+      "anchor": "claim-same-measurement",
+      "statement": "At Q=8, d=7, Y=16 the source identity and a positive-mass spectral calculation both prove the same endpoint measurement exceeds 1.9. The first equal-length prefix of the verified spectral lists that certifies it under the stated tail rule has 23 positive brackets per character.",
+      "proof": "finite-window",
+      "source": "extensions/comparison/same-target.json",
+      "sourceSha256": "9e43512a092d1d1ae4155e76ddb9eb6c24e06d817092072e14e2f919a10702f7"
+    }
+  }
+}

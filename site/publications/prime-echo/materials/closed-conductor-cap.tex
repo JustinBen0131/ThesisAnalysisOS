@@ -1,0 +1,31 @@
+\newpage
+\sectionhead{An explicit bound using only elementary constants}
+For the fixed progression, even before estimating \(c_D\) or inspecting a single prime arrival, the sign of a large fluctuation can be bounded using the positivity of the prime weights in (2) and a bound on the total mass of the spectrum. We give the details because this conclusion uses extra analytic information beyond the two-reading minimax problem.
+
+For a primitive nonprincipal character of conductor \(q\) and parity \(\kappa\), the completed logarithmic derivative at real \(\sigma>1\) gives
+\[
+ \sum_\rho \Re\frac{1}{\sigma-\rho}
+ =\tfrac12\log(q/\pi)+\tfrac12\psi((\sigma+\kappa)/2)
+     +\Re(L'/L)(\sigma,\chi).
+\]
+The zeta factor also contributes \(1/\sigma+1/(\sigma-1)\). For \(\rho=1/2+i\gamma\), putting \(t=\sigma-1>0\), we have \(1/(1/4+\gamma^2)\le4(1/2+t)\Re[1/(\sigma-\rho)]\). Sum over both character families and divide by \(h\). Their average prime-power terms from \(L'/L\) are nonpositive. For \(p\nmid Q\) character orthogonality gives the indicator \(p^k\equiv1\bmod Q\), weighted by \(1+\xi(p)^k\ge0\). At \(p\mid Q\) only characters of conductor coprime to \(p\) contribute. Their sum is \(\varphi(Q/p^{v_p(Q)})\) times the indicator of \(p^k\equiv1\bmod Q/p^{v_p(Q)}\). This too is nonnegative before the common minus sign. A ramified twist gives the factor one when \(\xi(p)=0\).
+
+Each family has equally many even and odd characters. Duplication gives the average digamma contribution across both families as \(\psi(1+t)-\log 2\). Since \(\psi'\) is decreasing on the positive reals, \(\psi(1+t)\le-\gamma_{\mathrm E}+zt\), with \(z=\pi^2/6\). Write
+\[
+ \ell=\frac{\log4+2\log8+4\log16}{8}+
+ \tfrac12\log3+\tfrac34\log5+\tfrac56\log7+\tfrac9{10}\log11,\quad
+ W=C+2(\ell-\log(2\pi)-\gamma_{\mathrm E}+1/h).
+\]
+Here \(\ell\) is the mean of the logarithms of the primitive base conductors. The logarithmic conductor of every twisted character exceeds its base value by \(C\). The preceding estimates give
+\[
+ B_0+B_D\le (2+4t)\{W/2+zt+1/(ht)\}
+ \le W+4\sqrt{(W+z)/h}+4/h+\frac{4z}{h(W+z)}
+\]
+when \(t=1/\sqrt{h(W+z)}\); the last expression is the value of the bound at the specified \(t\). Integer intervals in \texttt{conductor\_caps.py} give the convenient uniform bound
+\(C+10.404+0.065\sqrt{C+12.047}\). The excess over \(C\) is below \(11\) for \(D<10^{30}\). When \(D=9239\) the unsimplified bound is less than \(19.831\).
+
+For this fixed \(D\), equation (2) gives
+\[
+  v\ge\frac{(C-2u/h)\sinh(u/2)-19.84}{\cosh(u/2)}.
+\]
+At \(u=\log(2\cdot10^9)\) this is greater than \(9.11914\). Uniform recurrence transfers the negative witness \(-v\) to arbitrarily late cutoffs. This argument used a test cutoff but did not enumerate the prime powers up to it. Its only input about those terms was their nonnegativity. The sharper level \(9.12374\) uses a separately certified centering, which also supplies signed positive witnesses.

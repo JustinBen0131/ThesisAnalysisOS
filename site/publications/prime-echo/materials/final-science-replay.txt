@@ -1,0 +1,74 @@
+PASS complete archive manifest
+All character labels, three regular log sums, centered differences and waveform bounds match.
+PASS direct/verify_center.py
+Q=3, d=13: 117 ideal/progression coefficient matches, first=7
+Q=15, d=7: 117 ideal/progression coefficient matches, first=31
+Q=8, d=3: first mismatch at 2, progression 0 versus field log(2)/2
+First weighted prime power 258721; ramified power 85359121 has weight log(9239)
+Given -0.0594<c<0.0521, exact rational comparison gives RMS>0.063 and sup P>0.0000236
+PASS analytic/small_checks.py
+PASS analytic/silent_peak.py
+PASS direct/recover_weight.py
+All published intervals and the independent small arithmetic census verified.
+PASS numerics/certify_echo.py
+Independent arithmetic agrees at all three witnesses. The direct center and signed energy are consistent with the sieved bounds.
+With the direct center, the prime integral is enclosed in ['0.026921855209', '0.027001291045']
+PASS numerics/certify_echo.py
+Two base endpoints verify the uniform mass upper bound 19.5344.
+PASS numerics/base_at_one.py
+All conductor-scale amplitude, sharp tail-range witness and density bounds match.
+PASS direct/gap_principle.py
+All no-sample bounds and the uniform cap match.
+PASS direct/conductor_caps.py
+All-cutoff positivity, the elementary optimum and all 16 subset rows match.
+PASS direct/positivity.py
+All proof routes and loss/reuse decisions match.
+PASS claims/impact.py
+6 seeded defects detected; 0 misses; 0 false alarms on 4 clean controls.
+PASS claims/correction_trial.py
+Independent progression-free witness, stationary point, and both sets of sixteen arithmetic enclosures pass.
+PASS audit-final/independent_positivity.py
+Local orders [60, 60, 60, 20, 12]; 80 divisors; 3840 character labels
+Mean log conductor in (7.6155236567, 7.6155236568)
+Fixed total mass < 19.8308154789; no-sample dip magnitude > 9.1191472709
+Uniform excess below 10^30 < 10.9894496012
+PASS family/review/independent_check.py
+Endpoint amplitude 250000 9.0882893740529796208944 9.0882893740529796208944
+Endpoint amplitude 258721 9.0888895590730957089393 9.0888895590730957089393
+Optimal y 541.47165648574578633986 541.47165648574578633986
+Sharp range 8.3867997746797296028334 8.3867997746797296028334
+Midpoint range 8.3864096795355491846065 8.3864096795355491846065
+Discriminant -9239, class number 139, log L(1) 1.5136093521447193610406 1.5136093521447193610406
+Discriminant -85368360, class number 3456, log L(1) 0.16135396662010892225072 0.16135396662010892225072
+Quartic twist modulus, Gaussian integer sum 138585 -11086800 6652080
+Quartic twist log |L(1)| -0.23912069698921549664383 -0.23912069698921549664383
+Complex conjugate pair, q=55, offset -1, log |L| -0.47355823224278759121608 -0.47355823224278759121608
+Complex conjugate pair, q=55, offset 0, log |L| -0.47355820896970897346375 -0.47355820896970897346375
+Complex conjugate pair, q=55, offset 1, log |L| -0.47355818569573985843174 -0.47355818569573985843174
+Exact worst-case input noise at the fixed three cutoffs 11.390080888816921100653 11.390080888816921100653
+a0 -0.0034613725139749748671487 -0.0034613723102468380325525
+a1 0.023239885324527788486958 0.023239885935713127885786
+center -0.0037217891806416415338154 -0.0037217889769135046992192
+signed_energy_floor 0.0047397109649516052411266 0.0047397109654821477479329
+rms_floor 0.068845558788868910168558 0.068845558792722045476954
+Third and fourth derivative upper bounds 672.0043660643356 4032.032324371394
+P at 1 -9.1237453557169181311847 -9.1237453553094618575155
+P at 245389 0.22424256107487293264258 0.22424266199559023644618
+P at 420355 0.23666827151331382042096 0.23666840360033782347562
+Closed twists, cells, depth, minimum lower 3840 121095 18 0.0008865199776013847
+PASS audit-final/independent_check.py
+PASS direct/spot_check.py
+Verified 450 archived files
+Verified replay_public.py 
+Verified verify.py read spectral
+Verified verify.py gamma2 spectral
+Verified verify_anchor.py 
+Verified verify_finite_window.py finite_window.json
+Verified band_projection.py --check band-projection.json
+Verified audit.py read data
+Verified controls.py data
+Verified audit.py assemble run data
+All 9 reassembled spectral tables and records are byte-identical.
+Verified recovery.py previous rows.jsonl.gz recovery-result.json
+Scientific rows inspected in the three arms: {'cache-and-v4': 23115, 'ordinary-cache': 23115, 'ordinary-rescan': 73035}
+All checks passed. See README.txt for fresh L-function evaluation.

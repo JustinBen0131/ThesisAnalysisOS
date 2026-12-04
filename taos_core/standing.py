@@ -490,7 +490,7 @@ def _next(task_id: str, parts: List[Dict[str, Any]]) -> List[str]:
         else:
             out.append("read the changed instructions and decide whether the work still satisfies them")
     if "acceptance" in short:
-        out.append("ask the person to look at this version: taos task accept {0}".format(task_id))
+        out.append("ask the person to look at this version: taos task accept {0} --by human".format(task_id))
     if "lease" in short:
         out.append("take the work over with evidence, or release the claim")
     return out

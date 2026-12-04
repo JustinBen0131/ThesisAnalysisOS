@@ -18,6 +18,39 @@ from evals import refresh_results as refresh
 
 
 class RefreshTest(unittest.TestCase):
+    def test_instrument_study_sources_are_independent_of_reader_imports(self):
+        from evals import model_evaluation as study
+        expected = study.source_hashes(study.ROOT)
+        self.assertIn("taos_core/cli.py", expected)
+        shipped = {p.relative_to(study.ROOT).as_posix() for p in (study.ROOT / "taos_core").glob("*.py")}
+        recorded = {name for name in expected if Path(name).parent == Path("taos_core") and name.endswith(".py")}
+        self.assertEqual(recorded, shipped)
+        with mock.patch.dict(sys.modules, {"taos_core.unrelated_reader": mock.Mock(__file__=__file__)}):
+            self.assertEqual(study.source_hashes(study.ROOT), expected)
+
+    def test_synthetic_projects_do_not_inherit_git_rules_from_the_temp_directory(self):
+        subprocess.run(["git", "init", "-q"], check=True)
+        Path(".gitignore").write_text("scratch/\n")
+        scratch = Path("scratch").resolve()
+        scratch.mkdir()
+        runner = Path("project_roots.py").resolve()
+        runner.write_text("""import subprocess, tempfile
+from pathlib import Path
+def root(where):
+    return subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=where,
+                          capture_output=True, text=True).stdout.strip()
+with tempfile.TemporaryDirectory() as folder:
+    project = Path(folder).resolve()
+    assert not root(project), "inherited an outside Git repository"
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    assert root(project) == str(project)
+assert root(Path.cwd()) == str(Path.cwd().resolve())
+print("independent")
+""")
+        with mock.patch.object(tempfile, "tempdir", str(scratch)):
+            refresh.writer(str(runner), stdout=True)(Path("roots.txt"))
+        self.assertEqual(Path("roots.txt").read_text().strip(), "independent")
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

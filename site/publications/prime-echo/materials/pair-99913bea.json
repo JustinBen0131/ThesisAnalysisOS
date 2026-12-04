@@ -1,0 +1,56 @@
+{
+  "edition": "2026-12-02.99913bea",
+  "title": "The Primes Remember: A conductor bound beyond the proof of the Riemann hypothesis",
+  "recorded_utc": "2026-12-03T00:36:52.752+00:00",
+  "record_kind": "Private paired manuscript verification for author review",
+  "author": "Justin Bennett",
+  "primaryFilename": "wsh_main.pdf",
+  "materials": {
+    "wsh_main.pdf": "99913bea43c613463d6f6b9e520882c3d34171da9f9368eebd0afc56e008ee9b",
+    "teaching-slides.pdf": "dffe1e14ff2c23ef69e8a541f56d740f3f5b61db3f74157bf8141ae137d10daf",
+    "slide-appendix.pdf": "e83aa74d20a6afc7ae106b455a192d51e70d1a22f76816df46ce39f4f04b5ca2",
+    "manuscript-source.tar.gz": "8d14096178bb138985fc2c5c52331d5bd86a3cf4c9ce1e78cad51e617855a816",
+    "teaching-slides-source.tar.gz": "ce49d17cdaf7129313fc5ca1e50a6f75f0b74e2aa4172a0f69224d6becca844b"
+  },
+  "standaloneTeXSha256": "b0d30a57ab00039b0a759f825e8a03de8b2a9b0d3a20ed48a02b69ce5b7f6b38",
+  "unsplitTeachingDeckSha256": "525e570b4e99412b24740ed8049b40aac578bf10013ad3df57b864da6850851a",
+  "paperPages": 16,
+  "teachingSlides": 13,
+  "appendixSlides": 12,
+  "independentBuild": {
+    "tar_sha256": "8d14096178bb138985fc2c5c52331d5bd86a3cf4c9ce1e78cad51e617855a816",
+    "sources": {
+      "fig_clock.pdf": "691f2abd345c7e6ffa8de819f32c87115b5b95a6d85ab50d459a0a4b51ac3dd8",
+      "fig_count.pdf": "48261a537981eee2a6fb1834bc312bf9295a7c09895c777bd5647573647850b1",
+      "fig_evidence.pdf": "07c653a0b285da1185ff3687b24e74c164bb8682f0b0ff75d982f693d59a70cb",
+      "fig_signature.pdf": "583f209b0767f2db5798a6da659d12a2c4846be0d576a3a8f1ce8ba87ce8c30f",
+      "fig_timeline.pdf": "d44f211b1c94383dc7201a87e4806dc9a6f0d82025f91cc66eca545dd7dd5370",
+      "witness.pdf": "46b2aa49510a921f1f3f2a406a8524ebe75bd578a121b937345f89a925dcd22c",
+      "wsh_main.tex": "b0d30a57ab00039b0a759f825e8a03de8b2a9b0d3a20ed48a02b69ce5b7f6b38",
+      "wsh_supplement.tex": "7b86ed090094adcc686d2c7dadbf74041e4c6538344838666096f16de483fe9b"
+    },
+    "verified": "Clean, mutually linked build from source. Every page matched text and pixels at verification scale. Every relative external named destination resolved in its sibling PDF.",
+    "compiler_pass_order": [
+      "wsh_supplement.tex",
+      "wsh_main.tex",
+      "wsh_supplement.tex",
+      "wsh_main.tex",
+      "wsh_supplement.tex",
+      "wsh_main.tex"
+    ],
+    "entry": "wsh_main.tex",
+    "pages": 16,
+    "paper_sha256": "99913bea43c613463d6f6b9e520882c3d34171da9f9368eebd0afc56e008ee9b",
+    "other_document": {
+      "pages": 45,
+      "sha256": "caf90b992601d5d9128caaa21ec64439f36364352397951d63b8d938ce2bb8c1",
+      "named_destinations": 204,
+      "cross_document_links": 12
+    }
+  },
+  "detailedPaper": {
+    "sha256": "caf90b992601d5d9128caaa21ec64439f36364352397951d63b8d938ce2bb8c1",
+    "pages": 45,
+    "filename": "wsh_supplement.pdf"
+  }
+}

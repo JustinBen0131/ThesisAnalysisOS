@@ -1,0 +1,19 @@
+<div class="ins-show">
+  <div class="ins-words">
+    <p class="pub-overline">Understanding Riemann</p>
+    <h2 id="ins-title" class="ins-head">The primes are hidden in a sum of waves.</h2>
+    <p>Count the primes one by one and you get a staircase. Riemann found the same staircase another way. Start from a smooth line, then add one wave for each zero of his zeta function.</p>
+    <p>Add the waves yourself. The smooth line learns where the primes are.</p>
+    <p class="ins-links"><a href="../understanding-riemann/">Go through it in eight chapters</a></p>
+  </div>
+  <figure class="ins-fig">
+    <svg id="ins-stair" viewBox="0 0 720 400" role="img" aria-labelledby="ins-title ins-cap"></svg>
+    <div class="ins-ctl">
+      <label for="ins-n">Waves added</label>
+      <input id="ins-n" type="range" min="0" max="32" value="0" step="1">
+      <output id="ins-n-out" for="ins-n">0</output>
+      <button type="button" id="ins-play">Play</button>
+    </div>
+    <figcaption id="ins-cap"><span class="ins-key ins-key-count"></span>Counted directly: every prime power up to x, weighted by the logarithm of its prime. <span class="ins-key ins-key-wave"></span>Built from waves: the smooth line plus the first zeros of the zeta function.</figcaption>
+  </figure>
+</div>

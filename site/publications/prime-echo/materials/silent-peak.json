@@ -1,0 +1,31 @@
+{
+  "input_center_sha256": "18a4746930938a82c9e2fad385026cbb41606ade241829cc14c06e25036b6c72",
+  "center_inclusive_enclosure": [
+    "-0.003721789185",
+    "-0.003721788972"
+  ],
+  "unique_continuous_silent_maximum_y_strictly_between": [
+    "250572.94",
+    "250573.13"
+  ],
+  "integer_bracket": [
+    250572,
+    250574
+  ],
+  "best_integer": 250573,
+  "derivative_numerator_at_left_strict_lower": "0.000001120456364524",
+  "derivative_numerator_at_right_strict_upper": "-0.000001906015865145",
+  "advantage_over_adjacent_integers_strict_lower": [
+    "0.00000000000052510359590",
+    "0.00000000000044540360086"
+  ],
+  "witness_height": [
+    "0.224258694156339741",
+    "0.224258800778744400"
+  ],
+  "maximum_height": [
+    "0.224258694156339741",
+    "0.224258800780344400"
+  ],
+  "scope": "Maximum of the corrected trace on 1 <= y <= 258721. Its height lower-bounds the asymptotic limsup."
+}

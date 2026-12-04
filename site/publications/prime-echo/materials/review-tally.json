@@ -1,0 +1,360 @@
+{
+  "title": "What the manuscript reviews changed",
+  "work": "The Primes Remember: A conductor bound beyond the proof of the Riemann hypothesis",
+  "version_doi": "10.5281/zenodo.24765207",
+  "publication_date": "2026-12-02",
+  "count_unit": "A recorded objection groups one or more reviewer comments. An issue may recur in another round. Counts describe the manuscript review and its disposition.",
+  "early_round": {
+    "snapshot": "2026-12-02T19:34:00-05:00",
+    "grouped_objections": 41,
+    "source_items": 89,
+    "dispositions": {
+      "confirmed_and_repaired": 34,
+      "checked_and_declined": 4,
+      "outside_the_round": 1,
+      "change_not_applied": 1,
+      "sent_awaiting_response_at_snapshot": 1
+    },
+    "source_sha256": "d58817cfc8d811bc7e5d0d0b24c416fd0486de6bf3c12f8420e545444d2c1be6",
+    "rows": [
+      {
+        "id": "O1",
+        "issue": "The control sentence about unramified extensions was false",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O2",
+        "issue": "Theorem 1(a): the mean square must be summed over distinct ordinates",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O3",
+        "issue": "Theorem 5: the constant was said to depend only on Q while a density bound also depended on epsilon",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O4",
+        "issue": "The short paper sketches several proofs and defers them to the supplement, which the outside referees could not read",
+        "status_at_snapshot": "limit",
+        "reviewer_items": 8
+      },
+      {
+        "id": "O5",
+        "issue": "Table 2 said more than the text supported in three rows",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O6",
+        "issue": "Abstract: the sentence on finite extensions left out the degree and the term from the real places",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 0
+      },
+      {
+        "id": "O7",
+        "issue": "\"for each added degree\" can be read two ways",
+        "status_at_snapshot": "sent",
+        "reviewer_items": 0
+      },
+      {
+        "id": "O8",
+        "issue": "\"Every finite sum of the tones is smooth and even\" holds only for sums taken in pairs",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O9",
+        "issue": "The profile sentence after Corollary 2 names the wrong quantity",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 3
+      },
+      {
+        "id": "O10",
+        "issue": "\"no record of fixed length contains them\" is false for a window placed on a late excursion",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O11",
+        "issue": "\"one missing prime would falsify it\" claims more than is shown",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 3
+      },
+      {
+        "id": "O12",
+        "issue": "Table 2 lists the census as a second method for Corollary 3, while the text says it checks one level from one side",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O13",
+        "issue": "Theorem 3 says \"every finite extension\" and then divides by n-1",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O14",
+        "issue": "The supplement cites the family law for a statement that is in another proposition",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O15",
+        "issue": "The supplement's family law admits conductor 1",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O16",
+        "issue": "\"The best choice of Y gives\" names a convenient choice, not the best",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O17",
+        "issue": "\"a silence cannot be much longer than this\" holds for a fixed base field",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O18",
+        "issue": "\"its derivation from a silence and positivity\" is a leftover",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O19",
+        "issue": "Two notes on the supplement's completeness",
+        "status_at_snapshot": "not applied",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O20",
+        "issue": "The census column of the level table is stronger than its own printed interval",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O21",
+        "issue": "The enclosure of the constant c_d is proved only in the case of zeros on the line, and two tables do not say so",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O22",
+        "issue": "Two missing sentences in the proof of the recurrence theorem",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O23",
+        "issue": "A referee's objection that does not hold: the inequality at line 1902",
+        "status_at_snapshot": "not accepted",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O24",
+        "issue": "\"with no L-value\" for the floor of the root mean square",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O25",
+        "issue": "A claim of two proofs that are not printed, and one citation",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O26",
+        "issue": "The short paper and the supplement credit three things differently",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 7
+      },
+      {
+        "id": "O27",
+        "issue": "Further differences of attribution and record between the two documents",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 14
+      },
+      {
+        "id": "O28",
+        "issue": "The supplement's source as a public file: a conditional input, internal comments, bibliography, file names, a table that lists fewer statements than claimed",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 8
+      },
+      {
+        "id": "O29",
+        "issue": "\"about three million times smaller\"",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O30",
+        "issue": "Theorem 3 does not write out the error of the general count",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O31",
+        "issue": "Theorem 3 says verified prime powers may be added but does not print the general term",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O32",
+        "issue": "\"a longer window does not repair it\"",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O33",
+        "issue": "The five-line box and the abstract state the family result without its hypothesis",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O34",
+        "issue": "Two objections of this return that I did not accept",
+        "status_at_snapshot": "not accepted",
+        "reviewer_items": 2
+      },
+      {
+        "id": "O35",
+        "issue": "The opening sentence reports an outside result without its limit",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O36",
+        "issue": "\"Fails across this family\" says more than the corollary shows",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O37",
+        "issue": "Nonnegative terms give a bound from one side, not an enclosure",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O38",
+        "issue": "Table 2, the quartic check: say what it tests",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O39",
+        "issue": "The first term of the quartic example is cut off, not rounded",
+        "status_at_snapshot": "closed",
+        "reviewer_items": 1
+      },
+      {
+        "id": "O40",
+        "issue": "A verdict of wrong on the one-prime bound that the referee's own arithmetic withdraws",
+        "status_at_snapshot": "not accepted",
+        "reviewer_items": 0
+      },
+      {
+        "id": "O41",
+        "issue": "A verdict of wrong on Table 2 that the cited row answers",
+        "status_at_snapshot": "not accepted",
+        "reviewer_items": 1
+      }
+    ]
+  },
+  "final_round": {
+    "cut": "2026-12-02T20:17:00-05:00",
+    "additional_reported_objections": 3,
+    "confirmed_repaired": 3,
+    "repairs": [
+      {
+        "title": "Which prime powers enter the sum?",
+        "question": "Does the proof retain the same arithmetic selection rule as the definition of the count?",
+        "repair": "Two sums in the proof now explicitly require n ≡ 1 modulo Q. A reader tracing the identity can check which entries contribute.",
+        "locations": [
+          {
+            "page": 4,
+            "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=4",
+            "edition_file": "wsh_main.pdf#page=4"
+          },
+          {
+            "page": 5,
+            "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=5",
+            "edition_file": "wsh_main.pdf#page=5"
+          }
+        ]
+      },
+      {
+        "title": "What information does the comparison class retain?",
+        "question": "The arithmetic calculation uses integer multiplicities. Does the larger class of models carry that information too?",
+        "repair": "The closing discussion now attributes the loss of information to the comparison class. It omits both the positions of the prime-power contributions and the integrality of the multiplicities.",
+        "locations": [
+          {
+            "page": 7,
+            "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=7",
+            "edition_file": "wsh_main.pdf#page=7"
+          },
+          {
+            "page": 13,
+            "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=13",
+            "edition_file": "wsh_main.pdf#page=13"
+          }
+        ]
+      },
+      {
+        "title": "What does the census establish?",
+        "question": "Does agreement with a finite count give an independent enclosure of the constant?",
+        "repair": "Tables 1 and 2 now give the two calculations their precise roles. In the case where every surviving zero lies on the critical line, 23,040 L-value enclosures bound the constant. The independent census through 10¹² checks agreement.",
+        "locations": [
+          {
+            "page": 12,
+            "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=12",
+            "edition_file": "wsh_main.pdf#page=12"
+          },
+          {
+            "page": 14,
+            "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=14",
+            "edition_file": "wsh_main.pdf#page=14"
+          }
+        ]
+      }
+    ],
+    "source_diff_confirmation": "The directing reviewer compared both TeX sources across editions and confirmed these final corrections.",
+    "later_update": {
+      "id": "O7",
+      "status": "confirmed and repaired",
+      "detail": "Theorem 3 names the relative discriminant per added degree. The displayed definition of ℓ supplies the divisor n − 1, and the following discussion refers back to ℓ.",
+      "locations": [
+        {
+          "page": 8,
+          "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=8",
+          "edition_file": "wsh_main.pdf#page=8"
+        },
+        {
+          "page": 9,
+          "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=9",
+          "edition_file": "wsh_main.pdf#page=9"
+        }
+      ]
+    }
+  },
+  "reported_minimum": {
+    "objections": 44,
+    "repairs": 37,
+    "derivation": "The 19:34 ledger contributed 41 issues and 34 repairs. The final round reported three additional, repaired consistency items. The conservative total preserves that accounting. O7 was already in the first 41 and its subsequent closure is shown separately."
+  },
+  "interpretation": "The ten blind returns and one informed response to a separate claim-check exercise have their own scoring record. One approved repair may address a limitation of wording, a proof hypothesis or the attribution of a computation. These figures measure recorded review activity. Specialist review of this edition is still open.",
+  "documents": {
+    "wsh_main.pdf": {
+      "sha256": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+      "url": "https://zenodo.org/records/24765207/files/wsh_main.pdf"
+    },
+    "wsh_supplement.pdf": {
+      "sha256": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9",
+      "url": "https://zenodo.org/records/24765207/files/wsh_supplement.pdf"
+    }
+  }
+}

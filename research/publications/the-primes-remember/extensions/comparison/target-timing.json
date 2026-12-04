@@ -1,0 +1,39 @@
+{
+  "trials": 7,
+  "clock": "perf_counter_ns, single process, staged proposals; excludes interpreter and previous proposal search",
+  "target": "same arithmetic endpoint functional q(U)>1.9",
+  "records": {
+    "source": {
+      "input_bytes": 21,
+      "sha256": "948cb168653af96ab831b075aad2d115dd1448e18e11c32f7315284dcbb0ca26",
+      "lower": "1.9459101490553133",
+      "upper": "1.9459101490553134",
+      "wall_times_ns": [
+        4178500,
+        25458,
+        6541,
+        7125,
+        5125,
+        4750,
+        4500
+      ],
+      "median_wall_s": 6.541e-06
+    },
+    "spectral": {
+      "input_bytes": 6264,
+      "sha256": "1c665d8cc2d08c06a834d3525c782f37730d5ff560a73142dd8849cda61e19f3",
+      "lower": "1.9003614925",
+      "upper": "1.9885666172",
+      "wall_times_ns": [
+        263811083,
+        213204625,
+        212532792,
+        216927708,
+        217830458,
+        210485875,
+        215311667
+      ],
+      "median_wall_s": 0.215311667
+    }
+  }
+}

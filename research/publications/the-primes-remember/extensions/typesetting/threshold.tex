@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.84in,right=.84in,top=.74in,bottom=.74in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern,microtype,amsmath,xcolor,hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\begin{document}
+{\small\scshape What Still Holds \quad Mathematical verification \hfill 2 December 2026}\par
+{\LARGE\bfseries Which evidence settles the level \(9.12\)?}\par
+{\small A threshold in the weighted prime count with \(Q=18480,\ d=9239,\ h=3840\)}\medskip
+
+A lower bound below a target leaves a question open. It takes two admissible examples, one on each side, to show that the specified information genuinely allows both answers. Here we can give those examples. Then a single observed prime settles the arithmetic question.
+
+\textbf{What the sign of the missing terms tells us.} In the relaxation of the paper retain just evenness, bounded continuity and the distributional identity
+\[
+ (\partial_u^2-\tfrac14)P=(\log d)\delta_0-(2/h)\cosh(u/2)\,du+\mu,\qquad \mu\ge0.
+\]
+The periodic extremizer in the paper has maximum absolute value \(M_*=9.119969554465928\ldots\), less than \(9.12\).
+Shifting that same function down by \(10^{-3}\) increases its norm to \(M_*+10^{-3}>9.12\): the extremizer attains both \(-M_*\) and \(M_*\).
+The shift adds \(10^{-3}du/4\) to the residual measure and preserves every assumption. Both sides of the threshold are therefore possible in the relaxed problem. Its functions can have forcing measures which do not occur for number fields.
+
+\textbf{What one prime adds.} The prime \(p=258721\) is \(1\bmod 18480\) and \(p^{4619}=-1\bmod 9239\). Its prescribed weight is \(2\log p\). Retaining it in the two-endpoint identity yields, for \(Y\ge p\),
+\[
+ \limsup_{y\to\infty}\sqrt y\,|R_d(y)|\ge
+ B_1(Y)=\left(\log d-\frac{2\log Y}h\right)\frac{\sqrt Y-1}{\sqrt Y+1}
+       +\frac{4(Y-p)\log p}{p(\sqrt Y+1)^2}.
+\]
+At \(Y=17518^2=306880324\) the right side lies between \(9.12016206412421278\) and \(9.12016206412421279\). Its margin above the target is greater than \(0.00016206412421\). Omitted genuine entries can only raise the bound. An arbitrary source or sign change requires its own mathematical check.
+
+\textbf{Why this cutoff?} For any fixed certified list \((n,w_n)\), put
+\(r=\sqrt Y,\ C=\log d,\ b=4/h,\ A=\sum w_n/n,\ B=\sum w_n\).
+After the largest retained norm has entered, the witness and its scaled derivative are
+\begin{align*}
+ F(r)&=(C-b\log r)\frac{r-1}{r+1}+\frac{2(Ar^2-B)}{(r+1)^2},\\
+ \frac{(r+1)^2}2F'(r)&=C-b\left[\log r+(r-r^{-1})/2\right]+2\,\frac{Ar+B}{r+1}.
+\end{align*}
+The bracket strictly increases and the second fraction is nonincreasing because \(A\le B\). Hence there is at most one stationary point, a maximum. If the derivative is already nonpositive at the left endpoint, that endpoint is optimal. For our single prime the root is \(17518.17448497251081194566\ldots\).
+Direct interval comparison with \(17519\) then proves \(17518\) is the best \emph{integer} square root. Optimizing over all real cutoffs adds only \(5.168665\times10^{-14}\) or less.
+
+{\small\textbf{Replay.} Run \texttt{python3 -B optimize.py --check result.json} in the supplied witness directory. Positive series for logarithms, trial division, Euler's criterion, and 68 rational bisections check both the threshold and the cutoff. The earlier \(17500^2\) receipt and the full-census result \(>9.12372714\) at \(10^{12}\) answer different evidence comparisons.}
+\input{budget-section.tex}
+\end{document}

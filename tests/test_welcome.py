@@ -45,7 +45,7 @@ class WelcomePage(unittest.TestCase):
     def test_the_page_opens_on_a_try_asks_two_things_and_loads_nothing_from_outside(self) -> None:
         code, page = self.ask("/?key=" + self.key)
         self.assertEqual(code, 200)
-        for shown in ("A result holds until a file under it changes.", "Try it on a practice result", "Now your folder",
+        for shown in ("A result holds until a file under it changes.", "Try a practice result", "Now your folder",
                       "Your folder", "Your assistants"):
             self.assertIn(shown, page)
         self.assertLess(page.index('id="try"'), page.index('id="folder"'), "the try comes before any question")
@@ -145,7 +145,7 @@ class WelcomePage(unittest.TestCase):
         seen = self.look(str(other))
         self.assertFalse(seen["ok"])
         self.assertEqual(seen["elsewhere"], str(self.work))
-        self.assertEqual(seen["says"], "This copy of TAOS already keeps {0}. One copy keeps one project.".format(self.work))
+        self.assertEqual(seen["says"], "This copy of What Still Holds already keeps {0}. One copy keeps one project.".format(self.work))
         self.assertEqual(sorted(path.name for path in other.iterdir()), [], "nothing was written there")
         self.assertIn("refused", json.loads(self.ask("/api/start", {"folder": str(other)})[1]))
         opened = json.loads(self.ask("/api/folders?key=" + self.key)[1])
@@ -288,7 +288,7 @@ class WelcomePage(unittest.TestCase):
         seen = {}
 
         def visit() -> None:                                        # stands in for waiting on Ctrl-C
-            address = out.getvalue().split("TAOS is open at ")[1].split()[0]
+            address = out.getvalue().split("What Still Holds is open at ")[1].split()[0]
             with urllib.request.urlopen(address, timeout=20) as got:
                 seen["page"] = got.read().decode("utf-8")
             raise KeyboardInterrupt
@@ -298,7 +298,7 @@ class WelcomePage(unittest.TestCase):
                 contextlib.redirect_stdout(out):
             code = cli.main(["--home", str(self.paths.home), "welcome", "--no-open"])
         self.assertEqual(code, 0)
-        self.assertTrue(out.getvalue().startswith("TAOS is open at http://127.0.0.1:"))
+        self.assertTrue(out.getvalue().startswith("What Still Holds is open at http://127.0.0.1:"))
         self.assertIn("<", seen["page"])
         browser.assert_not_called()
 

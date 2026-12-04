@@ -323,10 +323,14 @@ HOOK_FILES = (".codex/hooks.json", ".claude/settings.json")
 # These are the untouched, unconstructed files distributed in the public clone.
 # A guard marker, heading or file name alone is never proof of ownership.
 STARTER_DIGESTS = {
-    "AGENTS.md": "f7ff9cad2c36e679eac5727f05d8c021f28de22ca735b40661853cac7bfa1d0f",
-    "CLAUDE.md": "99b7f7a1fb2a7041f7deee3659fb53551341d9d67149c549bef60701e9b26378",
-    "kernels/PROJECT_KERNEL.md": "999c64dcb56f6147ef5d4474e37ce8a0e0ceb6c587aaa9b520d94d8a8b16a371",
-    "kernels/PRINCIPAL_KERNEL.md": "182db639d1d10c59456b85471fbd1ce14e67c4b7c88f1a58c0826752a4bc5db3",
+    "AGENTS.md": {
+        "f7ff9cad2c36e679eac5727f05d8c021f28de22ca735b40661853cac7bfa1d0f",
+        "a4010ab9c15a77cd02f8046c797ec08ca5ca676e20d18363df5f991bc1c30ce3",
+        "98067b20580fb22b29ebe7d89fb1b6a8e7b5dd6445b18a3c6e8e3e15b38372ab",
+    },
+    "CLAUDE.md": {"99b7f7a1fb2a7041f7deee3659fb53551341d9d67149c549bef60701e9b26378"},
+    "kernels/PROJECT_KERNEL.md": {"999c64dcb56f6147ef5d4474e37ce8a0e0ceb6c587aaa9b520d94d8a8b16a371"},
+    "kernels/PRINCIPAL_KERNEL.md": {"182db639d1d10c59456b85471fbd1ce14e67c4b7c88f1a58c0826752a4bc5db3"},
 }
 
 
@@ -368,7 +372,7 @@ def _render_home_files(paths: Paths, config: Dict[str, Any], previous: Dict[str,
                        values: Dict[str, str]) -> List[str]:
     generated = {}
     kept = []
-    for rel, starter_digest in STARTER_DIGESTS.items():
+    for rel, starter_digests in STARTER_DIGESTS.items():
         target = paths.home / rel
         template = paths.templates_dir / (target.name + ".tmpl")
         if not template.is_file():
@@ -381,7 +385,7 @@ def _render_home_files(paths: Paths, config: Dict[str, Any], previous: Dict[str,
             continue
         if target.is_file():
             digest = sha256_file(target)
-            if digest != previous.get("generated_files", {}).get(rel) and digest != starter_digest:
+            if digest != previous.get("generated_files", {}).get(rel) and digest not in starter_digests:
                 kept.append(rel)
                 continue
         atomic_write_text(target, text)

@@ -1,0 +1,329 @@
+{
+  "schema": "wsh-prime-waves-continuation/v2",
+  "title": "Beyond the Riemann Hypothesis Proof: From Machine-Verified Mathematics to Human Understanding",
+  "snapshot": "six-certified-frequencies-v2",
+  "version": "2",
+  "status": "private author review",
+  "wave_budget_unit": "positive, freely chosen sinusoidal frequencies plus a free constant",
+  "historical_decision_code": "3d808a6e8118cfe2fb8a9bfd1bd8e725144550b5",
+  "source_sha256": {
+    "science/spectra/data/rows.jsonl.gz": "a70f03917ae3aaa822b0da83037cb6651cd1523de00856d5d90231409ad00b1f",
+    "science/spectra/data/summary.json": "aaadb5423af0a3441e8505f6c4b8cb44383456b88be877752325a1a7bf869f86",
+    "science/finite/finite_window.json": "6634a0e42c8523e81184223086ad6ca31238bb35887cc707f48085232edbd7cd",
+    "science/all-budgets.json": "fd29b640ed5708f0f491684054c1f9a54ed1725c09b2f886b816d87983977fab",
+    "study/result.json": "e9cda048e900673587cc7de957ef5448dc757cbf043ee2963484e40441c4359b",
+    "study/design.txt": "82fcd7de2229e0ef6ce43fe18bdd4dcc01c9349c147ea513ae0e392da9d9f016",
+    "science/related-work.txt": "4070d88a8a58da601f5d88a4925cc213c2581219b0ffbecc6c7189fa5414ffbc",
+    "science/band-projection.json": "53082bad9ff2600db76adab94bdf7fdc80a1607fd746a1be63939a5289361651"
+  },
+  "fixed_window": {
+    "prime": 258721,
+    "left_cutoff_exact": "258721/3",
+    "right_cutoff": 776163,
+    "k_floors": [
+      {
+        "k": 0,
+        "rms_floor": "0.001792219655"
+      },
+      {
+        "k": 1,
+        "rms_floor": "0.000405628409"
+      },
+      {
+        "k": 2,
+        "rms_floor": "0.000190011832"
+      },
+      {
+        "k": 3,
+        "rms_floor": "0.000112599776"
+      },
+      {
+        "k": 4,
+        "rms_floor": "0.000075133206"
+      },
+      {
+        "k": 8,
+        "rms_floor": "0.000024196841"
+      }
+    ],
+    "all_k_at_least_one_coefficient": "0.000468093913",
+    "local_power": "-3/2"
+  },
+  "limiting_floors": [
+    {
+      "k": 0,
+      "rms_lower": "0.0000021842352368524784709492349",
+      "rms_upper_of_certificate_constant": "0.0000021842352368524784709492350"
+    },
+    {
+      "k": 1,
+      "rms_lower": "0.0000011753352285102822463860521",
+      "rms_upper_of_certificate_constant": "0.0000011753352285102822463860522"
+    },
+    {
+      "k": 2,
+      "rms_lower": "8.2927954039115984191496819E-7",
+      "rms_upper_of_certificate_constant": "8.2927954039115984191496820E-7"
+    },
+    {
+      "k": 3,
+      "rms_lower": "5.8426172856381828616215616E-7",
+      "rms_upper_of_certificate_constant": "5.8426172856381828616215617E-7"
+    },
+    {
+      "k": 4,
+      "rms_lower": "4.2796924239867614174327772E-7",
+      "rms_upper_of_certificate_constant": "4.2796924239867614174327773E-7"
+    },
+    {
+      "k": 5,
+      "rms_lower": "2.6064571528494944143270178E-7",
+      "rms_upper_of_certificate_constant": "2.6064571528494944143270179E-7"
+    }
+  ],
+  "global_power_with_imported_one_sided_ceiling": "-3/2 + o(1) in the exponent",
+  "new_closed_twist_rows": 15360,
+  "direct_checks_same_library": 11,
+  "new_flint_thread_seconds": 193.862,
+  "study": {
+    "cache-and-v4": {
+      "bytes_hashed": 11038209,
+      "component_checks": 7,
+      "false_accept": 0,
+      "false_reject": 0,
+      "reused_components": 13,
+      "rows_scanned": 23115,
+      "v4_calls": 8
+    },
+    "ordinary-cache": {
+      "bytes_hashed": 11038209,
+      "component_checks": 7,
+      "false_accept": 0,
+      "false_reject": 0,
+      "reused_components": 13,
+      "rows_scanned": 23115,
+      "v4_calls": 0
+    },
+    "ordinary-rescan": {
+      "bytes_hashed": 11038209,
+      "component_checks": 20,
+      "false_accept": 0,
+      "false_reject": 0,
+      "reused_components": 0,
+      "rows_scanned": 73035,
+      "v4_calls": 0
+    }
+  },
+  "open": [
+    "Independent specialist review and historical priority",
+    "Onset for the whole-axis asymptote",
+    "Leading constant and logarithmic factors in the global optimum",
+    "Human comprehension and effort"
+  ],
+  "accuracy_target": {
+    "rms": "0.00000025",
+    "minimum_waves": 2008,
+    "basis": "The explicit-formula projection with width log(9110641) deducts 68 contributing prime powers. A fit with at most 2,007 fixed real frequencies plus an offset misses the target.",
+    "qualification": "The first-prime-only proof already requires 1,716. Sufficiency at the reported minimum remains open. The six individually certified frequencies can be inspected separately.",
+    "source": "science/band-projection.json"
+  },
+  "band_projection": {
+    "wave_floors": [
+      {
+        "k": 0,
+        "M": 3,
+        "dimension_at_least": 1,
+        "lower_bound_constant_interval": [
+          "0.015060166086635169611119536994426043487465804453",
+          "0.015060166086635169611119536994426043487465804724"
+        ]
+      },
+      {
+        "k": 1,
+        "M": 6,
+        "dimension_at_least": 2,
+        "lower_bound_constant_interval": [
+          "0.006926430989251974368052917741222534442227988836",
+          "0.006926430989251974368052917741222534442227989189"
+        ]
+      },
+      {
+        "k": 2,
+        "M": 8,
+        "dimension_at_least": 2,
+        "lower_bound_constant_interval": [
+          "0.004074894785325897771337696816289878373241094961",
+          "0.004074894785325897771337696816289878373241095290"
+        ]
+      },
+      {
+        "k": 3,
+        "M": 11,
+        "dimension_at_least": 3,
+        "lower_bound_constant_interval": [
+          "0.002715171638971849357208003311142753424772835459",
+          "0.002715171638971849357208003311142753424772835806"
+        ]
+      },
+      {
+        "k": 4,
+        "M": 14,
+        "dimension_at_least": 4,
+        "lower_bound_constant_interval": [
+          "0.001959579743624331120529359150591987601112954833",
+          "0.001959579743624331120529359150591987601112955080"
+        ]
+      },
+      {
+        "k": 5,
+        "M": 16,
+        "dimension_at_least": 4,
+        "lower_bound_constant_interval": [
+          "0.001507390750010000957791091950487053156759818398",
+          "0.001507390750010000957791091950487053156759818722"
+        ]
+      },
+      {
+        "k": 8,
+        "M": 24,
+        "dimension_at_least": 6,
+        "lower_bound_constant_interval": [
+          "0.000827614968427301303943095097899790458742364726",
+          "0.000827614968427301303943095097899790458742365324"
+        ]
+      },
+      {
+        "k": 10,
+        "M": 30,
+        "dimension_at_least": 8,
+        "lower_bound_constant_interval": [
+          "0.000613141368908393886305049160684456118652025583",
+          "0.000613141368908393886305049160684456118652026394"
+        ]
+      },
+      {
+        "k": 20,
+        "M": 56,
+        "dimension_at_least": 14,
+        "lower_bound_constant_interval": [
+          "0.000233519255594488959224399112728986776560679561",
+          "0.000233519255594488959224399112728986776560681699"
+        ]
+      },
+      {
+        "k": 50,
+        "M": 136,
+        "dimension_at_least": 34,
+        "lower_bound_constant_interval": [
+          "0.000061767139871876875239322266162414714188046334",
+          "0.000061767139871876875239322266162414714188054427"
+        ]
+      },
+      {
+        "k": 100,
+        "M": 270,
+        "dimension_at_least": 68,
+        "lower_bound_constant_interval": [
+          "0.000022166293507704015685142139223362207574253418",
+          "0.000022166293507704015685142139223362207574275975"
+        ]
+      },
+      {
+        "k": 392,
+        "M": 1048,
+        "dimension_at_least": 262,
+        "lower_bound_constant_interval": [
+          "0.000002888128741885415232774660151562480042199815",
+          "0.000002888128741885415232774660151562480042372939"
+        ]
+      },
+      {
+        "k": 1000,
+        "M": 2670,
+        "dimension_at_least": 668,
+        "lower_bound_constant_interval": [
+          "0.000000710485990535862805190776161869580638455368",
+          "0.000000710485990535862805190776161869580639159113"
+        ]
+      },
+      {
+        "k": 1715,
+        "M": 4576,
+        "dimension_at_least": 1144,
+        "lower_bound_constant_interval": [
+          "0.000000316541715899006297095181805152063341537473",
+          "0.000000316541715899006297095181805152063343117045"
+        ]
+      },
+      {
+        "k": 1716,
+        "M": 4579,
+        "dimension_at_least": 1145,
+        "lower_bound_constant_interval": [
+          "0.000000316265215066794402514426981243630512209157",
+          "0.000000316265215066794402514426981243630513790110"
+        ]
+      },
+      {
+        "k": 1860,
+        "M": 4963,
+        "dimension_at_least": 1241,
+        "lower_bound_constant_interval": [
+          "0.000000280276912306927779048083238881807907269319",
+          "0.000000280276912306927779048083238881807909053271"
+        ]
+      },
+      {
+        "k": 1861,
+        "M": 4966,
+        "dimension_at_least": 1242,
+        "lower_bound_constant_interval": [
+          "0.000000280051144344562979869924031363688446460279",
+          "0.000000280051144344562979869924031363688448245669"
+        ]
+      },
+      {
+        "k": 2000,
+        "M": 5336,
+        "dimension_at_least": 1334,
+        "lower_bound_constant_interval": [
+          "0.000000251383209410078930943213021421187674669932",
+          "0.000000251383209410078930943213021421187676658929"
+        ]
+      },
+      {
+        "k": 2007,
+        "M": 5355,
+        "dimension_at_least": 1339,
+        "lower_bound_constant_interval": [
+          "0.000000250069849193945075254557242478224711510644",
+          "0.000000250069849193945075254557242478224713510087"
+        ]
+      },
+      {
+        "k": 2008,
+        "M": 5358,
+        "dimension_at_least": 1340,
+        "lower_bound_constant_interval": [
+          "0.000000249883151588089249114787178364861119089991",
+          "0.000000249883151588089249114787178364861121090928"
+        ]
+      },
+      {
+        "k": 5000,
+        "M": 13336,
+        "dimension_at_least": 3334,
+        "lower_bound_constant_interval": [
+          "0.000000063624102500571170204486829905414146379861",
+          "0.000000063624102500571170204486829905414154238519"
+        ]
+      }
+    ],
+    "source": "science/band-projection.json",
+    "long_run_lower_power": "-3/2",
+    "global_upper": "k^(-3/2) (log k)^2 up to a fixed multiplicative constant",
+    "width_cutoff": 9110641,
+    "prime_terms": 68,
+    "first_prime_only_minimum": 1716
+  }
+}

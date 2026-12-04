@@ -1,0 +1,727 @@
+{
+  "title": "What could be established at each stage?",
+  "default_stage": "riemann",
+  "relationship": "Selected intellectual predecessors. Each historical entry reconstructs the standing from the cited records. The December entries document this research with its actual evidence.",
+  "stages": [
+    {
+      "id": "euclid",
+      "date": "c. 300 BCE",
+      "title": "There is always another prime",
+      "provenance": "Historical reconstruction",
+      "status": "Theorem",
+      "inherited": "Start with any finite list of primes.",
+      "added": "A prime divisor of one plus their product is absent from the list. No finite list contains them all.",
+      "remaining": "How frequently do primes appear as numbers grow?",
+      "parents": [],
+      "sources": [
+        {
+          "label": "Euclid, Elements IX.20",
+          "url": "https://www.claymath.org/library/historical/euclid/files/elem.9.20.html"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "euler",
+      "date": "1737 · published 1744",
+      "title": "One product encodes every integer",
+      "provenance": "Historical reconstruction",
+      "status": "Identity",
+      "inherited": "Every positive integer has a unique prime factorization.",
+      "added": "Euler’s product writes the sum of reciprocal powers of integers as a product indexed by primes. It gives arithmetic a second representation.",
+      "remaining": "Can this representation say how regularly the primes arrive?",
+      "parents": [
+        "euclid"
+      ],
+      "sources": [
+        {
+          "label": "Euler, E72, University of the Pacific archive",
+          "url": "https://scholarlycommons.pacific.edu/euler-works/72/"
+        }
+      ],
+      "relations": [
+        {
+          "from": "euclid",
+          "kind": "context",
+          "description": "Both concern the prime factors of positive integers. Euler’s product uses unique factorization."
+        }
+      ]
+    },
+    {
+      "id": "gauss",
+      "date": "1849 letter · earlier counts",
+      "title": "Prime tables suggest a smooth density",
+      "provenance": "Historical reconstruction",
+      "status": "Empirical observation",
+      "inherited": "Individual primes arrive unevenly. Large tables make it possible to compare whole blocks.",
+      "added": "Gauss described a local density near x close to 1/log x. Adding these predicted arrivals gives a smooth reference for the count.",
+      "remaining": "Do the observed proportions continue arbitrarily far out?",
+      "parents": [
+        "euclid"
+      ],
+      "sources": [
+        {
+          "label": "Gauss’s letter to Encke, translated in Goldstein, Appendix B",
+          "url": "https://www.math.stonybrook.edu/~moira/mat331-spr10/papers/1973%20GoldsteinA%20History%20of%20the%20Prime.pdf#page=15"
+        }
+      ],
+      "relations": [
+        {
+          "from": "euclid",
+          "kind": "context",
+          "description": "Infinitude makes the question of frequency meaningful."
+        }
+      ]
+    },
+    {
+      "id": "riemann",
+      "date": "1859",
+      "title": "A counting question becomes a question about zeros",
+      "provenance": "Historical reconstruction",
+      "status": "Memoir and conjecture",
+      "inherited": "Euler connected a function to the primes. Counting tables suggested a smooth main term.",
+      "added": "Riemann connected deviations in prime counts with complex zeros of the continued zeta function. He proposed that its nontrivial zeros lie on one vertical line.",
+      "remaining": "Could a single zero lie elsewhere? Riemann distinguished his expectation from the results he established.",
+      "parents": [
+        "euler",
+        "gauss"
+      ],
+      "sources": [
+        {
+          "label": "Riemann’s memoir, English translation",
+          "url": "https://www.maths.tcd.ie/pub/HistMath/People/Riemann/Zeta/EZeta.pdf"
+        }
+      ],
+      "relations": [
+        {
+          "from": "euler",
+          "kind": "influence",
+          "description": "Riemann explicitly begins his memoir from Euler’s product."
+        },
+        {
+          "from": "gauss",
+          "kind": "context",
+          "description": "Gauss’s counting question places the memoir’s analytic approach in context."
+        }
+      ]
+    },
+    {
+      "id": "pnt",
+      "date": "1896",
+      "title": "The average law becomes a theorem",
+      "provenance": "Historical reconstruction",
+      "status": "Independent proofs",
+      "inherited": "Riemann had linked the distribution of primes to the analytic behavior of the zeta function.",
+      "added": "Hadamard and de la Vallée Poussin independently proved the prime number theorem. Ruling out zeros on the line with real part 1 gives π(x) ∼ x/log x.",
+      "remaining": "How large is the error about a finer main term? Zeros inside the critical strip still matter.",
+      "parents": [
+        "gauss",
+        "riemann"
+      ],
+      "sources": [
+        {
+          "label": "Hadamard’s 1896 paper",
+          "url": "https://www.numdam.org/item/BSMF_1896__24__199_1/"
+        },
+        {
+          "label": "de la Vallée Poussin, collected works, vol. I",
+          "url": "https://circolomatematico.unipa.it/download/Charles-Jean_de_La_Valle_e_Poussin-Collected_Works-Oeuvres_Scientifiques_Vol.1.pdf#page=8"
+        }
+      ],
+      "relations": [
+        {
+          "from": "gauss",
+          "kind": "context",
+          "description": "The asymptotic addresses the observed prime-density law."
+        },
+        {
+          "from": "riemann",
+          "kind": "logical",
+          "description": "The analytic zeta function provides the zero-free boundary used for this theorem."
+        }
+      ]
+    },
+    {
+      "id": "hilbert",
+      "date": "1900",
+      "title": "A research program asks about the error",
+      "provenance": "Historical reconstruction",
+      "status": "Problem statement",
+      "inherited": "The average law was proved. Riemann’s stronger conjecture remained open.",
+      "added": "In his eighth problem Hilbert asked about the roots, the error in prime counts, and the contribution of the first zeros to local concentrations.",
+      "remaining": "Which parts of this program can general proofs settle, and which can individual computations illuminate?",
+      "parents": [
+        "riemann",
+        "pnt"
+      ],
+      "sources": [
+        {
+          "label": "Hilbert’s Paris problems, no. 8, period translation",
+          "url": "https://en.wikisource.org/wiki/Mathematical_Problems"
+        }
+      ],
+      "relations": [
+        {
+          "from": "riemann",
+          "kind": "influence",
+          "description": "Hilbert’s eighth problem explicitly invokes Riemann’s problem."
+        },
+        {
+          "from": "pnt",
+          "kind": "context",
+          "description": "The established average law left finer error bounds open."
+        }
+      ]
+    },
+    {
+      "id": "hardy",
+      "date": "1914",
+      "title": "Infinitely many zeros lie on the proposed line",
+      "provenance": "Historical reconstruction",
+      "status": "Theorem",
+      "inherited": "The functional equation singles out the line with real part one half.",
+      "added": "Hardy proved that this line contains infinitely many nontrivial zeros.",
+      "remaining": "An infinite subset may still miss other zeros. Does every nontrivial zero lie there?",
+      "parents": [
+        "riemann"
+      ],
+      "sources": [
+        {
+          "label": "Hardy’s 1914 note, p. 1012",
+          "url": "https://fr.wikisource.org/wiki/Page:Comptes_rendus_hebdomadaires_des_s%C3%A9ances_de_l%E2%80%99Acad%C3%A9mie_des_sciences,_tome_158,_1914.djvu/1014"
+        }
+      ],
+      "relations": [
+        {
+          "from": "riemann",
+          "kind": "logical",
+          "description": "The conjectured critical line defines the locus studied."
+        }
+      ]
+    },
+    {
+      "id": "pair-correlation",
+      "date": "1973",
+      "title": "Zeros can also be studied as a population",
+      "provenance": "Historical reconstruction",
+      "status": "Restricted theorem and statistical conjecture",
+      "inherited": "The critical-line question asks where each zero lies. It leaves room for a different question about the separations of their heights.",
+      "added": "Hugh Montgomery studied pairs of zeros. Assuming RH, he proved a restricted transform result and proposed a broader pair-correlation law. The same two-point pattern occurs for a random-matrix ensemble.",
+      "remaining": "Which features of measured zero spacings follow from that restricted theorem? What happens beyond the proved range?",
+      "parents": [
+        "riemann"
+      ],
+      "sources": [
+        {
+          "label": "Montgomery, The pair correlation of zeros of the zeta function",
+          "url": "https://public.websites.umich.edu/~hlm/paircor1.pdf"
+        },
+        {
+          "label": "Odlyzko’s finite tables",
+          "url": "https://www-users.cse.umn.edu/~odlyzko/zeta_tables/"
+        }
+      ],
+      "relations": [
+        {
+          "from": "riemann",
+          "kind": "logical",
+          "description": "The 1973 paper explicitly assumes RH for its restricted transform theorem."
+        }
+      ]
+    },
+    {
+      "id": "proportion",
+      "date": "1974 and 1989",
+      "title": "An infinite subset acquires a guaranteed share",
+      "provenance": "Historical reconstruction",
+      "status": "Proportion theorems",
+      "inherited": "Hardy proved that infinitely many zeros lie on the line. Even an infinite subset could have relative density zero.",
+      "added": "Norman Levinson established a positive proportion, at least one third. Brian Conrey later raised the bound to at least two fifths. These statements compare counts as height grows.",
+      "remaining": "A positive lower proportion can coexist with off-line exceptions. How could every possible exception be excluded?",
+      "parents": [
+        "hardy"
+      ],
+      "sources": [
+        {
+          "label": "Levinson’s 1974 theorem",
+          "url": "https://www.math.ntnu.no/emner/MA3001/2020v/2022v_MA3004/Levinson.pdf"
+        },
+        {
+          "label": "Conrey’s 1989 theorem",
+          "url": "https://www.maths.dur.ac.uk/users/herbert.gangl/morethan2_5.PDF"
+        }
+      ],
+      "relations": [
+        {
+          "from": "hardy",
+          "kind": "context",
+          "description": "The quantitative share strengthens the earlier infinitude conclusion."
+        }
+      ]
+    },
+    {
+      "id": "ihara",
+      "date": "2006",
+      "title": "A specially weighted count admits an explicit formula",
+      "provenance": "Historical reconstruction",
+      "status": "Prime-ideal formula",
+      "inherited": "The prime side and the zero side offer two accounts of the same arithmetic.",
+      "added": "Ihara introduced a smoothed prime-ideal count and gave its explicit formula. Before the first prime ideal contributes, the count is exactly silent. Combining the formulas for two fields supplies the observable used later in this investigation.",
+      "remaining": "How much can a finite silent interval force about the eventual range of a relative count?",
+      "parents": [
+        "riemann"
+      ],
+      "sources": [
+        {
+          "label": "Ihara, §§1.1–1.3",
+          "url": "https://www.kurims.kyoto-u.ac.jp/~kenkyubu/emeritus/ihara/Publications-and-Recent-Preprints/RecentArticles/pdf-files/1A.pdf"
+        }
+      ],
+      "relations": [
+        {
+          "from": "riemann",
+          "kind": "context",
+          "description": "Both express arithmetic information in terms of zeros."
+        }
+      ]
+    },
+    {
+      "id": "computed",
+      "date": "2021 journal publication",
+      "title": "Every zero through a finite height is checked",
+      "provenance": "Historical reconstruction",
+      "status": "Rigorous computation",
+      "inherited": "Hardy’s theorem establishes infinitely many on-line zeros. It allows an exceptional zero elsewhere.",
+      "added": "Platt and Trudgian rigorously verified that every nontrivial zeta zero with positive height up to 3 trillion lies on the critical line. The number measures height in the complex plane.",
+      "remaining": "A finite computation leaves all larger heights open.",
+      "parents": [
+        "riemann",
+        "hardy"
+      ],
+      "sources": [
+        {
+          "label": "Platt and Trudgian, Theorem 1",
+          "url": "https://arxiv.org/abs/2004.09765"
+        }
+      ],
+      "relations": [
+        {
+          "from": "riemann",
+          "kind": "logical",
+          "description": "The target is Riemann’s statement restricted to a finite height."
+        },
+        {
+          "from": "hardy",
+          "kind": "context",
+          "description": "Infinitely many on the line and all through one finite height address different quantifiers."
+        }
+      ]
+    },
+    {
+      "id": "masullo",
+      "date": "20 Nov 2026",
+      "title": "A parallel human manuscript enters review",
+      "provenance": "Historical reconstruction",
+      "status": "Announced argument",
+      "inherited": "Riemann’s question had generated multiple lines of investigation.",
+      "added": "Ravi Vakil described an independent manuscript by Alessandro Masullo. His updates record problems identified and revisions under way.",
+      "remaining": "The announcement and its updates leave the manuscript’s complete mathematical standing open.",
+      "parents": [
+        "riemann"
+      ],
+      "sources": [
+        {
+          "label": "Ravi Vakil’s announcement and updates",
+          "url": "https://math216.wordpress.com/2026/11/20/hurried-announcement-alessandro-masullo-grh/"
+        }
+      ],
+      "relations": [
+        {
+          "from": "riemann",
+          "kind": "context",
+          "description": "The announcement concerns an independent proposed treatment of the same problem."
+        }
+      ]
+    },
+    {
+      "id": "alpoge",
+      "date": "20 Nov 2026",
+      "title": "Alpöge and Claude release formal proof sources",
+      "provenance": "Historical reconstruction",
+      "status": "Formal source and verification record",
+      "inherited": "The target covers every nontrivial zero, beyond every finite verification height.",
+      "added": "Levent Alpöge, working with Claude, released Lean sources proving RH and further statements for Dirichlet L-functions. The Lean FRO and Mathlib Initiative describe checking the statement and proof. Sutherland and Rubinstein document independent replays.",
+      "remaining": "How can a reader understand the construction and use its parts to ask a new question?",
+      "parents": [
+        "riemann"
+      ],
+      "sources": [
+        {
+          "label": "Lean FRO and Mathlib Initiative, joint statement",
+          "url": "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/"
+        },
+        {
+          "label": "Andrew Sutherland, original verification",
+          "url": "https://math.mit.edu/~drew/grh/"
+        },
+        {
+          "label": "Michael Rubinstein, Waterloo verification",
+          "url": "https://mrubinst.github.io/grh-lean-verification/"
+        }
+      ],
+      "relations": [
+        {
+          "from": "riemann",
+          "kind": "logical",
+          "description": "The universal zero-location proposition specifies one formal target."
+        }
+      ]
+    },
+    {
+      "id": "polymath",
+      "date": "24 Nov 2026",
+      "title": "Understanding becomes a collaborative problem",
+      "provenance": "Historical reconstruction",
+      "status": "Community investigation",
+      "inherited": "A formal source supplies a universal proof; a reader still needs to locate its decisive ideas.",
+      "added": "Terence Tao announced a GRH Polymath effort. Its work invites people to reconstruct and explain the argument from mathematical sources.",
+      "remaining": "Which parts can be compressed, explained, or used elsewhere?",
+      "parents": [
+        "alpoge"
+      ],
+      "sources": [
+        {
+          "label": "Terence Tao’s Polymath announcement",
+          "url": "https://terrytao.wordpress.com/2026/11/24/g-r-h-polymath/"
+        }
+      ],
+      "relations": [
+        {
+          "from": "alpoge",
+          "kind": "influence",
+          "description": "Tao explicitly named the formal work as the subject of this investigation."
+        }
+      ]
+    },
+    {
+      "id": "shortened",
+      "date": "25 Nov 2026 release",
+      "title": "Two shorter libraries preserve five statements",
+      "provenance": "Historical reconstruction",
+      "status": "Formal refactoring and replay",
+      "inherited": "The original source and target declarations provide a fixed comparison.",
+      "added": "The shorter repository credits L. Sernau with colleagues at Anthropic and Claude. Sutherland compared the five statements in the readable and compact editions with the originals; Waterloo supplies additional compact checks.",
+      "remaining": "How much of the proof can a conventional mathematical account make transparent?",
+      "parents": [
+        "alpoge"
+      ],
+      "sources": [
+        {
+          "label": "Shortened sources, pinned commit",
+          "url": "https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207"
+        },
+        {
+          "label": "Sutherland, statement comparison and checks",
+          "url": "https://math.mit.edu/~drew/shortgrh/"
+        },
+        {
+          "label": "Waterloo check of compact sources",
+          "url": "https://mrubinst.github.io/grh-lean-compact-check/"
+        }
+      ],
+      "relations": [
+        {
+          "from": "alpoge",
+          "kind": "influence",
+          "description": "The repository states that its two versions are based on the original."
+        }
+      ]
+    },
+    {
+      "id": "expositions",
+      "date": "27–29 Nov 2026",
+      "title": "Parallel written accounts give readers a route in",
+      "provenance": "Historical reconstruction",
+      "status": "Exposition and reconstruction",
+      "inherited": "Shortened proof sources and a community effort had made the structure easier to navigate.",
+      "added": "Baiying Liu posted a written reconstruction. Rubinstein’s outline v1.5.7 identifies a weighted prime count, its centering and a useful auxiliary prime.",
+      "remaining": "For one fixed arithmetic choice, how much of the resulting fluctuation can be certified?",
+      "parents": [
+        "polymath",
+        "shortened"
+      ],
+      "sources": [
+        {
+          "label": "Baiying Liu’s written reconstruction, v1",
+          "url": "https://arxiv.org/abs/2611.38136v1"
+        },
+        {
+          "label": "Michael Rubinstein’s outline",
+          "url": "https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf"
+        }
+      ],
+      "relations": [
+        {
+          "from": "polymath",
+          "kind": "context",
+          "description": "The collaborative effort and these accounts are parallel expository responses."
+        },
+        {
+          "from": "shortened",
+          "kind": "influence",
+          "description": "Both written accounts identify the shortened arrangement."
+        }
+      ]
+    },
+    {
+      "id": "workbook",
+      "date": "2 Dec 2026 · dated edition",
+      "title": "Exercises open another way into the proof",
+      "provenance": "Historical reconstruction",
+      "status": "Teaching reconstruction",
+      "inherited": "The formal library and its outlines let readers find statements, yet leave many connections to work out.",
+      "added": "Paul Nelson’s GRH via exercises develops the argument from named inputs and publishes a dependency flowchart. The landing page dated 2 December listed 743 pages for the collected workbook; it describes its sheets as AI-written and AI-refereed drafts.",
+      "remaining": "Which individual bridge can a learner reconstruct from the exercises and the stated prerequisites?",
+      "parents": [
+        "shortened"
+      ],
+      "sources": [
+        {
+          "label": "Nelson’s workbook and dated changelog",
+          "url": "https://ultronozm.github.io/grh-workbook/"
+        }
+      ],
+      "relations": [
+        {
+          "from": "shortened",
+          "kind": "influence",
+          "description": "The workbook states that its sheets follow the formal source and identified references."
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "date": "2 Dec · 15:35–15:37 UTC",
+      "title": "A stronger claim needs different evidence",
+      "provenance": "Observed research record",
+      "status": "Coverage corrected",
+      "inherited": "All 3,840 twisted functions had been checked on a real interval. Six evaluations were available at a particular nonreal zero.",
+      "added": "Review in the research workspace identified the 3,834 missing evaluations needed for that claim. Completing the coverage certified survival at that frequency and preserved the earlier real-interval checks.",
+      "remaining": "Does knowing one surviving frequency tell us what every finite collection of waves misses?",
+      "parents": [
+        "expositions"
+      ],
+      "sources": [
+        {
+          "label": "Dated research decisions",
+          "url": "../beyond-the-riemann-hypothesis-proof/#investigation"
+        },
+        {
+          "label": "Current evidence by claim",
+          "url": "../beyond-the-riemann-hypothesis-proof/#standing"
+        },
+        {
+          "label": "What Still Holds framework",
+          "url": "../what-still-holds/"
+        }
+      ],
+      "relations": [
+        {
+          "from": "expositions",
+          "kind": "influence",
+          "description": "The recorded question fixes the weighted observable treated in Rubinstein’s outline."
+        }
+      ]
+    },
+    {
+      "id": "spectral",
+      "date": "2 Dec · 18:17–19:39 UTC",
+      "title": "The experiment moves from one wave to many",
+      "provenance": "Observed research record",
+      "status": "Certified computation",
+      "inherited": "A verified noncancellation at a zero made a single oscillation observable.",
+      "added": "Two certified frequencies forced a one-wave residual. A later argument using the full signed spectrum showed that at least 2,008 waves are necessary to reach a limiting RMS error of 2.5 × 10⁻⁷. It used a projection and a finite prime sum.",
+      "remaining": "Can a finite stretch of arithmetic reveal the size of the whole fluctuation directly?",
+      "parents": [
+        "coverage"
+      ],
+      "sources": [
+        {
+          "label": "Dated research decisions",
+          "url": "../beyond-the-riemann-hypothesis-proof/#investigation"
+        },
+        {
+          "label": "Mathematical materials",
+          "url": "../beyond-the-riemann-hypothesis-proof/#materials"
+        }
+      ],
+      "relations": [
+        {
+          "from": "coverage",
+          "kind": "computation",
+          "description": "The prior noncancellation certificates support the two-frequency stage. The 2,008 lower bound has its own projection proof."
+        }
+      ]
+    },
+    {
+      "id": "symmetry",
+      "date": "2 Dec · 19:42–20:27 UTC",
+      "title": "An identity changes what has to be computed",
+      "provenance": "Observed research record",
+      "status": "Derivation and source correction",
+      "inherited": "The long list of frequencies imposed quantitative constraints, while a relative structure joined the base and twisted families.",
+      "added": "Claude identified a cancellation across the family. Codex reconstructed the residue, and the source review traced the resulting formula to Ihara. The recorded experiment then enclosed the centering constant.",
+      "remaining": "Which conclusions survive if the centering computation is taken away?",
+      "parents": [
+        "ihara",
+        "spectral"
+      ],
+      "sources": [
+        {
+          "label": "Dated research decisions",
+          "url": "../beyond-the-riemann-hypothesis-proof/#investigation"
+        },
+        {
+          "label": "Mathematical materials",
+          "url": "../beyond-the-riemann-hypothesis-proof/#materials"
+        },
+        {
+          "label": "Ihara, §§1.1–1.3",
+          "url": "https://www.kurims.kyoto-u.ac.jp/~kenkyubu/emeritus/ihara/Publications-and-Recent-Preprints/RecentArticles/pdf-files/1A.pdf"
+        }
+      ],
+      "relations": [
+        {
+          "from": "ihara",
+          "kind": "logical",
+          "description": "The cited relative formula follows by subtracting Ihara’s two field identities."
+        },
+        {
+          "from": "spectral",
+          "kind": "influence",
+          "description": "The dated request to critique the spectral investigation preceded the reply identifying the aggregate symmetry."
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "date": "2 Dec · after 20:45 UTC",
+      "title": "A finite silence forces indefinitely late fluctuation",
+      "provenance": "Observed research record",
+      "status": "Derived bound and exact arithmetic",
+      "inherited": "The relative formula describes the silent beginning with a single unknown center.",
+      "added": "An advisor suggested comparing two readings. Their common unknown cancels. A third reading also removes a vertical offset. For this count, silence alone forces an absolute excursion above 9.08888 and tail diameter above 8.38679. In a later step, the researchers used the sign of every remaining weight at any chosen cutoff. Optimizing that guarantee gives 9.11996955… as the exact limit of the relaxed problem. At Y = 17,500², the sign-only guarantee is 9.119969554207…. Keeping one verified prime at that same cutoff raises the guaranteed distance above 9.12016.",
+      "remaining": "What wait precedes a close return? Which other extensions have long enough silent beginnings to yield comparable bounds?",
+      "parents": [
+        "symmetry"
+      ],
+      "sources": [
+        {
+          "label": "Center-independent fluctuation",
+          "url": "../beyond-the-riemann-hypothesis-proof/#claim-absolute-gap"
+        },
+        {
+          "label": "Best guarantee from the sign alone",
+          "url": "../beyond-the-riemann-hypothesis-proof/#claim-relaxed-limit"
+        },
+        {
+          "label": "Try the one-prime certificate",
+          "url": "../beyond-the-riemann-hypothesis-proof/?one=0#claim-prime-breaks-limit"
+        },
+        {
+          "label": "Current evidence by claim",
+          "url": "../beyond-the-riemann-hypothesis-proof/#standing"
+        },
+        {
+          "label": "Mathematical materials",
+          "url": "../beyond-the-riemann-hypothesis-proof/#materials"
+        }
+      ],
+      "relations": [
+        {
+          "from": "symmetry",
+          "kind": "logical",
+          "description": "The exact early expression is the input for eliminating the unknown center."
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "date": "2 Dec 2026 · later that afternoon",
+      "title": "How many waves can follow a changing count?",
+      "inherited": "The relative formula gives an equation for each count. Positivity supplies a way to compare many conductors while keeping the progression fixed.",
+      "added": "The deepest dips grow like the logarithm of the conductor. They return for each fixed count while becoming rarer across the family. A fit with only a fixed multiple of log log D waves still leaves a definite mean-square remainder on the log D scale.",
+      "remaining": "The argument gives a necessary frequency budget. The least sufficient budget and a practical waiting time for the deep dips remain open.",
+      "parents": [
+        "symmetry",
+        "silence"
+      ],
+      "sources": [
+        {
+          "label": "Family theorem, assumptions and checks",
+          "url": "../beyond-the-riemann-hypothesis-proof/#claim-family"
+        },
+        {
+          "label": "Derivations and reproducible evidence",
+          "url": "../beyond-the-riemann-hypothesis-proof/#materials"
+        }
+      ],
+      "provenance": "Observed research record",
+      "status": "Downstream written theorem with an independent mathematical review",
+      "relations": [
+        {
+          "kind": "logical",
+          "description": "The signed spectral formula and a fixed base measure control the family.",
+          "from": "symmetry"
+        },
+        {
+          "kind": "logical",
+          "description": "The equation for the early profile extends to cutoffs with nonnegative prime-power contributions.",
+          "from": "silence"
+        }
+      ]
+    },
+    {
+      "id": "positivity",
+      "date": "2 Dec 2026 · final theorem review",
+      "title": "When can incomplete evidence strengthen a theorem?",
+      "inherited": "The relative formula already records every contributing prime power as a nonnegative weight. The two-reading argument had set this sum to zero during the silence.",
+      "added": "Keeping its sign extends the lower bound to every cutoff. At one fixed cutoff, retaining one verified entry, then 715, then 4,896,601 progressively strengthens the same absolute-excursion bound. A separate computation verifies the bound with no entries.",
+      "remaining": "The next verified positive entry can strengthen this inequality. Certifying that a spectral line survives still requires checking every possible cancelling label at that ordinate. Historical priority and effective waiting times remain open.",
+      "parents": [
+        "silence",
+        "family"
+      ],
+      "sources": [
+        {
+          "label": "Change the verified subset at one cutoff",
+          "url": "../beyond-the-riemann-hypothesis-proof/#claim-positive"
+        },
+        {
+          "label": "Download the two-reading proof and arithmetic",
+          "url": "../beyond-the-riemann-hypothesis-proof/#materials"
+        }
+      ],
+      "provenance": "Observed research record",
+      "status": "Written derivation and independent arithmetic replay",
+      "relations": [
+        {
+          "from": "silence",
+          "kind": "logical",
+          "description": "Replace the early zero sum by its one-sided bound; the unknown center still cancels."
+        },
+        {
+          "from": "family",
+          "kind": "logical",
+          "description": "Positive prime-power contributions also control the conductor asymptotic."
+        }
+      ]
+    }
+  ],
+  "relation_types": {
+    "context": "Historical comparison",
+    "influence": "Documented influence",
+    "logical": "Logical dependency",
+    "computation": "Computational derivation"
+  }
+}

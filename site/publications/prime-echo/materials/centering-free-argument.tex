@@ -1,0 +1,67 @@
+\section*{The silent interval}
+Let \(L/K\) be a quadratic extension in which no real place becomes complex. Use the normalization of the analytic supplement, \(h=[K:\mathbb Q]\), \(a=1/h\), \(C=h^{-1}\log N_{K/\mathbb Q}\mathfrak d_{L/K}\ge0\). Assume the relative weighted count is silent up to \(Y>1\), including a first arrival at the endpoint where its individual weight is zero. Put \(U=\log Y\). No central nonvanishing premise is needed here. For the fixed pair \(C=\log9239\).
+
+\paragraph{Two readings eliminate the unknown center.}
+On the effective critical-line branch the relative explicit formula gives
+\[
+ P(u)=P(0)X(u)+F(u),\qquad
+ X(u)=\cosh(u/2),\qquad F(u)=(C-2au)\sinh(u/2)\quad(0\le u\le U).
+\]
+Indeed \(G(u)=(-au-c)e^{u/2}\) on the silence and
+\(E(u)=(C+c-au)e^{-u/2}\). In \(P=G-E\) all dependence on \(c\) has coefficient \(-2X(u)\), and \(P(0)=-C-2c\). Comparing \(u=0,U\) and applying the triangle inequality yields
+\[
+ \limsup_{u\to\infty}|G(u)|\ \ge\
+ B(Y)=|C-2a\log Y|\,\frac{\sqrt Y-1}{\sqrt Y+1}.
+ \tag{G1}
+\]
+On the line, uniform almost periodicity returns the finite witness arbitrarily late and \(E\) tends to zero. If any effective off-line pole survives, the ordinary mean square diverges by the analytic supplement. Then \(\limsup|G|=\infty\), so the inequality holds on that branch too. Real-axis zero exclusions, individual spectral evaluations, and a numerical value of \(c\) are unnecessary. The conclusion is about absolute size. Resolving its sign requires other information. When \(C>0\), on any sequence of qualifying field pairs with \(Y\to\infty\) and \((\log Y)/(h C)\to0\), the lower bound divided by \(C\) tends to one. This implication imposes no assertion that a specified sequence of gaps exists.
+
+\paragraph{How sharp is the two-point bound?}
+For \(K_U=C-2aU>0\) put \(B=K_U\tanh(U/4)\). If \(K_U\ge B+4a\), the member \(P_B(u)=-B X(u)+F(u)\) of the family of possible silent pieces is increasing. Twice its derivative is
+\((C-2au)\cosh(u/2)-(B+4a)\sinh(u/2)>0\).
+It runs from \(-B\) to \(+B\). Thus \(B\) exactly equals the minimum, over a free intercept \(P(0)\), of the largest absolute value anywhere in this silent interval. The fixed pair at \(Y=258721\) satisfies the sufficient condition. This sharpness concerns the information in the silent piece. Requiring a particular intercept to arise from a number field is an additional arithmetic constraint.
+
+\paragraph{Three readings eliminate a vertical offset as well.}
+Write the tail diameter \(D_\infty(G)=\lim_{T\to\infty}\sup_{v,w\ge T}|G(v)-G(w)|\). For \(0<u<U\), let \(\lambda=(X(u)-1)/(X(U)-1)\). Then
+\[
+ P(u)-(1-\lambda)P(0)-\lambda P(U)=F(u)-\lambda F(U).
+\]
+The bracketed linear combination of endpoint values lies between those values. Hence the diameter of the silent profile dominates the right-hand side. As a function of \(x=X(u)>1\),
+\[
+ \frac{d^2 F}{dx^2}
+   =-\frac{C+2a(\sinh u-u)}{\sinh^3(u/2)}<0 .
+\]
+The right-hand side of the three-reading identity is the height of a strictly concave curve above its chord. Its maximum, at the unique point whose tangent has the chord's slope, is the \emph{exact} minimum range over every possible silent intercept. Choosing \(P(0)=-F(U)/(X(U)-1)\) levels the two endpoint values and realizes that minimum. Taking just the geometric-midpoint cutoff \(u=U/2\) gives the simple explicit bound
+\[
+ D_\infty(G)\ \ge\
+ \tanh(U/8)\{C+aU[\cosh(U/4)-1]\}.                         \tag{G2}
+\]
+Uniform recurrence proves the transfer to the tail on the line. In the off-line case every tail is unbounded in absolute value and has infinite diameter. This formulation remains meaningful even if a general count escapes in one direction.
+
+\paragraph{A fixed-pair consequence.}
+At \(Y=250000\), (G1) is greater than \(9.08828\). At the first contributing prime \(Y=258721\) it is greater than \(9.08888\). Equation (G2) already gives a tail diameter greater than \(8.38\) with no unknown center, numerical zero, or sign input. The elementary computation in \texttt{gap\_principle.py} uses outward integer arithmetic. The separate sharper signed levels are obtained from the three-point Dirichlet certificate. The source of the two-point suggestion was the author's advisor discussion on 2 December 2026. The formula from which it follows is Ihara's relative explicit formula. The sharpness and range calculation above are deductions for this edition. Their historical priority remains open.
+
+The strictly concave contrast has its unique maximum at a cutoff in \(541.47165<y<541.47166\). Opposite derivative signs at these two rational numbers bracket the maximizer. The left tangent is an upper bound, while the function value there supplies a lower bound. The two give
+\[
+   8.38679977467972958
+      < \min_z\{\max_{[0,U]}(zX+F)-\min_{[0,U]}(zX+F)\}
+      <8.38679977467972964 .
+\]
+The geometric midpoint already gives \(8.3864096795\). Both comparisons concern the information in the early profile. Calculating the actual centering constant gives the separately certified downward and upward levels, whose difference exceeds \(9.36041\).
+
+\paragraph{The equation between consecutive arrivals.}
+In the sense of distributions on \(u>0\),
+\[
+ (D_u^2-\tfrac14)P(u)=-2a\cosh(u/2)
+     +\sum_n\lambda(n)n^{-1/2}\delta_{\log n}(u).
+\]
+Here \(\lambda(n)\) denotes the coefficients in \(S(y)\).
+At each positive arrival the function is continuous and its first derivative jumps by \(\lambda(n)/\sqrt n\). On even extension to all real \(u\), reflect the positive arrivals and add \(C\delta_0\). Substitution of \(\lambda(n)(\exp(u/2)/n-\exp(-u/2))_+\) on its support, term by term in the finite arithmetic sum, proves the identity on positive arguments. The slope jump at zero follows from the right derivative \(C/2\). This use of a Green function also explains why three measurements of a suitably rescaled profile recover one arithmetic weight. Absolute convergence of a cosine expansion alone would not justify differentiating it twice pointwise.
+
+\paragraph{How often?}
+On the effective-line branch every strict witnessed level recurs on a set of positive lower density in \(u=\log y\). Take an open neighborhood of a strict witness. Uniform continuity gives a positive radius on which a smaller margin persists, and the approximate periods giving the remaining margin meet every interval of some finite length. Partition the late tail into equal blocks with room for this radius at both ends. Each contains an interval of that fixed positive length on the correct side of the level. This proves positive lower logarithmic density without computing the recurrence length. It gives no numerical time for the first return. The ordinary energy and uniform mass also yield an explicit density for smaller absolute levels: if \(0<t<\sigma\), \(M\) bounds \(\sum |b_\gamma|\), and the centered mean square exceeds \(\sigma^2\), then
+\[
+ \liminf_{T\to\infty}\frac{|\{0\le u\le T:|G(u)|>t\}|}{T}
+ \ \ge\ \frac{\sigma^2-t^2}{M^2-t^2}.
+\]
+Split the second moment at \(t\), bound the tail supremum by \(M+o(1)\), and let the error tend to zero. At the fixed pair one may use \(\sigma=0.06884\), \(M=19.534375\) and \(t=0.05\), which give a lower density greater than \(5.8674\times10^{-6}\). This density statement uses extra numerical information; (G1) and (G2) do not.

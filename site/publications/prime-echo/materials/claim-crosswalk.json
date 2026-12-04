@@ -1,0 +1,832 @@
+{
+  "edition": "2026-12-02 final author version, 10.5281/zenodo.24765207",
+  "purpose": "Each row identifies the precise claim, alternative sufficient evidence routes and primary technical source. A related page, slide or film chapter may teach part of the mechanism. Empty media fields mean the full claim belongs to the technical reading route. A lost source puts a result up for review when every recorded support route uses it.",
+  "sources": {
+    "Film/What-verified-entries-buy.mp4": "cf84d98aa87c83a77f518203e9d77039689792b50f075f6f038943864b84e3d1",
+    "Paper.pdf": "4ee0e481e2df12198c29a59057946c0e721cb0e5ff63c11f37ade14dfccd1bc7",
+    "Teaching-slides.pdf": "e2f01512bdeb9efa25be5c3e2db1a04cbc6eba877253e6697afd5aa01495d77b",
+    "Film.mp4": "80b19385b38ae6303a624c7300b3e6af29c1fb305ddecc503c5d081ed58df94b",
+    "Evidence-and-replay.zip": "e131c37316e4bc97aecae9658d3aabcbe45b8284aa62628641dc2905f919838d",
+    "Conductor-family.pdf": "20367c04e0808f96dffd0f8af58154bb2edddbf2a32ad9768887ee46673a7b0a",
+    "Conductor-bound.pdf": "4ed55ccb4cd80c614e2385a8fffecf5e64e51666bdee6078f9b865a0f5296d93",
+    "Mathematical-supplement.pdf": "ef9cee1762ac735707ff63f73fbc4404a1823a1ef701ed1e5678a8ffb02e49de",
+    "Numerical-methods.pdf": "02dfb480f82208d5cf537080e71dd1c343c1d8c90eca8ac4aa9378d0fd7b6064",
+    "Prior-work.pdf": "f02b830770377452b1c2dc2600f6bfdaa5aea72616dd7ec38ef1d95f08249ccd",
+    "Silent-interval.pdf": "f53c16819cf70a6b6d23be7793c0fb8409768b9eb129cc639535854a89b2bdbb",
+    "Research-record.pdf": "3fedb04a8872b1611d31043e8419016b40b4590a1e1a9d617c9b41ba3b1ed3c9",
+    "One-verified-prime.pdf": "0161c0b9cb6bdc3cefd29fea3e4aba2fae69623088c429bb9189415232906765",
+    "Verification/Sharpness-and-one-prime/receipt.json": "a0644e76b0b78fe4f2186c75998c09d3efaf9b74386a518a454c6feac3cd416f",
+    "Every-finite-extension.pdf": "1cc05bb32127378f8bbbdef9c77f1ec8f8fb7b2cf0be7c57d35188973829e60a",
+    "Minimum-sufficient-evidence.pdf": "50ca39af6ec4d5e1f74aa1508193662d93513be4176da152fafbd0e4008c53db",
+    "Finite-window-coherence.pdf": "9b03a97f67c5b3629e971f2ed06dde87604c6677be581b353e362a2425535a88",
+    "Research-extensions.zip": "a94d874bc660fb0ea17e2d12c6212350f4df52f2aefa36b5a4020cb7499e6cdc"
+  },
+  "definitions": {
+    "analytic": "The relative formula, signed mass and recurrence or ordinary-divergence proof.",
+    "direct": "23,040 three-point Dirichlet log-modulus enclosures and rational propagation.",
+    "sieve": "Independent 10^12 prime-power census, enclosed moments and analytic tails.",
+    "finite-inventory": "Exact first prime-power checks through both early witness cutoffs.",
+    "silent-optimum": "Derivative and rational checks proving the unique optimizing integer.",
+    "dirichlet-line": "Upstream theorem places every nontrivial primitive Dirichlet zero on the line.",
+    "one-sided": "Upstream one-sided bound for this remainder.",
+    "base-real": "Nonprincipal base functions are zero-free for real 1/2 < s < 1 (Platt 7.1), and zeta by eta.",
+    "twists-closed": "All 3,840 twist families' labels checked on the closed real interval [1/2,1].",
+    "base-central": "Platt 7.2 and zeta via eta establish base nonvanishing at 1/2.",
+    "gap-principle": "Elimination of the silent intercept, minimax proof and outward rational arithmetic.",
+    "cap": "No-sample spectral mass cap from the completed logarithmic derivatives and positive prime weights.",
+    "family": "The fixed-base comparison of two positive spectral measures and the positive sinc-squared kernel.",
+    "named-zero": "The signed label coverage and checks at each separately named complex zero.",
+    "ihara-source": "The identified historical publication and equation-level comparison with the relative sum.",
+    "fundamental-formula": "The analytic formula for the arithmetic count and its spectral profile, as derived here.",
+    "positive-moments": "Archived outward A,B sums of verified positive contributions through a cutoff at or below Y.",
+    "family-weights": "Nonnegative relative prime-power weights and the equation of motion for the fixed progression.",
+    "relaxed-model": "All bounded even continuous profiles with the given conductor atom, smooth forcing and a locally finite nonnegative remainder measure.",
+    "extremizer": "The even triangular test and the periodic folded extremizer both attain the optimized guarantee.",
+    "one-prime": "Primality, congruence, quadratic nonresiduosity of 258721 and an exact rational interval for its contribution.",
+    "degree-proofs": "Dedekind Euler products, the real-place factor, the signed residue identity, a nonnegative kernel and the bounded-versus-unbounded alternative.",
+    "dedekind-line": "Individual Dedekind zeta zeros of each field in the chosen fixed-base family lie on the critical line.",
+    "entry-optimization": "The verified short census, the decreasing envelope for every later norm, the unique optimal cutoff and outward arithmetic for all 17 prefixes.",
+    "cusp-structure": "The even profile's local equation before its first genuine prime-power contribution and the one-sided derivative of the exponential kernel.",
+    "pulse-proof": "The periodized exponential has mean 4/T, the prescribed origin jump and a nonnegative residual in the relaxed class.",
+    "gaussian-check": "Four complete raw spectral masses, endpoint sign brackets, full normalization, a positive Gaussian kernel and an enclosure for the omitted mass.",
+    "endpoint-check": "The actual modulus-eight progression through 16, complete masses of eight primitive spectra and a signed tail enclosure for one common endpoint functional."
+  },
+  "claims": [
+    {
+      "id": "RANGE",
+      "statement": "The fixed corrected waveform returns uniformly on windows; the tail range of G is [inf P,sup P].",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "one-sided",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "recurrence",
+      "primary_technical_source": "Mathematical-supplement.pdf",
+      "related_paper_page": 5,
+      "paper_section_label": "thm:echo",
+      "related_record_page": 9,
+      "record_section_label": "prop:echo",
+      "related_slide": 11,
+      "short_film": null,
+      "film_chapter_start": "05:02",
+      "article_anchor": "#claim-recurrence"
+    },
+    {
+      "id": "SILENCE",
+      "statement": "The first contributing prime power is 258721. The weighted count is zero through its arrival.",
+      "sufficient_routes": [
+        [
+          "finite-inventory"
+        ]
+      ],
+      "site_anchor": "silence",
+      "primary_technical_source": "Silent-interval.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 8,
+      "record_section_label": "eq:silence",
+      "related_slide": 4,
+      "short_film": null,
+      "film_chapter_start": "00:00",
+      "article_anchor": "#claim-silence"
+    },
+    {
+      "id": "DOWN-FINE",
+      "statement": "Arbitrarily late G is below -9.12374.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "echo-neg",
+      "primary_technical_source": "Numerical-methods.pdf",
+      "related_paper_page": 12,
+      "paper_section_label": "tab:levels",
+      "related_record_page": 10,
+      "record_section_label": "tab:levels",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": "05:02",
+      "article_anchor": "#claim-echo-neg"
+    },
+    {
+      "id": "DOWN-COARSE",
+      "statement": "Arbitrarily late G is below -9.12370.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "echo-neg",
+      "primary_technical_source": "Numerical-methods.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 10,
+      "record_section_label": "tab:levels",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-echo-neg"
+    },
+    {
+      "id": "SILENT-ORIGINAL",
+      "statement": "The prime-free cutoff 245389 gives an upward level above +0.22424.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "silent-pos",
+      "primary_technical_source": "Mathematical-supplement.pdf",
+      "related_paper_page": 12,
+      "paper_section_label": "tab:levels",
+      "related_record_page": 10,
+      "record_section_label": "tab:levels",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": "05:02",
+      "article_anchor": "#claim-silent-pos"
+    },
+    {
+      "id": "SILENT-COARSE",
+      "statement": "The prime-free cutoff 245389 gives an upward level above +0.21439.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "silent-pos",
+      "primary_technical_source": "Numerical-methods.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 10,
+      "record_section_label": "tab:levels",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-silent-pos"
+    },
+    {
+      "id": "SILENT-OPT",
+      "statement": "The best silent integer is 250573 and its profile height exceeds +0.22425.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "finite-inventory",
+          "direct",
+          "silent-optimum"
+        ],
+        [
+          "analytic",
+          "one-sided",
+          "base-real",
+          "twists-closed",
+          "finite-inventory",
+          "direct",
+          "silent-optimum"
+        ]
+      ],
+      "site_anchor": "silent-pos",
+      "primary_technical_source": "Mathematical-supplement.pdf",
+      "related_paper_page": 12,
+      "paper_section_label": "tab:levels",
+      "related_record_page": 8,
+      "record_section_label": "eq:silence",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": "05:02",
+      "article_anchor": "#claim-silent-pos"
+    },
+    {
+      "id": "UP-FINE",
+      "statement": "Arbitrarily late G exceeds +0.23666.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "one-prime-pos",
+      "primary_technical_source": "Numerical-methods.pdf",
+      "related_paper_page": 12,
+      "paper_section_label": "tab:levels",
+      "related_record_page": 10,
+      "record_section_label": "tab:levels",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": "05:02",
+      "article_anchor": "#claim-one-prime-pos"
+    },
+    {
+      "id": "UP-COARSE",
+      "statement": "Arbitrarily late G exceeds +0.22378.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "site_anchor": "one-prime-pos",
+      "primary_technical_source": "Numerical-methods.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 10,
+      "record_section_label": "tab:levels",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-one-prime-pos"
+    },
+    {
+      "id": "RMS",
+      "statement": "The ordinary limiting RMS after any fixed offset exceeds 0.06884.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "direct"
+        ],
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "sieve"
+        ]
+      ],
+      "site_anchor": "rms-0",
+      "primary_technical_source": "Numerical-methods.pdf",
+      "related_paper_page": 12,
+      "paper_section_label": "tab:levels",
+      "related_record_page": 10,
+      "record_section_label": "cor:levels",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-rms-0"
+    },
+    {
+      "id": "RMS-FINE",
+      "statement": "The ordinary limiting RMS after any fixed offset exceeds 0.06884555.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "direct"
+        ]
+      ],
+      "site_anchor": "rms-0",
+      "primary_technical_source": "Numerical-methods.pdf",
+      "related_paper_page": 12,
+      "paper_section_label": "tab:levels",
+      "related_record_page": 10,
+      "record_section_label": "tab:levels",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-rms-0"
+    },
+    {
+      "id": "GAP-ABS",
+      "statement": "Silence through 258721 forces limiting absolute amplitude above 9.08888. Its sharp intercept-only minimax value is enclosed.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "gap-principle"
+        ]
+      ],
+      "site_anchor": "claim-absolute-gap",
+      "primary_technical_source": "Silent-interval.pdf",
+      "related_paper_page": 6,
+      "paper_section_label": "thm:bound",
+      "related_record_page": 12,
+      "record_section_label": "thm:silence",
+      "related_slide": 6,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-absolute-gap"
+    },
+    {
+      "id": "GAP-SPAN",
+      "statement": "Silence alone forces tail diameter above 8.38679. Three readings give the sharp free-intercept range.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "gap-principle"
+        ]
+      ],
+      "site_anchor": "claim-gap-span",
+      "primary_technical_source": "Silent-interval.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 12,
+      "record_section_label": "thm:silence",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-gap-span"
+    },
+    {
+      "id": "DOWN-NOSAMPLE",
+      "statement": "A spectral mass cap and nonnegative prime weights force an arbitrarily late dip below -9.11914 without L-value samples or a prime inventory.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "cap"
+        ]
+      ],
+      "site_anchor": "claim-no-sample",
+      "primary_technical_source": "Conductor-family.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 16,
+      "record_section_label": "thm:family",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-no-sample"
+    },
+    {
+      "id": "FAMILY-REACH",
+      "statement": "At fixed Q the limiting downward and absolute amplitudes are each log D + O_Q(log log D) as the eligible conductor D grows.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "site_anchor": "claim-family",
+      "primary_technical_source": "Conductor-family.pdf",
+      "related_paper_page": 9,
+      "paper_section_label": "thm:family",
+      "related_record_page": 16,
+      "record_section_label": "thm:family",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-family",
+      "fixed_window_corollary": {
+        "page": 10,
+        "statement": "For each fixed U, sup over 0 ≤ u ≤ U of |G_D(u)|/log D tends to zero, while taking the late-time supremum first gives asymptotic ratio one. The observation window is fixed independently of D.",
+        "companion": "Conductor-family.pdf",
+        "assumptions": "Fixed modulus and the nontrivial primitive Dirichlet zero-location premise of the family theorem."
+      }
+    },
+    {
+      "id": "FAMILY-RARE",
+      "statement": "For the same family, limiting RMS squared divided by (log D)^2 is O_Q(1/log log D). Each fixed fractional deep excursion eventually recurs while its upper logarithmic density tends to zero across conductors.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "site_anchor": "claim-family",
+      "primary_technical_source": "Conductor-family.pdf",
+      "related_paper_page": 11,
+      "paper_section_label": "thm:rare",
+      "related_record_page": 16,
+      "record_section_label": "thm:family",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-family"
+    },
+    {
+      "id": "NAMED-ZEROS",
+      "statement": "Arithmetic certification of the named noncanceled frequencies continues to stand if the centering computation is withheld.",
+      "sufficient_routes": [
+        [
+          "named-zero"
+        ]
+      ],
+      "site_anchor": "cancellation",
+      "primary_technical_source": "Mathematical-supplement.pdf",
+      "related_paper_page": 14,
+      "paper_section_label": "sec:record",
+      "related_record_page": 26,
+      "record_section_label": "sec:num",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": "02:44",
+      "article_anchor": "#claim-cancellation"
+    },
+    {
+      "id": "IHARA-CREDIT",
+      "statement": "The normalized relative prime-ideal explicit formula and its smoothing are attributable by exact comparison to Ihara (2006).",
+      "sufficient_routes": [
+        [
+          "ihara-source",
+          "fundamental-formula"
+        ]
+      ],
+      "site_anchor": "prior-art",
+      "primary_technical_source": "Prior-work.pdf",
+      "related_paper_page": 4,
+      "paper_section_label": "prop:exact",
+      "related_record_page": 6,
+      "record_section_label": "sec:structure",
+      "related_slide": 5,
+      "short_film": null,
+      "film_chapter_start": "02:44",
+      "article_anchor": "#prior-art"
+    },
+    {
+      "id": "FAMILY-ENERGY",
+      "statement": "The limiting uncentered mean square obeys liminf sigma_D squared / log D >= 2/h.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "site_anchor": "claim-family",
+      "primary_technical_source": "Conductor-family.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 16,
+      "record_section_label": "thm:family",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-family"
+    },
+    {
+      "id": "FAMILY-FIT",
+      "statement": "For every fixed A, after optimally removing at most A log log D ordinates, the residual long-time mean square divided by log D has a strictly positive explicit lower limit bound.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "site_anchor": "claim-family",
+      "primary_technical_source": "Conductor-family.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 16,
+      "record_section_label": "thm:family",
+      "related_slide": 9,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-family"
+    },
+    {
+      "id": "POS-EMPTY",
+      "statement": "Every cutoff gives an absolute-amplitude lower bound. With zero prime entries and Y=306250000, it exceeds 9.11996955.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "family-weights"
+        ]
+      ],
+      "site_anchor": "claim-positive",
+      "primary_technical_source": "Conductor-bound.pdf",
+      "related_paper_page": 6,
+      "paper_section_label": "thm:bound",
+      "related_record_page": 12,
+      "record_section_label": "thm:silence",
+      "related_slide": 7,
+      "short_film": "Film/What-verified-entries-buy.mp4",
+      "film_chapter_start": null,
+      "article_anchor": "#claim-positive"
+    },
+    {
+      "id": "POS-SUBSET",
+      "statement": "At fixed Y=10^12, retaining 4,896,601 verified positive entries raises the center-independent lower bound to 9.12372714.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "family-weights",
+          "positive-moments"
+        ]
+      ],
+      "site_anchor": "claim-positive",
+      "primary_technical_source": "Conductor-bound.pdf",
+      "related_paper_page": 11,
+      "paper_section_label": "sec:numbers",
+      "related_record_page": 12,
+      "record_section_label": "thm:silence",
+      "related_slide": 6,
+      "short_film": "Film/What-verified-entries-buy.mp4",
+      "film_chapter_start": null,
+      "article_anchor": "#claim-positive"
+    },
+    {
+      "id": "RELAXED-SHARP",
+      "statement": "Among bounded even profiles with the specified impulse, smooth term and nonnegative extra forcing, the smallest possible supremum norm is exactly the optimized empty-census guarantee.",
+      "sufficient_routes": [
+        [
+          "relaxed-model",
+          "extremizer"
+        ]
+      ],
+      "site_anchor": "claim-relaxed-limit",
+      "primary_technical_source": "One-verified-prime.pdf",
+      "related_paper_page": 7,
+      "paper_section_label": "prop:relaxed",
+      "related_record_page": 18,
+      "record_section_label": "prop:relaxed",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-relaxed-limit"
+    },
+    {
+      "id": "ONE-PRIME-CROSS",
+      "statement": "At Y = 17,500 squared, the single verified prime 258,721 ensures a late absolute excursion above 9.12016206356272, exceeding the best guarantee in the relaxed class by more than 0.00019250909679.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "family-weights",
+          "one-prime",
+          "relaxed-model",
+          "extremizer"
+        ]
+      ],
+      "site_anchor": "claim-prime-breaks-limit",
+      "primary_technical_source": "One-verified-prime.pdf",
+      "related_paper_page": 5,
+      "paper_section_label": "sec:bound",
+      "related_record_page": 19,
+      "record_section_label": "eq:adjoint",
+      "related_slide": 7,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-prime-breaks-limit"
+    },
+    {
+      "id": "ALL-FIELDS",
+      "statement": "For every finite extension of number fields, the smoothed splitting defect has the stated unconditional relative-discriminant lower bound. Its real-place correction is nonnegative.",
+      "site_anchor": "claim-all-fields",
+      "sufficient_routes": [
+        [
+          "degree-proofs"
+        ]
+      ],
+      "primary_technical_source": "Every-finite-extension.pdf",
+      "related_paper_page": 8,
+      "paper_section_label": "thm:general",
+      "related_record_page": 14,
+      "record_section_label": "thm:general",
+      "related_slide": 8,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-all-fields",
+      "independent_replay": {
+        "archive": "Research-extensions.zip",
+        "input": "fields/extension-proof.tex"
+      }
+    },
+    {
+      "id": "DEGREE-REACH",
+      "statement": "For fixed base K and relative logarithmic discriminant per added degree tending to infinity, individual Dedekind critical-line hypotheses give a negative and an absolute excursion asymptotic to C, quiet fixed windows and normalized mean square O_K(1/log κ).",
+      "site_anchor": "claim-growing-degree",
+      "sufficient_routes": [
+        [
+          "degree-proofs",
+          "dedekind-line"
+        ]
+      ],
+      "primary_technical_source": "Every-finite-extension.pdf",
+      "related_paper_page": 14,
+      "paper_section_label": "tab:record",
+      "related_record_page": 21,
+      "record_section_label": "prop:grow",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-growing-degree",
+      "independent_replay": {
+        "archive": "Research-extensions.zip",
+        "input": "fields/extension-proof.tex"
+      }
+    },
+    {
+      "id": "OPTIMAL-ENTRY-BUDGET",
+      "statement": "Across all choices of at most k genuine entries and all cutoffs of this two-endpoint test, the exact minimum counts to pass 9.1200, 9.1202, 9.1204 and 9.1206 are 1, 2, 5 and 10.",
+      "site_anchor": "claim-evidence-budget",
+      "sufficient_routes": [
+        [
+          "entry-optimization",
+          "analytic",
+          "family-weights"
+        ]
+      ],
+      "primary_technical_source": "Minimum-sufficient-evidence.pdf",
+      "related_paper_page": 7,
+      "paper_section_label": "cor:prime",
+      "related_record_page": 22,
+      "record_section_label": "sec:budget",
+      "related_slide": 7,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-evidence-budget",
+      "independent_replay": {
+        "archive": "Research-extensions.zip",
+        "input": "witness/curve.json"
+      }
+    },
+    {
+      "id": "CUSP",
+      "statement": "The conductor gives the origin derivative jump. Finite smooth even cosine sums have zero origin derivative, and adding the exact decaying exponential to the spectral profile removes the singularity there.",
+      "site_anchor": "claim-origin-impulse",
+      "sufficient_routes": [
+        [
+          "cusp-structure"
+        ]
+      ],
+      "primary_technical_source": "Finite-window-coherence.pdf",
+      "related_paper_page": 5,
+      "paper_section_label": "eq:motion",
+      "related_record_page": 3,
+      "record_section_label": "eq:motion",
+      "related_slide": 5,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-origin-impulse",
+      "independent_replay": {
+        "archive": "Research-extensions.zip",
+        "input": "fields/extension-proof.tex"
+      }
+    },
+    {
+      "id": "PULSE",
+      "statement": "For the sign-only relaxation, a periodically recurring even waveform can have mean zero, a negative extreme of order C and a positive maximum bounded by 4r. The stronger positive arithmetic maximum remains open.",
+      "site_anchor": "claim-signed-limit",
+      "sufficient_routes": [
+        [
+          "pulse-proof"
+        ]
+      ],
+      "primary_technical_source": "Finite-window-coherence.pdf",
+      "related_paper_page": 7,
+      "paper_section_label": "prop:relaxed",
+      "related_record_page": 18,
+      "record_section_label": "sec:relaxed",
+      "related_slide": 9,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-signed-limit",
+      "independent_replay": {
+        "archive": "Research-extensions.zip",
+        "input": "comparison/models.json"
+      }
+    },
+    {
+      "id": "GAUSSIAN-Q8",
+      "statement": "For the four twist characters of Q=8, d=7 the conditional Gaussian coherence intervals at T=1,4,16 are pairwise disjoint. The check retains 498 rigorously bracketed signed occurrences and over 96.3357 percent of the full mass.",
+      "site_anchor": "claim-coherence-window",
+      "sufficient_routes": [
+        [
+          "gaussian-check",
+          "dirichlet-line"
+        ]
+      ],
+      "primary_technical_source": "Finite-window-coherence.pdf",
+      "related_paper_page": 13,
+      "paper_section_label": "sec:prior",
+      "related_record_page": 22,
+      "record_section_label": "sec:twoways",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-coherence-window",
+      "independent_replay": {
+        "archive": "Research-extensions.zip",
+        "input": "gaussian/certificate.json"
+      }
+    },
+    {
+      "id": "SAME-TARGET-Q8",
+      "statement": "At Q=8, d=7, Y=16 the source identity and a positive-mass spectral calculation both prove the same endpoint measurement exceeds 1.9. The first equal-length prefix of the verified spectral lists that certifies it under the stated tail rule has 23 positive brackets per character.",
+      "site_anchor": "claim-same-measurement",
+      "sufficient_routes": [
+        [
+          "endpoint-check",
+          "dirichlet-line"
+        ]
+      ],
+      "primary_technical_source": "Finite-window-coherence.pdf",
+      "related_paper_page": null,
+      "paper_section_label": null,
+      "related_record_page": 22,
+      "record_section_label": "sec:twoways",
+      "related_slide": null,
+      "short_film": null,
+      "film_chapter_start": null,
+      "article_anchor": "#claim-same-measurement",
+      "independent_replay": {
+        "archive": "Research-extensions.zip",
+        "input": "comparison/same-target.json"
+      }
+    }
+  ]
+}

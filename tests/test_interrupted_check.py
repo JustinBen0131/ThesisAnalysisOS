@@ -161,8 +161,8 @@ class WhatWasAlreadyEstablished(Project):
 
     def test_a_failure_on_these_files_is_not_erased_by_a_rerun_that_did_not_finish(self):
         flag = self.tmp / "now_slow"            # outside the workspace: the files the check is filed under stay the same
-        self.project('"{0}" -c "import os, sys, time; time.sleep(6) if os.path.exists(r\'{1}\') else sys.exit(1)"'.format(
-            sys.executable, flag))
+        self.project('"{0}" -c "import os, sys, time; time.sleep(6) if os.path.exists(\'../now_slow\') else sys.exit(1)"'.format(
+            sys.executable))
         code, said = self.run_gate(30)
         self.assertEqual(code, 1, said)
         self.assertIn("ran now and failed (exit 1)", said)
@@ -242,8 +242,8 @@ class WhatAnOlderRecordCannotSay(Project):
 
     def test_a_run_stopped_now_says_so_over_an_older_stored_copy(self):
         flag = self.tmp / "now_slow"
-        self.project('"{0}" -c "import os, sys, time; time.sleep(6) if os.path.exists(r\'{1}\') else sys.exit(124)"'.format(
-            sys.executable, flag))
+        self.project('"{0}" -c "import os, sys, time; time.sleep(6) if os.path.exists(\'../now_slow\') else sys.exit(124)"'.format(
+            sys.executable))
         self.run_gate(30)
         _, known, _ = self.as_written_before("finished")
         before = known.read_bytes()

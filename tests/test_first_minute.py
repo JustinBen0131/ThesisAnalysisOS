@@ -102,12 +102,12 @@ finally:
         self.assertIn("read attempted socket.", run(control, expected=1))
 
         status = command("status", "--compact")
-        self.assertIn("TAOS Pendulum", status)
+        self.assertIn("What Still Holds Pendulum", status)
         self.assertIn("Doctor: green", status)
         hook = json.loads(run(self.paths.home / "hooks/session_start.py"))["hookSpecificOutput"]
         self.assertEqual(hook["hookEventName"], "SessionStart")
         # The independent reads can straddle UTC midnight.
-        current_date = r"^(TAOS Pendulum \| )\d{4}-\d{2}-\d{2}"
+        current_date = r"^(What Still Holds Pendulum \| )\d{4}-\d{2}-\d{2}"
         self.assertEqual(re.sub(current_date, "", hook["additionalContext"]), re.sub(current_date, "", status[:-1]))
         self.assertIn("policies/REVIEW.md", command("policy", "route", "review my work"))
         self.assertIn("unknown  check fit", command("why", "PEN-1"))
@@ -170,6 +170,11 @@ class FirstMinute(Project):
                          "the core commands come first, then a line says the rest is optional")
         self.assertLess(len(cli.GROUPS[0][1].split()), 8, "the core stays small enough to hold in the head")
         self.assertTrue(out.rstrip().endswith("Asked nothing, taos says where to start."))
+        with mock.patch.object(sys, "argv", ["./wsh"]):
+            self.assertEqual(said("--help")[1].splitlines()[0], "usage: wsh [--home HOME] <command> ...")
+            self.assertIn("Asked nothing, wsh says where to start.", said("help")[1])
+            self.assertIn("wsh --help", said("--home", self.home)[1])
+            self.assertIn("Every command: wsh --help", said("unknown-command")[2])
         self.assertIn(" ".join(page.PROMISE[:1]), out, "the help opens with the promise, in the words of the opener")
         self.assertEqual(said("help")[:2], (0, out), "`taos help` is the help")
         self.assertTrue(said("status", "--help")[1].startswith("usage: taos status "), "a command keeps its own usage line")
@@ -195,7 +200,7 @@ class FirstMinute(Project):
     def test_the_folder_option_may_be_shortened_as_before(self):
         code, out, err = said("--hom", self.home, "status", "--compact")
         self.assertEqual((code, err), (0, ""))
-        self.assertTrue(out.startswith("TAOS Pendulum |"))
+        self.assertTrue(out.startswith("What Still Holds Pendulum |"))
         self.assertEqual(said("--home=" + self.home, "status", "--compact")[1], out)
 
     def test_it_says_its_version(self):
@@ -305,7 +310,7 @@ class Status(Project):
         _, piped, _ = said("--home", self.home, "status")
         _, full = seen("--home", self.home, "status", "--full")
         self.assertEqual(full.replace("./taos", "taos"), piped.replace("./taos", "taos"), "the same text, however taos was started")
-        self.assertTrue(piped.startswith("TAOS Pendulum |"), "the agent's text is untouched")
+        self.assertTrue(piped.startswith("What Still Holds Pendulum |"), "the agent's text is untouched")
         self.assertNotEqual(piped, seen("--home", self.home, "status")[1])
 
 

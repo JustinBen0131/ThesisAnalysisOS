@@ -1,0 +1,21 @@
+/* The bar on the "Listen to the count" chart can be taken hold of. Pairs with lab-drag.js. */
+#ef-graph.lab-ready{cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#ef-graph.lab-dragging{cursor:grabbing}
+#lab-layer.is-off{display:none}
+/* beyond the cutoff nothing has been counted yet, so that part of the curve waits behind a veil */
+.lab-veil{fill:var(--ef-chart,Canvas);opacity:0;pointer-events:none;transition:opacity .2s ease}
+#lab-layer.has-veil .lab-veil{opacity:.68}
+.lab-grip{fill:var(--ef-trace,currentColor);stroke:var(--ef-chart,Canvas);stroke-width:2.5;pointer-events:none;
+  transform-box:fill-box;transform-origin:center;transition:transform .15s ease}
+#ef-graph:hover .lab-grip,#ef-graph.lab-dragging .lab-grip{transform:scale(1.3)}
+#ef-graph.lab-ready #ef-paths .ef-marker{stroke:var(--ef-trace,currentColor);stroke-width:1.8;stroke-dasharray:none}
+.lab-hint{fill:var(--ef-secondary,currentColor);font:650 11.5px/1 "Welcome Sans",system-ui,sans-serif;letter-spacing:.09em;
+  text-transform:uppercase;pointer-events:none;transition:opacity .3s ease}
+#lab-layer.is-used .lab-hint{fill:var(--ef-ink,currentColor)}
+/* the moment the bar meets the value the chart marks */
+.lab-ring{fill:none;stroke:var(--ef-trace,currentColor);stroke-width:2;pointer-events:none;
+  transform-box:fill-box;transform-origin:center;animation:lab-ring .75s ease-out forwards}
+@keyframes lab-ring{from{transform:scale(1);opacity:.95}to{transform:scale(6);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .lab-veil,.lab-grip,.lab-hint{transition:none}
+}

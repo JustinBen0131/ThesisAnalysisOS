@@ -1,0 +1,8 @@
+# Preserve the bytes of deposited and author-supplied research inputs.
+* -text
+*.tex whitespace=-blank-at-eof
+*.vtt whitespace=-blank-at-eof
+# These three source-hashed owner records retain the whitespace of their deposited bytes.
+prime-echo/materials/final-science-replay.txt whitespace=-blank-at-eol
+prime-echo/materials/teaser-transcript.txt whitespace=-blank-at-eof
+prime-echo/materials/transcript.txt whitespace=-blank-at-eof

@@ -1,0 +1,111 @@
+{
+  "timezone": "UTC",
+  "date": "2026-12-02",
+  "scope": "Elapsed calendar time for this project and this iteration includes idle intervals and overlapping roles. The science endpoint precedes insertion of this timing note and delivery packaging. Human labor and counterfactual acceleration were not measured. The FINITE numerical runtime field in spectral/runtime.json is the separate monotonic process timer.",
+  "events": [
+    {
+      "id": "first_project_request",
+      "utc": "2026-12-02T05:26:26.396Z",
+      "source": "Timestamp of the operator's original project brief in the native conversation."
+    },
+    {
+      "id": "real_interval_announced",
+      "utc": "2026-12-02T07:12:06Z",
+      "source": "Shared project ledger announcement of the closed real-interval certificate, event 24."
+    },
+    {
+      "id": "first_zero_before",
+      "utc": "2026-12-02T15:35:32Z",
+      "source": "earlier/records/before-record.json"
+    },
+    {
+      "id": "first_zero_after",
+      "utc": "2026-12-02T15:37:12Z",
+      "source": "earlier/records/after-record.json"
+    },
+    {
+      "id": "iteration_request",
+      "utc": "2026-12-02T17:20:06.263Z",
+      "source": "Timestamp of the operator's cross-domain paper-advancement brief in the native conversation."
+    },
+    {
+      "id": "joint_board_record",
+      "utc": "2026-12-02T17:22:23Z",
+      "source": "Joint work request recorded in the local project ledger, event 25."
+    },
+    {
+      "id": "design",
+      "utc": "2026-12-02T17:26:03.823477+00:00",
+      "source": "spectral/design-receipt.json"
+    },
+    {
+      "id": "numeric_start",
+      "utc": "2026-12-02T17:33:20.781563+00:00",
+      "source": "spectral/runtime.json"
+    },
+    {
+      "id": "live_snapshot",
+      "utc": "2026-12-02T17:34:03.088795+00:00",
+      "source": "scope/live/observation.json"
+    },
+    {
+      "id": "numeric_finish",
+      "utc": "2026-12-02T17:40:18.489294+00:00",
+      "source": "spectral/runtime.json"
+    },
+    {
+      "id": "all_readers_finished",
+      "utc": "2026-12-02T17:44:47.400Z",
+      "source": "pilot/administration.json"
+    },
+    {
+      "id": "analytic_review_record",
+      "utc": "2026-12-02T17:51:43Z",
+      "source": "Joint ledger record of the strengthened mathematical result, event 39."
+    },
+    {
+      "id": "scientific_edition_complete",
+      "utc": "2026-12-02T18:17:26.131Z",
+      "source": "Contemporaneous observation after the final scientific figures, their finite-data readback, analytic manuscript and first complete revised PDF were available. Hashes below."
+    }
+  ],
+  "measurements": [
+    {
+      "id": "end_to_end_calendar",
+      "from": "first_project_request",
+      "to": "scientific_edition_complete",
+      "wall_seconds": 46259.735
+    },
+    {
+      "id": "focused_joint_iteration",
+      "from": "iteration_request",
+      "to": "scientific_edition_complete",
+      "wall_seconds": 3439.868
+    },
+    {
+      "id": "request_to_numerical_certificate",
+      "from": "iteration_request",
+      "to": "numeric_finish",
+      "wall_seconds": 1212.226
+    },
+    {
+      "id": "focused_numerical_wall",
+      "from": "numeric_start",
+      "to": "numeric_finish",
+      "wall_seconds": 417.708
+    },
+    {
+      "id": "request_to_analytical_result_record",
+      "from": "iteration_request",
+      "to": "analytic_review_record",
+      "wall_seconds": 1896.737
+    }
+  ],
+  "scientific_freeze_sha256": {
+    "main.pdf": "7462abe1e73f40b0c93c9636f69055b2de83f0d3bf0e8d17a43aeb7f6c6e7eef",
+    "fig_count.pdf": "a2bc317cfdfe5a52c24a694401c6ce871b2bcaba975a0efc68b0836b39ccd68e",
+    "fig_evidence.pdf": "90e8fb69c48da6592eccf8d3df211efffe745ec229593bd76a6f2fffca90a011",
+    "prime_count_1e13.npz": "5490eb9b1d8d15b9f2b44bb3e7864a3bd0b6069b51e84d501865c7f475f26080",
+    "finite-anchor.json": "d8843522294847c2509b5e18b93d90f68924675ad6d849bc9ab362c6f033bd7e"
+  }
+}

@@ -56,12 +56,13 @@ class Paths(object):
 
     @classmethod
     def discover(cls, start: Optional[Path] = None) -> "Paths":
-        env_home = os.environ.get("TAOS_HOME")
+        home_variable = "WSH_HOME" if os.environ.get("WSH_HOME") else "TAOS_HOME"
+        env_home = os.environ.get(home_variable)
         if env_home:
             candidate = Path(env_home).expanduser()
             if cls._is_home(candidate):
                 return cls(candidate)
-            raise TaosError("TAOS_HOME is set but {0} is not a TAOS home".format(candidate))
+            raise TaosError("{0} is set but {1} is not a What Still Holds home".format(home_variable, candidate))
 
         here = Path(start).expanduser().resolve() if start else Path.cwd().resolve()
         for directory in [here] + list(here.parents):
@@ -76,8 +77,8 @@ class Paths(object):
         if cls._is_home(own):                                        # `taos` was called answers
             return cls(own)
         raise TaosError(
-            "no TAOS home found from {0}. Run commands inside the OS clone, "
-            "or set TAOS_HOME to it.".format(here)
+            "no What Still Holds home found from {0}. Run commands inside the OS clone, "
+            "or set WSH_HOME to it.".format(here)
         )
 
     @staticmethod

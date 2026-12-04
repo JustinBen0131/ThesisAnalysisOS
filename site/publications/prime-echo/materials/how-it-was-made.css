@@ -1,0 +1,86 @@
+/* "How it was made": the piece that follows the ECHO figure on the release page. No script. Pairs with made.html. */
+.made{--made-blue:#0f67e6;--made-violet:#7a56b0;
+  --made-sans:"Welcome Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  margin:0;padding:clamp(1.4rem,3vw,2.6rem) 0 clamp(1.6rem,3vw,2.8rem)}
+@supports (color:light-dark(black,white)){
+.made{--made-blue:light-dark(#0f67e6,#5aa5ff); --made-violet:light-dark(#7a56b0,#a78bf2)}
+}
+/* Browsers without light-dark() (Safari before 17.5): the same colours, chosen by the same switches. */
+@supports not (color:light-dark(black,white)){
+:where(:root[data-reader-theme="dark"]) .made{--made-blue:#5aa5ff; --made-violet:#a78bf2}
+}
+.made h2{margin:.25rem 0 .7rem}
+.made-lede{max-width:46rem;margin:0 0 1.4rem;font-size:1.15rem;line-height:1.5}
+.made-svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* the same flat forms as the game: the author is the one blue form */
+.made-lines line{stroke:currentColor;stroke-width:1;opacity:.18}
+.made-lines .made-flow{opacity:.6;stroke-dasharray:3 7;animation:made-flow 2.4s linear infinite}
+.made-lines .made-into{opacity:.55;stroke-width:1.5}  /* the three who write the paper */
+.made-paper{fill:var(--w-paper,Canvas)}
+.made-pair{stroke:currentColor;stroke-width:1.5;stroke-dasharray:2 7;stroke-linecap:round;opacity:.7}
+.made-lead{fill:currentColor}
+.made-ref{fill:var(--made-violet)}
+.made-author{fill:var(--made-blue)}
+.made-halo{fill:none;stroke:var(--made-blue);stroke-width:1.5;transform-box:fill-box;transform-origin:center;
+  animation:made-halo 3.4s ease-out infinite}
+.made-paper{fill:none;stroke:currentColor;stroke-width:1.5}
+.made-paperlink:hover .made-paper,.made-paperlink:focus-visible .made-paper{stroke:var(--made-blue)}
+.made-t{fill:currentColor;font:600 17px/1 var(--made-sans)}
+.made-quiet{font-weight:500;font-size:15px;opacity:.72}
+@keyframes made-flow{to{stroke-dashoffset:-20}}
+@keyframes made-halo{from{transform:scale(1);opacity:.7}to{transform:scale(2.5);opacity:0}}
+
+/* the loop of light: direction from the author, the exchange between the two systems, the hand to the referees,
+   the verdicts into the paper. The timing lives in the picture itself (declarative animation, no script). */
+.made-pulse{pointer-events:none}
+.made-pulse-author{fill:var(--made-blue)}
+.made-pulse-lead{fill:currentColor}
+.made-pulse-ref{fill:var(--made-violet)}
+.made-glow{fill:none;stroke:var(--made-blue);stroke-width:5;pointer-events:none}
+.made-ref-open{fill:var(--w-paper,Canvas);stroke:var(--made-violet);stroke-width:2.5}
+
+/* each referee answers the pointer with its name; the drop-down below carries the same names for everyone */
+.made-hit{fill:transparent;pointer-events:all}
+.made-refg{cursor:default}
+.made-name{font-weight:600;font-size:15px;opacity:0;transition:opacity .15s ease;pointer-events:none}
+.made-refg:hover .made-name{opacity:1}
+.made-refg:hover .made-ref{stroke:currentColor;stroke-width:2}
+.made-count{transition:opacity .15s ease}
+.made-svg:has(.made-refg:hover) .made-count{opacity:0}
+
+/* the drop-down that names the eleven referees: a plain disclosure, no script, styled like the game's own */
+.made .made-refs{margin:.9rem 0 0;font:500 1rem/1.4 var(--made-sans)}
+.made .made-refs summary{display:inline-block;list-style:none;cursor:pointer;font-weight:600;
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;padding:.2rem 0}
+.made .made-refs summary::-webkit-details-marker{display:none}
+.made .made-refs summary::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.55em;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  transform:translateY(-.22em) rotate(45deg);transition:transform .2s ease}
+.made .made-refs[open] summary::after{transform:translateY(.05em) rotate(-135deg)}
+.made .made-refs summary:hover{color:var(--made-blue)}
+.made .made-refs summary:focus-visible{outline:2px solid var(--made-blue);outline-offset:2px}
+.made .made-refs-note{max-width:46rem;margin:.7rem 0 1rem;font:inherit;opacity:.78}
+.made .made-refs ul{list-style:none;margin:0;padding:0;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(21rem,100%),1fr));gap:.6rem 1.6rem}
+.made .made-refs[open]{margin-bottom:1.3rem}
+.made .made-refs li{display:flex;align-items:baseline;gap:.6rem;margin:0;padding:0;font:inherit}
+.made .made-refs li::before{content:"";flex:none;width:.62rem;height:.62rem;border-radius:50%;
+  background:var(--made-violet)}
+.made .made-refs b{font-weight:600;white-space:nowrap}
+.made .made-refs li span{font-weight:500;opacity:.7}
+
+/* one line beneath, like the line under the game: the fact on the left, the ways onward on the right */
+.made-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem 1.6rem;
+  margin:1.1rem 0 0;font:500 1rem/1.4 var(--made-sans)}
+.made-links{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem}
+
+@media (max-width:760px){
+  .made-t{display:none}  /* at phone width the sentences above carry the words; the picture stays as forms */
+  .made-foot{display:block}
+  .made-links{margin-top:.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .made-lines .made-flow,.made-halo{animation:none}
+  .made-halo,.made-pulses,.made-glow{display:none}
+}

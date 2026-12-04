@@ -12,8 +12,8 @@ from .util import TaosError
 
 SCHEMA = "TAOS_CONFIG_V1"
 
-NOT_CONSTRUCTED = ("TAOS not constructed. To set it up for someone's work, read BOOTSTRAP.md and follow it. "
-                   "To read, test or change TAOS itself, read docs/ARCHITECTURE.md and do not bootstrap.")
+NOT_CONSTRUCTED = ("What Still Holds not constructed. To set it up for someone's work, read BOOTSTRAP.md and follow it. "
+                   "To read, test or change What Still Holds itself, read docs/ARCHITECTURE.md and do not bootstrap.")
 
 DEFAULT_SECRET_PATTERNS = [
     r"\.env$",

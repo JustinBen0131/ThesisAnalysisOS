@@ -1,0 +1,13 @@
+{
+  "frames": 1648,
+  "seconds": 68.66666666666667,
+  "spoken_cues": 18,
+  "description_cues": 4,
+  "full_decode": "passed",
+  "integrated_lufs": "-16.91",
+  "true_peak_db": "-2.65",
+  "checksum_inputs": {
+    "positivity.json": "bdc3473383244a3bdc7604c30d41be75b9faf1ea471c8ef4826758c850efc3f8",
+    "narration.flac": "6de5e40cec8af63dd74f1268e6bc304b8211e21226a8f67d38e513a6d635325d"
+  }
+}

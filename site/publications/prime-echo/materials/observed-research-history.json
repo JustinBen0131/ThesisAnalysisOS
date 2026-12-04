@@ -1,0 +1,154 @@
+{
+  "edition": "2026-12-02",
+  "scope": "The explicit two-reading comparison is recorded in the author's advisor discussion. An equivalent silent-profile formula was already on the page in the dated analytic reconstruction, before that suggestion. Times are observed record or file times. They do not measure when a person or a model first thought of an idea.",
+  "source_note": "These times come from project records. The public paper documents the mathematical work and attribution. A linked paper page supplies context for a milestone. Its publication date does not establish the time of a private discussion.",
+  "events": [
+    [
+      "2026-12-02T19:03:30Z",
+      "Codex",
+      "gpt-6.2-astra, max",
+      "Requested a critique of the existing finite-wave argument.",
+      "Request for an AI review"
+    ],
+    [
+      "2026-12-02T19:42:26Z",
+      "Claude",
+      "claude-fable-5-2",
+      "Proposed the aggregate functional equation and exact decomposition.",
+      "Mathematical proposal from a project discussion"
+    ],
+    [
+      "2026-12-02T19:44:02Z",
+      "Codex",
+      "gpt-6.2-astra, max",
+      "Reconstructed the zero residue and boundary step and checked the use of uniform recurrence.",
+      "Recorded derivation"
+    ],
+    [
+      "2026-12-02T20:27:10.181Z",
+      "Codex",
+      "gpt-6.2-astra, max",
+      "Saved the three-point direct centering and signed-energy enclosure; numerical producer and rational checker separately identified.",
+      "Dated arithmetic result"
+    ],
+    [
+      "2026-12-02T20:39:15.254Z",
+      "Codex analytical reconstruction",
+      "Codex worker; consult its admission record for execution identity",
+      "The silent profile was already given as a free hyperbolic cosine coefficient plus a known term.",
+      "Earlier written derivation"
+    ],
+    [
+      "2026-12-02T20:46:44.405Z",
+      "Author’s ChatGPT advisor",
+      "Backend model identifier unavailable in the reader",
+      "Explicitly proposed eliminating the center by comparing the two endpoint readings. The underlying turn began at 20:45:42.755 UTC.",
+      "Suggestion recorded in the author’s advisor discussion"
+    ],
+    [
+      "2026-12-02T20:54:54.638Z",
+      "Codex",
+      "gpt-6.2-astra, max",
+      "Sealed the rational certificate for the free-intercept minimax and unique three-reading optimum.",
+      "Dated rational certificate"
+    ],
+    [
+      "2026-12-02T21:13:36Z",
+      "Codex",
+      "gpt-6.2-astra, max",
+      "Communicated the all-eligible-conductor limiting downward and absolute amplitude and the limiting early profile.",
+      "Dated technical handoff"
+    ],
+    [
+      "2026-12-02T21:28:47Z",
+      "Claude",
+      "Independent same-project mathematical read",
+      "Confirmed the two amplitude comparisons and placed the family theorem in the draft. The time-density rate received a later separate check.",
+      "Independent AI response"
+    ],
+    [
+      "2026-12-02T21:32:28Z",
+      "Codex and independent AI referee",
+      "Independent family-law referee, source-disclosed",
+      "Referee derived a positive-kernel proof and a lower bound for the unnormalized second moment allowing shared ordinates.",
+      "Independent AI referee report"
+    ],
+    [
+      "2026-12-02T21:40:13.948Z",
+      "ChatGPT advisor",
+      "Backend model unspecified by the conversation record",
+      "Proposed stating the all-cutoff positivity inequality explicitly, optimizing its elementary lower bound and reusing verified partial sums at fixed cutoff. The earlier family proof had already used positivity for the conductor asymptotic.",
+      "Author-supplied mathematical review"
+    ],
+    [
+      "2026-12-02T21:44:33Z",
+      "Codex",
+      "gpt-6.2-astra, max",
+      "Reported the checked elementary witness, numerical optimizer and fixed-cutoff arithmetic progression from zero entries to 4,896,601 verified entries.",
+      "Recorded arithmetic check"
+    ]
+  ],
+  "evidence": [
+    {
+      "observed_utc": "2026-12-02T19:03:30Z",
+      "source_type": "Request for an AI review",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=14"
+    },
+    {
+      "observed_utc": "2026-12-02T19:42:26Z",
+      "source_type": "Mathematical proposal from a project discussion",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_supplement.pdf#page=5"
+    },
+    {
+      "observed_utc": "2026-12-02T19:44:02Z",
+      "source_type": "Recorded derivation",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=5"
+    },
+    {
+      "observed_utc": "2026-12-02T20:27:10.181Z",
+      "source_type": "Dated arithmetic result",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=12"
+    },
+    {
+      "observed_utc": "2026-12-02T20:39:15.254Z",
+      "source_type": "Earlier written derivation",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_supplement.pdf#page=14"
+    },
+    {
+      "observed_utc": "2026-12-02T20:46:44.405Z",
+      "source_type": "Suggestion recorded in the author’s advisor discussion",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=14"
+    },
+    {
+      "observed_utc": "2026-12-02T20:54:54.638Z",
+      "source_type": "Dated rational certificate",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_supplement.pdf#page=19"
+    },
+    {
+      "observed_utc": "2026-12-02T21:13:36Z",
+      "source_type": "Dated technical handoff",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=9"
+    },
+    {
+      "observed_utc": "2026-12-02T21:28:47Z",
+      "source_type": "Independent AI response",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=10"
+    },
+    {
+      "observed_utc": "2026-12-02T21:32:28Z",
+      "source_type": "Independent AI referee report",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=11"
+    },
+    {
+      "observed_utc": "2026-12-02T21:40:13.948Z",
+      "source_type": "Author-supplied mathematical review",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=14"
+    },
+    {
+      "observed_utc": "2026-12-02T21:44:33Z",
+      "source_type": "Recorded arithmetic check",
+      "related_published_mathematics": "https://zenodo.org/records/24765207/files/wsh_main.pdf#page=6"
+    }
+  ],
+  "version_doi": "10.5281/zenodo.24765207"
+}

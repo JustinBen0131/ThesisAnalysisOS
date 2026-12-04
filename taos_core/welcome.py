@@ -2,8 +2,8 @@
 
 `python3 -m taos_core.welcome` serves one self-contained page on this computer only (127.0.0.1), opens it in the
 browser, and does through `use.use` exactly what `taos use <folder>` does at a terminal. Someone new first changes a
-practice file and watches a practice result stop holding: a real TAOS project in a temporary folder, removed on close.
-Before anything of theirs is written the page says what TAOS sees in the folder and what the button will do;
+practice file and watches a practice result stop holding: a real What Still Holds project in a temporary folder, removed on close.
+Before anything of theirs is written the page says what What Still Holds sees in the folder and what the button will do;
 afterwards it shows the four words live. A copy that already keeps a project opens on that project's word.
 Nothing leaves the machine: the page loads no outside file, and the server refuses any request that is not for this
 computer or does not carry the key printed in its own address.
@@ -134,7 +134,7 @@ def _started(paths: Optional[Paths]) -> Optional[Path]:
 def likely(paths: Paths, at_most: int = 4) -> List[str]:
     """Folders that look like someone's work, the most recently changed first, for one tap in place of typing.
 
-    It looks beside this copy of TAOS, in the home folder and on a few usual shelves under it (~/code, ~/projects ...).
+    It looks beside this copy of What Still Holds, in the home folder and on a few usual shelves under it (~/code, ~/projects ...).
     It reads names only and opens no file, it stays out of the folders macOS guards (Documents, Desktop, Downloads ...),
     and it stops after half a second, so a slow disk costs a person nothing."""
     home, own, began = Path.home().resolve(), paths.home.resolve(), time.monotonic()
@@ -202,7 +202,7 @@ def _listing(folder: Path) -> Tuple[List[str], bool]:
 
 
 def look(paths: Paths, folder: Any, typed: Any = "") -> Dict[str, Any]:
-    """What TAOS sees in a folder and what the button would do, in plain words. It reads; it writes nothing."""
+    """What What Still Holds sees in a folder and what the button would do, in plain words. It reads; it writes nothing."""
     helpers = assistants(typed)
     text = str(folder or "").strip()
     here = Path(text).expanduser() if text else None
@@ -217,11 +217,11 @@ def look(paths: Paths, folder: Any, typed: Any = "") -> Dict[str, Any]:
     kept = use_mod._primary(paths)
     if kept is not None and kept != here.resolve():       # `taos use` would refuse: say so before the button, in one line
         return {"ok": False, "elsewhere": _short(kept), "assistants": helpers,
-                "says": "This copy of TAOS already keeps {0}. One copy keeps one project.".format(_short(kept)),
+                "says": "This copy of What Still Holds already keeps {0}. One copy keeps one project.".format(_short(kept)),
                 "also": "For a separate project, use a second copy of TAOS."}
     try:
         names, more = _listing(here)
-        names = [name for name in names if name not in use_mod.WRITTEN]      # the person's files, not the notes TAOS wrote
+        names = [name for name in names if name not in use_mod.WRITTEN]      # the person's files, not the notes What Still Holds wrote
         found = use_mod.suggestions(here, names)
     except OSError:
         names, more, found = [], False, []
@@ -311,7 +311,7 @@ def next_steps(result: Dict[str, Any], helpers: List[Dict[str, Any]], taos: str 
 
 def prompt_for(result: Dict[str, Any], taos: str = "taos") -> str:
     """A short plain-text start for an assistant that cannot read the folder: what the project is and the four words."""
-    return ("I work on the project \"{0}\" in the folder {1}. Its record is kept by TAOS; the first task is {2}.\n"
+    return ("I work on the project \"{0}\" in the folder {1}. Its record is kept by What Still Holds; the first task is {2}.\n"
             "Before you call any result of mine current, ask me to run `{3} why` and paste what it prints. It answers in "
             "four words: holds (still stands), stale (something it rested on changed), fails (a check does not pass), "
             "unknown (no check has established an answer). Treat anything that is not `holds` as not established, and say so."
@@ -362,7 +362,7 @@ def kept(paths: Paths, typed: Any = "") -> Dict[str, Any]:
 class Practice(object):
     """A throwaway project, so a person changes a file and watches the word before anything of theirs is touched.
 
-    It is a real TAOS home in a temporary folder, built the way `taos demo` builds its own, so the word on the page is
+    It is a real What Still Holds home in a temporary folder, built the way `taos demo` builds its own, so the word on the page is
     the program's own answer about real files. Nothing of the person's is read or written, and it is removed on close."""
 
     def __init__(self) -> None:
@@ -461,7 +461,7 @@ class Door(BaseHTTPRequestHandler):
         split = urlsplit(self.path)
         asked = {name: values[-1] for name, values in parse_qs(split.query, keep_blank_values=True).items()}
         if not self._local() or asked.get("key") != self.key:
-            return self._json(403, {"refused": "This page answers only on this computer, at the address TAOS printed."})
+            return self._json(403, {"refused": "This page answers only on this computer, at the address What Still Holds printed."})
         if split.path == "/":
             return self._send(200, PAGE.replace("__KEY__", self.key).encode("utf-8"), "text/html; charset=utf-8")
         if split.path == "/api/folders":
@@ -478,7 +478,7 @@ class Door(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         if not self._local() or self.headers.get("X-TAOS-Key") != self.key:
-            return self._json(403, {"refused": "This page answers only on this computer, at the address TAOS printed."})
+            return self._json(403, {"refused": "This page answers only on this computer, at the address What Still Holds printed."})
         try:
             body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 65536)) or b"{}")
         except ValueError:
@@ -508,12 +508,12 @@ def serve(paths: Paths, port: int = 0, open_browser: bool = True) -> Tuple[Threa
 
 
 PAGE = (Path(__file__).with_name("welcome.html").read_text(encoding="utf-8")
-        if Path(__file__).with_name("welcome.html").is_file() else "<!doctype html><title>TAOS</title><p>welcome.html is missing.")
+        if Path(__file__).with_name("welcome.html").is_file() else "<!doctype html><title>What Still Holds</title><p>welcome.html is missing.")
 
 
 if __name__ == "__main__":
     made, where = serve(Paths.discover())
-    print("TAOS is open at {0}\nIt answers only on this computer. Press Ctrl-C to close it.".format(where))
+    print("What Still Holds is open at {0}\nIt answers only on this computer. Press Ctrl-C to close it.".format(where))
     try:
         threading.Event().wait()
     except KeyboardInterrupt:

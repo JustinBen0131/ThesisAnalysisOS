@@ -1,5 +1,7 @@
 # Runtime state. Yours, never shared.
 .taos/
+.wsh-private-review/
+.venv/
 bootstrap/answers.json
 
 # Local notes that are not part of the OS

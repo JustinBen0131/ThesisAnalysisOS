@@ -60,7 +60,7 @@ def frame(at: float, ink: Ink, width: int = 80) -> List[str]:
         return ("".join(ink(style, word) for style, word in left) + ink("2", "─" * (width - count))
                 + "".join(ink(style, word) for style, word in right))
 
-    top = rail([("2", "┌─ "), ("1", "TAOS"), ("2", " ── "), ("", "Pendulum replay"), ("2", " ")],
+    top = rail([("2", "┌─ "), ("1", "What Still Holds"), ("2", " ── "), ("", "Pendulum replay"), ("2", " ")],
                [("2", " "), ("", "PEN-1 / fit"), ("2", " ─┐")])
     path = [("2", "└─ ")]
     for i, (name, done) in enumerate((("saved", "32"), ("input changed", "33"), ("rechecked", "32"))):

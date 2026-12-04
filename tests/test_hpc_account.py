@@ -117,6 +117,21 @@ class AccountTests(unittest.TestCase):
                           for row in hpc_account.convert("aws", json.dumps(jobs))["record"]["attempts"]],
                          [(None, "no exit code", 10)])
 
+    def test_aws_children_with_a_shared_job_name_keep_their_own_retried_attempts(self):
+        def job(ident, codes):
+            return {"jobId": ident, "jobName": "pilot", "container": {"resourceRequirements": [{"type":"VCPU","value":"0.25"}]},
+                    "attempts": [{"startedAt":1000, "stoppedAt":9000, "container":{"exitCode":code}} for code in codes]}
+        jobs = {"jobs":[job("parent:0", [137,0]), job("parent:1", [0]), job("", [0])]}
+        names = {"parent:0":"shard-00000", "parent:1":"shard-00001", "pilot":"unmapped-child"}
+        result = hpc_account.convert("aws", json.dumps(jobs), {"shard-00000","shard-00001"}, names)
+        self.assertEqual([(r["id"],r["output"],r["state"],r["core_seconds"]) for r in result["record"]["attempts"]],
+                         [("parent:0#1","shard-00000","failed",2), ("parent:0#2","shard-00000","finished",2),
+                          ("parent:1#1","shard-00001","finished",2)])
+        self.assertEqual(result["left_out"], {"no job id":1})
+        names["parent:0#1"] = "explicit-attempt"
+        rows = hpc_account.convert("aws", json.dumps(jobs), names=names)["record"]["attempts"]
+        self.assertEqual(rows[0]["output"], "explicit-attempt")
+
     def test_the_same_row_saved_twice_is_one_attempt_and_a_conflict_names_what_differs(self):
         row = "8|run-b|COMPLETED|6|24|cpu=4,gres/gpu=1\n"
         twice = hpc_account.convert("slurm", HEAD + "7|run-a|COMPLETED|5|5|cpu=1\n" + row + row + row)

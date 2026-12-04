@@ -59,13 +59,13 @@
   }
  },
  "revision": {
-  "commit": "89197a16feb87389ce618084074828ae4b4cd920",
+  "commit": "dd8b0bb5a37250e80e1f05115b63dab72ece1cca",
   "lab_sha256": "39012067f6d32cd539b54fa7d3c0b0085efe7e0eae2e76f5f54296ea36b976ab",
-  "taos_core_sha256": "275cfffe9f0c9461cf4119367293a99a4186c55dcca0464122e2256d449d16dc",
-  "uncommitted_taos_core": false
+  "taos_core_sha256": "25b0da217e7a9d6e1ad795a2dfa28ca343e2aa006dba4e7d5b77083425eef29c",
+  "uncommitted_taos_core": true
  },
  "schema": "taos.lab.standing_futures.v1",
- "seconds": 395.4,
+ "seconds": 358.8,
  "shortest_histories": {
   "loose:false_holds/declaration/artifact": {
    "history": [

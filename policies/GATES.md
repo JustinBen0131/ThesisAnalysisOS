@@ -129,7 +129,7 @@ Four more things to know:
   without a holding check until the gates pass. Using it to dodge a red gate
   is a correction waiting to happen.
 - A passing gate is not acceptance. When the human has looked at the result,
-  `taos task accept <ID>` records that they accepted that version. An edit
+  `taos task accept <ID> --by human` records that they accepted that version. An edit
   afterwards does not inherit it.
 
 ## Adding gates

@@ -232,8 +232,11 @@ and their inputs, your acceptance. `taos why` alone lists what no longer
 holds across all closed work. When you have looked at a result and accept it,
 run `taos task accept <ID> --by human`. The acceptance records the supplied
 reviewer label, input state, applicable instructions and the research terms
-you reviewed. If you change the goal, completion condition or verification
-method, `taos why <ID>` shows the old and new wording alongside the affected
+you reviewed. The local command requires an explicit reviewer label. Anyone
+with write access to the project files can supply that label, so the receipt
+alone cannot establish the reviewer’s identity. If you change the goal,
+completion condition or verification method, `taos why <ID>` shows the old
+and new wording alongside the affected
 closure and approval. A check on the same inputs can still hold. Review the
 evidence under the revised terms before closing the task again. Task acceptance also
 covers the recorded workspace. Editing a tracked lab note can require fresh

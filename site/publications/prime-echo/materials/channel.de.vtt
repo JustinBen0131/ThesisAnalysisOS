@@ -1,0 +1,517 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:01.620
+Zwei. Drei.
+
+00:00:01.800 --> 00:00:03.420
+Fünf. Sieben.
+
+00:00:03.655 --> 00:00:04.680
+Elf.
+
+00:00:04.740 --> 00:00:07.740
+Die Primzahlen sind die
+Bausteine der Arithmetik.
+
+00:00:07.800 --> 00:00:11.400
+Jede ganze Zahl größer als eins
+lässt sich in Primzahlen zerlegen.
+
+00:00:11.700 --> 00:00:15.420
+Und doch: Schaut man, wo die Primzahlen
+auftreten, wirkt ihre Anordnung
+
+00:00:15.420 --> 00:00:16.440
+bemerkenswert unregelmäßig.
+
+00:00:17.240 --> 00:00:20.940
+1859 entdeckte Bernhard Riemann
+eine grundlegend andere Art,
+
+00:00:20.940 --> 00:00:21.620
+sie zu betrachten.
+
+00:00:22.085 --> 00:00:25.380
+Zählen wir die Primzahlen und ihre
+Potenzen, jede mit einem bestimmten
+
+00:00:25.380 --> 00:00:27.000
+mathematischen Gewicht.
+Es entsteht eine Treppe.
+
+00:00:27.470 --> 00:00:30.780
+Stellen Sie sich nun vor, Sie
+wollten diese Treppe nachbauen, ohne
+
+00:00:30.780 --> 00:00:31.520
+ihre Stufen direkt zu zählen.
+
+00:00:31.900 --> 00:00:33.300
+Beginnen wir mit einer glatten Kurve.
+
+00:00:33.790 --> 00:00:35.100
+Eine Welle dazu. Dann noch eine.
+
+00:00:35.809 --> 00:00:36.440
+Und noch eine.
+
+00:00:36.745 --> 00:00:37.645
+Sehen Sie, was passiert.
+
+00:00:38.710 --> 00:00:41.820
+Es ist fast, als setze man einen Klang
+aus seinen einzelnen Tönen zusammen.
+
+00:00:42.410 --> 00:00:45.840
+Nur dass die Wellen hier die
+Verteilung der Primzahlen nachbilden.
+
+00:00:46.720 --> 00:00:47.760
+Woher kommen diese Wellen?
+
+00:00:48.825 --> 00:00:51.720
+Riemann untersuchte eine mathematische
+Funktion, die Information über
+
+00:00:51.720 --> 00:00:55.020
+die Primzahlen kodiert. An bestimmten
+Stellen ist diese Funktion null.
+
+00:00:55.460 --> 00:00:58.440
+Die Lage jeder Nullstelle sagt
+uns etwas über die zugehörige
+
+00:00:58.440 --> 00:01:02.220
+Welle: wie schnell sie schwingt und
+wie sich ihre Amplitude ändert,
+
+00:01:02.220 --> 00:01:06.060
+je weiter wir zählen. Riemanns Vermutung
+sagt etwas erstaunlich Einfaches
+
+00:01:06.060 --> 00:01:06.960
+über diese Lagen.
+
+00:01:07.690 --> 00:01:10.502
+Jede nichttriviale Nullstelle
+liegt auf dieser einen Geraden.
+
+00:01:11.702 --> 00:01:15.526
+Diese geometrische Aussage hat tiefe
+Folgen dafür, wie die Primzahlen
+
+00:01:15.526 --> 00:01:17.266
+von ihrer erwarteten Verteilung abweichen.
+
+00:01:17.926 --> 00:01:22.246
+Doch dass die Wellen Regeln gehorchen,
+lässt eine faszinierende Frage offen.
+
+00:01:22.929 --> 00:01:24.586
+Was geschieht, wenn viele
+von ihnen zusammenwirken?
+
+00:01:25.324 --> 00:01:28.546
+Können sie einander so vollständig
+verdecken, dass eine Messung fast
+
+00:01:28.546 --> 00:01:29.446
+reglos wirkt?
+
+00:01:29.850 --> 00:01:33.346
+Und kann Mathematik sagen, was
+jenseits von allem geschehen muss,
+
+00:01:33.346 --> 00:01:34.366
+was wir berechnet haben?
+
+00:01:35.230 --> 00:01:36.466
+Hier beginnt unsere Untersuchung.
+
+00:01:37.081 --> 00:01:39.295
+Diese Linie entsteht aus
+dem Zählen von Primzahlen.
+
+00:01:40.495 --> 00:01:41.395
+Sie bewegt sich kaum.
+
+00:01:41.932 --> 00:01:43.362
+Ich bin Experimentalphysiker.
+
+00:01:43.887 --> 00:01:45.222
+Wenn ich eine so ruhige Spur sehe,
+
+00:01:45.837 --> 00:01:47.202
+will ich wissen, was sie ruhig hält.
+
+00:01:48.282 --> 00:01:50.742
+Hier führte diese Frage an einen
+Ort, den ich nicht erwartet hatte.
+
+00:01:51.517 --> 00:01:55.302
+Lässt sich beweisen, dass diese Linie
+viel weiter ausschlagen muss, irgendwo,
+
+00:01:55.302 --> 00:01:56.262
+wo wir nicht gerechnet haben?
+
+00:01:57.267 --> 00:01:58.242
+Bauen wir die Linie.
+
+00:01:59.042 --> 00:02:00.777
+Eine Treppe haben wir schon gebaut.
+
+00:02:01.407 --> 00:02:03.117
+Die Zählung in dieser Arbeit
+hat zusätzliche Regeln.
+
+00:02:03.897 --> 00:02:07.317
+Sie wählt eine bestimmte Sammlung von
+Primzahlen und Primzahlpotenzen aus,
+
+00:02:07.317 --> 00:02:08.937
+gewichtet sie und glättet die Summe.
+
+00:02:09.837 --> 00:02:12.477
+Die Mathematik liefert eine
+glatte Referenz zum Vergleich.
+
+00:02:12.917 --> 00:02:15.177
+Ziehen wir diese Referenz
+ab, sehen wir die Differenz.
+
+00:02:16.137 --> 00:02:20.097
+Wir vergrößern die Differenz zudem,
+je weiter wir zählen, im Maßstab,
+
+00:02:20.097 --> 00:02:20.997
+den die Mathematik vorgibt.
+
+00:02:21.672 --> 00:02:23.697
+Das ist unsere Linie:
+der skalierte Fehler.
+
+00:02:24.497 --> 00:02:27.852
+Genau diese Zählung kommt in der
+neuen computergeprüften Arbeit zur
+
+00:02:27.852 --> 00:02:28.872
+Riemannschen Vermutung vor.
+
+00:02:29.832 --> 00:02:31.632
+Ich kam mit der Frage eines Physikers:
+
+00:02:32.337 --> 00:02:33.912
+Was tut diese Größe eigentlich?
+
+00:02:35.142 --> 00:02:39.672
+Die erste Primzahl, die zu dieser
+Zählung beiträgt, ist 258.721.
+
+00:02:40.762 --> 00:02:43.932
+Im ganzen Anfangsstück bleibt der
+skalierte Fehler innerhalb eines Viertels
+
+00:02:43.932 --> 00:02:44.492
+um null.
+
+00:02:45.192 --> 00:02:47.832
+Sehen Sie nun, was eine
+klassische exakte Formel erlaubt.
+
+00:02:48.787 --> 00:02:50.832
+Zerlegen wir die Linie
+in ihre zwei Beiträge.
+
+00:02:51.542 --> 00:02:53.712
+Am Anfang liegt der eine
+knapp über plus neun.
+
+00:02:54.337 --> 00:02:56.532
+Der andere knapp unter minus neun.
+
+00:02:56.847 --> 00:03:00.246
+Addiert man ihre tatsächlichen Werte,
+bleiben etwa vier Tausendstel.
+
+00:03:01.446 --> 00:03:04.068
+Der ruhige Anfang ist eine
+fast vollständige Auslöschung.
+
+00:03:04.460 --> 00:03:05.988
+Die beiden Beiträge
+verhalten sich verschieden.
+
+00:03:06.468 --> 00:03:08.508
+Der orange klingt ab,
+je weiter wir zählen.
+
+00:03:08.868 --> 00:03:11.448
+Der blaue besteht aus
+Wellen, wie die vom Anfang.
+
+00:03:12.448 --> 00:03:13.788
+Jede Welle stammt von einer Nullstelle.
+
+00:03:14.224 --> 00:03:15.648
+Ihre Höhe gibt den Rhythmus vor.
+
+00:03:15.833 --> 00:03:18.588
+Ihre seitliche Lage bestimmt, ob
+die Welle wächst oder abklingt.
+
+00:03:19.550 --> 00:03:22.908
+Unsere Zählung nutzt zwei Familien von
+Funktionen, verwandt mit Riemanns.
+
+00:03:22.908 --> 00:03:26.328
+Liegen die Nullstellen, die übrig
+bleiben, auf der Mittelgeraden,
+
+00:03:26.328 --> 00:03:27.888
+behalten ihre Wellen ihre Amplitude.
+
+00:03:28.100 --> 00:03:32.208
+Und ihr Gesamtmuster kann wiederkehren,
+so genau wir wollen, beliebig
+
+00:03:32.208 --> 00:03:32.828
+weit draußen.
+
+00:03:33.468 --> 00:03:36.228
+Die Arbeit begründet diese Wiederkehr
+für die volle unendliche Summe.
+
+00:03:36.888 --> 00:03:39.888
+Bis dahin kann der orange
+Beitrag beliebig klein sein.
+
+00:03:40.348 --> 00:03:42.048
+Das Bild beruhte auf einer
+detaillierten Rechnung.
+
+00:03:42.978 --> 00:03:46.068
+Ich wollte wissen, wie viel davon
+ein Beweis wirklich braucht.
+
+00:03:47.053 --> 00:03:49.128
+Lassen wir den berechneten
+Startwert beiseite.
+
+00:03:49.848 --> 00:03:53.328
+Die Arithmetik liefert eine Gleichung
+für zwei Ablesungen des blauen Signals:
+
+00:03:54.018 --> 00:03:55.728
+eine am Anfang und eine weiter draußen.
+
+00:03:56.868 --> 00:03:59.568
+Stellen Sie sich vor, beide Ablesungen
+sollen in einem schmalen Band bleiben.
+
+00:04:00.228 --> 00:04:03.228
+Wählt man einen anderen Startwert,
+ändert die Gleichung die andere
+
+00:04:03.228 --> 00:04:03.788
+Ablesung.
+
+00:04:04.248 --> 00:04:06.288
+Beide lassen sich nicht nahe null halten.
+
+00:04:06.938 --> 00:04:10.308
+Jede ausgewählte Primzahlpotenz trägt
+mit einem Vorzeichen bei, das dieses
+
+00:04:10.308 --> 00:04:10.868
+Argument stärkt.
+
+00:04:11.464 --> 00:04:14.148
+Mindestens eine Ablesung muss mehr als
+neun Einheiten von null entfernt sein.
+
+00:04:14.928 --> 00:04:17.569
+Die Wiederkehr trägt diese
+Größe beliebig weit hinaus.
+
+00:04:18.288 --> 00:04:20.088
+Die Arbeit behandelt auch
+die andere Möglichkeit:
+
+00:04:20.933 --> 00:04:25.548
+Überlebt eine Nullstelle abseits der
+Geraden, wird der Fehler unbeschränkt.
+
+00:04:26.293 --> 00:04:28.068
+Dieselbe untere Garantie gilt weiterhin.
+
+00:04:28.555 --> 00:04:30.828
+Die Anfangsspur passt also in
+ein Viertel einer Einheit.
+
+00:04:31.628 --> 00:04:35.228
+Doch jenseits jedes gewählten Punktes
+gibt es Stellen, wo ihre Größe
+
+00:04:35.228 --> 00:04:35.908
+neun übersteigt.
+
+00:04:36.700 --> 00:04:38.845
+Mehr als das Sechsunddreißigfache
+jener frühen Grenze.
+
+00:04:40.045 --> 00:04:43.224
+Wir haben einen Beweis für diesen
+Abstand, aber keinen Ort für den Graphen.
+
+00:04:44.214 --> 00:04:45.164
+Das finde ich bemerkenswert:
+
+00:04:45.824 --> 00:04:48.584
+Wir können wissen, dass etwas da
+sein muss, bevor wir wissen, wo wir
+
+00:04:48.584 --> 00:04:49.024
+suchen sollen.
+
+00:04:49.194 --> 00:04:51.584
+Wie weit trägt uns diese
+kleinere Menge an Information?
+
+00:04:52.184 --> 00:04:55.664
+Behalten wir nur die Spiegelsymmetrie,
+eine Bewegung in einem endlichen
+
+00:04:55.664 --> 00:04:59.144
+Bereich und dieselbe Gleichung mit
+ihren nichtnegativen Zusatzbeiträgen.
+
+00:04:59.624 --> 00:05:03.104
+Wir können eine periodische Bewegung
+bauen, die all diese Regeln erfüllt,
+
+00:05:03.104 --> 00:05:05.984
+mit einer größten Auslenkung
+knapp unter 9,12.
+
+00:05:06.764 --> 00:05:09.824
+Diese Regeln erlauben dieses
+Beispiel, auch wenn es nicht von
+
+00:05:09.824 --> 00:05:10.724
+Primzahlen stammen muss.
+
+00:05:11.024 --> 00:05:14.444
+Diese Regeln allein können also
+keine Garantie von 9,12 erzwingen.
+
+00:05:15.059 --> 00:05:18.404
+Um diese Grenze zu überschreiten, braucht
+das Argument eine weitere Tatsache
+
+00:05:18.454 --> 00:05:19.354
+aus der echten Arithmetik.
+
+00:05:20.104 --> 00:05:22.889
+Erinnern Sie sich an 258.721?
+
+00:05:23.419 --> 00:05:24.809
+Wir können drei Tatsachen darüber prüfen.
+
+00:05:25.529 --> 00:05:26.429
+Sie ist prim.
+
+00:05:26.819 --> 00:05:28.769
+Sie liegt in der geforderten Restklasse.
+
+00:05:29.249 --> 00:05:31.769
+Und sie erfüllt die Bedingung,
+die ihr positives Gewicht gibt.
+
+00:05:32.504 --> 00:05:36.089
+Lässt man diesen einen Beitrag in
+die Rechnung, steigt die Garantie
+
+00:05:36.089 --> 00:05:37.581
+über 9,12.
+
+00:05:38.781 --> 00:05:40.855
+Die Arbeit erreicht mit mehr
+Belegen stärkere Schranken.
+
+00:05:41.440 --> 00:05:44.575
+Hier sehen wir genau, was eine
+einzige geprüfte Tatsache einbringt.
+
+00:05:44.815 --> 00:05:45.715
+Probieren Sie den Schalter unten.
+
+00:05:46.320 --> 00:05:48.055
+Entziehen Sie diesem
+Zertifikat die Primzahl:
+
+00:05:48.415 --> 00:05:50.635
+Die stärkere Garantie
+verschwindet aus diesem Argument.
+
+00:05:51.295 --> 00:05:53.635
+Lassen Sie sie wieder zu:
+Die Garantie kehrt zurück.
+
+00:05:54.175 --> 00:05:56.455
+Die Primzahlzählung
+bleibt genau, wo sie war.
+
+00:05:56.865 --> 00:05:58.795
+Sie ändern, was das
+Argument verwenden darf.
+
+00:05:59.545 --> 00:06:01.315
+Ich habe daran mit Claude
+und Codex gearbeitet.
+
+00:06:01.635 --> 00:06:02.935
+Sie konnten schnell Argumente vorschlagen.
+
+00:06:03.385 --> 00:06:05.875
+Ich musste verstehen, welche Schritte
+jemand anderes wirklich prüfen kann.
+
+00:06:06.835 --> 00:06:08.475
+Das wurde selbst Teil der Forschung.
+
+00:06:09.159 --> 00:06:10.955
+Eine Frage. Die Belege, die wir haben.
+
+00:06:10.955 --> 00:06:12.815
+Ein Schluss, den wir begründen können.
+
+00:06:12.815 --> 00:06:14.435
+Etwas, das noch offen ist.
+
+00:06:15.300 --> 00:06:17.695
+Diese Erfahrung baue ich
+mit What Still Holds.
+
+00:06:18.840 --> 00:06:22.095
+Sie können dieses Ergebnis öffnen,
+prüfen, was es stützt, und die Belege
+
+00:06:22.095 --> 00:06:24.675
+ändern. Oder mit einer
+eigenen Frage beginnen.
+
+00:06:25.350 --> 00:06:27.155
+Sie müssen nicht wissen,
+wie man die Lösung umsetzt.
+
+00:06:27.960 --> 00:06:29.195
+Sagen Sie mir, was Sie erreichen wollen.
+
+00:06:30.055 --> 00:06:33.115
+Ich begann mit einer ruhigen Linie
+und der Frage, was darunter liegt.
+
+00:06:34.080 --> 00:06:36.495
+Der Nächste soll dort anfangen
+können, wo wir aufgehört haben.

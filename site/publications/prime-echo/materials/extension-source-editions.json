@@ -1,0 +1,31 @@
+{
+  "title": "Public extension source aligned to the deposited paper",
+  "paper_doi": "https://doi.org/10.5281/zenodo.24765207",
+  "source_archive": "source/manuscript-source.tar.gz",
+  "paper_source_sha256": "b1895927e214dda2ffa8c337ce1bc56eb3b27c1bd479727ea873e26073136b8a",
+  "earlier_export_sha256": "a94d874bc660fb0ea17e2d12c6212350f4df52f2aefa36b5a4020cb7499e6cdc",
+  "reader_export_sha256": "26297e9f2f6590b4cc3c544cc28c3c9db08ac6fbadb8faaaf5edd4e05b913c42",
+  "reader_export_bytes": 135198,
+  "total_archive_members": 40,
+  "unchanged_scientific_source_and_data": 37,
+  "changes": [
+    {
+      "member": "proposal-inputs/echo_check.py",
+      "deposited_member": "checks/echo_check.py",
+      "earlier_sha256": "a733e219197011fcf47fa02ded801c48a21bdbf6d0f4a9771356b5bbae17ae76",
+      "deposited_sha256": "fbbc63e695610dad7bc075673cf2ba450a38f738e5b82622391d6c8b95a1b969"
+    },
+    {
+      "member": "proposal-inputs/silence_principle.py",
+      "deposited_member": "checks/silence_principle.py",
+      "earlier_sha256": "5146ba13589d8fc4de44cb23229c2c8ef0bffbe33be8b0e2cdddbeb2628ca1a6",
+      "deposited_sha256": "7e87e31a018b4658f1147b0ef3b2f15811ed7a8ece200bde3fa22a1b8ef4bb09"
+    }
+  ],
+  "input_manifest_sha256": "b5bacd5cd77fad00c65b0fc0c2e325c58911ce7a81561981a5ba9e7ab467cf92",
+  "verification": "In each replaced checker only the first docstring line differs. The numerical syntax trees and compiled Python code with docstrings removed are identical. The repository exporter reproduced the new archive byte for byte.",
+  "replay": "PASS: 2 scientific checkers and 39 source/input bindings.",
+  "deposit_file": "supplementary-materials.zip",
+  "deposit_file_sha256": "496aeefc27257fe08e538f1071f56e63e37fe957acaac18ef61d60e14bbb8ef0",
+  "deposited_original_export": "reproduction/Research-extensions.zip"
+}

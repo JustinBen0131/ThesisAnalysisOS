@@ -1,0 +1,91 @@
+{
+  "schema": "taos.referee-practice.v1",
+  "scope": "Fictional admissions and reviews of an identified paper",
+  "paper": "what-still-holds",
+  "edition": "10.5281/zenodo.24672640",
+  "pdfSha256": "2f066745f693ab88245630924461c95c1374778a993d2eeb5f3b356f992598f0",
+  "institutionalProfile": {
+    "publicName": "Practice referee A",
+    "membership": "TAOS Referee",
+    "verificationMethod": "Institutional mailbox confirmed",
+    "verifiedOn": "2026-12-02",
+    "confirmedAffiliation": "Example Research Institute",
+    "declaredExpertise": [
+      "Scientific software"
+    ],
+    "relationships": {
+      "collaboration": null,
+      "employment": null,
+      "financial": null
+    },
+    "materialAiAssistance": "None"
+  },
+  "professionalProfile": {
+    "publicName": "Practice referee B",
+    "membership": "TAOS Referee",
+    "verificationMethod": "Professional record reviewed",
+    "verifiedOn": "2026-12-02",
+    "confirmedAffiliation": null,
+    "declaredExpertise": [
+      "Research methods"
+    ],
+    "relationships": {
+      "collaboration": "Previous work with the author",
+      "employment": null,
+      "financial": null
+    },
+    "materialAiAssistance": "None"
+  },
+  "evidenceSupportBefore": [
+    2
+  ],
+  "whileRevisionPending": [
+    2
+  ],
+  "evidenceSupportAfter": [
+    4
+  ],
+  "afterWithdrawal": [],
+  "afterRevisionByDimension": {
+    "clarity": {
+      "scored": 1,
+      "unable": 1,
+      "counts1to5": [
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    "methodological_transparency": {
+      "scored": 0,
+      "unable": 2,
+      "counts1to5": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "evidence_support": {
+      "scored": 1,
+      "unable": 1,
+      "counts1to5": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "rejected": {
+    "selfRating": "Record an author response for this paper.",
+    "unlinkedGithub": "The GitHub author must match the verified account link.",
+    "pendingAdmission": "An active admission for this contributor is required.",
+    "aiAgent": "An active admission for this contributor is required."
+  },
+  "publicRequests": 0
+}

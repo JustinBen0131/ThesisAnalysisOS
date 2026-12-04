@@ -1,0 +1,45 @@
+{
+  "exact_agreement": "four-mode pair sum and cosine product",
+  "four_mode_windows": {
+    "1": {
+      "repeated": "[0.567667641618306346 +/- 5.31e-20]",
+      "split_0.01": "[0.567637945782631418 +/- 3.98e-19]"
+    },
+    "10": {
+      "repeated": "[0.500000000000000000 +/- 1e-23]",
+      "split_0.01": "[0.495049668326688826 +/- 4.45e-19]"
+    },
+    "1000": {
+      "repeated": "[0.500000000000000000 +/- 1e-23]",
+      "split_0.01": "[0.250000000000000000 +/- 1e-23]"
+    }
+  },
+  "plateau_equal": "1/2",
+  "plateau_split": "1/4",
+  "fourth_atom_missing_error_budget": "7/16",
+  "periodic_pulse": [
+    {
+      "C": 20,
+      "minimum": "[-16.0018160796403875 +/- 1.08e-17]",
+      "maximum": "[3.73046988338821827 +/- 3.11e-18]"
+    },
+    {
+      "C": 100,
+      "minimum": "[-96.0000000000000000 +/- 5e-20]",
+      "maximum": "[3.99999999722241123 +/- 3.00e-18]"
+    },
+    {
+      "C": 1000,
+      "minimum": "[-996.000000000000000 +/- 1e-19]",
+      "maximum": "[4.00000000000000000 +/- 3e-22]"
+    }
+  ],
+  "phase_perturbed_positive_maximum": "2",
+  "phase_unperturbed_positive_maximum": "9/8",
+  "spring": {
+    "lower": "16/25",
+    "upper": "17/25",
+    "exact": "2/3",
+    "decides": "q > 0.63"
+  }
+}

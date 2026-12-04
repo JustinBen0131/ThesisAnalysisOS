@@ -1,0 +1,43 @@
+{
+  "schema": "wsh.teaching-source.v1",
+  "files": {
+    "reader.html": "418af67456d41fe1f3f70637b52dba4bbb0b05de32c199247dd7ca61c4877f18",
+    "reader.css": "9bac45f4fe406f9e2dc40d47b4648ad4364a1d29e8dcd55bce2cbaa13ff0d0d6",
+    "reader.js": "aa65d13bd9c1631f279e9f14d3fc93350cbecfd633da79ec3ec952c5a1c00a55",
+    "materials/one-box-paper.pdf": "3b4164864dddcce8be912b595af78d5cc058d0a7afd3defeddd58cd23d896e8a",
+    "materials/one-box-slides.pdf": "75cf6637ecb86e30f7ee843cfccdcd9cad8b3e2f91cdbe4f26afd866d6004e98",
+    "stages.json": "11542f84a4062cf73a247f1ed7ac335d42801bcda0a1480b1978b4aa176b294c",
+    "materials/small-field-source.zip": "f08f28c9aa8b8cfc03420c3efd7bd7ea78a52b750ea0767298b4e59efa1e043e",
+    "materials/pair-statistics.zip": "e8726717f2328b69c6bdefd5023223dce8c96e4c7f5de3989f2c9209b1252aa0",
+    "materials/history-workspace.zip": "6c92a86d714d50de16e6bcdb360423892890dae550299727455472771be6dea7"
+  },
+  "native": {
+    "checkpoint": "riemann-history",
+    "href": "materials/history-workspace.zip",
+    "outputs": [
+      "euclid",
+      "euler",
+      "gauss",
+      "riemann",
+      "pnt",
+      "hilbert",
+      "hardy",
+      "pair-correlation",
+      "proportion",
+      "ihara",
+      "computed",
+      "masullo",
+      "alpoge",
+      "polymath",
+      "shortened",
+      "expositions",
+      "workbook",
+      "coverage",
+      "spectral",
+      "symmetry",
+      "silence",
+      "family",
+      "positivity"
+    ]
+  }
+}

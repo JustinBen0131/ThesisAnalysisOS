@@ -1,0 +1,19 @@
+{
+  "title": "How the reader evidence archive relates to the scientific freeze",
+  "originalArchiveSha256": "e131c37316e4bc97aecae9658d3aabcbe45b8284aa62628641dc2905f919838d",
+  "readerArchiveSha256": "130ca784bc9c70694e4e04c5d757094fcb153778633ab52c4994cfe611551568",
+  "members": 139,
+  "unchangedMembers": 136,
+  "changedHistoryFiles": {
+    "claims/research-history.json": {
+      "original": "25860a4c275039a91bec1bbeb36015066b613431ab45f121e2b6ab90e1bfcb3d",
+      "reader": "8d77b105bbe33514a47fca5959d12a1ea454ac9b1e028c78dc0ed29f97f813d7"
+    },
+    "history/handoffs.json": {
+      "original": "d1c214ee685a094d8231fa7820cb0b5eac1d29d330d9203de9b18d265a049eeb",
+      "reader": "5aa43a0d016789920b63b8d19137b188dd7ec4859b5bad0cdbc0018729c55cfd"
+    }
+  },
+  "checksumFile": "SHA256SUMS.txt",
+  "scope": "Only two historical records and the internal checksum list changed. The original evidence inventory and the paper’s claim register retain the original SHA-256. Every mathematical input, proof, program and result in this archive has the same bytes."
+}

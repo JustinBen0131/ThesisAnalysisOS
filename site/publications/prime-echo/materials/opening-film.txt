@@ -1,0 +1,16 @@
+<div class="film">
+  <div class="film-frame">
+    <video controls playsinline preload="none" poster="materials/film/thumbnail.jpg" aria-labelledby="film-title">
+      <source src="materials/beyond-rh.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="materials/beyond-rh.en.vtt">
+      <track kind="descriptions" srclang="en" label="English descriptions" src="materials/beyond-rh.descriptions.en.vtt">
+      <a href="materials/beyond-rh.mp4">Open the film</a>
+    </video>
+  </div>
+  <div class="film-words">
+    <p class="pub-overline">The film</p>
+    <h2 id="film-title" class="film-head">Watch the argument unfold.</h2>
+    <p class="film-context">7 minutes, with sound.</p>
+    <p class="film-links"><a href="materials/beyond-rh.mp4">Open the film file</a> <a href="#investigation">Trace the investigation</a></p>
+  </div>
+</div>

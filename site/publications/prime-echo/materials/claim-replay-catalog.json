@@ -1,0 +1,886 @@
+{
+  "use": "Each inner list is one sufficient route. The included stages give producer, verifier, exact source hashes and recorded or analytical scope. Numerical commands run inside the unzipped evidence archive. For an automatic temporary extraction use python3 -B anc/replay.py with the corresponding switches from the outer folder.",
+  "stages": {
+    "analytic": {
+      "producer": "Analytic derivation",
+      "inputs_or_derivation": "analytic/proof.tex",
+      "verifier": "audit-final/review.md",
+      "return_record": "Independent mathematical review",
+      "what_was_checked": "The relative explicit formula and the bounded and unbounded alternatives have written proofs. Numerical checks cover selected coefficients. The logical inference requires reading the proof.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "direct": {
+      "producer": "direct/theta_center.py",
+      "inputs_or_derivation": "direct/center.json",
+      "verifier": "direct/verify_center.py",
+      "return_record": "PASS direct/verify_center.py",
+      "what_was_checked": "All 23,040 saved three-point enclosures, label coverage and outward propagation; the separate FLINT spot checker recomputed selected special-function values.",
+      "command": "python3 -B replay.py --flint-spots --independent-referee",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "sieve": {
+      "producer": "numerics/echo_sieve.cpp",
+      "inputs_or_derivation": "numerics/moments.json",
+      "verifier": "numerics/certify_echo.py",
+      "return_record": "PASS numerics/certify_echo.py",
+      "what_was_checked": "Two progression sieves produced independent counts and outward moments. The standard replay checks saved moments and the small independent census. The complete new enumeration through a trillion is the optional --full-prime-census run.",
+      "command": "python3 -B replay.py",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "finite-inventory": {
+      "producer": "numerics/independent_sieve.py",
+      "inputs_or_derivation": "numerics/moments.json",
+      "verifier": "analytic/small_checks.py",
+      "return_record": "PASS analytic/small_checks.py",
+      "what_was_checked": "Regenerated the early coefficient inventory; the ramified prime power and its exact logarithmic weight are treated separately.",
+      "command": "python3 -B replay.py",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "silent-optimum": {
+      "producer": "analytic/silent_peak.py",
+      "inputs_or_derivation": "analytic/silent_peak.json",
+      "verifier": "analytic/silent_peak.py",
+      "return_record": "PASS analytic/silent_peak.py",
+      "what_was_checked": "Derivative inequalities and rounding of the adjacent integer cutoffs.",
+      "command": "python3 -B replay.py",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "dirichlet-line": {
+      "producer": "Imported primitive Dirichlet zero-location theorem",
+      "inputs_or_derivation": "literature/public-source-register.json",
+      "verifier": "analytic/proof.tex",
+      "return_record": "Proof location and source identity",
+      "what_was_checked": "The downstream specializations and exact hypotheses are written out. The upstream proof was imported; running this edition does not rebuild the entire Lean library.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "one-sided": {
+      "producer": "Imported one-sided estimate for this exact weighted remainder",
+      "inputs_or_derivation": "analytic/proof.tex",
+      "verifier": "audit-final/review.md",
+      "return_record": "Alternative route in written analysis",
+      "what_was_checked": "Contradiction with a surviving real or complex pole is a logical argument with stated real-axis conditions.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "base-real": {
+      "producer": "Small-conductor theorem cited in the mathematical supplement",
+      "inputs_or_derivation": "analytic/proof.tex",
+      "verifier": "audit-final/review.md",
+      "return_record": "External theorem with base zeta treated separately",
+      "what_was_checked": "Zero-free real interval for the base family. The cited theorem is an imported input.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "base-central": {
+      "producer": "Small-conductor central-point theorem cited in the mathematical supplement",
+      "inputs_or_derivation": "analytic/proof.tex",
+      "verifier": "audit-final/review.md",
+      "return_record": "External theorem with base zeta treated separately",
+      "what_was_checked": "Zero-free base functions at one half. This is required by the arbitrary-offset statement.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "twists-closed": {
+      "producer": "Earlier certified closed real-axis partition",
+      "inputs_or_derivation": "companion/Evidence-and-replay.zip",
+      "verifier": "audit-final/independent_check.py",
+      "return_record": "PASS audit-final/independent_check.py",
+      "what_was_checked": "3,840 twist labels and 121,095 covering cells. A full real sweep supplies central nonvanishing. A separate complex certificate is required at a named nonreal zero.",
+      "command": "python3 -B replay.py --flint-spots --independent-referee --with-companion",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "gap-principle": {
+      "producer": "direct/gap_principle.py",
+      "inputs_or_derivation": "direct/gap-principle.json",
+      "verifier": "audit-final/independent_check.py",
+      "return_record": "PASS direct/gap_principle.py",
+      "what_was_checked": "Elimination of the unknown center and arithmetic at the silent witnesses, separately reconstructed by the referee.",
+      "command": "python3 -B replay.py --independent-referee",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "cap": {
+      "producer": "direct/conductor_caps.py",
+      "inputs_or_derivation": "direct/conductor-caps.json",
+      "verifier": "family/review/independent_check.py",
+      "return_record": "PASS direct/conductor_caps.py",
+      "what_was_checked": "Elementary cap constants and character conductor distribution checked. The uniform inequality is proved in family/closed-cap.tex.",
+      "command": "python3 -B replay.py",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "family": {
+      "producer": "Proof of the fixed-modulus family estimates",
+      "inputs_or_derivation": "family/family.tex",
+      "verifier": "family/referee.md",
+      "return_record": "Referee report and finite arithmetic checks",
+      "what_was_checked": "The measure limit, amplitude and density are analytic inferences. The independent script checks local orders and inequalities. The energy lower bound and the fitted-wave result have proof sources family/rms-lower.tex and family/fitted.tex.",
+      "command": "python3 -B family/review/independent_check.py",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "named-zero": {
+      "producer": "Earlier interval-arithmetic spectral evaluations",
+      "inputs_or_derivation": "companion/Evidence-and-replay.zip",
+      "verifier": "audit-final/independent_check.py",
+      "return_record": "All 9 reassembled spectral tables and records are byte-identical.",
+      "what_was_checked": "The saved coverage at named complex heights and the nine derived spectral tables were checked. Full special-function regeneration is a separate mode of the earlier archive.",
+      "command": "python3 -B replay.py --independent-referee --with-companion",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "ihara-source": {
+      "producer": "Dated literature comparison",
+      "inputs_or_derivation": "literature/public-source-register.json",
+      "verifier": "literature/assessment.tex",
+      "return_record": "Statement-level comparison",
+      "what_was_checked": "Ihara’s explicit formula and endpoint factor are credited. The evidence describes a bounded literature review; priority remains open.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "fundamental-formula": {
+      "producer": "Specialization of the relative explicit formula",
+      "inputs_or_derivation": "analytic/proof.tex",
+      "verifier": "audit-final/general-signature.md",
+      "return_record": "Analytic referee report",
+      "what_was_checked": "The quadratic-field normalization, finite correcting factors and real-place correction have separate derivations.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "family-weights": {
+      "producer": "direct/positivity.py",
+      "inputs_or_derivation": "direct/positivity.json",
+      "verifier": "audit-final/independent_positivity.py",
+      "return_record": "PASS audit-final/independent_positivity.py",
+      "what_was_checked": "Two independent rational calculations reproduce the empty witness and the unique optimizer, including the cutoff beyond the initial silence. The sign follows from the stated character weights.",
+      "command": "python3 -B replay.py",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "positive-moments": {
+      "producer": "numerics/echo_sieve.cpp",
+      "inputs_or_derivation": "numerics/moments.json",
+      "verifier": "audit-final/independent_positivity.py",
+      "return_record": "PASS audit-final/independent_positivity.py",
+      "what_was_checked": "For the 16 archived cutoffs, independently enclose the finite weighted sums; combine each verified subset with the two-reading inequality.",
+      "command": "python3 -B replay.py",
+      "command_working_directory": "inside extracted Evidence-and-replay.zip"
+    },
+    "relaxed-model": {
+      "producer": "Definition of the relaxed class",
+      "inputs_or_derivation": "One-verified-prime.pdf",
+      "verifier": "Verification/Sharpness-and-one-prime/one-prime.tex",
+      "return_record": "Separate analytic derivation",
+      "what_was_checked": "Read the distributional hypothesis and the signed triangular test.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "extremizer": {
+      "producer": "Periodic extremizer and independent analytic derivation",
+      "inputs_or_derivation": "One-verified-prime.pdf",
+      "verifier": "Verification/Sharpness-and-one-prime/one-prime.tex",
+      "return_record": "Separate analytic derivation",
+      "what_was_checked": "Verify the endpoint slopes, signed derivative jumps, monotonicity and nonnegative residual.",
+      "command": null,
+      "command_working_directory": null
+    },
+    "one-prime": {
+      "producer": "Independent rational witness",
+      "inputs_or_derivation": "Verification/Sharpness-and-one-prime/result.json",
+      "verifier": "Verification/Sharpness-and-one-prime/verify.py",
+      "return_record": "PASS",
+      "what_was_checked": "Primality of 9239 and 258721, residue, Euler criterion, elementary optimum and one-prime gap, using the standard library.",
+      "command": "python3 -B verify.py --check result.json",
+      "command_working_directory": "Verification/Sharpness-and-one-prime in the outer edition"
+    },
+    "degree-proofs": {
+      "producer": "Mathematical verification addendum",
+      "inputs_or_derivation": "fields/verify_extensions.py",
+      "verifier": "replay.py",
+      "return_record": "See Verification/research-extensions-replay.txt",
+      "what_was_checked": "Dedekind Euler products, the real-place factor, the signed residue identity, a nonnegative kernel and the bounded-versus-unbounded alternative.",
+      "command": "python3 -B replay.py --full",
+      "command_working_directory": "Root of extracted Research-extensions.zip"
+    },
+    "dedekind-line": {
+      "producer": "Mathematical verification addendum",
+      "inputs_or_derivation": "fields/extension-proof.tex",
+      "verifier": "replay.py",
+      "return_record": "See Verification/research-extensions-replay.txt",
+      "what_was_checked": "Individual Dedekind zeta zeros of each field in the chosen fixed-base family lie on the critical line.",
+      "command": "python3 -B replay.py --full",
+      "command_working_directory": "Root of extracted Research-extensions.zip"
+    },
+    "entry-optimization": {
+      "producer": "Mathematical verification addendum",
+      "inputs_or_derivation": "witness/budget_curve.py",
+      "verifier": "replay.py",
+      "return_record": "See Verification/research-extensions-replay.txt",
+      "what_was_checked": "The verified short census, the decreasing envelope for every later norm, the unique optimal cutoff and outward arithmetic for all 17 prefixes.",
+      "command": "python3 -B replay.py --full",
+      "command_working_directory": "Root of extracted Research-extensions.zip"
+    },
+    "cusp-structure": {
+      "producer": "Mathematical verification addendum",
+      "inputs_or_derivation": "fields/extension-proof.tex",
+      "verifier": "replay.py",
+      "return_record": "See Verification/research-extensions-replay.txt",
+      "what_was_checked": "The even profile's local equation before its first genuine prime-power contribution and the one-sided derivative of the exponential kernel.",
+      "command": "python3 -B replay.py --full",
+      "command_working_directory": "Root of extracted Research-extensions.zip"
+    },
+    "pulse-proof": {
+      "producer": "Mathematical verification addendum",
+      "inputs_or_derivation": "comparison/verify_models.py",
+      "verifier": "replay.py",
+      "return_record": "See Verification/research-extensions-replay.txt",
+      "what_was_checked": "The periodized exponential has mean 4/T, the prescribed origin jump and a nonnegative residual in the relaxed class.",
+      "command": "python3 -B replay.py --full",
+      "command_working_directory": "Root of extracted Research-extensions.zip"
+    },
+    "gaussian-check": {
+      "producer": "Mathematical verification addendum",
+      "inputs_or_derivation": "gaussian/certificate.py",
+      "verifier": "replay.py",
+      "return_record": "See Verification/research-extensions-replay.txt",
+      "what_was_checked": "Four complete raw spectral masses, endpoint sign brackets, full normalization, a positive Gaussian kernel and an enclosure for the omitted mass.",
+      "command": "python3 -B replay.py --full",
+      "command_working_directory": "Root of extracted Research-extensions.zip"
+    },
+    "endpoint-check": {
+      "producer": "Mathematical verification addendum",
+      "inputs_or_derivation": "comparison/compare_target.py",
+      "verifier": "replay.py",
+      "return_record": "See Verification/research-extensions-replay.txt",
+      "what_was_checked": "The actual modulus-eight progression through 16, complete masses of eight primitive spectra and a signed tail enclosure for one common endpoint functional.",
+      "command": "python3 -B replay.py --full",
+      "command_working_directory": "Root of extracted Research-extensions.zip"
+    }
+  },
+  "evidence_member_sha256": {
+    "analytic/proof.tex": "62f6a92c9c4ea61b6ad9a000b866e9a4044e65695de24ce2074ee27bc438e0c1",
+    "analytic/silent_peak.json": "ea7c834f851e91eb680088a3de79831dcbdfb95feac5f9606a9165acf3f4e977",
+    "analytic/silent_peak.py": "4d0a511a8a20e87af1a4c5996fea986e511556824a4646d54d0924b0c641f18a",
+    "analytic/small_checks.py": "5cef2592e3df298ca945308692eb7a6ca9be3e4b731c566abb7ba0d8c46dd3e2",
+    "audit-final/general-signature.md": "d53dc51fa5162e12b402360222c88879c7c7cea380c58b0dbf9a5974fef2bf17",
+    "audit-final/independent_check.py": "daea06b57f52ad2618e65620846c35c6439e4ec56365d85a90d1456b6528af0e",
+    "audit-final/independent_positivity.py": "bee00824d858156039a6a69b64c1189b35efbded78f31f6c334622bcc1913eaa",
+    "audit-final/review.md": "49baf8ec284e8041d10c0bb664196353d3fb5b8d9fa59a26cb87278628ec71c2",
+    "companion/Evidence-and-replay.zip": "e51306d14fc25779757b49d7286277fd0bda8561ff34a4bd577bff5e94cf2512",
+    "direct/center.json": "18a4746930938a82c9e2fad385026cbb41606ade241829cc14c06e25036b6c72",
+    "direct/conductor-caps.json": "f9afbb885b425ea1bf7f601dd28b13be25e870b90ec577544f29dac7a2f5cecf",
+    "direct/conductor_caps.py": "e153b6e8960811c6835a27b0e9c4cde261087a15428e7e55518f925204c9a68b",
+    "direct/derivation.tex": "7e80df49690ca5e289d8d0750f206b7ef86756a33067c662d497306c9032ef0c",
+    "direct/gap-principle.json": "f5c727da69cd329b040b83efbd631392ebd97bfd69ef2687c5eaaf36dc609c5c",
+    "direct/gap_principle.py": "0c11fe786ac9df0901b58776c1b1f6f8cab0a011ccea1451bfa72843e71e2d5f",
+    "direct/positivity.json": "bdc3473383244a3bdc7604c30d41be75b9faf1ea471c8ef4826758c850efc3f8",
+    "direct/positivity.py": "eb7bcc03edb00a5652d27fb40d3f7675865ed50e28cee33ab84b77964ced48aa",
+    "direct/theta_center.py": "045bbe247f19afd8a792fc772f22540aed101da9cb7069a6599057c7bd83d2a2",
+    "direct/verify_center.py": "f1bd04e99f5ed7eef4342bd406d9538f9def97eb462976dd2fc6aa6dd98b36dc",
+    "family/closed-cap.tex": "c83be1e05e69cec6b6083a45a661547d3033840ad3c3d4ab1275a6ca895687b6",
+    "family/family.tex": "704a6f6bc12e9e01c17d6d20ab749f6c65ada46e25ddcefb17689f599e891121",
+    "family/fitted.tex": "9798fa2abb6f30b96d0f81cf355cc042187e968c3fe17e48bb6ad3e7d25c0297",
+    "family/referee.md": "ffaa3f5724f859dbad7523fd86cc815330e9a4e62e53571082f58e15b436d6e1",
+    "family/review/independent_check.py": "b2f6e457f8718e4d0149a69f76e0ef40d8ec9f05a81e5d236de4734754011c70",
+    "family/rms-lower.tex": "a0302852702aaa2a710f6810bf81b53a0106f86e3dc028bb54729ec33f87b411",
+    "literature/assessment.tex": "9ae20b9bc5d6e84acad586351f1fc6e25cf8e93964bf3a77922d8c365314735c",
+    "literature/public-source-register.json": "11962f318f4f3c88f4572f731518547dcaf2265654755b64bc29ac0b30443b7f",
+    "numerics/certify_echo.py": "7b534ad55cd4eafca06e3272e7087cde73462d12a16f59c4b36505e1fee84121",
+    "numerics/echo_sieve.cpp": "17a0acf888f425c333a67ff5ee4681b5a3aaba3cee5a2502d809a2ac3c50a48e",
+    "numerics/independent_sieve.py": "65052a8b6c8ce13a45cc2a4a074d254188b6a5c739e0f2561701196b1bac615e",
+    "numerics/moments.json": "e94c5bc672fb299c0c4bbd16e8e37621269d6869a25c74af80a4952212546de2",
+    "replay.py": "59e0bb004b2736a0a7c1a6d3a3550af2ee1ee9005ed080d6b87627a28ea7512f"
+  },
+  "replay_log_sha256": "4d1790fe7dafb232b81248fed19b1370caa2c470efb41a2fd4ac8160ddff5965",
+  "claims": [
+    {
+      "id": "RANGE",
+      "statement": "The fixed corrected waveform returns uniformly on windows; the tail range of G is [inf P,sup P].",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "one-sided",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "proof_file": "Mathematical-supplement.pdf",
+      "manuscript_page": 5,
+      "detailed_research_record_page": 9
+    },
+    {
+      "id": "SILENCE",
+      "statement": "The first contributing prime power is 258721. The weighted count is zero through its arrival.",
+      "sufficient_routes": [
+        [
+          "finite-inventory"
+        ]
+      ],
+      "proof_file": "Silent-interval.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 8
+    },
+    {
+      "id": "DOWN-FINE",
+      "statement": "Arbitrarily late G is below -9.12374.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "proof_file": "Numerical-methods.pdf",
+      "manuscript_page": 12,
+      "detailed_research_record_page": 10
+    },
+    {
+      "id": "DOWN-COARSE",
+      "statement": "Arbitrarily late G is below -9.12370.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "proof_file": "Numerical-methods.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 10
+    },
+    {
+      "id": "SILENT-ORIGINAL",
+      "statement": "The prime-free cutoff 245389 gives an upward level above +0.22424.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "proof_file": "Mathematical-supplement.pdf",
+      "manuscript_page": 12,
+      "detailed_research_record_page": 10
+    },
+    {
+      "id": "SILENT-COARSE",
+      "statement": "The prime-free cutoff 245389 gives an upward level above +0.21439.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "proof_file": "Numerical-methods.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 10
+    },
+    {
+      "id": "SILENT-OPT",
+      "statement": "The best silent integer is 250573 and its profile height exceeds +0.22425.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "finite-inventory",
+          "direct",
+          "silent-optimum"
+        ],
+        [
+          "analytic",
+          "one-sided",
+          "base-real",
+          "twists-closed",
+          "finite-inventory",
+          "direct",
+          "silent-optimum"
+        ]
+      ],
+      "proof_file": "Mathematical-supplement.pdf",
+      "manuscript_page": 12,
+      "detailed_research_record_page": 8
+    },
+    {
+      "id": "UP-FINE",
+      "statement": "Arbitrarily late G exceeds +0.23666.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "proof_file": "Numerical-methods.pdf",
+      "manuscript_page": 12,
+      "detailed_research_record_page": 10
+    },
+    {
+      "id": "UP-COARSE",
+      "statement": "Arbitrarily late G exceeds +0.22378.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "direct",
+          "base-real",
+          "twists-closed"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "dirichlet-line"
+        ],
+        [
+          "analytic",
+          "finite-inventory",
+          "sieve",
+          "base-real",
+          "twists-closed"
+        ]
+      ],
+      "proof_file": "Numerical-methods.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 10
+    },
+    {
+      "id": "RMS",
+      "statement": "The ordinary limiting RMS after any fixed offset exceeds 0.06884.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "direct"
+        ],
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "sieve"
+        ]
+      ],
+      "proof_file": "Numerical-methods.pdf",
+      "manuscript_page": 12,
+      "detailed_research_record_page": 10
+    },
+    {
+      "id": "RMS-FINE",
+      "statement": "The ordinary limiting RMS after any fixed offset exceeds 0.06884555.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "base-central",
+          "twists-closed",
+          "direct"
+        ]
+      ],
+      "proof_file": "Numerical-methods.pdf",
+      "manuscript_page": 12,
+      "detailed_research_record_page": 10
+    },
+    {
+      "id": "GAP-ABS",
+      "statement": "Silence through 258721 forces limiting absolute amplitude above 9.08888. Its sharp intercept-only minimax value is enclosed.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "gap-principle"
+        ]
+      ],
+      "proof_file": "Silent-interval.pdf",
+      "manuscript_page": 6,
+      "detailed_research_record_page": 12
+    },
+    {
+      "id": "GAP-SPAN",
+      "statement": "Silence alone forces tail diameter above 8.38679. Three readings give the sharp free-intercept range.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "finite-inventory",
+          "gap-principle"
+        ]
+      ],
+      "proof_file": "Silent-interval.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 12
+    },
+    {
+      "id": "DOWN-NOSAMPLE",
+      "statement": "A spectral mass cap and nonnegative prime weights force an arbitrarily late dip below -9.11914 without L-value samples or a prime inventory.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "cap"
+        ]
+      ],
+      "proof_file": "Conductor-family.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 16
+    },
+    {
+      "id": "FAMILY-REACH",
+      "statement": "At fixed Q the limiting downward and absolute amplitudes are each log D + O_Q(log log D) as the eligible conductor D grows.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "proof_file": "Conductor-family.pdf",
+      "manuscript_page": 9,
+      "detailed_research_record_page": 16
+    },
+    {
+      "id": "FAMILY-RARE",
+      "statement": "For the same family, limiting RMS squared divided by (log D)^2 is O_Q(1/log log D). Each fixed fractional deep excursion eventually recurs while its upper logarithmic density tends to zero across conductors.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "proof_file": "Conductor-family.pdf",
+      "manuscript_page": 11,
+      "detailed_research_record_page": 16
+    },
+    {
+      "id": "NAMED-ZEROS",
+      "statement": "Arithmetic certification of the named noncanceled frequencies continues to stand if the centering computation is withheld.",
+      "sufficient_routes": [
+        [
+          "named-zero"
+        ]
+      ],
+      "proof_file": "Mathematical-supplement.pdf",
+      "manuscript_page": 14,
+      "detailed_research_record_page": 26
+    },
+    {
+      "id": "IHARA-CREDIT",
+      "statement": "The normalized relative prime-ideal explicit formula and its smoothing are attributable by exact comparison to Ihara (2006).",
+      "sufficient_routes": [
+        [
+          "ihara-source",
+          "fundamental-formula"
+        ]
+      ],
+      "proof_file": "Prior-work.pdf",
+      "manuscript_page": 4,
+      "detailed_research_record_page": 6
+    },
+    {
+      "id": "FAMILY-ENERGY",
+      "statement": "The limiting uncentered mean square obeys liminf sigma_D squared / log D >= 2/h.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "proof_file": "Conductor-family.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 16
+    },
+    {
+      "id": "FAMILY-FIT",
+      "statement": "For every fixed A, after optimally removing at most A log log D ordinates, the residual long-time mean square divided by log D has a strictly positive explicit lower limit bound.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "dirichlet-line",
+          "family"
+        ]
+      ],
+      "proof_file": "Conductor-family.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 16
+    },
+    {
+      "id": "POS-EMPTY",
+      "statement": "Every cutoff gives an absolute-amplitude lower bound. With zero prime entries and Y=306250000, it exceeds 9.11996955.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "family-weights"
+        ]
+      ],
+      "proof_file": "Conductor-bound.pdf",
+      "manuscript_page": 6,
+      "detailed_research_record_page": 12
+    },
+    {
+      "id": "POS-SUBSET",
+      "statement": "At fixed Y=10^12, retaining 4,896,601 verified positive entries raises the center-independent lower bound to 9.12372714.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "family-weights",
+          "positive-moments"
+        ]
+      ],
+      "proof_file": "Conductor-bound.pdf",
+      "manuscript_page": 11,
+      "detailed_research_record_page": 12
+    },
+    {
+      "id": "RELAXED-SHARP",
+      "statement": "Among bounded even profiles with the specified impulse, smooth term and nonnegative extra forcing, the smallest possible supremum norm is exactly the optimized empty-census guarantee.",
+      "sufficient_routes": [
+        [
+          "relaxed-model",
+          "extremizer"
+        ]
+      ],
+      "proof_file": "One-verified-prime.pdf",
+      "manuscript_page": 7,
+      "detailed_research_record_page": 18
+    },
+    {
+      "id": "ONE-PRIME-CROSS",
+      "statement": "At Y = 17,500 squared, the single verified prime 258,721 ensures a late absolute excursion above 9.12016206356272, exceeding the best guarantee in the relaxed class by more than 0.00019250909679.",
+      "sufficient_routes": [
+        [
+          "analytic",
+          "family-weights",
+          "one-prime",
+          "relaxed-model",
+          "extremizer"
+        ]
+      ],
+      "proof_file": "One-verified-prime.pdf",
+      "manuscript_page": 5,
+      "detailed_research_record_page": 19
+    },
+    {
+      "id": "ALL-FIELDS",
+      "statement": "For every finite extension of number fields, the smoothed splitting defect has the stated unconditional relative-discriminant lower bound. Its real-place correction is nonnegative.",
+      "sufficient_routes": [
+        [
+          "degree-proofs"
+        ]
+      ],
+      "proof_file": "Every-finite-extension.pdf",
+      "manuscript_page": 8,
+      "detailed_research_record_page": 14
+    },
+    {
+      "id": "DEGREE-REACH",
+      "statement": "For fixed base K and relative logarithmic discriminant per added degree tending to infinity, individual Dedekind critical-line hypotheses give a negative and an absolute excursion asymptotic to C, quiet fixed windows and normalized mean square O_K(1/log κ).",
+      "sufficient_routes": [
+        [
+          "degree-proofs",
+          "dedekind-line"
+        ]
+      ],
+      "proof_file": "Every-finite-extension.pdf",
+      "manuscript_page": 14,
+      "detailed_research_record_page": 21
+    },
+    {
+      "id": "OPTIMAL-ENTRY-BUDGET",
+      "statement": "Across all choices of at most k genuine entries and all cutoffs of this two-endpoint test, the exact minimum counts to pass 9.1200, 9.1202, 9.1204 and 9.1206 are 1, 2, 5 and 10.",
+      "sufficient_routes": [
+        [
+          "entry-optimization",
+          "analytic",
+          "family-weights"
+        ]
+      ],
+      "proof_file": "Minimum-sufficient-evidence.pdf",
+      "manuscript_page": 7,
+      "detailed_research_record_page": 22
+    },
+    {
+      "id": "CUSP",
+      "statement": "The conductor gives the origin derivative jump. Finite smooth even cosine sums have zero origin derivative, and adding the exact decaying exponential to the spectral profile removes the singularity there.",
+      "sufficient_routes": [
+        [
+          "cusp-structure"
+        ]
+      ],
+      "proof_file": "Finite-window-coherence.pdf",
+      "manuscript_page": 5,
+      "detailed_research_record_page": 3
+    },
+    {
+      "id": "PULSE",
+      "statement": "For the sign-only relaxation, a periodically recurring even waveform can have mean zero, a negative extreme of order C and a positive maximum bounded by 4r. The stronger positive arithmetic maximum remains open.",
+      "sufficient_routes": [
+        [
+          "pulse-proof"
+        ]
+      ],
+      "proof_file": "Finite-window-coherence.pdf",
+      "manuscript_page": 7,
+      "detailed_research_record_page": 18
+    },
+    {
+      "id": "GAUSSIAN-Q8",
+      "statement": "For the four twist characters of Q=8, d=7 the conditional Gaussian coherence intervals at T=1,4,16 are pairwise disjoint. The check retains 498 rigorously bracketed signed occurrences and over 96.3357 percent of the full mass.",
+      "sufficient_routes": [
+        [
+          "gaussian-check",
+          "dirichlet-line"
+        ]
+      ],
+      "proof_file": "Finite-window-coherence.pdf",
+      "manuscript_page": 13,
+      "detailed_research_record_page": 22
+    },
+    {
+      "id": "SAME-TARGET-Q8",
+      "statement": "At Q=8, d=7, Y=16 the source identity and a positive-mass spectral calculation both prove the same endpoint measurement exceeds 1.9. The first equal-length prefix of the verified spectral lists that certifies it under the stated tail rule has 23 positive brackets per character.",
+      "sufficient_routes": [
+        [
+          "endpoint-check",
+          "dirichlet-line"
+        ]
+      ],
+      "proof_file": "Finite-window-coherence.pdf",
+      "manuscript_page": null,
+      "detailed_research_record_page": 22
+    }
+  ],
+  "extra_rms_qualification": {
+    "level": ">0.062539 without centering data",
+    "reference": "direct/derivation.tex",
+    "arithmetic_record": "direct/center.json",
+    "qualifier": "The original uncentered mean square has the positivity lower bound. For an arbitrary fitted offset, also require that the effective central coefficient vanish, as established by the real-axis record for this instance."
+  },
+  "independent_extensions": {
+    "zip_sha256": "a94d874bc660fb0ea17e2d12c6212350f4df52f2aefa36b5a4020cb7499e6cdc",
+    "per_file_sha256": {
+      "README.txt": "9de3c2859a338da41c56e1e0466a4167ec3ff264c7e7b892f46b17f8823f6998",
+      "build_notes.py": "58c310b3c70efa406a3dd12223bbac0761b638adfe083af5c9a0233460810436",
+      "comparison/base-candidates.json": "5016b7a1da52eb89d13d5f9ad84b821d2972cb2ff516813005d4fa887bb10adc",
+      "comparison/benchmark_target.py": "1b74f48e342e3bcebb029d56710b11e4683902870863ceb459d1eb1b9cdf682c",
+      "comparison/compare_target.py": "130906a7d43b0e1e3987047a4a0b933467c314f1118dadc2a83eba345cc492f6",
+      "comparison/extract_base_candidates.py": "282ab4182673925418b32ac0e2bd7ce128a84aeeb04a3b3af81cd7aa89343240",
+      "comparison/models.json": "df46cbc4cc6143c90559cfd4bb874af7e9068e348c542c9cc1217aed00162489",
+      "comparison/same-target.json": "9e43512a092d1d1ae4155e76ddb9eb6c24e06d817092072e14e2f919a10702f7",
+      "comparison/source-inputs.json": "948cb168653af96ab831b075aad2d115dd1448e18e11c32f7315284dcbb0ca26",
+      "comparison/spectral-inputs.json": "1c665d8cc2d08c06a834d3525c782f37730d5ff560a73142dd8849cda61e19f3",
+      "comparison/target-timing.json": "3e0e6a2d1af0d96d2e0ee71e10bea23b128cd4eaf34446e185ba05d163562ebf",
+      "comparison/verify_models.py": "1181407246e74a94b3a73d888f59454303a97391ad5a4d9571c2eef744e8ef8c",
+      "fields/extension-proof.tex": "3375410a02b9b2f0c83dbcaef1a70b7834d089a05d73cfaee23e50013a4e9cd9",
+      "fields/extensions.json": "4eb8fdfe0355ef1ec8f6bba5ce8568e0076513bc467df2dc2214a47a89efc07e",
+      "fields/rational_base.py": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957",
+      "fields/verify_extensions.py": "abe76477e41ceca5824c524f4794ef75ff4a309024ce28275a649f5bf37f080e",
+      "gaussian/README.md": "8ee340e92392bcb40d50281a8d0e05623fbca7fef00c384f8b8cd97193578c59",
+      "gaussian/audit_readback.py": "38f9f347015bdca916452d2eeb9a9793d61ad2d316966a6777490110e1f94f89",
+      "gaussian/candidates.json": "3637cc4fa16481c3ed9d764d52d7f7a3825d0858a8923189ee53d09b71fc7e87",
+      "gaussian/certificate.json": "d2521fce127455c4703c02fb7bc95948ee66267d4924cae91c0f13f7721405be",
+      "gaussian/certificate.py": "626f5f5ebccf510aca4699fe58ab86c269fcdf20842f1760282003fc8a132253",
+      "gaussian/extract_candidates.py": "d683909127733d6912f679ba3e2cc23545b672ecdcb94acabba01db4b4dca4d6",
+      "proposal-inputs/echo_check.py": "a733e219197011fcf47fa02ded801c48a21bdbf6d0f4a9771356b5bbae17ae76",
+      "proposal-inputs/echo_toy.json": "4193f77d2daa68ed71e34c5463a3b904f745d526de7215d25c338a4964caa899",
+      "proposal-inputs/echo_toy_zeros.npz": "33771feeed9464714921cb3ed3c81f4042e775251c8265e23e030fb8d66b8279",
+      "proposal-inputs/silence_principle.py": "5146ba13589d8fc4de44cb23229c2c8ef0bffbe33be8b0e2cdddbeb2628ca1a6",
+      "replay.py": "4d884a36de272fe24471be30ccd135c573d0f66042ede9604abb2358caeccbeb",
+      "typesetting/budget-curve.pdf": "f22ea983c3e1913f1a8d0f330b8c93fdc8eaf9503398d7d1f6776fb26db46469",
+      "typesetting/extensions.tex": "ea6bbf4bcf7cbc3ac122ccbc8e9a88ecb5f23cf9d9f9f8edd4c6af643081bf0c",
+      "typesetting/finite-window.tex": "fa40fd2507bce6f2a9902fb96ba93524fddb2fbb99f0dde71a2992d7c9760213",
+      "typesetting/new-results.tex": "bd76bb500904d16fe97c43de6720683dacb907df0f5847c675977463465ce34b",
+      "typesetting/plot_budgets.py": "d98b06322b4d7e0316aed84f7f83c5b070996aedfdf436a55e5e33faddb28a23",
+      "typesetting/threshold.tex": "591f68a68a4d042ed11f5004acb7976b379ded46ae4171d9fc8c8f9e2b79e23e",
+      "witness/budget-section.tex": "7c0b13e3a659756fa073036ec47e17bf13f92f62d784271b4c5ab1bbf86e6757",
+      "witness/budget_curve.py": "9b3cc23830e530a48e5a9e30288d56928f733d4ac7dc22f7a1b5f52ded358ecf",
+      "witness/curve.json": "8ace16f905d3a40589e96c6d958df59df747758a31e21ca56e2a6544e82b3acb",
+      "witness/optimize.py": "5670496fc8b70f204be5b22085940c6d590c6aac6217078c854d4aa3fa778139",
+      "witness/rational_base.py": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957",
+      "witness/result.json": "187d94d47c331dc6d2554dad8caebdbc1c276936d0cb37c1a19b2447b6d8e490"
+    },
+    "run": "Verification/research-extensions-replay.txt"
+  },
+  "late_addendum": {
+    "verified_utc": "2026-12-02T22:28:24.069+00:00",
+    "status": "PASS",
+    "command": "python3 -B verify.py --check result.json",
+    "scope": "Independent exact arithmetic and a written derivation for sharpness on the relaxed class. The earlier sealed numerical archive retains its original identity.",
+    "added_claims": [
+      "RELAXED-SHARP",
+      "ONE-PRIME-CROSS"
+    ],
+    "sources": {
+      "verify.py": "f7fb905e7fdf306163c4e6076bf515bd4553eafbbff3c85aba16aed9c83fe957",
+      "result.json": "abe72d3dbccd83b6dbc7879272a61bcd385465062a287b176bb1c3c3fe9785d1",
+      "one-prime.tex": "0fe7878b2f987960d01d894b267f51e1826f53204de9fbab7474187fd20e1d8d",
+      "one-prime.pdf": "0161c0b9cb6bdc3cefd29fea3e4aba2fae69623088c429bb9189415232906765"
+    }
+  }
+}

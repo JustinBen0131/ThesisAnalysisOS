@@ -1,0 +1,25 @@
+\section*{Reading one arithmetic contribution from three samples}
+A prime enters the weighted count gradually. Multiplying by the cutoff makes its contribution a straight line which starts at the prime. Three readings distinguish that change of slope from everything that was already present.
+
+Write \(a=1/h\), \(C=\log d\), \(w_n=\boldsymbol{1}_{n\equiv1\bmod Q}(1-\xi(n))\Lambda(n)\), and put
+\[
+ U(y)=\sqrt y\,P(\log y)+a(y-1)\log y,\qquad y\ge1 .
+\]
+Direct substitution in the exact formula gives
+\[
+ U(y)=\sum_{m\ge2}\frac{w_m}{m}(y-m)_+-c(y+1)-C,\qquad (t)_+=\max(t,0).
+\]
+Every term with \(m\) below the three readings is affine on their interval and drops out on taking the second difference. If \(n\equiv1\bmod Q\), \(y_-=n-b\ge1\), and \(0<b\le Q\), there is no other possible support strictly between \(y_-\) and \(y_+=n+b\). Contributions at either endpoint also have zero second difference. Consequently
+\begin{equation}
+ \frac{n}{b}\bigl(U(n-b)-2U(n)+U(n+b)\bigr)=w_n. \tag{*}
+\end{equation}
+This eliminates the unknown constant \(c\) and the conductor term \(C\) exactly. The same formula with \(U(y)=\sqrt y\,G(\log y)+ay\log y\) follows from the arithmetic definition alone. At the fixed pair the two transformed quantities differ by the constant \(C+c\), so their second differences agree exactly. For general integer-supported positive weights one may use \(b=1\).
+
+Suppose three supplied values of \(P\) have absolute errors at most \(\varepsilon\). The resulting uncertainty in the recovered \(w_n\) is at most
+\[
+ \frac{n}{b}\bigl(\sqrt{n-b}+2\sqrt n+\sqrt{n+b}\bigr)\varepsilon
+ \le \frac{4n^{3/2}}{b}\varepsilon .
+\]
+Concavity of the square root gives the last inequality. For the first contributing prime \(p=258721\) and \(b=18480\), an error of \(0.0004\) in each reading gives total weight error below \(\log p\). A threshold at \(\log p\) therefore separates weight zero from \(2\log p\) at this cutoff under that observation model. The included exact interval calculation verifies both constants. Its three profile samples are calculated from the known arithmetic sum and the certified \(c\). Recovering the known weight tests internal consistency; the identity also applies to independently supplied profile samples. No far-out return has been located.
+
+The difference of a line with one change in slope is classical and also follows from Ihara's smoothed prime-ideal counting formula (1.1.1). The contribution of this corollary is the explicit fixed-modulus spacing, the removal of both nuisance constants, and the reproducible noise tolerance for the present example. Historical priority for these details remains open.

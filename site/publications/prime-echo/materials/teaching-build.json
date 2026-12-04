@@ -1,0 +1,18 @@
+{
+  "canonical_combined_sha256": "7f9c2463cbcedb55a4656cb3ba212d7016d17c3e2bb6d4319dbcd305d543d58f",
+  "main_sha256": "e2f01512bdeb9efa25be5c3e2db1a04cbc6eba877253e6697afd5aa01495d77b",
+  "appendix_sha256": "e83aa74d20a6afc7ae106b455a192d51e70d1a22f76816df46ce39f4f04b5ca2",
+  "source_archive_sha256": "0364f9128e8bcc57310b3ab40f0acc407a1399536bed5bc62ac7ff13d9b6ed2e",
+  "pages_verified": 25,
+  "main_slide_count": 13,
+  "optional_appendix_pages": 12,
+  "test": "Every extracted page and the cleanly rebuilt full deck agreed with the author PDF in text and pixels at the QA scale.",
+  "sources": {
+    "deck/fig_count_joint.pdf": "a2bc317cfdfe5a52c24a694401c6ce871b2bcaba975a0efc68b0836b39ccd68e",
+    "deck/wsh_deck.tex": "4f32917fbdf87e2c119a5409e2d5e726bf37e0da45b47f3209a35bb687dc6fc5",
+    "paper/fig_clock.pdf": "df505a03096c067d5a3ea814d324f28628d0ffaff405eb2117b5f11cf80bca43",
+    "paper/fig_evidence.pdf": "07c653a0b285da1185ff3687b24e74c164bb8682f0b0ff75d982f693d59a70cb",
+    "paper/fig_signature.pdf": "583f209b0767f2db5798a6da659d12a2c4846be0d576a3a8f1ce8ba87ce8c30f",
+    "paper/fig_timeline.pdf": "d44f211b1c94383dc7201a87e4806dc9a6f0d82025f91cc66eca545dd7dd5370"
+  }
+}

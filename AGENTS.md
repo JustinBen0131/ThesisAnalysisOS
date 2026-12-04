@@ -9,6 +9,8 @@ contract. Read it fully once per session; it is short on purpose.
 This copy has not been set up for anyone. What you do next depends on why
 you are here.
 
+**You received a research workspace task packet.** Read the [task handoff guide](https://whatstillholds.com/hpc/workspace/FIRST_TASK.md). Preserve the project revision and report only observations supported by the materials you received.
+
 **Your person wants to use TAOS for their own work.** Open `BOOTSTRAP.md` and
 follow it exactly. It takes one message of questions and one command. Do not
 create tasks, edit files, or start work until `./taos status` stops saying

@@ -1,6 +1,6 @@
 """How a run is written for a person: an opener, then lines that are plain in a pipe and shaded on a terminal.
 
-The opener is the name in a box, the way ROOT greets a physicist. TAOS has
+The opener is the name in a box, the way ROOT greets a physicist. What Still Holds has
 four letters and gives four answers, so each letter takes the shade of one
 answer, in the order the promise names them: the mark is also the legend.
 Where the stream cannot carry box-drawing characters, the same box is drawn
@@ -28,11 +28,11 @@ ANSWERS = ("holds", "stale", "fails", "unknown")
 SHADE = {"holds": "32", "stale": "33", "fails": "31", "unknown": "2"}       # the four answers, and nothing else
 BOLD, DIM = "1", "2"
 WIDTH = 80
-NAME, HOME = "ThesisAnalysisOS", "whatstillholds.com"
+NAME, HOME = "What Still Holds", "whatstillholds.com"
 PROMISE = ("Every result is kept with what it stood on.", "Ask it later: holds, stale, fails or unknown, and why.")
-MARK = ("╺┳╸ ┏━┓ ┏━┓ ┏━╸",
-        " ┃  ┣━┫ ┃ ┃ ┗━┓",
-        " ╹  ╹ ╹ ┗━┛ ╺━┛")
+MARK = ("┏━┓ ┏━┓ ┏━┓ ┏━┓",
+        "┃✓┃ ┃~┃ ┃×┃ ┃?┃",
+        "┗━┛ ┗━┛ ┗━┛ ┗━┛")
 MOTION_S = opener.DURATION
 STILL = ("0", "off", "no", "false")
 
@@ -61,12 +61,13 @@ def launcher() -> str:
     """How this person started taos, so that a command shown to them can be pasted: `taos` when it is on their PATH,
     else the path they typed (`./taos`, `../os/taos`)."""
     typed = sys.argv[0] if sys.argv and sys.argv[0] else ""
-    found = shutil.which("taos")
-    if os.path.basename(typed) == "taos" and os.sep in typed:
+    name = "wsh" if os.path.basename(typed) == "wsh" else "taos"
+    found = shutil.which(name)
+    if os.path.basename(typed) == name and os.sep in typed:
         if found and os.path.realpath(found) == os.path.realpath(typed):
-            return "taos"
+            return name
         return shlex.quote(typed)
-    return "taos" if found else "./taos"
+    return name if found else "./" + name
 
 
 def commands(verbs: Sequence[str]) -> Any:
@@ -127,10 +128,10 @@ class Page(object):
             return False
 
     def mark(self, drawn: bool) -> List[str]:
-        """TAOS, three rows high. Four letters for four answers: each letter is shaded as the answer it stands for."""
+        """The four standing symbols, each in its established color."""
         if not drawn:
-            letters = "".join(self.ink(SHADE[answer], letter) for answer, letter in zip(ANSWERS, "TAOS"))
-            return [letters + " " * (len(MARK[0]) - 4)] + [" " * len(MARK[0])] * 2
+            symbols = " ".join(self.ink(SHADE[state], label) for state, label in zip(ANSWERS, ("[+]", "[~]", "[x]", "[?]")))
+            return [symbols, " " * len(MARK[0]), " " * len(MARK[0])]
         return [" ".join(self.ink(SHADE[answer], row[4 * at:4 * at + 3]) for at, answer in enumerate(ANSWERS)) for row in MARK]
 
     def home(self, link: bool = True) -> str:

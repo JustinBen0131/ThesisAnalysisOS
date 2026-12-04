@@ -56,6 +56,8 @@
     }
   ],
   "left_as_written": {
+    "taos_core/workspace_assets/FIRST_TASK.md": "the first task for a visiting agent opens directly from the website and ships alongside the runtime guide",
+    "taos_core/workspace_assets/AGENT_GUIDE.md": "the agent contract also ships beside the standalone workspace in the offline transfer",
     "AGENTS.md": "the contract an assistant reads at the start of a session",
     "CLAUDE.md": "what is specific to one assistant runtime",
     "BOOTSTRAP.md": "the setup interview an assistant follows",
@@ -65,7 +67,14 @@
     ".agents/": "skills an assistant loads",
     ".claude/": "skills an assistant loads",
     "site/decision.md": "a page of the public site, kept as it is published",
-    "examples/check_span/study/": "predictions frozen before their experiment ran"
+    "examples/check_span/study/": "predictions frozen before their experiment ran",
+    "CODE_OF_CONDUCT.md": "how people treat each other here, shown by GitHub beside the repository",
+    "SUPPORT.md": "where each kind of question goes, shown by GitHub on the new issue page",
+    ".github/": "what GitHub shows a person opening an issue or a pull request",
+    "studio/": "operating notes for the research studio, kept beside the service they describe",
+    "research/publications/README.md": "the publication directory records the exact source edition and is also served in its source viewer",
+    "research/publications/the-primes-remember/README.md": "the reproduction guide travels with the versioned paper and its source bundle",
+    "research/publications/the-primes-remember/extensions/gaussian/README.md": "the published numerical certificate preserves the original instructions alongside its inputs"
   },
   "links_point_elsewhere": {
     "site/decision.md": "its links are addresses on the public site, not paths in this repository"

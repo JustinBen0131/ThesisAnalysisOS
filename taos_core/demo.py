@@ -222,7 +222,8 @@ def script(paths: Paths, work: Path) -> List[Moment]:
                 expect=("stale    closure:", "the instructions have changed since")),
         ]),
         Moment("acceptance", "Acceptance is of one version", "stale after one comment", [
-            ask("task", "accept", "PEN-1", "--note", "read the fit and the residuals", expect=("PEN-1 accepted by human",),
+            ask("task", "accept", "PEN-1", "--by", "human", "--note", "read the fit and the residuals",
+                expect=("PEN-1 accepted by human",),
                 id="accepted", brief="a person reads the fit and accepts the result"),
             change("A comment is added to analysis/fit.py after the person looked.", comment),
             ask(*why, keep=_has("acceptance:"), expect=("stale    acceptance:", "analysis changed: analysis/fit.py"),
@@ -359,7 +360,7 @@ def method(paths: Paths, work: Path) -> List[Moment]:
                 expect=("SUR-1 -> done",)),
             ask(*why, keep=_verdicts, expect=("holds    check finished", "holds    finding", "SUR-1 stands as recorded."),
                 id="closed", brief="the task closes on the finding, beside the check that passed"),
-            ask("task", "accept", "SUR-1", "--note", "read the sealed predictions and the receipt",
+            ask("task", "accept", "SUR-1", "--by", "human", "--note", "read the sealed predictions and the receipt",
                 expect=("SUR-1 accepted by human",), id="acceptance",
                 brief="acceptance: a person reads the receipt and accepts the result"),
         ]),

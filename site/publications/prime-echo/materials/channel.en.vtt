@@ -1,0 +1,505 @@
+WEBVTT
+
+00:00:00.060 --> 00:00:01.620
+Two. Three.
+
+00:00:01.800 --> 00:00:03.420
+Five. Seven.
+
+00:00:03.655 --> 00:00:04.680
+Eleven.
+
+00:00:04.740 --> 00:00:07.740
+The prime numbers are the building blocks
+of arithmetic.
+
+00:00:07.800 --> 00:00:11.400
+Every whole number greater than one can be
+broken down into primes.
+
+00:00:11.700 --> 00:00:15.420
+And yet, when we look at where the primes
+appear, their arrangement seems
+
+00:00:15.420 --> 00:00:16.440
+remarkably irregular.
+
+00:00:17.240 --> 00:00:20.940
+In 1859, Bernhard Riemann discovered a
+profoundly different way of looking
+
+00:00:20.940 --> 00:00:21.620
+at them.
+
+00:00:22.085 --> 00:00:25.380
+Let’s count the primes and their powers,
+giving each a particular mathematical
+
+00:00:25.380 --> 00:00:27.000
+weight. We get a staircase.
+
+00:00:27.470 --> 00:00:30.780
+Now imagine trying to reconstruct this
+staircase without counting its
+
+00:00:30.780 --> 00:00:31.520
+steps directly.
+
+00:00:31.900 --> 00:00:33.300
+Start with a smooth curve.
+
+00:00:33.790 --> 00:00:35.100
+Add a wave. Then another.
+
+00:00:35.809 --> 00:00:36.440
+And another.
+
+00:00:36.745 --> 00:00:37.645
+Watch what happens.
+
+00:00:38.710 --> 00:00:41.820
+It’s almost like reconstructing a sound
+from its individual notes.
+
+00:00:42.410 --> 00:00:45.840
+Except here, the waves are reconstructing
+the distribution of prime numbers.
+
+00:00:46.720 --> 00:00:47.760
+Where do these waves come from?
+
+00:00:48.825 --> 00:00:51.720
+Riemann studied a mathematical function
+that encodes information about
+
+00:00:51.720 --> 00:00:55.020
+the primes. At certain points, that
+function equals zero.
+
+00:00:55.460 --> 00:00:58.440
+The position of each zero tells us
+something about its corresponding
+
+00:00:58.440 --> 00:01:02.220
+wave: how rapidly it oscillates, and how
+its amplitude changes as we
+
+00:01:02.220 --> 00:01:06.060
+count farther. Riemann’s hypothesis makes
+an astonishingly simple statement
+
+00:01:06.060 --> 00:01:06.960
+about those positions.
+
+00:01:07.690 --> 00:01:10.502
+Every nontrivial zero lies on this one
+line.
+
+00:01:11.702 --> 00:01:15.526
+That geometrical statement has profound
+consequences for how the primes
+
+00:01:15.526 --> 00:01:17.266
+depart from their expected distribution.
+
+00:01:17.926 --> 00:01:22.246
+But knowing the waves obey certain rules
+leaves another fascinating question.
+
+00:01:22.929 --> 00:01:24.586
+What happens when many of them interact?
+
+00:01:25.324 --> 00:01:28.546
+Can they hide one another so completely
+that a measurement appears almost
+
+00:01:28.546 --> 00:01:29.446
+motionless?
+
+00:01:29.850 --> 00:01:33.346
+And can mathematics tell us what must
+happen somewhere beyond everything
+
+00:01:33.346 --> 00:01:34.366
+we have calculated?
+
+00:01:35.230 --> 00:01:36.466
+That’s where our investigation begins.
+
+00:01:37.081 --> 00:01:39.295
+This line comes from counting primes.
+
+00:01:40.495 --> 00:01:41.395
+It hardly moves.
+
+00:01:41.932 --> 00:01:43.362
+I’m an experimental physicist.
+
+00:01:43.887 --> 00:01:45.222
+When I see a trace this quiet,
+
+00:01:45.837 --> 00:01:47.202
+I want to know what is keeping it quiet.
+
+00:01:48.282 --> 00:01:50.742
+Here, that question led somewhere I wasn’t
+expecting.
+
+00:01:51.517 --> 00:01:55.302
+Could we prove that this line has to make
+a much larger excursion, somewhere
+
+00:01:55.302 --> 00:01:56.262
+we haven’t calculated?
+
+00:01:57.267 --> 00:01:58.242
+Let’s build the line.
+
+00:01:59.042 --> 00:02:00.777
+We have already built one staircase.
+
+00:02:01.407 --> 00:02:03.117
+The count in this paper has extra rules.
+
+00:02:03.897 --> 00:02:07.317
+It selects a particular collection of
+primes and prime powers, gives
+
+00:02:07.317 --> 00:02:08.937
+them weights, and smooths the total.
+
+00:02:09.837 --> 00:02:12.477
+Mathematics gives us a smooth reference to
+compare it with.
+
+00:02:12.917 --> 00:02:15.177
+Subtract that reference, and we can watch
+the difference.
+
+00:02:16.137 --> 00:02:20.097
+We also magnify the difference as we count
+farther, using the scale specified
+
+00:02:20.097 --> 00:02:20.997
+by the mathematics.
+
+00:02:21.672 --> 00:02:23.697
+That’s our line: the scaled error.
+
+00:02:24.497 --> 00:02:27.852
+This particular count appears in the
+recent computer-checked work on
+
+00:02:27.852 --> 00:02:28.872
+the Riemann Hypothesis.
+
+00:02:29.832 --> 00:02:31.632
+I came to it with a physicist’s question:
+
+00:02:32.337 --> 00:02:33.912
+what is this quantity actually doing?
+
+00:02:35.142 --> 00:02:39.672
+The first prime that contributes to this
+count is 258,721.
+
+00:02:40.762 --> 00:02:43.932
+Throughout that opening stretch, the
+scaled error stays within a quarter
+
+00:02:43.932 --> 00:02:44.492
+of zero.
+
+00:02:45.192 --> 00:02:47.832
+Now watch what a classical exact formula
+lets us do.
+
+00:02:48.787 --> 00:02:50.832
+Separate the line into its two
+contributions.
+
+00:02:51.542 --> 00:02:53.712
+At the start, one is a little over plus
+nine.
+
+00:02:54.337 --> 00:02:56.532
+The other is a little below minus nine.
+
+00:02:56.847 --> 00:03:00.246
+Add their actual values, and the answer is
+about four thousandths.
+
+00:03:01.446 --> 00:03:04.068
+The quiet beginning is an almost complete
+cancellation.
+
+00:03:04.460 --> 00:03:05.988
+The two contributions behave differently.
+
+00:03:06.468 --> 00:03:08.508
+The orange one fades as we count farther.
+
+00:03:08.868 --> 00:03:11.448
+The blue one is built from waves, like the
+ones we began with.
+
+00:03:12.448 --> 00:03:13.788
+Each wave comes from a zero.
+
+00:03:14.224 --> 00:03:15.648
+Its height sets the rhythm.
+
+00:03:15.833 --> 00:03:18.588
+Its sideways position controls how the
+wave grows or decays.
+
+00:03:19.550 --> 00:03:22.908
+Our count uses two families of functions
+related to Riemann’s.
+
+00:03:22.908 --> 00:03:26.328
+If the zeros that survive cancellation lie
+on the central line, their
+
+00:03:26.328 --> 00:03:27.888
+waves keep their amplitude.
+
+00:03:28.100 --> 00:03:32.208
+And their combined pattern can return, as
+closely as we like, arbitrarily
+
+00:03:32.208 --> 00:03:32.828
+far along.
+
+00:03:33.468 --> 00:03:36.228
+The paper justifies that return for the
+full infinite sum.
+
+00:03:36.888 --> 00:03:39.888
+By then, the orange contribution can be
+arbitrarily small.
+
+00:03:40.348 --> 00:03:42.048
+The picture used a detailed calculation.
+
+00:03:42.978 --> 00:03:46.068
+I wanted to know how much of that
+calculation a proof really needs.
+
+00:03:47.053 --> 00:03:49.128
+Let’s set the calculated starting value
+aside.
+
+00:03:49.848 --> 00:03:53.328
+The arithmetic gives an equation linking
+two readings of the blue signal:
+
+00:03:54.018 --> 00:03:55.728
+one at the start, and one farther along.
+
+00:03:56.868 --> 00:03:59.568
+Imagine trying to keep both readings
+inside a narrow band.
+
+00:04:00.228 --> 00:04:03.228
+Choose a different starting value, and the
+equation changes the other
+
+00:04:03.228 --> 00:04:03.788
+reading.
+
+00:04:04.248 --> 00:04:06.288
+You can’t keep them both close to zero.
+
+00:04:06.938 --> 00:04:10.308
+Every selected prime power contributes
+with a sign that strengthens this
+
+00:04:10.308 --> 00:04:10.868
+argument.
+
+00:04:11.464 --> 00:04:14.148
+At least one reading must be more than
+nine units from zero.
+
+00:04:14.928 --> 00:04:17.569
+Recurrence carries that size arbitrarily
+far out.
+
+00:04:18.288 --> 00:04:20.088
+The paper also handles the other
+possibility:
+
+00:04:20.933 --> 00:04:25.548
+a surviving zero off the central line
+makes the scaled error unbounded.
+
+00:04:26.293 --> 00:04:28.068
+The same lower guarantee still holds.
+
+00:04:28.555 --> 00:04:30.828
+So the opening trace fits inside a quarter
+of a unit.
+
+00:04:31.628 --> 00:04:35.228
+Yet beyond any point you choose, there are
+places where its size exceeds
+
+00:04:35.228 --> 00:04:35.908
+nine.
+
+00:04:36.700 --> 00:04:38.845
+More than thirty-six times that early
+limit.
+
+00:04:40.045 --> 00:04:43.224
+We have a proof of that distance, but no
+location to put on the graph.
+
+00:04:44.214 --> 00:04:45.164
+I find that remarkable:
+
+00:04:45.824 --> 00:04:48.584
+we can know something has to be there
+before we know where to look for
+
+00:04:48.584 --> 00:04:49.024
+it.
+
+00:04:49.194 --> 00:04:51.584
+How far can that smaller set of
+information take us?
+
+00:04:52.184 --> 00:04:55.664
+Keep just the mirror symmetry, a motion
+that stays within some finite
+
+00:04:55.664 --> 00:04:59.144
+range, and the same equation with its
+nonnegative extra contributions.
+
+00:04:59.624 --> 00:05:03.104
+We can build a repeating motion that obeys
+all those rules, with its
+
+00:05:03.104 --> 00:05:05.984
+largest displacement just below 9.12.
+
+00:05:06.764 --> 00:05:09.824
+Those rules allow this example, even
+though it does not have to come
+
+00:05:09.824 --> 00:05:10.724
+from primes.
+
+00:05:11.024 --> 00:05:14.444
+So those rules alone cannot force a
+guarantee of 9.12.
+
+00:05:15.059 --> 00:05:18.404
+To cross that boundary, the argument needs
+another fact about the actual
+
+00:05:18.454 --> 00:05:19.354
+arithmetic.
+
+00:05:20.104 --> 00:05:22.889
+Remember 258,721?
+
+00:05:23.419 --> 00:05:24.809
+We can check three facts about it.
+
+00:05:25.529 --> 00:05:26.429
+It is prime.
+
+00:05:26.819 --> 00:05:28.769
+It lies in the required remainder class.
+
+00:05:29.249 --> 00:05:31.769
+And it passes the condition giving it
+positive weight.
+
+00:05:32.504 --> 00:05:36.089
+Admit that one contribution to the
+calculation, and the guarantee moves
+
+00:05:36.089 --> 00:05:37.581
+above 9.12.
+
+00:05:38.781 --> 00:05:40.855
+The paper gets stronger bounds with more
+evidence.
+
+00:05:41.440 --> 00:05:44.575
+Here, we can see exactly what one verified
+fact buys.
+
+00:05:44.815 --> 00:05:45.715
+Try the switch below.
+
+00:05:46.320 --> 00:05:48.055
+Withhold that prime from this certificate:
+
+00:05:48.415 --> 00:05:50.635
+the stronger guarantee disappears from
+this argument.
+
+00:05:51.295 --> 00:05:53.635
+Admit it again: the guarantee returns.
+
+00:05:54.175 --> 00:05:56.455
+The prime count stays exactly where it
+was.
+
+00:05:56.865 --> 00:05:58.795
+You are changing what the argument is
+allowed to use.
+
+00:05:59.545 --> 00:06:01.315
+I worked on this with Claude and Codex.
+
+00:06:01.635 --> 00:06:02.935
+They could propose arguments quickly.
+
+00:06:03.385 --> 00:06:05.875
+I needed to understand which steps someone
+else could actually check.
+
+00:06:06.835 --> 00:06:08.475
+That became part of the research itself.
+
+00:06:09.159 --> 00:06:10.955
+A question. The evidence we have.
+
+00:06:10.955 --> 00:06:12.815
+A conclusion we can justify.
+
+00:06:12.815 --> 00:06:14.435
+Something still unresolved.
+
+00:06:15.300 --> 00:06:17.695
+That is the experience I’m building with
+What Still Holds.
+
+00:06:18.840 --> 00:06:22.095
+You can open this result, examine what
+supports it, and try changing
+
+00:06:22.095 --> 00:06:24.675
+the evidence. Or start with a question of
+your own.
+
+00:06:25.350 --> 00:06:27.155
+You don’t need to know how to implement
+the solution.
+
+00:06:27.960 --> 00:06:29.195
+Tell me what you’re trying to accomplish.
+
+00:06:30.055 --> 00:06:33.115
+I began with a quiet line and a question
+about what was underneath it.
+
+00:06:34.080 --> 00:06:36.495
+I want the next person to be able to start
+where we left off.

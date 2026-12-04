@@ -25,6 +25,19 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def source_hashes(engine):
+    """Declare the same files when collecting cases and reading them in a different process."""
+    engine_inputs = set((engine / "taos_core").glob("*.py"))
+    engine_inputs.update((engine / "taos_core/templates").glob("*.tmpl"))
+    engine_inputs.update(engine / name for name in
+                         ("bootstrap/answers.example.json", "bootstrap/answers.schema.json", ".codex/hooks.json"))
+    sources = {path.relative_to(engine).as_posix(): digest(path) for path in sorted(engine_inputs)}
+    for path in [Path(__file__).resolve(), *sorted(EXAMPLE.iterdir())]:
+        if path.is_file():
+            sources[path.relative_to(ROOT).as_posix()] = digest(path)
+    return sources
+
+
 def require(value, message):
     if not value:
         raise ValueError(message)
@@ -137,16 +150,7 @@ def collect(engine):
     for trial in design["cases"]:
         with tempfile.TemporaryDirectory(prefix="taos-instrument-qc-") as tmp:
             cases.append(case_run(Path(tmp), trial, design, demo, gates))
-    # Seal the engine modules actually loaded in this fresh process and the constructor's inputs.
-    engine_inputs = {Path(module.__file__).resolve() for name, module in sys.modules.items()
-                     if name.startswith("taos_core") and getattr(module, "__file__", None)}
-    engine_inputs.update(engine / name for name in ("bootstrap/answers.example.json", "bootstrap/answers.schema.json", ".codex/hooks.json"))
-    engine_inputs.update((engine / "taos_core/templates").glob("*.tmpl"))
-    sources = {str(path.relative_to(engine)): digest(path) for path in sorted(engine_inputs)}
-    for path in [Path(__file__).resolve()] + sorted(EXAMPLE.iterdir()):
-        if path.is_file():
-            sources[str(path.relative_to(ROOT))] = digest(path)
-    return {"schema": "instrument-qc-model-evaluation-v1", "sources": sources, "cell_order": list(CELLS),
+    return {"schema": "instrument-qc-model-evaluation-v1", "sources": source_hashes(engine), "cell_order": list(CELLS),
             "design_sha256": digest(EXAMPLE / "predictions.json"), "baseline_counts": design["baseline_counts"], "cases": cases}
 
 

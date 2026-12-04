@@ -1,0 +1,31 @@
+{
+  "schema": "WSH-one-verified-prime-1",
+  "Q": 18480,
+  "D": 9239,
+  "h": 3840,
+  "p": 258721,
+  "Y": 306250000,
+  "trial_divisor_maxima": [
+    96,
+    508
+  ],
+  "residue": 1,
+  "euler_criterion_residue": 9238,
+  "empty_at_cutoff": [
+    "9.119969554207015626677060774898571751",
+    "9.119969554207015626677060774898571752"
+  ],
+  "relaxed_optimum": [
+    "9.119969554465928444474101585741097155",
+    "9.119969554465928444474278050937866401"
+  ],
+  "one_prime_at_same_cutoff": [
+    "9.120162063562723014483258038465262881",
+    "9.120162063562723014483258038465262882"
+  ],
+  "excess_above_relaxed_optimum": [
+    "0.000192509096794570008979987527396481",
+    "0.000192509096794570009156452724165726"
+  ],
+  "arithmetic": "Fraction, positive atanh series with geometric upper tail; monotone bisection in exp(t)."
+}
