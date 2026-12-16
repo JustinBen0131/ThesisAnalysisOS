@@ -21,7 +21,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.repository == 'JustinBen0131/ThesisAnalysisOS' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository_id == '1370787085' &&
+      github.repository_owner_id == '146116947' &&
+      github.event.repository.visibility == 'public' &&
+      (github.repository == 'JustinBen0131/ThesisAnalysisOS' ||
+       github.repository == 'JustinBen0131/whatstillholds-opensource') &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Fetch the finished site
